@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { threats as threatsNs } from '@simplyfpl/features';
 import type { Threat, ThreatPosition, ThreatStatusFilter } from '@simplyfpl/features/threats';
@@ -127,8 +127,8 @@ export function ThreatsView() {
   const { entryId } = useSavedEntryId();
   const [statusFilter, setStatusFilter] = useState<ThreatStatusFilter>('all');
 
-  const { data: bootstrap, isError: bootstrapFailed } = useBootstrap();
-  const currentGw = useMemo(() => (bootstrap ? getCurrentGameweek(bootstrap) : null), [bootstrap]);
+  const { data: bootstrap } = useBootstrap();
+  const currentGw = bootstrap ? getCurrentGameweek(bootstrap) : null;
   const aggregates = useCohortAggregates(currentGw);
   const cohort = aggregates?.tiers.top_10k;
   const { data: yourPicks, isError: picksFailed } = useEntryPicks(
@@ -138,23 +138,20 @@ export function ThreatsView() {
   const { data: liveGw, isError: liveFailed } = useLiveGameweek(currentGw);
   const { data: fixtures, isError: fixturesFailed } = useFixtures(currentGw);
 
-  const resolved = useMemo(() => {
-    if (!bootstrap || !liveGw || !yourPicks || !fixtures || currentGw === null) return null;
-    return resolveThreats({
-      yourPicks,
-      cohort,
-      bootstrap,
-      liveGw,
-      fixtures,
-      gw: currentGw,
-    });
-  }, [cohort, bootstrap, liveGw, yourPicks, fixtures, currentGw]);
+  const resolved =
+    !bootstrap || !liveGw || !yourPicks || currentGw === null
+      ? null
+      : resolveThreats({
+          yourPicks,
+          cohort,
+          bootstrap,
+          liveGw,
+          fixtures: fixtures ?? [],
+          gw: currentGw,
+        });
 
   const rows = resolved?.threats ?? EMPTY_THREATS;
-  const visibleRows = useMemo(
-    () => filterThreatsByStatus(rows, statusFilter).slice(0, MAX_ROWS),
-    [rows, statusFilter]
-  );
+  const visibleRows = filterThreatsByStatus(rows, statusFilter).slice(0, MAX_ROWS);
 
   let meta = 'Save a team on Home to see who can hurt your rank';
   if (entryId !== null) {
