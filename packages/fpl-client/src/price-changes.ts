@@ -13,7 +13,7 @@ const FALLBACK_THRESHOLD = 0.01;
 const FALLBACK_TOTAL_MANAGERS = 11_000_000;
 
 /** Below this much threshold progress a player is not worth listing. */
-export const PRICE_CHANGE_FLOOR_PERCENT = 1;
+const PRICE_CHANGE_FLOOR_PERCENT = 1;
 
 function parseSignedPercent(value: string | undefined): number | null {
   if (value === undefined) return null;
