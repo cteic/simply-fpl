@@ -85,10 +85,6 @@ export function scoreToPercentile(score: number, distribution: ScoreDistribution
   return Math.min(100, lastP + (100 - lastP) * tailFraction);
 }
 
-export interface EstimateRankOptions {
-  totalEntries: number;
-}
-
 /**
  * Estimate the overall FPL rank a manager scoring `score` would land at,
  * using the cohort's score distribution as a percentile model and mapping
