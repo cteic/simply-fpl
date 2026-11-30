@@ -3,7 +3,7 @@ import type { SupportedLocale, TranslationKey } from '@simplyfpl/i18n';
 import { DEFAULT_LOCALE, t } from '@simplyfpl/i18n';
 import type { ScoutEventTone } from '@simplyfpl/ui';
 
-export interface PressStoryModel {
+interface PressStoryModel {
   id: string;
   tone: ScoutEventTone;
   chipLabel: string;
