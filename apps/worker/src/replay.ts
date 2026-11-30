@@ -11,9 +11,9 @@ export interface ReplayEnv {
   RECORDINGS_R2?: R2Bucket;
 }
 
-export const REPLAY_KV_PREFIX = 'recording:';
-export const DEFAULT_SPEED = 1;
-export const MAX_SPEED = 600;
+const REPLAY_KV_PREFIX = 'recording:';
+const DEFAULT_SPEED = 1;
+const MAX_SPEED = 600;
 
 function isFplLiveGameweek(value: unknown): value is FplLiveGameweek {
   if (!value || typeof value !== 'object') return false;
