@@ -83,7 +83,7 @@ function makeLeagueStandings(entryRank: number, includeEntry = true) {
 
 const ORIGINAL_FETCH = globalThis.fetch;
 let fetchMock: ReturnType<typeof vi.fn>;
-let putCalls: Array<{ key: string; value: string }> = [];
+let putCalls: { key: string; value: string }[] = [];
 
 function makeEnv(
   kvStore: Record<string, string> = {},
@@ -107,12 +107,12 @@ function makeEnv(
 }
 
 function setupFetchMock(
-  alertSubs: Array<{
+  alertSubs: {
     user_id: string;
     league_id: number;
     top_n: number | null;
     swing_n: number | null;
-  }>,
+  }[],
   includeUserAsProMember = true
 ) {
   fetchMock = vi.fn((url: string) => {
@@ -165,7 +165,7 @@ function setupFetchMock(
     }
     return Promise.resolve(new Response('Not found', { status: 404 }));
   });
-  globalThis.fetch = fetchMock as unknown as typeof fetch;
+  globalThis.fetch = fetchMock;
 }
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {

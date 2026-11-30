@@ -123,7 +123,7 @@ export function useNotificationsOptIn({
       return;
     }
 
-    setPermission(Notification.permission as NotificationPermissionState);
+    setPermission(Notification.permission);
 
     void navigator.serviceWorker.ready
       .then((registration) => registration.pushManager.getSubscription())
@@ -150,11 +150,11 @@ export function useNotificationsOptIn({
       .then((data: unknown) => {
         if (!Array.isArray(data)) return;
         const rules: LeagueAlertRule[] = (
-          data as Array<{
+          data as {
             league_id: number;
             top_n: number | null;
             swing_n: number | null;
-          }>
+          }[]
         ).map((row) => ({
           leagueId: row.league_id,
           topN: row.top_n,
@@ -172,7 +172,7 @@ export function useNotificationsOptIn({
 
     try {
       const result = await Notification.requestPermission();
-      setPermission(result as NotificationPermissionState);
+      setPermission(result);
       if (result !== 'granted') return;
 
       const registration = await navigator.serviceWorker.ready;

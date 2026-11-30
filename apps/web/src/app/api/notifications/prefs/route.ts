@@ -111,14 +111,14 @@ export async function PUT(request: NextRequest) {
       updates['quiet_hours_start'] >= 0 &&
       updates['quiet_hours_start'] <= 23)
   )
-    safeUpdate.quiet_hours_start = updates['quiet_hours_start'] as number | null;
+    safeUpdate.quiet_hours_start = updates['quiet_hours_start'];
   if (
     updates['quiet_hours_end'] === null ||
     (typeof updates['quiet_hours_end'] === 'number' &&
       updates['quiet_hours_end'] >= 0 &&
       updates['quiet_hours_end'] <= 23)
   )
-    safeUpdate.quiet_hours_end = updates['quiet_hours_end'] as number | null;
+    safeUpdate.quiet_hours_end = updates['quiet_hours_end'];
 
   const admin = getSupabaseAdminClient();
   const { error } = await admin

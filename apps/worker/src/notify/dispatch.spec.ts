@@ -58,7 +58,7 @@ function makeEnv(overrides?: MockEnvOverrides): Parameters<typeof dispatchNotifi
 
 type SubRow = typeof SUB_1;
 
-function makePrefsResponse(prefs: Array<{ user_id: string }>): Response {
+function makePrefsResponse(prefs: { user_id: string }[]): Response {
   return new Response(JSON.stringify(prefs), {
     status: 200,
     headers: { 'Content-Type': 'application/json' },
@@ -72,7 +72,7 @@ function makeSubsResponse(subs: SubRow[]): Response {
   });
 }
 
-function setupFetchMock(prefs: Array<{ user_id: string }>, subs: SubRow[]) {
+function setupFetchMock(prefs: { user_id: string }[], subs: SubRow[]) {
   fetchMock = vi.fn((url: string, init?: RequestInit) => {
     const urlStr = String(url);
     if (urlStr.includes('/notification_prefs')) return Promise.resolve(makePrefsResponse(prefs));
@@ -80,7 +80,7 @@ function setupFetchMock(prefs: Array<{ user_id: string }>, subs: SubRow[]) {
       return Promise.resolve(makeSubsResponse(subs));
     }
     if (urlStr.includes('/push_subscriptions') && init?.method === 'DELETE') {
-      const match = urlStr.match(/id=eq\.([^&]+)/);
+      const match = /id=eq\.([^&]+)/.exec(urlStr);
       if (match?.[1]) deletedSubIds.push(match[1]);
       return Promise.resolve(new Response(null, { status: 204 }));
     }
@@ -90,7 +90,7 @@ function setupFetchMock(prefs: Array<{ user_id: string }>, subs: SubRow[]) {
     }
     return Promise.resolve(new Response('Not found', { status: 404 }));
   });
-  globalThis.fetch = fetchMock as unknown as typeof fetch;
+  globalThis.fetch = fetchMock;
 }
 
 const DEADLINE_PAYLOAD = {

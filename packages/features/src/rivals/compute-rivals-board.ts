@@ -21,12 +21,12 @@ export interface RivalRow {
 export function computeRivalsBoard(
   _userEntryId: number,
   _leagueStandings: FplLeagueStanding[],
-  rivalsData: Array<{
+  rivalsData: {
     entryId: number;
     entryName: string;
     playerName: string;
     picks: FplEntryGameweekPicks;
-  }>,
+  }[],
   liveGw: FplLiveGameweek,
   bootstrap: FplBootstrapStatic
 ): RivalRow[] {

@@ -77,7 +77,7 @@ function makeLauncher(behaviours: Record<string, FakeMeasureBehaviour>): Browser
               const behaviour = behaviours[currentUrl] ?? {};
               const bytes = behaviour.totalBytes ?? 0;
               const thirdParty = behaviour.thirdPartyCount ?? 0;
-              const entries: Array<{ name: string; transferSize: number }> = [];
+              const entries: { name: string; transferSize: number }[] = [];
               if (bytes > 0) {
                 entries.push({ name: `${currentUrl}main.js`, transferSize: bytes });
               }

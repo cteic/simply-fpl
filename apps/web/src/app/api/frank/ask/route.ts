@@ -81,7 +81,7 @@ function isFplEntrySnapshot(value: unknown): value is FplEntrySnapshot {
 }
 
 interface SlimPricesPayload {
-  changes: Array<{ id: number; web_name: string; direction: 'rise' | 'fall'; probability: number }>;
+  changes: { id: number; web_name: string; direction: 'rise' | 'fall'; probability: number }[];
 }
 
 function isSlimPricesPayload(value: unknown): value is SlimPricesPayload {

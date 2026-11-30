@@ -31,7 +31,7 @@ async function fetchCurrentGw(env: Env): Promise<number | null> {
   if (!text) return null;
   try {
     const data = JSON.parse(text) as {
-      events?: Array<{ id: number; is_current?: boolean }>;
+      events?: { id: number; is_current?: boolean }[];
     };
     return data.events?.find((e) => e.is_current)?.id ?? null;
   } catch {
@@ -54,7 +54,7 @@ async function warmLeaguePicks(env: Env, leagueId: number, gw: number): Promise<
   if (!standingsRes.ok) return;
 
   const raw = (await standingsRes.json()) as {
-    standings?: { results?: Array<{ entry: number }> };
+    standings?: { results?: { entry: number }[] };
   };
   const entries = (raw.standings?.results ?? []).slice(0, TOP_ENTRIES_PER_LEAGUE);
 

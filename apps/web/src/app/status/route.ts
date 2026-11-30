@@ -90,7 +90,7 @@ function pill(value: string): string {
   return `<span class="pill" style="color:${color};background:${color}15">${safe}</span>`;
 }
 
-const ROWS: Array<{ key: keyof StatusPayload; label: string }> = [
+const ROWS: { key: keyof StatusPayload; label: string }[] = [
   { key: 'worker', label: 'Worker' },
   { key: 'kv', label: 'KV (FPL_CACHE)' },
   { key: 'fpl', label: 'FPL upstream' },

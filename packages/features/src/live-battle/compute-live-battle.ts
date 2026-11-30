@@ -81,9 +81,7 @@ function teamsInLiveFixtures(fixtures: FplFixture[]): Set<number> {
   const teams = new Set<number>();
   for (const fixture of fixtures) {
     const inProgress =
-      fixture.started === true &&
-      fixture.finished !== true &&
-      fixture.finished_provisional !== true;
+      fixture.started === true && !fixture.finished && fixture.finished_provisional !== true;
     if (!inProgress) continue;
     teams.add(fixture.team_h);
     teams.add(fixture.team_a);
@@ -146,7 +144,7 @@ export function computeLiveBattle({
     if (!liveTeams.has(player.team)) continue;
 
     const bonusInfo = bonus.get(liveEl.id);
-    const provisionalBonus = bonusInfo && bonusInfo.provisional ? bonusInfo.bonus : 0;
+    const provisionalBonus = bonusInfo?.provisional ? bonusInfo.bonus : 0;
     const livePoints = liveEl.stats.total_points + provisionalBonus;
 
     const pick = pickByElement.get(liveEl.id);

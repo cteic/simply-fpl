@@ -26,13 +26,13 @@ vi.mock('web-push', () => ({
 }));
 
 function makeBootstrap(
-  players: Array<{
+  players: {
     id: number;
     web_name: string;
     status?: string;
     news?: string;
     chance?: number | null;
-  }>
+  }[]
 ) {
   return JSON.stringify({
     events: [{ id: GW_ID, is_current: true, finished: false }],
@@ -165,7 +165,7 @@ function setupFetchMock(opts: {
     }
     return Promise.resolve(new Response('Not found', { status: 404 }));
   });
-  globalThis.fetch = fetchMock as unknown as typeof fetch;
+  globalThis.fetch = fetchMock;
 }
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {

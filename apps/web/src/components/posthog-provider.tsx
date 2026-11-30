@@ -21,7 +21,7 @@ type ConsentState = 'accepted' | 'declined' | null;
 
 function readConsentCookie(): ConsentState {
   if (typeof document === 'undefined') return null;
-  const match = document.cookie.match(/(?:^|;\s*)ph_consent=([^;]*)/);
+  const match = /(?:^|;\s*)ph_consent=([^;]*)/.exec(document.cookie);
   if (!match) return null;
   const v = match[1];
   return v === 'accepted' || v === 'declined' ? v : null;

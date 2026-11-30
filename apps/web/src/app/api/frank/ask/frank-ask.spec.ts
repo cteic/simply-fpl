@@ -165,8 +165,8 @@ async function drainStream(response: Response): Promise<string> {
   return result;
 }
 
-function parseSseEvents(raw: string): Array<{ event: string; data: unknown }> {
-  const events: Array<{ event: string; data: unknown }> = [];
+function parseSseEvents(raw: string): { event: string; data: unknown }[] {
+  const events: { event: string; data: unknown }[] = [];
   for (const block of raw.split('\n\n')) {
     let eventName = '';
     let dataStr = '';
