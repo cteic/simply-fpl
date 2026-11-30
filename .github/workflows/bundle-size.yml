@@ -1,12 +1,11 @@
 name: Bundle Size
 
-# One self-contained workflow for the bundle size report, so it can move to
-# cteic/foundry as a reusable workflow. It builds the PR, measures it with the
-# budget script, compares with the base branch and comments the difference.
-# The job fails when a budget in the script is broken.
+# Thin caller for foundry's reusable bundle-size workflow. The budgets stay in
+# scripts/check-bundle-budget.mjs; the shared workflow builds the branch, runs
+# that script, compares with the base commit and comments the table.
 #
-# The base measurement is cached by commit. A push to dev stores it, so most
-# PRs build once. A PR whose base has no stored measurement builds the base too.
+# The pin is a commit on cteic/foundry main, never a branch: a reusable
+# workflow runs repo code, so the version has to be fixed.
 
 on:
   pull_request:
@@ -16,42 +15,12 @@ on:
       - '.github/ISSUE_TEMPLATE/**'
   push:
     branches: [dev]
-  workflow_call:
-    inputs:
-      node-version:
-        description: Node.js version
-        type: string
-        default: '22'
-      build-command:
-        description: Builds the web app from the repo root
-        type: string
-        default: pnpm build:packages && pnpm build:web
-      measure-script:
-        description: Script that accepts --next-dir, --json, --base and --markdown
-        type: string
-        default: scripts/check-bundle-budget.mjs
-      next-dir:
-        description: Build output directory, relative to the repo root
-        type: string
-        default: apps/web/.next
-
-concurrency:
-  group: bundle-size-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
 
-env:
-  NODE_VERSION: ${{ inputs.node-version || '22' }}
-  BUILD_COMMAND: ${{ inputs.build-command || 'pnpm build:packages && pnpm build:web' }}
-  MEASURE_SCRIPT: ${{ inputs.measure-script || 'scripts/check-bundle-budget.mjs' }}
-  NEXT_DIR: ${{ inputs.next-dir || 'apps/web/.next' }}
-
 jobs:
   bundle-size:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
     permissions:
       contents: read
       pull-requests: write

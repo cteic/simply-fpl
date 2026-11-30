@@ -40,7 +40,7 @@ Turborepo monorepo using `pnpm`, following **clean architecture** layers:
 **Application**: React Query hooks in `apps/*/src/queries/`, auth hooks in `apps/*/src/hooks/`, cross-platform business logic in `packages/features`
 **Domain/Logic**: `packages/fpl-client` (FPL API client + live rank + price change logic, no React)
 **Types**: `packages/types` (all shared domain types — no logic here)
-**Foundation**: `packages/tsconfig-config`, `packages/eslint-config`, `packages/prettier-config`
+**Foundation**: `packages/tsconfig-config`, `packages/eslint-config`; Prettier comes from `@cteic/prettier-config`
 **Infrastructure**: `apps/worker` (Cloudflare Worker — FPL proxy + KV cache)
 
 ```
@@ -55,8 +55,7 @@ Turborepo monorepo using `pnpm`, following **clean architecture** layers:
 │   ├── fpl-client/             Pure FPL API client + live rank / price logic (no React)
 │   ├── types/                  Shared domain types
 │   ├── tsconfig-config/        Shared TS configs
-│   ├── eslint-config/          Shared ESLint config
-│   └── prettier-config/        Shared Prettier config
+│   └── eslint-config/          Shared ESLint config
 ```
 
 ### Where code goes
@@ -175,6 +174,39 @@ git diff origin/<base>..HEAD -- 'apps/' 'packages/' 'tests/' | \
 If anything matches, fix locally before pushing. Nested ternaries don't grep cleanly — scan the diff visually for `? ... ? ... :` shapes. This is on top of the pre-commit/pre-push hooks, not a replacement.
 
 This applies equally to interactive sessions, scheduled remote agents, and human dev work.
+
+### Automated review before "ready"
+
+CodeRabbit reviews every PR into `dev` and `main` (`.coderabbit.yaml`). Green
+CI is not the finish line. Before reporting a PR as ready to merge:
+
+1. Wait for its review of the **latest** commit. It reviews once per push and
+   can lag CI by several minutes. Compare the review's commit with the head:
+
+   ```
+   gh pr view <N> --json headRefOid -q .headRefOid
+   gh api repos/cteic/simply-fpl/pulls/<N>/reviews --paginate \
+     -q '.[] | select(.user.login == "coderabbitai[bot]") | .commit_id' | tail -1
+   ```
+
+   A `CodeRabbit` check with a `neutral` conclusion means it skipped or was
+   rate-limited, not that it passed. Comment `@coderabbitai review` once to
+   retry. If it answers that the rate limit is hit, stop asking and note the
+   reset time in the status comment.
+
+2. Read every inline comment:
+   `gh api repos/cteic/simply-fpl/pulls/<N>/comments --paginate`.
+3. Fix each real finding in the same PR, with a regression test where the
+   finding is a bug. Where a finding is wrong, reply on the thread saying why.
+   Never leave a thread unanswered.
+4. Say in the status comment how many findings there were and what happened to
+   each.
+
+Reviews are rate-limited per hour, so spend them carefully: open PRs as drafts
+(drafts are not reviewed), run the full local gate before the first push, and
+batch fixes into one push rather than one push per finding.
+
+If the PR has already merged, fix the open findings in a follow-up PR off `dev`.
 
 ### Git hooks (pre-commit + pre-push)
 

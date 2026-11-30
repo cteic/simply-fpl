@@ -34,11 +34,11 @@ jobs:
       # check gets bypassed; the value is the split conversation on the PR.
       - name: PR size (advisory)
         if: github.event_name == 'pull_request'
-        env:
-          BASE: ${{ github.event.pull_request.base.ref }}
-        run: |
-          git fetch --no-tags --quiet origin "$BASE:refs/remotes/origin/$BASE" || true
-          bash scripts/pr-size-check.sh || true
+        uses: cteic/foundry/packages/pr-size@2d77a5b026b821c0566d0443c8d2e314986111d1
+        with:
+          max-lines: '500'
+          max-files: '10'
+          dry-run: 'true'
 
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
