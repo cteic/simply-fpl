@@ -29,8 +29,14 @@ const NEXT_DIR = ARGS['next-dir'] ? resolve(ARGS['next-dir']) : join(WEB_DIR, '.
 const BUDGETS = {
   // Measured from prerendered HTML on Next 16.4 (464.6 kB and 450.2 kB
   // locally). CI runs ~3-5 kB higher, so each budget has ~10 kB headroom.
-  '/': 475 * 1024,
-  '/h2h': 460 * 1024,
+  //
+  // Raised from 475 and 460 on 2026-11-30 for React Compiler, which adds its
+  // memo cache code to every compiled component: +20.2 kB on / and +20.0 kB on
+  // /h2h, gzipped. Now 494.7 kB and 478.7 kB locally, plus the same ~10 kB,
+  // rounded up. Trade-off: cteic/foundry
+  // benchmarks/notes/2026-11-27-react-compiler-simply-fpl.md
+  '/': 505 * 1024,
+  '/h2h': 489 * 1024,
 };
 
 // Every .js file under .next/static, gzipped. The route budgets above only see
@@ -43,7 +49,11 @@ const TOTAL_NAME = 'All client JS';
 // six of which are lazily loaded, so no user downloads more than one; the rest
 // is the live alerts, season chart and rank targets on the home route. Both
 // route budgets above still pass. 773.9 plus the same 2%.
-const TOTAL_BUDGET = 789 * 1024;
+//
+// Raised from 789 on 2026-11-30 for React Compiler: +49.5 kB gzipped across
+// all client JS. Now 826.0 kB locally, plus the same 2%, rounded. Trade-off:
+// cteic/foundry benchmarks/notes/2026-11-27-react-compiler-simply-fpl.md
+const TOTAL_BUDGET = 843 * 1024;
 
 const KB = 1024;
 
