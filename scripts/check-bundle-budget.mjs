@@ -32,11 +32,11 @@ const BUDGETS = {
   //
   // Raised from 475 and 460 on 2026-11-30 for React Compiler, which adds its
   // memo cache code to every compiled component: +20.2 kB on / and +20.0 kB on
-  // /h2h, gzipped. Now 494.7 kB and 478.7 kB locally, plus the same ~10 kB,
+  // /h2h, gzipped. Now 495.1 kB and 479.1 kB locally, plus the same ~10 kB,
   // rounded up. Trade-off: cteic/foundry
   // benchmarks/notes/2026-11-27-react-compiler-simply-fpl.md
-  '/': 505 * 1024,
-  '/h2h': 489 * 1024,
+  '/': 506 * 1024,
+  '/h2h': 490 * 1024,
 };
 
 // Every .js file under .next/static, gzipped. The route budgets above only see
@@ -51,7 +51,7 @@ const TOTAL_NAME = 'All client JS';
 // route budgets above still pass. 773.9 plus the same 2%.
 //
 // Raised from 789 on 2026-11-30 for React Compiler: +49.5 kB gzipped across
-// all client JS. Now 826.0 kB locally, plus the same 2%, rounded. Trade-off:
+// all client JS. Now 826.2 kB locally, plus the same 2%, rounded. Trade-off:
 // cteic/foundry benchmarks/notes/2026-11-27-react-compiler-simply-fpl.md
 const TOTAL_BUDGET = 843 * 1024;
 
