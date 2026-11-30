@@ -8615,12 +8615,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/generator@7.17.7':
-    dependencies:
-      '@babel/types': 7.29.15
-      jsesc: 2.5.2
-      source-map: 0.5.7
-
   '@babel/generator@7.29.14':
     dependencies:
       '@babel/parser': 7.29.14
@@ -8775,10 +8769,6 @@ snapshots:
       '@babel/types': 7.29.14
 
   '@babel/parser@7.29.15':
-    dependencies:
-      '@babel/types': 7.29.15
-
-  '@babel/parser@7.29.2':
     dependencies:
       '@babel/types': 7.29.15
 
@@ -9107,21 +9097,6 @@ snapshots:
       '@babel/parser': 7.29.14
       '@babel/types': 7.29.14
 
-  '@babel/traverse@7.23.2':
-    dependencies:
-      '@babel/code-frame': 7.29.7
-      '@babel/generator': 7.29.15
-      '@babel/helper-environment-visitor': 7.24.7
-      '@babel/helper-function-name': 7.24.7
-      '@babel/helper-hoist-variables': 7.24.7
-      '@babel/helper-split-export-declaration': 7.24.7
-      '@babel/parser': 7.29.7
-      '@babel/types': 7.29.15
-      debug: 4.4.3
-      globals: 11.12.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@babel/traverse@7.29.14':
     dependencies:
       '@babel/code-frame': 7.29.7
@@ -9157,11 +9132,6 @@ snapshots:
       debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
-
-  '@babel/types@7.17.0':
-    dependencies:
-      '@babel/helper-validator-identifier': 7.29.7
-      to-fast-properties: 2.0.0
 
   '@babel/types@7.29.14':
     dependencies:
