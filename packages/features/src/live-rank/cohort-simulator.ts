@@ -32,7 +32,7 @@ export interface CohortReplayResult {
   frames: ReplayFrame[];
 }
 
-export function replayEmitOffsetMs(rows: RecordingRow[], rowIndex: number, speed: number): number {
+function replayEmitOffsetMs(rows: RecordingRow[], rowIndex: number, speed: number): number {
   const first = rows[0];
   const row = rows[rowIndex];
   if (!first || !row || speed <= 0) return 0;

@@ -141,7 +141,7 @@ function buildPlayerCell(
  * with injury status, so an amber dot could be a 2-point return or a 25% doubt
  * and the reader could not tell which.
  */
-export function deriveForm(player: FplPlayer): PlannerForm {
+function deriveForm(player: FplPlayer): PlannerForm {
   const chance = player.chance_of_playing_next_round;
   if (chance === null || chance >= 100) return 'none';
   return chance === 0 ? 'bad' : 'warning';
