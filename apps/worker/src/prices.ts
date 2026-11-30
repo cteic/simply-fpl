@@ -15,7 +15,7 @@ export interface PricesEnv {
   FPL_BASE_URL: string;
 }
 
-export type { SlimPriceChange, SlimPricesResponse } from '@simplyfpl/types';
+export type { SlimPricesResponse } from '@simplyfpl/types';
 
 export interface PricesResult {
   status: number;

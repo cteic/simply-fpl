@@ -33,7 +33,7 @@ async function loadEvents(env: Env): Promise<FplBootstrapStatic['events'] | null
   }
 }
 
-export function nextDeadline(
+function nextDeadline(
   events: FplBootstrapStatic['events'],
   now: number
 ): { gameweek: number; msUntil: number } | null {
