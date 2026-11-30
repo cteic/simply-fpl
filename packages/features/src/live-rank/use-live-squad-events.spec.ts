@@ -4,9 +4,9 @@ import type { LiveSquadEvent } from '@simplyfpl/types';
 
 import { snapshotForGameweek } from './use-live-snapshot';
 import {
-  LIVE_EVENT_MAX_VISIBLE,
   baselineForGameweek,
   enqueueLiveEvents,
+  LIVE_EVENT_MAX_VISIBLE,
 } from './use-live-squad-events';
 
 function event(id: string): LiveSquadEvent {
