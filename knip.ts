@@ -7,6 +7,22 @@ import type { KnipConfig } from 'knip';
  *
  * Every `ignore*` entry below is a false positive with a reason beside it. An
  * exclusion with a reason is cheaper to maintain than a deletion that reverts.
+ *
+ * `includeEntryExports` stays off, which is the decision about barrel files.
+ * Every packages/* workspace is `private: true` and consumed only by the two
+ * apps here, so a barrel is arguably internal convenience rather than a
+ * published API. It is treated as public API anyway:
+ *
+ *   - packages/types is a shared vocabulary and packages/ui is a component
+ *     palette. An export no app reads today is the next feature's input, and
+ *     pruning them trades a real cost (churn, re-adding) for no runtime gain.
+ *   - turning the flag on reports 378 more findings (201 exports, 177 types:
+ *     fpl-client 99, ui 110, features 131, types 18, i18n 15). That is a
+ *     sweep of its own, not a rider on this one.
+ *
+ * Non-barrel exports are pruned, which is where dead code actually hides: a
+ * symbol exported from a module that no barrel re-exports has no reader by
+ * construction.
  */
 const config: KnipConfig = {
   workspaces: {
