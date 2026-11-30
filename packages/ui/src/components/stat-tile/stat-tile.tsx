@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import { Text, YStack, styled } from 'tamagui';
+import { styled, Text, YStack } from 'tamagui';
 
 import { usePulse } from '../../hooks/use-pulse';
 import type { StatTileTone } from './stat-tile-tone';
@@ -107,12 +107,12 @@ export function StatTile({
 
   return (
     <TileBase tone={tone} compact={compact} position="relative" scale={scale}>
-      <Label compact={compact} numberOfLines={1}>
+      <Label compact={compact} {...(compact ? { numberOfLines: 1 } : {})}>
         {label}
       </Label>
       {value}
       {sub ? (
-        <Sub compact={compact} numberOfLines={1}>
+        <Sub compact={compact} {...(compact ? { numberOfLines: 1 } : {})}>
           {sub}
         </Sub>
       ) : null}

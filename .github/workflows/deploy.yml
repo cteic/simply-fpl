@@ -47,6 +47,10 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
+      # Stops Turbo re-hashing racily clean files on every call. See
+      # code-checks.yml for the full reason.
+      - name: Refresh the git index
+        run: git update-index -q --refresh
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -73,6 +77,10 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
+      # Stops Turbo re-hashing racily clean files on every call. See
+      # code-checks.yml for the full reason.
+      - name: Refresh the git index
+        run: git update-index -q --refresh
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -170,6 +178,9 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: ./.github/workflows/lighthouse.yml
+    uses: cteic/foundry/.github/workflows/lighthouse.yml@2d77a5b026b821c0566d0443c8d2e314986111d1
     with:
       url: ${{ needs.web.outputs.url }}
+      paths: / /h2h
+      config: apps/web/lighthouserc.json
+      node-version: '22'
