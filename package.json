@@ -43,7 +43,6 @@
     "@cteic/prettier-config": "^1.0.1",
     "@playwright/test": "^1.59.1",
     "@simplyfpl/eslint-config": "workspace:*",
-    "@simplyfpl/tsconfig-config": "workspace:*",
     "@types/node": "^22.0.0",
     "eslint": "^9.39.5",
     "husky": "^9.1.7",
@@ -52,8 +51,7 @@
     "playwright-bdd": "^8.5.1",
     "prettier": "^3.5.1",
     "turbo": "^2.9.14",
-    "typescript": "^5.7.0",
-    "vitest": "^3.2.7"
+    "typescript": "^5.7.0"
   },
   "engines": {
     "node": ">=22.0.0",

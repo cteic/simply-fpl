@@ -22,7 +22,6 @@
     "@simplyfpl/types": "workspace:*",
     "@tamagui/animations-react-native": "2.4.0",
     "@tamagui/shorthands": "2.4.0",
-    "@tamagui/themes": "2.4.0",
     "tamagui": "2.4.0"
   },
   "peerDependencies": {
