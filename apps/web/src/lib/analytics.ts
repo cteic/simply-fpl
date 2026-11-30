@@ -1,16 +1,3 @@
-export const ANALYTICS_FEATURE = {
-  LIVE_RANK: 'live_rank',
-  LEAGUES: 'leagues',
-  RIVALS: 'rivals',
-  H2H: 'h2h',
-  PRICES: 'prices',
-  PLANNER: 'planner',
-  FRANK: 'frank',
-  REPLAY: 'replay',
-} as const;
-
-export type AnalyticsFeature = (typeof ANALYTICS_FEATURE)[keyof typeof ANALYTICS_FEATURE];
-
 export const ANALYTICS_EVENT = {
   PAGE_VIEWED: 'page_viewed',
   FEATURE_USED: 'feature_used',
@@ -22,8 +9,6 @@ export const ANALYTICS_EVENT = {
   NOTIFICATION_OPT_IN_DISMISSED: 'notification_opt_in_dismissed',
   ERROR_BOUNDARY_TRIGGERED: 'error_boundary_triggered',
 } as const;
-
-export type AnalyticsEvent = (typeof ANALYTICS_EVENT)[keyof typeof ANALYTICS_EVENT];
 
 // Strips numeric path segments so FPL entry/league IDs never reach PostHog.
 // /rivals/12345 → /rivals/:id   /h2h/99/vs/101 → /h2h/:id/vs/:id
