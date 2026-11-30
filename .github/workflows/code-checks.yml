@@ -22,10 +22,16 @@ jobs:
         with:
           # Commitlint diffs base..head; needs full history, not a shallow clone.
           fetch-depth: 0
-      # PR size (advisory): @cteic/pr-size from cteic/foundry. Non-blocking by
-      # design. A blocking size check gets bypassed; the value is the split
-      # conversation on the PR. dry-run keeps the report and drops the exit
-      # code. The action brings its own Node 24, which this repo is not on.
+      # A fresh checkout leaves tracked files "racily clean": same mtime as the
+      # git index, so git re-reads them on every `git status`. Turbo runs it
+      # with GIT_OPTIONAL_LOCKS=0, which never saves the refreshed index, so
+      # every Turbo call pays 1-3.6 s here. One refresh removes the cost. It
+      # stages nothing and exits 0 on a dirty tree.
+      - name: Refresh the git index
+        run: git update-index -q --refresh
+      # PR size (advisory): the dotfiles size checker, brought into the
+      # repo so it has a call site. Non-blocking by design — a blocking size
+      # check gets bypassed; the value is the split conversation on the PR.
       - name: PR size (advisory)
         if: github.event_name == 'pull_request'
         uses: cteic/foundry/packages/pr-size@2d77a5b026b821c0566d0443c8d2e314986111d1
