@@ -1,11 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { fplClient, getCurrentGameweek } from '@simplyfpl/fpl-client';
+import { fplClient } from '@simplyfpl/fpl-client';
 import type { SlimPricesResponse } from '@simplyfpl/types';
 
 const API_BASE_URL = process.env['EXPO_PUBLIC_API_URL'] ?? 'http://localhost:8787';
-
-export type { SlimPriceChange, SlimPricesResponse } from '@simplyfpl/types';
 
 function isSlimPricesResponse(value: unknown): value is SlimPricesResponse {
   return (
@@ -44,11 +42,6 @@ export function useBootstrap() {
     queryFn: () => fplClient.getBootstrapStatic(),
     staleTime: 60 * 60 * 1000,
   });
-}
-
-export function useCurrentGameweek(): number | null {
-  const { data: bootstrap } = useBootstrap();
-  return bootstrap ? getCurrentGameweek(bootstrap) : null;
 }
 
 export function useLiveGameweek(eventId: number | null) {
