@@ -44,7 +44,7 @@
     "@simplyfpl/eslint-config": "workspace:*",
     "@simplyfpl/tsconfig-config": "workspace:*",
     "@types/node": "^22.0.0",
-    "eslint": "^9.39.5",
+    "eslint": "^10.16.0",
     "husky": "^9.1.7",
     "lint-staged": "^15.2.10",
     "playwright-bdd": "^8.5.1",
