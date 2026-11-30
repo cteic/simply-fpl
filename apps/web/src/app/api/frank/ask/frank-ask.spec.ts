@@ -201,7 +201,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockImplementation((url: string) => {
-        if (String(url).includes('/frank/ask-cache')) {
+        if (url.includes('/frank/ask-cache')) {
           if (cacheHit) {
             return Promise.resolve(
               new Response(JSON.stringify({ advice: 'Cached advice.', follow_up_question: null }), {
@@ -320,6 +320,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
 
     And('the AI service is failing', () => {
       mockAnthropicStream = vi.fn().mockReturnValue({
+        // eslint-disable-next-line require-yield -- a failing stream rejects before it yields
         async *[Symbol.asyncIterator]() {
           throw new Error('overloaded');
         },

@@ -115,10 +115,9 @@ function setupFetchMock(opts: {
     quietHoursEnd = null,
   } = opts;
   fetchMock = vi.fn((url: string, init?: RequestInit) => {
-    const urlStr = String(url);
     if (
-      urlStr.includes('/notification_prefs') &&
-      urlStr.includes('player_availability_changed=eq.true')
+      url.includes('/notification_prefs') &&
+      url.includes('player_availability_changed=eq.true')
     ) {
       return Promise.resolve(
         new Response(JSON.stringify(userIds.map((id) => ({ user_id: id }))), {
@@ -127,7 +126,7 @@ function setupFetchMock(opts: {
         })
       );
     }
-    if (urlStr.includes('/profiles')) {
+    if (url.includes('/profiles')) {
       return Promise.resolve(
         new Response(
           JSON.stringify(userIds.map((id) => ({ id, fpl_entry_id: entryId, tier: 'pro' }))),
@@ -135,7 +134,7 @@ function setupFetchMock(opts: {
         )
       );
     }
-    if (urlStr.includes('/notification_prefs') && urlStr.includes('quiet_hours_start')) {
+    if (url.includes('/notification_prefs') && url.includes('quiet_hours_start')) {
       return Promise.resolve(
         new Response(
           JSON.stringify([{ quiet_hours_start: quietHoursStart, quiet_hours_end: quietHoursEnd }]),
@@ -143,7 +142,7 @@ function setupFetchMock(opts: {
         )
       );
     }
-    if (urlStr.includes('/push_subscriptions') && (!init?.method || init.method === 'GET')) {
+    if (url.includes('/push_subscriptions') && (!init?.method || init.method === 'GET')) {
       return Promise.resolve(
         new Response(
           JSON.stringify([
@@ -160,7 +159,7 @@ function setupFetchMock(opts: {
         )
       );
     }
-    if (urlStr.includes('/notification_log') && init?.method === 'POST') {
+    if (url.includes('/notification_log') && init?.method === 'POST') {
       return Promise.resolve(new Response(null, { status: 201 }));
     }
     return Promise.resolve(new Response('Not found', { status: 404 }));

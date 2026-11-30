@@ -795,7 +795,7 @@ function LiveRankInner({ entryId, dataOverride }: InnerProps) {
     );
   }
 
-  const noPicksYet = snapshot !== undefined && snapshot.picks === null;
+  const noPicksYet = snapshot?.picks === null;
   if (noPicksYet) {
     return (
       <PageShell>

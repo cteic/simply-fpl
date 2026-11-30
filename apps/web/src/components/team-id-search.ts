@@ -38,7 +38,7 @@ export async function lookupEntry(
   } catch (err) {
     const message = err instanceof Error ? err.message : '';
     const statusMatch = /FPL API error: (\d+)/.exec(message);
-    if (statusMatch && statusMatch[1] === '404') return { status: 'not-found' };
+    if (statusMatch?.[1] === '404') return { status: 'not-found' };
     return { status: 'error' };
   }
 }

@@ -160,8 +160,7 @@ function setupFetchMock(
   subscriptionEndpoint = 'https://push.googleapis.com/test/1'
 ) {
   fetchMock = vi.fn((url: string, init?: RequestInit) => {
-    const urlStr = String(url);
-    if (urlStr.includes('/notification_prefs') && urlStr.includes('or=(goal_scored')) {
+    if (url.includes('/notification_prefs') && url.includes('or=(goal_scored')) {
       return Promise.resolve(
         new Response(
           includeUserInPlayerEventPrefs ? JSON.stringify([{ user_id: USER_ID }]) : '[]',
@@ -169,7 +168,7 @@ function setupFetchMock(
         )
       );
     }
-    if (urlStr.includes('/profiles')) {
+    if (url.includes('/profiles')) {
       return Promise.resolve(
         new Response(
           includeUserInPlayerEventPrefs
@@ -179,7 +178,7 @@ function setupFetchMock(
         )
       );
     }
-    if (urlStr.includes('/notification_prefs') && urlStr.includes(`user_id=eq.${USER_ID}`)) {
+    if (url.includes('/notification_prefs') && url.includes(`user_id=eq.${USER_ID}`)) {
       return Promise.resolve(
         new Response(prefsResponse, {
           status: 200,
@@ -187,7 +186,7 @@ function setupFetchMock(
         })
       );
     }
-    if (urlStr.includes('/notification_prefs')) {
+    if (url.includes('/notification_prefs')) {
       return Promise.resolve(
         new Response(
           JSON.stringify([
@@ -201,7 +200,7 @@ function setupFetchMock(
         )
       );
     }
-    if (urlStr.includes('/push_subscriptions') && (!init?.method || init.method === 'GET')) {
+    if (url.includes('/push_subscriptions') && (!init?.method || init.method === 'GET')) {
       return Promise.resolve(
         new Response(
           JSON.stringify([
@@ -218,7 +217,7 @@ function setupFetchMock(
         )
       );
     }
-    if (urlStr.includes('/notification_log') && init?.method === 'POST') {
+    if (url.includes('/notification_log') && init?.method === 'POST') {
       return Promise.resolve(new Response(null, { status: 201 }));
     }
     return Promise.resolve(new Response('Not found', { status: 404 }));

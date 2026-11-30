@@ -77,7 +77,7 @@ async function findProfileForSubscription(
     .select('id, stripe_subscription_id')
     .eq('stripe_customer_id', customerId)
     .maybeSingle();
-  if (!profile || profile.stripe_subscription_id !== subscriptionId) return null;
+  if (profile?.stripe_subscription_id !== subscriptionId) return null;
   return { id: profile.id };
 }
 
@@ -162,7 +162,7 @@ async function handleChargeRefunded(charge: Stripe.Charge) {
 
 async function handleDisputeCreated(dispute: Stripe.Dispute) {
   // preemptive revoke on dispute — downgrade immediately rather than waiting for outcome
-  let customerId: string | null = null;
+  let customerId: string | null;
   if (typeof dispute.charge === 'string') {
     const charge = await getStripe().charges.retrieve(dispute.charge);
     customerId = typeof charge.customer === 'string' ? charge.customer : null;

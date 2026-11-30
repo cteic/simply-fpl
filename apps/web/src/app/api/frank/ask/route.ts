@@ -375,7 +375,7 @@ export async function POST(request: NextRequest) {
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();
 
-  const reservationId = String(reservation.id);
+  const reservationId = reservation.id;
   // A client that closes the tab rejects every later write. That must not abort the run: the
   // tokens are already spent, so the reservation and its usage still have to be recorded.
   const send = (chunk: Uint8Array) => writer.write(chunk).catch(() => undefined);

@@ -135,7 +135,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     });
 
     And('the response body contains gameweek 10', async () => {
-      const body = (await response.json()) as { gameweek: number };
+      const body = await response.json<{ gameweek: number }>();
       expect(body.gameweek).toBe(10);
     });
 

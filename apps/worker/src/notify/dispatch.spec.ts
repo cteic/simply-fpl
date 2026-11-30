@@ -74,17 +74,16 @@ function makeSubsResponse(subs: SubRow[]): Response {
 
 function setupFetchMock(prefs: { user_id: string }[], subs: SubRow[]) {
   fetchMock = vi.fn((url: string, init?: RequestInit) => {
-    const urlStr = String(url);
-    if (urlStr.includes('/notification_prefs')) return Promise.resolve(makePrefsResponse(prefs));
-    if (urlStr.includes('/push_subscriptions') && (!init?.method || init.method === 'GET')) {
+    if (url.includes('/notification_prefs')) return Promise.resolve(makePrefsResponse(prefs));
+    if (url.includes('/push_subscriptions') && (!init?.method || init.method === 'GET')) {
       return Promise.resolve(makeSubsResponse(subs));
     }
-    if (urlStr.includes('/push_subscriptions') && init?.method === 'DELETE') {
-      const match = /id=eq\.([^&]+)/.exec(urlStr);
+    if (url.includes('/push_subscriptions') && init?.method === 'DELETE') {
+      const match = /id=eq\.([^&]+)/.exec(url);
       if (match?.[1]) deletedSubIds.push(match[1]);
       return Promise.resolve(new Response(null, { status: 204 }));
     }
-    if (urlStr.includes('/notification_log') && init?.method === 'POST') {
+    if (url.includes('/notification_log') && init?.method === 'POST') {
       logInsertCount++;
       return Promise.resolve(new Response(null, { status: 201 }));
     }

@@ -38,7 +38,9 @@ export function LocaleProvider({ children, initialLocale }: LocaleProviderProps)
         ? stored
         : parseAcceptLanguage(window.navigator.languages.join(','));
       void loadLocale(detected).then(() => setLocaleState(detected));
-    } catch {}
+    } catch {
+      // No localStorage (private mode, quota): fall back to the default locale.
+    }
   }, []);
 
   const setLocale = useCallback((next: SupportedLocale) => {
@@ -47,7 +49,9 @@ export function LocaleProvider({ children, initialLocale }: LocaleProviderProps)
       if (typeof window !== 'undefined') {
         window.localStorage.setItem(LOCALE_STORAGE_KEY, next);
       }
-    } catch {}
+    } catch {
+      // No localStorage: the locale still changes, it just is not remembered.
+    }
   }, []);
 
   const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale]);

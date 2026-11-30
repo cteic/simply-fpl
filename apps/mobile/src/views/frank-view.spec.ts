@@ -3,7 +3,6 @@ import { expect } from 'vitest';
 
 import { frank } from '@simplyfpl/features';
 import type { FrankAccess } from '@simplyfpl/features/frank';
-import type { Tier } from '@simplyfpl/types';
 
 const { resolveFrankAccess, isFrankWeeklyPayload } = frank;
 
