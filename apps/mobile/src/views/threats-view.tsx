@@ -127,7 +127,7 @@ export function ThreatsView() {
   const { entryId } = useSavedEntryId();
   const [statusFilter, setStatusFilter] = useState<ThreatStatusFilter>('all');
 
-  const { data: bootstrap } = useBootstrap();
+  const { data: bootstrap, isError: bootstrapFailed } = useBootstrap();
   const currentGw = bootstrap ? getCurrentGameweek(bootstrap) : null;
   const aggregates = useCohortAggregates(currentGw);
   const cohort = aggregates?.tiers.top_10k;
@@ -139,14 +139,14 @@ export function ThreatsView() {
   const { data: fixtures, isError: fixturesFailed } = useFixtures(currentGw);
 
   const resolved =
-    !bootstrap || !liveGw || !yourPicks || currentGw === null
+    !bootstrap || !liveGw || !yourPicks || !fixtures || currentGw === null
       ? null
       : resolveThreats({
           yourPicks,
           cohort,
           bootstrap,
           liveGw,
-          fixtures: fixtures ?? [],
+          fixtures,
           gw: currentGw,
         });
 
