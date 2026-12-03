@@ -144,7 +144,9 @@ export function HeroLanding({ onSave }: HeroLandingProps) {
                 testID="team-id-input"
                 value={input}
                 onChangeText={setInput}
-                onSubmitEditing={handleSubmit}
+                onSubmitEditing={() => {
+                  void handleSubmit();
+                }}
                 placeholder={HERO_COPY.inputPlaceholder}
                 fontFamily="$mono"
                 fontSize={15}

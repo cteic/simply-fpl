@@ -133,7 +133,7 @@ function rowsForFormation(
       const isGoalkeeper = player?.element_type === 1;
       const basePoints = live?.stats.total_points ?? 0;
       const bonusInfo = bonusMap.get(pick.element);
-      const additionalBonus = bonusInfo && bonusInfo.provisional ? bonusInfo.bonus : 0;
+      const additionalBonus = bonusInfo?.provisional ? bonusInfo.bonus : 0;
       const points = (basePoints + additionalBonus) * pick.multiplier;
       const isCaptain = pick.is_captain;
       const tbp = (live?.stats.minutes ?? 0) === 0;
@@ -387,7 +387,7 @@ export function LiveRankDashboard({ entryId, onChangeTeam }: LiveRankDashboardPr
           .filter((p) => p.position <= 11)
           .reduce((sum, p) => {
             const info = bonusMap.get(p.element);
-            const bonus = info && info.provisional ? info.bonus : 0;
+            const bonus = info?.provisional ? info.bonus : 0;
             return sum + bonus * p.multiplier;
           }, 0)
       : 0;

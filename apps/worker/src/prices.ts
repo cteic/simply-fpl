@@ -152,7 +152,7 @@ export async function warmPricesCache(env: PricesEnv, ctx: ExecutionContext): Pr
   }).catch(() => null);
 
   let bootstrap: FplBootstrapStatic | null = null;
-  if (bootstrapRes && bootstrapRes.ok) {
+  if (bootstrapRes?.ok) {
     const text = await bootstrapRes.text();
     await env.FPL_CACHE.put(BOOTSTRAP_CACHE_KEY, text, {
       expirationTtl: BOOTSTRAP_TTL_SECONDS,
@@ -175,7 +175,7 @@ export async function warmPricesCache(env: PricesEnv, ctx: ExecutionContext): Pr
   const fixturesRes = await fetch(`${env.FPL_BASE_URL}/fixtures/`, {
     headers: { 'User-Agent': 'SimplyFPL/1.0 (warm)', Accept: 'application/json' },
   }).catch(() => null);
-  if (fixturesRes && fixturesRes.ok) {
+  if (fixturesRes?.ok) {
     const fixturesText = await fixturesRes.text();
     ctx.waitUntil(
       env.FPL_CACHE.put(FIXTURES_CACHE_KEY, fixturesText, {

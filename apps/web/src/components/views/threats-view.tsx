@@ -26,7 +26,7 @@ import { useBootstrap, useEntryPicks, useFixtures, useLiveGameweek } from '@/que
 
 const { filterThreatsByStatus, resolveThreats, threatsEmptyState } = threatsNs;
 
-const STATUS_FILTERS: ReadonlyArray<{ label: string; value: ThreatStatusFilter }> = [
+const STATUS_FILTERS: readonly { label: string; value: ThreatStatusFilter }[] = [
   { label: t('threats.filter_all'), value: 'all' },
   { label: t('threats.filter_playing'), value: 'playing' },
   { label: t('threats.filter_to_play'), value: 'to-play' },

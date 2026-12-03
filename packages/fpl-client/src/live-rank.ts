@@ -42,7 +42,7 @@ export function calculateLivePoints(
 
     let points = live.stats.total_points;
     const bonusInfo = bonusMap?.get(pick.element);
-    if (bonusInfo && bonusInfo.provisional) {
+    if (bonusInfo?.provisional) {
       points += bonusInfo.bonus;
     }
 
@@ -62,13 +62,13 @@ export function calculateLivePoints(
  * Pass an array of [entry history + picks] tuples alongside live data.
  */
 export function buildLiveLeagueTable(
-  entries: Array<{
+  entries: {
     entryId: number;
     entryName: string;
     playerName: string;
     previousRank: number;
     picks: FplEntryGameweekPicks;
-  }>,
+  }[],
   liveData: FplLiveGameweek,
   bootstrap: FplBootstrapStatic
 ): LiveRankEntry[] {

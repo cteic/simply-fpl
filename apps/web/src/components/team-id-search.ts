@@ -9,7 +9,7 @@ export function parseEntryId(input: string): number | null {
   if (!trimmed) return null;
   const direct = Number(trimmed);
   if (Number.isInteger(direct) && direct > 0) return direct;
-  const fromUrl = trimmed.match(/entry\/(\d+)/i)?.[1];
+  const fromUrl = /entry\/(\d+)/i.exec(trimmed)?.[1];
   if (fromUrl) {
     const parsed = Number(fromUrl);
     if (Number.isInteger(parsed) && parsed > 0) return parsed;
@@ -37,8 +37,8 @@ export async function lookupEntry(
     return { status: 'found' };
   } catch (err) {
     const message = err instanceof Error ? err.message : '';
-    const statusMatch = message.match(/FPL API error: (\d+)/);
-    if (statusMatch && statusMatch[1] === '404') return { status: 'not-found' };
+    const statusMatch = /FPL API error: (\d+)/.exec(message);
+    if (statusMatch?.[1] === '404') return { status: 'not-found' };
     return { status: 'error' };
   }
 }

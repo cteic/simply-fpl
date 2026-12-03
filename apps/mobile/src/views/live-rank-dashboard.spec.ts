@@ -89,7 +89,7 @@ const sharedFeature = await loadFeature('../../tests/shared-features/live-rank.f
 describeFeature(localFeature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
   BeforeEachScenario(() => {
     fetchMock = vi.fn();
-    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    globalThis.fetch = fetchMock;
   });
 
   AfterEachScenario(() => {

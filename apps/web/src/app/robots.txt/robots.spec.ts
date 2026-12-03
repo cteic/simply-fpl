@@ -60,7 +60,7 @@ function blockedUserAgents(body: string): string[] {
   const lines = body.split('\n');
   lines.forEach((line, index) => {
     const match = /^User-agent: (.+)$/.exec(line);
-    if (match && match[1] && lines[index + 1] === 'Disallow: /') {
+    if (match?.[1] && lines[index + 1] === 'Disallow: /') {
       blocked.push(match[1]);
     }
   });

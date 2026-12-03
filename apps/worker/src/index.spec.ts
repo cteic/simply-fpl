@@ -59,9 +59,7 @@ describe('enforceRateLimit uses the per-route limit, not a shared constant', () 
       headers: { 'CF-Connecting-IP': CLIENT_IP },
     });
 
-    globalThis.fetch = vi.fn(
-      async () => new Response('{}', { status: 200 })
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
     const env = makeEnv(kv);
     (env as Env & { LIVE_GW: unknown }).LIVE_GW = {
       idFromName: () => ({ toString: () => 'stub-id' }),
@@ -81,9 +79,7 @@ describe('enforceRateLimit uses the per-route limit, not a shared constant', () 
       headers: { 'CF-Connecting-IP': CLIENT_IP },
     });
 
-    globalThis.fetch = vi.fn(
-      async () => new Response('{}', { status: 200 })
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
     const env = makeEnv(kv);
     (env as Env & { LIVE_GW: unknown }).LIVE_GW = {
       idFromName: () => ({ toString: () => 'stub-id' }),
@@ -102,9 +98,7 @@ describe('enforceRateLimit uses the per-route limit, not a shared constant', () 
       headers: { 'CF-Connecting-IP': CLIENT_IP },
     });
 
-    globalThis.fetch = vi.fn(
-      async () => new Response('{}', { status: 200 })
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
     const res = await worker.fetch(req, makeEnv(kv), makeCtx());
 
     expect(res.status).not.toBe(429);
@@ -118,9 +112,7 @@ describe('enforceRateLimit uses the per-route limit, not a shared constant', () 
       headers: { 'CF-Connecting-IP': CLIENT_IP },
     });
 
-    globalThis.fetch = vi.fn(
-      async () => new Response('{}', { status: 200 })
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
     const res = await worker.fetch(req, makeEnv(kv), makeCtx());
 
     expect(res.status).toBe(429);
@@ -135,9 +127,7 @@ describe('enforceRateLimit uses the per-route limit, not a shared constant', () 
       headers: { 'CF-Connecting-IP': CLIENT_IP },
     });
 
-    globalThis.fetch = vi.fn(
-      async () => new Response('{}', { status: 200 })
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
     const res = await worker.fetch(req, makeEnv(kv), makeCtx());
 
     expect(res.status).not.toBe(429);
@@ -148,7 +138,7 @@ describe('GET /snapshot/entry/:id rate limiting', () => {
   beforeEach(() => {
     globalThis.fetch = vi.fn(async () => {
       throw new Error('upstream unavailable');
-    }) as unknown as typeof fetch;
+    });
   });
 
   afterEach(() => {

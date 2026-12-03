@@ -63,7 +63,7 @@ export default function LoginScreen() {
             tone="primary"
             size="md"
             onPress={() => {
-              handleSubmit();
+              void handleSubmit();
             }}
           >
             {status === 'sending' ? 'Sending…' : 'Send magic link'}

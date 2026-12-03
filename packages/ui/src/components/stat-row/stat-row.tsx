@@ -19,7 +19,7 @@ const Row = styled(XStack, {
   shadowOffset: { width: 0, height: 1 },
   shadowOpacity: 0.05,
   shadowRadius: 3,
-  $sm: { gridTemplateColumns: '1fr' as never },
+  $sm: { gridTemplateColumns: '1fr' },
 });
 
 interface StatRowProps {
