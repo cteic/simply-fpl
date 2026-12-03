@@ -88,6 +88,31 @@ function parsePrefsResponse(data: Record<string, unknown>): NotificationPrefs {
   };
 }
 
+function nullableNumber(value: unknown): number | null {
+  return typeof value === 'number' ? value : null;
+}
+
+/**
+ * Builds alert rules from the league-alerts response. A row the API did not
+ * send as an object with a numeric league_id is skipped, so one malformed row
+ * no longer throws inside the map and discards every valid rule with it.
+ */
+export function parseLeagueAlertRows(data: unknown): LeagueAlertRule[] {
+  if (!Array.isArray(data)) return [];
+  const rules: LeagueAlertRule[] = [];
+  for (const row of data) {
+    if (!row || typeof row !== 'object') continue;
+    const record: Record<string, unknown> = row;
+    if (typeof record['league_id'] !== 'number') continue;
+    rules.push({
+      leagueId: record['league_id'],
+      topN: nullableNumber(record['top_n']),
+      swingN: nullableNumber(record['swing_n']),
+    });
+  }
+  return rules;
+}
+
 function prefsToApiBody(updates: Partial<NotificationPrefs>): Record<string, unknown> {
   const body: Record<string, unknown> = {};
   if (typeof updates.deadlineReminder === 'boolean')
@@ -149,18 +174,7 @@ export function useNotificationsOptIn({
       .then((r) => (r.ok ? r.json() : null))
       .then((data: unknown) => {
         if (!Array.isArray(data)) return;
-        const rules: LeagueAlertRule[] = (
-          data as {
-            league_id: number;
-            top_n: number | null;
-            swing_n: number | null;
-          }[]
-        ).map((row) => ({
-          leagueId: row.league_id,
-          topN: row.top_n,
-          swingN: row.swing_n,
-        }));
-        setLeagueAlerts(rules);
+        setLeagueAlerts(parseLeagueAlertRows(data));
       })
       .catch(() => undefined);
   }, [apiBase]);

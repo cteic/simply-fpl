@@ -1,7 +1,9 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { expect } from 'vitest';
 
-import { urlBase64ToUint8Array } from './use-notifications-opt-in';
+import type { LeagueAlertRule } from '@simplyfpl/types';
+
+import { parseLeagueAlertRows, urlBase64ToUint8Array } from './use-notifications-opt-in';
 
 const feature = await loadFeature('./use-notifications-opt-in.feature');
 
@@ -84,4 +86,30 @@ describeFeature(feature, ({ Scenario }) => {
 
     And('the local prefs state reflects the change immediately', () => undefined);
   });
+
+  Scenario(
+    'A malformed league-alert row does not discard the valid ones',
+    ({ Given, When, Then, And }) => {
+      let response: unknown;
+      let rules: LeagueAlertRule[];
+
+      Given('the browser supports push notifications', () => undefined);
+
+      And('the league-alerts response contains one valid row and one null row', () => {
+        response = [{ league_id: 936326, top_n: 10, swing_n: null }, null];
+      });
+
+      When('the response is parsed', () => {
+        rules = parseLeagueAlertRows(response);
+      });
+
+      Then('only the valid row becomes a league alert rule', () => {
+        expect(rules).toHaveLength(1);
+      });
+
+      And('the valid row keeps its league id and thresholds', () => {
+        expect(rules[0]).toEqual({ leagueId: 936326, topN: 10, swingN: null });
+      });
+    }
+  );
 });
