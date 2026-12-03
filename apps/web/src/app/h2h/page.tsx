@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { JsonLd } from '@/components/json-ld';
+import { H2H_PAIR_HINT_SCRIPT } from '@/components/views/h2h-path-hint';
 import { HeadToHeadView } from '@/components/views/head-to-head-view';
 import { buildBreadcrumbSchema } from '@/lib/structured-data';
 
@@ -19,6 +20,7 @@ export default function HeadToHeadPage() {
           ]),
         ]}
       />
+      <script dangerouslySetInnerHTML={{ __html: H2H_PAIR_HINT_SCRIPT }} />
       <HeadToHeadView />
     </>
   );
