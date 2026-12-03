@@ -3,6 +3,7 @@
     "collect": {
       "numberOfRuns": 5,
       "settings": {
+        "throttlingMethod": "devtools",
         "chromeFlags": "--headless=new --no-sandbox"
       }
     },
@@ -14,7 +15,7 @@
             "largest-contentful-paint": [
               "error",
               {
-                "maxNumericValue": 1250,
+                "maxNumericValue": 2700,
                 "aggregationMethod": "median"
               }
             ],
@@ -40,7 +41,7 @@
             "largest-contentful-paint": [
               "error",
               {
-                "maxNumericValue": 1000,
+                "maxNumericValue": 2700,
                 "aggregationMethod": "median"
               }
             ],

@@ -27,6 +27,23 @@ The primary launch target. A thin shell that composes `packages/features` and
 - Price IDs come from env: `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_PRO_YEARLY`
 - `STRIPE_SECRET_KEY` is server-only and must never reach the client bundle.
 
+## Performance budgets
+
+`lighthouserc.json` holds the Lighthouse CI budgets. `throttlingMethod` is
+`devtools`, which throttles the real browser. Never set it back to `simulate`.
+
+Under `simulate` Lighthouse does not throttle anything. It models the page from
+an unthrottled trace, and both of its LCP dependency graphs take a cheap
+shortcut only when the observed FCP and LCP land on the identical timestamp.
+When the largest element paints one frame after the first one, the model
+instead charges every route chunk to LCP as if it were render blocking. On `/`
+that reported 2144-3958 ms on 8 of 20 runs of an unchanged page whose real LCP
+was 426-1691 ms, so the job passed or failed on a coin toss.
+
+The budget numbers are therefore DevTools-throttled milliseconds and do not
+compare with the old `simulate` ones. Derive a new one the way the old ones
+were derived: worst job median plus 20%, rounded to 50 ms.
+
 ## E2E
 
 Playwright + `playwright-bdd` in `e2e/features/`, running on push to `main`.
