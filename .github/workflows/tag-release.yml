@@ -68,31 +68,5 @@ jobs:
       - name: Open a PR that syncs main back into dev
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          v="${{ steps.version.outputs.version }}"
-          git fetch origin dev
-          # No-op if dev already contains main (idempotent on re-runs).
-          if git merge-base --is-ancestor origin/main origin/dev; then
-            echo "dev already contains main, nothing to sync."
-            exit 0
-          fi
-          # Dev only accepts PRs, so the sync goes through one.
-          branch="chore/sync-main-${v}"
-          git checkout -B "$branch" origin/dev
-          if ! git merge --no-ff --no-edit -m "chore: sync main into dev (post-${v})" origin/main; then
-            echo "::error::Merge conflict syncing main into dev. Resolve manually:"
-            echo "::error::  git fetch origin && git checkout dev && git merge origin/main"
-            git merge --abort || true
-            exit 1
-          fi
-          git push --force origin "$branch"
-          if [ -z "$(gh pr list --head "$branch" --base dev --json number -q '.[].number')" ]; then
-            gh pr create --base dev --head "$branch" \
-              --title "chore: sync main into dev (post-${v})" \
-              --body "Brings the ${v} release merge on main back into dev."
-          fi
-          # A PR opened with GITHUB_TOKEN starts no workflows, so run the
-          # checks dev requires on its branch.
-          gh workflow run code-checks.yml --ref "$branch"
-          gh workflow run pr-clean.yml --ref "$branch"
-          echo "Opened the main into dev sync PR (post-${v})."
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: bash scripts/release/sync-main-to-dev.sh
