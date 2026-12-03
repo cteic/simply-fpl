@@ -44,7 +44,7 @@ export function useTrackedLeagues(): UseTrackedLeaguesResult {
   }, [client, user]);
 
   useEffect(() => {
-    fetchLeagues();
+    void fetchLeagues();
   }, [fetchLeagues]);
 
   const add = useCallback(

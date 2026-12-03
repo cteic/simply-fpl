@@ -25,10 +25,10 @@ export interface PartialAggregate {
 }
 
 export interface CohortSnapshotPayload {
-  captains: Array<{ player_id: number; count: number }>;
-  ownership: Array<{ player_id: number; starting_count: number; bench_count: number }>;
-  transfers_in: Array<{ player_id: number; count: number }>;
-  transfers_out: Array<{ player_id: number; count: number }>;
+  captains: { player_id: number; count: number }[];
+  ownership: { player_id: number; starting_count: number; bench_count: number }[];
+  transfers_in: { player_id: number; count: number }[];
+  transfers_out: { player_id: number; count: number }[];
   chips: Record<string, number>;
   entries_sampled: number;
   avg_event_points: number;
@@ -164,7 +164,7 @@ function mapToSortedArray<T>(
   m: Map<number, T>,
   toEntry: (playerId: number, value: T) => { player_id: number } & Record<string, number>,
   sortKey: string
-): Array<{ player_id: number } & Record<string, number>> {
+): ({ player_id: number } & Record<string, number>)[] {
   const out = Array.from(m.entries()).map(([playerId, value]) => toEntry(playerId, value));
   out.sort((a, b) => {
     const av = a[sortKey];
@@ -180,7 +180,7 @@ export function aggregateToPayload(agg: PartialAggregate): CohortSnapshotPayload
     agg.captains,
     (player_id, count) => ({ player_id, count }),
     'count'
-  ) as Array<{ player_id: number; count: number }>;
+  ) as { player_id: number; count: number }[];
 
   const ownership = Array.from(agg.ownership.entries())
     .map(([player_id, value]) => ({
@@ -194,13 +194,13 @@ export function aggregateToPayload(agg: PartialAggregate): CohortSnapshotPayload
     agg.transfersIn,
     (player_id, count) => ({ player_id, count }),
     'count'
-  ) as Array<{ player_id: number; count: number }>;
+  ) as { player_id: number; count: number }[];
 
   const transfers_out = mapToSortedArray(
     agg.transfersOut,
     (player_id, count) => ({ player_id, count }),
     'count'
-  ) as Array<{ player_id: number; count: number }>;
+  ) as { player_id: number; count: number }[];
 
   const avg_event_points =
     agg.entriesSeen > 0 ? Number((agg.totalEventPoints / agg.entriesSeen).toFixed(2)) : 0;
@@ -223,7 +223,7 @@ export function payloadToPlayerStatRows(
   payload: CohortSnapshotPayload,
   gw: number,
   tier: CohortTier
-): Array<{
+): {
   gw: number;
   cohort_tier: CohortTier;
   player_id: number;
@@ -231,7 +231,7 @@ export function payloadToPlayerStatRows(
   captain_pct: number;
   transfers_in_pct: number;
   transfers_out_pct: number;
-}> {
+}[] {
   const sampled = payload.entries_sampled;
   if (sampled === 0) return [];
 

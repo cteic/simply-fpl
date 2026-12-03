@@ -115,11 +115,11 @@ export interface FplLiveElement {
 
 export interface FplExplain {
   fixture: number;
-  stats: Array<{
+  stats: {
     identifier: string;
     points: number;
     value: number;
-  }>;
+  }[];
 }
 
 export interface FplLiveGameweek {

@@ -10,7 +10,7 @@ import zhTranslations from './locales/zh.json';
 
 const EN_KEYS = new Set(Object.keys(enTranslations));
 
-const LOCALES: Array<{ code: string; translations: Record<string, string> }> = [
+const LOCALES: { code: string; translations: Record<string, string> }[] = [
   { code: 'fr', translations: frTranslations },
   { code: 'de', translations: deTranslations },
   { code: 'es', translations: esTranslations },

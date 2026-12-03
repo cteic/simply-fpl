@@ -154,7 +154,7 @@ export function TeamIdHelpView({ tone, open, onToggle }: TeamIdHelpViewProps) {
 
           <Text
             onPress={() => {
-              Linking.openURL(FPL_HREF);
+              void Linking.openURL(FPL_HREF);
             }}
             fontFamily="$body"
             fontSize={12}

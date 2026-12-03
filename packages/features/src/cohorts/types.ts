@@ -12,10 +12,10 @@ export interface CohortPlayerStats {
 }
 
 export interface CohortSnapshotPayload {
-  captains: Array<{ player_id: number; count: number }>;
-  ownership: Array<{ player_id: number; starting_count: number; bench_count: number }>;
-  transfers_in: Array<{ player_id: number; count: number }>;
-  transfers_out: Array<{ player_id: number; count: number }>;
+  captains: { player_id: number; count: number }[];
+  ownership: { player_id: number; starting_count: number; bench_count: number }[];
+  transfers_in: { player_id: number; count: number }[];
+  transfers_out: { player_id: number; count: number }[];
   chips: Record<string, number>;
   entries_sampled: number;
   avg_event_points: number;

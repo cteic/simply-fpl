@@ -37,7 +37,7 @@ export function rankCurveCacheKey(gw: number): string {
 export function latestSettledEvent(bootstrap: FplBootstrapStatic): FplEvent | null {
   let latest: FplEvent | null = null;
   for (const event of bootstrap.events) {
-    if (event.finished !== true) continue;
+    if (!event.finished) continue;
     if (event.data_checked !== true) continue;
     if (latest === null || event.id > latest.id) latest = event;
   }
@@ -83,7 +83,7 @@ async function fetchPage(env: RankCurveEnv, page: number): Promise<RankCurveSamp
   const res = await fetch(url, {
     headers: { 'User-Agent': 'SimplyFPL/1.0', Accept: 'application/json' },
   }).catch(() => null);
-  if (!res || !res.ok) return null;
+  if (!res?.ok) return null;
   const payload = await res.json().catch(() => null);
   return readPage(payload);
 }
@@ -131,7 +131,7 @@ async function readBootstrap(env: RankCurveEnv): Promise<FplBootstrapStatic | nu
   const res = await fetch(`${env.FPL_BASE_URL}/bootstrap-static/`, {
     headers: { 'User-Agent': 'SimplyFPL/1.0', Accept: 'application/json' },
   }).catch(() => null);
-  if (!res || !res.ok) return null;
+  if (!res?.ok) return null;
   const parsed: unknown = await res.json().catch(() => null);
   return isBootstrap(parsed) ? parsed : null;
 }

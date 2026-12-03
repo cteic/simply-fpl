@@ -60,7 +60,7 @@ async function fetchProUsersWithAvailabilityPref(env: Env): Promise<ProUserWithE
   );
   if (!prefsRes.ok) return [];
 
-  const prefs: Array<{ user_id: string }> = await prefsRes.json();
+  const prefs: { user_id: string }[] = await prefsRes.json();
   if (prefs.length === 0) return [];
 
   const ids = prefs.map((p) => p.user_id).join(',');
@@ -70,7 +70,7 @@ async function fetchProUsersWithAvailabilityPref(env: Env): Promise<ProUserWithE
   );
   if (!profilesRes.ok) return [];
 
-  const profiles: Array<{ id: string; fpl_entry_id: number | null; tier: string }> =
+  const profiles: { id: string; fpl_entry_id: number | null; tier: string }[] =
     await profilesRes.json();
 
   return profiles
@@ -95,7 +95,7 @@ async function fetchUserQuietHours(
   );
   if (!res.ok) return null;
 
-  const rows: Array<{ quiet_hours_start: number | null; quiet_hours_end: number | null }> =
+  const rows: { quiet_hours_start: number | null; quiet_hours_end: number | null }[] =
     await res.json();
   return rows[0] ?? null;
 }

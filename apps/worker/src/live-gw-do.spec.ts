@@ -56,7 +56,7 @@ interface FakeKv {
   store: Map<string, string>;
   get(key: string, type: 'text'): Promise<string | null>;
   put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>;
-  putCalls: Array<{ key: string; value: string; ttl?: number }>;
+  putCalls: { key: string; value: string; ttl?: number }[];
 }
 
 function createFakeKv(initial: Record<string, string> = {}): FakeKv {

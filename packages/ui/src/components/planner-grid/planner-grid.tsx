@@ -18,7 +18,7 @@ const Grid = styled(XStack, {
   shadowOffset: { width: 0, height: 1 },
   shadowOpacity: 0.05,
   shadowRadius: 3,
-  $sm: { gridTemplateColumns: 'repeat(3, 1fr)' as never },
+  $sm: { gridTemplateColumns: 'repeat(3, 1fr)' },
 });
 
 const Cell = styled(YStack, {

@@ -227,7 +227,7 @@ export function useLiveRankEstimate(entryId: number | null): UseLiveRankEstimate
   const curve = curveQuery.data;
 
   const viewInput =
-    !snapshot || !snapshot.picks || gw === null || !liveGw
+    !snapshot?.picks || gw === null || !liveGw
       ? null
       : {
           entry: snapshot.entry,
