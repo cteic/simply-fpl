@@ -15,8 +15,8 @@ import type { FrankContextInput, FrankPriceChange } from './prompt-context';
 const feature = await loadFeature('./prompt-context.feature');
 
 function makeBootstrap(
-  players: Array<{ id: number; web_name: string; team: number }>,
-  teams: Array<{ id: number; short_name: string }>
+  players: { id: number; web_name: string; team: number }[],
+  teams: { id: number; short_name: string }[]
 ): FplBootstrapStatic {
   return {
     elements: players.map((p) => ({
@@ -153,7 +153,7 @@ describeFeature(feature, ({ Scenario }) => {
       });
 
       Then('the context JSON contains a squad entry with name "Salah" and team "LIV"', () => {
-        const parsed = JSON.parse(result) as { squad: Array<{ name: string; team: string }> };
+        const parsed = JSON.parse(result) as { squad: { name: string; team: string }[] };
         expect(parsed.squad).toBeDefined();
         const salah = parsed.squad.find((p) => p.name === 'Salah');
         expect(salah).toBeDefined();
@@ -202,7 +202,7 @@ describeFeature(feature, ({ Scenario }) => {
 
       Then('the squad entry for player id 1 has next_fdr [2, 3, 4]', () => {
         const parsed = JSON.parse(result) as {
-          squad: Array<{ id: number; next_fdr?: number[] }>;
+          squad: { id: number; next_fdr?: number[] }[];
         };
         const player = parsed.squad.find((p) => p.id === 1);
         expect(player?.next_fdr).toEqual([2, 3, 4]);
@@ -249,7 +249,7 @@ describeFeature(feature, ({ Scenario }) => {
 
       Then('the squad entry for player id 1 has price_dir "rise"', () => {
         const parsed = JSON.parse(result) as {
-          squad: Array<{ id: number; price_dir?: string }>;
+          squad: { id: number; price_dir?: string }[];
         };
         const player = parsed.squad.find((p) => p.id === 1);
         expect(player?.price_dir).toBe('rise');

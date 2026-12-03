@@ -83,7 +83,7 @@ function makeLeagueStandings(entryRank: number, includeEntry = true) {
 
 const ORIGINAL_FETCH = globalThis.fetch;
 let fetchMock: ReturnType<typeof vi.fn>;
-let putCalls: Array<{ key: string; value: string }> = [];
+let putCalls: { key: string; value: string }[] = [];
 
 function makeEnv(
   kvStore: Record<string, string> = {},
@@ -107,17 +107,16 @@ function makeEnv(
 }
 
 function setupFetchMock(
-  alertSubs: Array<{
+  alertSubs: {
     user_id: string;
     league_id: number;
     top_n: number | null;
     swing_n: number | null;
-  }>,
+  }[],
   includeUserAsProMember = true
 ) {
   fetchMock = vi.fn((url: string) => {
-    const urlStr = String(url);
-    if (urlStr.includes('/league_rank_alert_subs')) {
+    if (url.includes('/league_rank_alert_subs')) {
       return Promise.resolve(
         new Response(JSON.stringify(alertSubs), {
           status: 200,
@@ -125,7 +124,7 @@ function setupFetchMock(
         })
       );
     }
-    if (urlStr.includes('/profiles')) {
+    if (url.includes('/profiles')) {
       return Promise.resolve(
         new Response(
           includeUserAsProMember
@@ -135,7 +134,7 @@ function setupFetchMock(
         )
       );
     }
-    if (urlStr.includes('/notification_prefs')) {
+    if (url.includes('/notification_prefs')) {
       return Promise.resolve(
         new Response(JSON.stringify([{ quiet_hours_start: null, quiet_hours_end: null }]), {
           status: 200,
@@ -143,7 +142,7 @@ function setupFetchMock(
         })
       );
     }
-    if (urlStr.includes('/push_subscriptions')) {
+    if (url.includes('/push_subscriptions')) {
       return Promise.resolve(
         new Response(
           JSON.stringify([
@@ -160,12 +159,12 @@ function setupFetchMock(
         )
       );
     }
-    if (urlStr.includes('/notification_log')) {
+    if (url.includes('/notification_log')) {
       return Promise.resolve(new Response(null, { status: 201 }));
     }
     return Promise.resolve(new Response('Not found', { status: 404 }));
   });
-  globalThis.fetch = fetchMock as unknown as typeof fetch;
+  globalThis.fetch = fetchMock;
 }
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {

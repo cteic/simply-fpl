@@ -41,7 +41,7 @@ export function useCohortBenchmark({
         .maybeSingle();
       if (error) throw error;
       if (!data) return undefined;
-      return data as unknown as CohortPlayerStats;
+      return data;
     },
     enabled: gw !== null,
     staleTime: staleTimeMs,

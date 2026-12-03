@@ -68,7 +68,7 @@ export default function ProfileScreen() {
               tone="ghost"
               size="sm"
               onPress={() => {
-                handleSignOut();
+                void handleSignOut();
               }}
             >
               Sign out
