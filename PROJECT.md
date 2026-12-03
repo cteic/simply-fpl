@@ -52,7 +52,6 @@ A Fantasy Premier League companion app that competes directly with [livefpl.net]
 | `packages/fpl-client`      | API client, live rank calc, price change logic |
 | `packages/ui`              | Shared components (cross-platform, future)     |
 | `packages/tsconfig-config` | Shared TS configs (base, react, react-native)  |
-| `packages/eslint-config`   | Shared ESLint flat config                      |
 
 ### Infrastructure
 
@@ -269,8 +268,7 @@ simplyfpl-mono/
 │   │   └── index.ts
 │   ├── utils/src/index.ts          # formatRank, formatDeadline, etc.
 │   ├── ui/src/index.ts             # Shared components (stub, to build)
-│   ├── tsconfig-config/            # base, react, react-native tsconfigs
-│   └── eslint-config/              # Flat config ESLint
+│   └── tsconfig-config/            # base, react, react-native tsconfigs
 ├── docs/
 │   └── supabase/
 │       └── 001_initial_schema.sql

@@ -44,3 +44,10 @@ Feature: Notification opt-in
     When the user toggles deadlineReminder off
     Then a PUT to /api/notifications/prefs is made with deadline_reminder false
     And the local prefs state reflects the change immediately
+
+  Scenario: A malformed league-alert row does not discard the valid ones
+    Given the browser supports push notifications
+    And the league-alerts response contains one valid row and one null row
+    When the response is parsed
+    Then only the valid row becomes a league alert rule
+    And the valid row keeps its league id and thresholds

@@ -97,7 +97,7 @@ export function AuthProvider({ client, children }: AuthProviderProps) {
   useEffect(() => {
     let cancelled = false;
 
-    client.auth.getSession().then(({ data }) => {
+    void client.auth.getSession().then(({ data }) => {
       if (cancelled) return;
       lastUserIdRef.current = data.session?.user.id ?? null;
       setSession(data.session);
@@ -155,7 +155,7 @@ export function AuthProvider({ client, children }: AuthProviderProps) {
       }
     }
 
-    fetchAndSyncProfile();
+    void fetchAndSyncProfile();
 
     return () => {
       cancelled = true;

@@ -158,7 +158,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
         const url = String(input);
         const page = Number(new URL(url).searchParams.get('page_standings') ?? '1');
         return new Response(pageBody(page), { status: 200 });
-      }) as unknown as typeof fetch;
+      });
     });
 
     When('I request the rank curve', async () => {
@@ -219,7 +219,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
 
     And("the gameweek's curve is already cached", () => {
       fetchMock = vi.fn();
-      globalThis.fetch = fetchMock as unknown as typeof fetch;
+      globalThis.fetch = fetchMock;
     });
 
     When('I request the rank curve', async () => {
@@ -255,7 +255,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
           const index = RANK_CURVE_SAMPLE_PAGES.indexOf(page);
           if (index >= 0 && index % 3 === 0) return new Response('nope', { status: 503 });
           return new Response(pageBody(page), { status: 200 });
-        }) as unknown as typeof fetch;
+        });
       });
 
       When('I request the rank curve', async () => {
@@ -281,7 +281,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
 
     Given('a bootstrap where the current gameweek is unfinished', () => {
       kv = makeKv({ 'fpl:/bootstrap-static/': JSON.stringify(unsettledBootstrap()) });
-      globalThis.fetch = vi.fn() as unknown as typeof fetch;
+      globalThis.fetch = vi.fn();
     });
 
     When('I request the rank curve', async () => {

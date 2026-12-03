@@ -269,7 +269,7 @@ async function handleStatus(env: Env): Promise<Response> {
 }
 
 async function handleKit(ctx: ExecutionContext, pathname: string): Promise<Response> {
-  const match = pathname.match(/^\/kits\/(?:(gk)-)?(\d+)-(110|220)\.webp$/);
+  const match = /^\/kits\/(?:(gk)-)?(\d+)-(110|220)\.webp$/.exec(pathname);
   if (!match) return kitFallbackResponse();
 
   const isGk = match[1] === 'gk';
@@ -316,8 +316,8 @@ export default {
       request.headers.get('X-Forwarded-For') ??
       '0.0.0.0';
 
-    const cohortMatch = url.pathname.match(/^\/cohorts\/gw(\d+)\/aggregates\.json$/);
-    if (cohortMatch && cohortMatch[1] && (request.method === 'GET' || request.method === 'HEAD')) {
+    const cohortMatch = /^\/cohorts\/gw(\d+)\/aggregates\.json$/.exec(url.pathname);
+    if (cohortMatch?.[1] && (request.method === 'GET' || request.method === 'HEAD')) {
       return handleCohortAggregates(env, Number(cohortMatch[1]), request.method);
     }
 
@@ -413,10 +413,8 @@ export default {
       return handleVsData(env);
     }
 
-    const screenshotMatch = url.pathname.match(
-      /^\/vs\/screenshot\/([^/]+)\/([^/]+?)(?:\.jpg)?\/?$/
-    );
-    if (screenshotMatch && screenshotMatch[1] && screenshotMatch[2]) {
+    const screenshotMatch = /^\/vs\/screenshot\/([^/]+)\/([^/]+?)(?:\.jpg)?\/?$/.exec(url.pathname);
+    if (screenshotMatch?.[1] && screenshotMatch[2]) {
       return handleVsScreenshot(env, screenshotMatch[1], screenshotMatch[2]);
     }
 
@@ -428,8 +426,8 @@ export default {
       return handleVsTimedFetch(env, request);
     }
 
-    const snapshotMatch = url.pathname.match(/^\/snapshot\/entry\/(\d+)\/?$/);
-    if (snapshotMatch && snapshotMatch[1]) {
+    const snapshotMatch = /^\/snapshot\/entry\/(\d+)\/?$/.exec(url.pathname);
+    if (snapshotMatch?.[1]) {
       const rlSnapshot = await enforceRateLimit(env, clientIp, PUBLIC_RATE_LIMIT);
       if (rlSnapshot) return rlSnapshot;
       const entryId = Number(snapshotMatch[1]);
@@ -454,8 +452,8 @@ export default {
     }
 
     // Route: /news/entry/:id → news filtered to that entry's current squad
-    const entryNewsMatch = url.pathname.match(/^\/news\/entry\/(\d+)\/?$/);
-    if (entryNewsMatch && entryNewsMatch[1]) {
+    const entryNewsMatch = /^\/news\/entry\/(\d+)\/?$/.exec(url.pathname);
+    if (entryNewsMatch?.[1]) {
       const rlNews = await enforceRateLimit(env, clientIp, PUBLIC_RATE_LIMIT);
       if (rlNews) return rlNews;
       const entryId = Number(entryNewsMatch[1]);
@@ -536,8 +534,8 @@ export default {
 
     // Route: /fpl/leagues/:id/summary[?page=N] → classic-league standings with
     // the new_entries block and league metadata stripped.
-    const leagueSummaryMatch = url.pathname.match(/^\/fpl\/leagues\/(\d+)\/summary\/?$/);
-    if (leagueSummaryMatch && leagueSummaryMatch[1]) {
+    const leagueSummaryMatch = /^\/fpl\/leagues\/(\d+)\/summary\/?$/.exec(url.pathname);
+    if (leagueSummaryMatch?.[1]) {
       const leagueId = Number(leagueSummaryMatch[1]);
       const pageParam = url.searchParams.get('page');
       const page = pageParam !== null && /^\d+$/.test(pageParam) ? Number(pageParam) : 1;
@@ -564,8 +562,8 @@ export default {
     }
 
     // Route: /fpl/* → proxy to FPL API
-    const fplMatch = url.pathname.match(/^\/fpl(\/.+)$/);
-    if (!fplMatch || !fplMatch[1]) {
+    const fplMatch = /^\/fpl(\/.+)$/.exec(url.pathname);
+    if (!fplMatch?.[1]) {
       return new Response(JSON.stringify({ error: 'Not found', path: url.pathname }), {
         status: 404,
         headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
