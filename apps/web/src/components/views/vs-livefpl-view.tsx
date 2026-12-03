@@ -31,8 +31,8 @@ function formatBytes(bytes: number): string {
 }
 
 function formatWeek(isoWeek: string): string {
-  const match = isoWeek.match(/^(\d{4})-W(\d{2})$/);
-  if (!match || !match[1] || !match[2]) return isoWeek;
+  const match = /^(\d{4})-W(\d{2})$/.exec(isoWeek);
+  if (!match?.[1] || !match[2]) return isoWeek;
   return `${isoWeek} (Monday morning, automated)`;
 }
 

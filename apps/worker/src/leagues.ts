@@ -60,7 +60,7 @@ export async function handleLeagueSummary(
 
   let raw: unknown;
   try {
-    raw = (await upstream.json()) as unknown;
+    raw = await upstream.json<unknown>();
   } catch {
     return { status: 502, body: { error: 'league parse failed' }, cache: 'MISS' };
   }

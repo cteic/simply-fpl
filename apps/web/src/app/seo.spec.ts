@@ -38,7 +38,7 @@ describe('root layout metadata', () => {
 });
 
 describe('per-page canonicals', () => {
-  const selfReferencing: Array<[string, string]> = [
+  const selfReferencing: [string, string][] = [
     ['/', String(homeMetadata.alternates?.canonical)],
     ['/leagues', String(leaguesMetadata.alternates?.canonical)],
     ['/prices', String(pricesMetadata.alternates?.canonical)],

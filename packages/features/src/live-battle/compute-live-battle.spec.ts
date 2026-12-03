@@ -88,7 +88,7 @@ function makeFixture(
   };
 }
 
-function makePicks(owned: Array<{ element: number; isCaptain?: boolean }>): FplEntryGameweekPicks {
+function makePicks(owned: { element: number; isCaptain?: boolean }[]): FplEntryGameweekPicks {
   return {
     active_chip: null,
     automatic_subs: [],

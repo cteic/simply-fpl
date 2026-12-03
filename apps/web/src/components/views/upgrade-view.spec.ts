@@ -1,6 +1,8 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { expect, vi } from 'vitest';
 
+import type { Tier } from '@simplyfpl/types';
+
 const feature = await loadFeature('./upgrade-view.feature');
 
 const FAKE_CHECKOUT_URL = 'https://checkout.stripe.com/pay/cs_test_abc123';
@@ -17,10 +19,17 @@ async function callCheckout(plan: string): Promise<{ url?: string; error?: strin
   return (await res.json()) as { url?: string; error?: string };
 }
 
+// Mirrors the isOwned rule in upgrade-view.tsx: a card reads 'Current plan'
+// when it is the user's own tier, and the Pro card reads it for an Ultimate
+// user too.
+function isOwned(tier: Tier, currentTier: Tier): boolean {
+  return currentTier === tier || (tier === 'pro' && currentTier === 'ultimate');
+}
+
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
   BeforeEachScenario(() => {
     fetchMock = vi.fn();
-    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    globalThis.fetch = fetchMock;
   });
 
   AfterEachScenario(() => {
@@ -89,21 +98,11 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
       When('the upgrade page is rendered', () => {});
 
       Then("the Ultimate card shows 'Current plan'", () => {
-        // isOwned logic: currentTier === 'ultimate' → Ultimate card shows 'Current plan'
-        const currentTier = 'ultimate';
-        const tierForUltimateCard = 'ultimate';
-        const isOwned = currentTier === tierForUltimateCard;
-        expect(isOwned).toBe(true);
+        expect(isOwned('ultimate', 'ultimate')).toBe(true);
       });
 
       And("the Pro card shows 'Current plan'", () => {
-        // isOwned logic: tier === 'pro' && currentTier === 'ultimate' → Pro card also shows 'Current plan'
-        const currentTier: string = 'ultimate';
-        const tierForProCard = 'pro';
-        const isOwned =
-          currentTier === tierForProCard ||
-          (tierForProCard === 'pro' && currentTier === 'ultimate');
-        expect(isOwned).toBe(true);
+        expect(isOwned('pro', 'ultimate')).toBe(true);
       });
     }
   );

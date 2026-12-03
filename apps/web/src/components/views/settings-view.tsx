@@ -203,19 +203,19 @@ export function SettingsView() {
               leagueAlerts={notifications.leagueAlerts}
               error={notifications.error}
               onSubscribe={() => {
-                notifications.subscribe();
+                void notifications.subscribe();
               }}
               onUnsubscribe={() => {
-                notifications.unsubscribe();
+                void notifications.unsubscribe();
               }}
               onTogglePref={(key, value) => {
-                notifications.updatePrefs({ [key]: value });
+                void notifications.updatePrefs({ [key]: value });
               }}
               onAddLeagueAlert={(rule) => {
-                notifications.addLeagueAlert(rule);
+                void notifications.addLeagueAlert(rule);
               }}
               onRemoveLeagueAlert={(leagueId) => {
-                notifications.removeLeagueAlert(leagueId);
+                void notifications.removeLeagueAlert(leagueId);
               }}
             />
           </YStack>
