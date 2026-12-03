@@ -11,13 +11,14 @@ export interface PlayerStatusChange {
   chanceOfPlaying: number | null;
 }
 
-export interface PlayerStatusSnapshot {
-  [playerId: string]: {
+export type PlayerStatusSnapshot = Record<
+  string,
+  {
     status: string | undefined;
     news: string;
     chance: number | null;
-  };
-}
+  }
+>;
 
 const UNAVAILABLE_STATUSES = new Set(['i', 's', 'n', 'u']);
 

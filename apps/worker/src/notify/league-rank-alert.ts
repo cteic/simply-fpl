@@ -78,7 +78,7 @@ async function fetchProEntryIds(env: Env, userIds: string[]): Promise<Map<string
   );
   if (!res.ok) return new Map();
 
-  const profiles: Array<{ id: string; fpl_entry_id: number | null }> = await res.json();
+  const profiles: { id: string; fpl_entry_id: number | null }[] = await res.json();
   const result = new Map<string, number>();
   for (const p of profiles) {
     if (p.fpl_entry_id !== null) result.set(p.id, p.fpl_entry_id);
@@ -103,7 +103,7 @@ async function fetchUserQuietHours(
   );
   if (!res.ok) return { start: null, end: null };
 
-  const rows: Array<{ quiet_hours_start: number | null; quiet_hours_end: number | null }> =
+  const rows: { quiet_hours_start: number | null; quiet_hours_end: number | null }[] =
     await res.json();
   const row = rows[0];
   return { start: row?.quiet_hours_start ?? null, end: row?.quiet_hours_end ?? null };
