@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 import { dispatchNotification } from './dispatch';
 
@@ -36,7 +36,7 @@ const SUB_2 = {
 };
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: Mock<typeof fetch>;
 let deletedSubIds: string[] = [];
 let logInsertCount = 0;
 
@@ -73,7 +73,8 @@ function makeSubsResponse(subs: SubRow[]): Response {
 }
 
 function setupFetchMock(prefs: { user_id: string }[], subs: SubRow[]) {
-  fetchMock = vi.fn((url: string, init?: RequestInit) => {
+  fetchMock = vi.fn<typeof fetch>((input, init) => {
+    const url = input instanceof Request ? input.url : input.toString();
     if (url.includes('/notification_prefs')) return Promise.resolve(makePrefsResponse(prefs));
     if (url.includes('/push_subscriptions') && (!init?.method || init.method === 'GET')) {
       return Promise.resolve(makeSubsResponse(subs));

@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, type Mock } from 'vitest';
 
 import { detectElementNewEvents, runPlayerEventsCheck } from './player-events';
 
@@ -152,14 +152,15 @@ function makePrefsResponse(opts: {
 }
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: Mock<typeof fetch>;
 
 function setupFetchMock(
   prefsResponse: string,
   includeUserInPlayerEventPrefs = true,
   subscriptionEndpoint = 'https://push.googleapis.com/test/1'
 ) {
-  fetchMock = vi.fn((url: string, init?: RequestInit) => {
+  fetchMock = vi.fn<typeof fetch>((input, init) => {
+    const url = input instanceof Request ? input.url : input.toString();
     if (url.includes('/notification_prefs') && url.includes('or=(goal_scored')) {
       return Promise.resolve(
         new Response(

@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 import { RANK_CURVE_SAMPLE_PAGES } from '@simplyfpl/fpl-client';
 import type { FplBootstrapStatic, FplEvent, RankCurve } from '@simplyfpl/types';
@@ -196,7 +196,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
 
   Scenario('A cached curve is served without touching upstream', ({ Given, And, When, Then }) => {
     let kv: FakeKv;
-    let fetchMock: ReturnType<typeof vi.fn>;
+    let fetchMock: Mock<typeof fetch>;
     let result: Awaited<ReturnType<typeof handleRankCurve>>;
 
     const cachedCurve: RankCurve = {
@@ -218,7 +218,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
     });
 
     And("the gameweek's curve is already cached", () => {
-      fetchMock = vi.fn();
+      fetchMock = vi.fn<typeof fetch>();
       globalThis.fetch = fetchMock;
     });
 
