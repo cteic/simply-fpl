@@ -1,4 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>cteic/foundry"]
+  "extends": ["github>cteic/foundry"],
+  "packageRules": [
+    {
+      "description": "Each folder under docs/upstream-bugs pins the versions that reproduce a bug in another project. Updating them would stop the repro reproducing.",
+      "matchFileNames": ["docs/upstream-bugs/**"],
+      "enabled": false
+    }
+  ]
 }
