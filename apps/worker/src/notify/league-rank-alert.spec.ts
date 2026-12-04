@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, type Mock } from 'vitest';
 
 import { evaluateLeagueRankAlert, runLeagueRankAlertCheck } from './league-rank-alert';
 
@@ -82,7 +82,7 @@ function makeLeagueStandings(entryRank: number, includeEntry = true) {
 }
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: Mock<typeof fetch>;
 let putCalls: { key: string; value: string }[] = [];
 
 function makeEnv(
@@ -115,7 +115,8 @@ function setupFetchMock(
   }[],
   includeUserAsProMember = true
 ) {
-  fetchMock = vi.fn((url: string) => {
+  fetchMock = vi.fn<typeof fetch>((input) => {
+    const url = input instanceof Request ? input.url : input.toString();
     if (url.includes('/league_rank_alert_subs')) {
       return Promise.resolve(
         new Response(JSON.stringify(alertSubs), {
