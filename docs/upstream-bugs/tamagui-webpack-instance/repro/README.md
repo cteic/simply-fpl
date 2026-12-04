@@ -11,7 +11,7 @@ Fired once per Next entry point (`app/*/page`, `app-pages-internals`, `pages/_ap
 
 ## Versions pinned
 
-- `next@15.4.11`
+- `next@15.5.29`
 - `react@19.2.0`, `react-dom@19.2.0`
 - `tamagui@2.0.0-rc.42`
 - `@tamagui/next-plugin@2.0.0-rc.42`
