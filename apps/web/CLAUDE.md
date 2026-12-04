@@ -42,7 +42,16 @@ was 426-1691 ms, so the job passed or failed on a coin toss.
 
 The budget numbers are therefore DevTools-throttled milliseconds and do not
 compare with the old `simulate` ones. Derive a new one the way the old ones
-were derived: worst job median plus 20%, rounded to 50 ms.
+were derived: worst job median plus 20%, rounded to 50 ms. Measure at least
+two jobs, and check `environment.benchmarkIndex` in each report: GitHub hands
+out runners between roughly 2000 and 3600, and the slow ones matter.
+
+LCP barely notices that spread. Two jobs at benchmarkIndex 2500 and 3500 gave
+`/` medians of 1979 and 1879 ms. TBT doubles with it, 362 ms to 749 ms on the
+same two jobs, because the 4x CPU throttle multiplies whatever the runner
+already is. So the TBT budgets are sized for the slow runner and only catch a
+large regression. Treat a TBT number as a comparison against the same runner
+class, not an absolute.
 
 ## E2E
 
