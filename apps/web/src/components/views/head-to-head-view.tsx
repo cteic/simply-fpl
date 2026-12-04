@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 
 import { t } from '@simplyfpl/i18n';
-import { PageHeader, PageShell, Text } from '@simplyfpl/ui';
+import { PageHeader, PageShell, Text, YStack } from '@simplyfpl/ui';
 
 const HeadToHeadInner = dynamic(() => import('./head-to-head-inner'), {
   ssr: false,
@@ -41,31 +41,36 @@ function readIdsFromLocation(): H2hIds | null {
 
 export function HeadToHeadView() {
   const [ids, setIds] = useState<H2hIds | null>(null);
-  const [resolved, setResolved] = useState(false);
 
   useEffect(() => {
     setIds(readIdsFromLocation());
-    setResolved(true);
   }, []);
 
-  if (!resolved) {
-    return (
-      <PageShell>
-        <PageHeader title={t('h2h.title')} meta={t('common.loading')} />
-      </PageShell>
-    );
+  if (ids !== null) {
+    return <HeadToHeadInner yourEntryId={ids.yourEntryId} theirEntryId={ids.theirEntryId} />;
   }
 
-  if (ids === null) {
-    return (
-      <PageShell>
+  // One static page serves both the invalid-URL state and the `/h2h/<a>/<b>`
+  // shell, because the middleware rewrites the pair path onto it. The server
+  // cannot tell which applies, so it renders both and the hint script's
+  // attribute picks one through CSS before either is parsed.
+  //
+  // Both branches stay in the tree for as long as no pair resolves, so an
+  // invalid URL hydrates into the identical DOM. Swapping the tree here would
+  // tear down the paragraph below and rebuild it, and Chrome records that as a
+  // fresh largest-contentful-paint candidate at hydration time: the text was
+  // on screen at 2.1 s and still reported an LCP of 5.6 s.
+  return (
+    <PageShell>
+      <YStack data-h2h-branch="invalid">
         <PageHeader title={t('h2h.title')} meta={t('h2h.meta_invalid')} />
         <Text fontFamily="$body" fontSize={13} color="$colorMuted">
           {t('h2h.invalid_body')}
         </Text>
-      </PageShell>
-    );
-  }
-
-  return <HeadToHeadInner yourEntryId={ids.yourEntryId} theirEntryId={ids.theirEntryId} />;
+      </YStack>
+      <YStack data-h2h-branch="pair">
+        <PageHeader title={t('h2h.title')} meta={t('common.loading')} />
+      </YStack>
+    </PageShell>
+  );
 }

@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Page, Route } from '@playwright/test';
 
-const WORKER_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:8787';
+export const WORKER_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:8787';
 const WORKER_WS_URL = WORKER_URL.replace(/^http/, 'ws');
 
 const FIXTURES_DIR = resolve(
@@ -27,6 +27,53 @@ const KIT_PLACEHOLDER_SVG =
 
 function kitPlaceholderResponse() {
   return { status: 200, contentType: 'image/svg+xml', body: KIT_PLACEHOLDER_SVG } as const;
+}
+
+type UnmockedCallListener = (call: string) => void;
+
+interface UnmockedCallLog {
+  calls: string[];
+  listeners: UnmockedCallListener[];
+}
+
+const unmockedCallLogs = new WeakMap<Page, UnmockedCallLog>();
+
+function unmockedCallLogFor(page: Page): UnmockedCallLog {
+  const existing = unmockedCallLogs.get(page);
+  if (existing) return existing;
+  const created: UnmockedCallLog = { calls: [], listeners: [] };
+  unmockedCallLogs.set(page, created);
+  return created;
+}
+
+/**
+ * Calls `listener` for every worker request on `page` that no mock answers,
+ * including any made before subscribing. Nothing runs on the worker port in
+ * E2E, so an unanswered request used to reach a closed port and log a network
+ * error only sometimes, depending on timing and browser.
+ */
+export function onUnmockedWorkerCall(page: Page, listener: UnmockedCallListener): void {
+  const log = unmockedCallLogFor(page);
+  log.calls.forEach(listener);
+  log.listeners.push(listener);
+}
+
+function rejectUnmockedCall(page: Page, route: Route) {
+  const request = route.request();
+  const call = `${request.method()} ${request.url()}`;
+  const log = unmockedCallLogFor(page);
+  log.calls.push(call);
+  log.listeners.forEach((listener) => listener(call));
+
+  const origin = request.headers()['origin'];
+  return route.fulfill({
+    status: 501,
+    contentType: 'text/plain',
+    headers: origin
+      ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true' }
+      : {},
+    body: `No E2E mock for ${call}. Add one in tests/e2e/_helpers/worker-mocks.ts.`,
+  });
 }
 
 export async function installWorkerMocks(page: Page): Promise<void> {
@@ -118,6 +165,6 @@ export async function installWorkerMocks(page: Page): Promise<void> {
     if (pathname.startsWith('/kits/')) return route.fulfill(kitPlaceholderResponse());
     if (pathname.startsWith('/cohorts/')) return route.fulfill({ status: 404, body: 'not found' });
 
-    return route.continue();
+    return rejectUnmockedCall(page, route);
   });
 }

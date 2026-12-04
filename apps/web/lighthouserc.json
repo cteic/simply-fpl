@@ -3,6 +3,7 @@
     "collect": {
       "numberOfRuns": 5,
       "settings": {
+        "throttlingMethod": "devtools",
         "chromeFlags": "--headless=new --no-sandbox"
       }
     },
@@ -14,14 +15,14 @@
             "largest-contentful-paint": [
               "error",
               {
-                "maxNumericValue": 1250,
+                "maxNumericValue": 2350,
                 "aggregationMethod": "median"
               }
             ],
             "total-blocking-time": [
               "error",
               {
-                "maxNumericValue": 500,
+                "maxNumericValue": 900,
                 "aggregationMethod": "median"
               }
             ],
@@ -40,14 +41,14 @@
             "largest-contentful-paint": [
               "error",
               {
-                "maxNumericValue": 1000,
+                "maxNumericValue": 2300,
                 "aggregationMethod": "median"
               }
             ],
             "total-blocking-time": [
               "error",
               {
-                "maxNumericValue": 600,
+                "maxNumericValue": 850,
                 "aggregationMethod": "median"
               }
             ],

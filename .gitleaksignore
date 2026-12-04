@@ -1,9 +1,19 @@
 # Findings verified as safe. One fingerprint per line.
 #
 # A VAPID *public* key used as a test fixture, to drive the
-# urlBase64ToUint8Array decoder. Public by definition — the private half of the
+# urlBase64ToUint8Array decoder. Public by definition: the private half of the
 # pair is not in this repo, and publishing the public key is how web push
-# works. The file carries an inline `gitleaks:allow`, but the scan walks git
+# works. The value decodes to a 65-byte uncompressed P-256 point (leading
+# 0x04), which is a public key. A VAPID private key is 32 bytes.
+#
+# The spec file carries an inline `gitleaks:allow`, but the scan walks git
 # history and the June 2026 commit predates that annotation. History cannot be
-# annotated retrospectively, so the fingerprint is pinned here instead.
+# annotated retrospectively, so the fingerprints are pinned here instead.
+#
+# Two fingerprints, one fixture. The history rewrite re-hashed the commit that
+# introduced the key, so the same line is now reachable from two commits: the
+# rewritten one on dev, and the original, still carried by the un-rewritten
+# branch feat/fpl-percentile-rank-fields. The scan walks every ref, including
+# remotes, so it needs both lines. Removing either turns the scan red.
 9bff08f5d5a1bae108cb8546186556926acc8b71:packages/features/src/push/use-notifications-opt-in.spec.ts:generic-api-key:8
+2653ffc1e2b64bc0892c359d585a71d01e60377f:packages/features/src/push/use-notifications-opt-in.spec.ts:generic-api-key:8
