@@ -40,7 +40,7 @@ Turborepo monorepo using `pnpm`, following **clean architecture** layers:
 **Application**: React Query hooks in `apps/*/src/queries/`, auth hooks in `apps/*/src/hooks/`, cross-platform business logic in `packages/features`
 **Domain/Logic**: `packages/fpl-client` (FPL API client + live rank + price change logic, no React)
 **Types**: `packages/types` (all shared domain types — no logic here)
-**Foundation**: `packages/tsconfig-config`, `packages/eslint-config`; Prettier comes from `@cteic/prettier-config`
+**Foundation**: `packages/tsconfig-config`; ESLint comes from `@cteic/eslint-config` and Prettier from `@cteic/prettier-config`
 **Infrastructure**: `apps/worker` (Cloudflare Worker — FPL proxy + KV cache)
 
 ```
@@ -54,8 +54,7 @@ Turborepo monorepo using `pnpm`, following **clean architecture** layers:
 │   ├── features/               React-aware business logic, hooks, orchestration
 │   ├── fpl-client/             Pure FPL API client + live rank / price logic (no React)
 │   ├── types/                  Shared domain types
-│   ├── tsconfig-config/        Shared TS configs
-│   └── eslint-config/          Shared ESLint config
+│   └── tsconfig-config/        Shared TS configs
 ```
 
 ### Where code goes
@@ -114,6 +113,7 @@ General TypeScript style is global; these are the rules particular to this repo.
 - Branches and PRs target `dev`, not `main`
 - Imports: use the workspace alias `@simplyfpl/<pkg>` rather than relative paths across packages
 - i18n: any new key added to `packages/i18n/src/locales/en.json` MUST be added with a real translation to every other locale file in that directory — the key-parity spec fails the i18n suite otherwise. Non-English locales load lazily via `loadLocale`; never import them statically.
+- Lint rules come from `@cteic/eslint-config`. `eslint.config.mjs` holds a `notYetSatisfied` block listing the rules this repo does not pass yet, each with its site count. Turning one back on means fixing its sites in the same PR; never widen the block to make an unrelated change lint clean.
 
 ## Branching + release process (simplified GitFlow)
 

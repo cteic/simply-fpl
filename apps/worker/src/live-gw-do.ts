@@ -201,12 +201,7 @@ export class LiveGwDO {
     const existingState = await this.state.storage.get<ReplayState>(STORAGE_KEY_REPLAY);
     let rows = await this.state.storage.get<ReplayRow[]>(STORAGE_KEY_REPLAY_ROWS);
 
-    if (
-      !existingState ||
-      existingState.recordingId !== rawRecordingId ||
-      existingState.speed !== speed ||
-      !rows
-    ) {
+    if (existingState?.recordingId !== rawRecordingId || existingState.speed !== speed || !rows) {
       const text = await loadRecordingText(this.env, rawRecordingId);
       if (!text) {
         console.warn(`LiveGwDO[replay]: recording "${rawRecordingId}" not found`);

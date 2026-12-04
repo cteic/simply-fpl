@@ -160,10 +160,10 @@ function ShareButton({ advice }: { advice: string }) {
 }
 
 function parseSseBuffer(buffer: string): {
-  events: Array<{ event: string; data: string }>;
+  events: { event: string; data: string }[];
   remaining: string;
 } {
-  const events: Array<{ event: string; data: string }> = [];
+  const events: { event: string; data: string }[] = [];
   let idx: number;
   let rest = buffer;
 

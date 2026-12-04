@@ -110,7 +110,7 @@ export async function runOnPage({
   const navStart = Date.now();
   await page.gotoUrl(url, timeoutMs);
 
-  let timeToFirstData: number | null = null;
+  let timeToFirstData: number | null;
   try {
     const waitScript = `(() => {
       const el = document.querySelector(${JSON.stringify(selector)});

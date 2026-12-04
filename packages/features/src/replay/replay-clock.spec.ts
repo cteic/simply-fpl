@@ -57,7 +57,7 @@ describe('replay clock unit', () => {
 
   it('yields the expected per-tick frame sequence at a given speed', () => {
     let clock = playReplayClock(createReplayClock({ gwDurationMs: 60_000, speed: 60 }));
-    const frames: Array<{ gw: number; progress: number }> = [];
+    const frames: { gw: number; progress: number }[] = [];
     // 1000ms-per-frame at speed 60 → one GW per frame. Five ticks should
     // step through GW 1 → 2 → 3 → 4 → 5.
     for (let i = 0; i < 5; i++) {

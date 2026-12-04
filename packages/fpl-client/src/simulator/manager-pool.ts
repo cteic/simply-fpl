@@ -41,7 +41,7 @@ export interface BuildManagerPoolArgs {
   baseEntryId?: number;
 }
 
-const FORMATIONS: ReadonlyArray<{ formation: Formation; weight: number }> = [
+const FORMATIONS: readonly { formation: Formation; weight: number }[] = [
   { formation: { def: 3, mid: 4, fwd: 3 }, weight: 6 },
   { formation: { def: 3, mid: 5, fwd: 2 }, weight: 5 },
   { formation: { def: 4, mid: 4, fwd: 2 }, weight: 5 },

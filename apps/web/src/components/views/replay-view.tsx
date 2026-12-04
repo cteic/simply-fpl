@@ -73,7 +73,7 @@ export function ReplayView() {
     return (
       <YStack padding={32}>
         <Text fontFamily="$body" fontSize={14} color="$negative">
-          Failed to load replay bundle: {String(manifestError.message)}
+          Failed to load replay bundle: {manifestError.message}
         </Text>
       </YStack>
     );

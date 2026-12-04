@@ -18,7 +18,6 @@ FPL companion app monorepo. Built with Turborepo + pnpm workspaces.
 | `packages/fpl-client`      | FPL API client + live rank / price change logic |
 | `packages/ui`              | Shared UI components (web + mobile)             |
 | `packages/tsconfig-config` | Shared TypeScript configs                       |
-| `packages/eslint-config`   | Shared ESLint config                            |
 
 ## Getting started
 

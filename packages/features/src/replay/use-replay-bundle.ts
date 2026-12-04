@@ -31,7 +31,7 @@ export function useReplayManifest(basePath: string = DEFAULT_BASE_PATH): UseRepl
     queryFn: () => fetchJson<ReplayManifest>(`${basePath}/manifest.json`),
     staleTime: Infinity,
   });
-  return { manifest: data, isLoading, error: error as Error | null };
+  return { manifest: data, isLoading, error: error };
 }
 
 export interface UseReplayBootstrapResult {
@@ -46,7 +46,7 @@ export function useReplayBootstrap(basePath: string = DEFAULT_BASE_PATH): UseRep
     queryFn: () => fetchJson<FplBootstrapStatic>(`${basePath}/bootstrap.json`),
     staleTime: Infinity,
   });
-  return { bootstrap: data, isLoading, error: error as Error | null };
+  return { bootstrap: data, isLoading, error: error };
 }
 
 export interface UseReplayGameweeksResult {
@@ -87,7 +87,7 @@ export function useReplayGameweeks(
     const result = results[i];
     const gw = list[i];
     if (gw === undefined) continue;
-    if (result && result.data) {
+    if (result?.data) {
       byGw.set(gw, result.data);
       loadedCount += 1;
     }

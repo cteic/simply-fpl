@@ -5,10 +5,10 @@ export interface FplPassthroughTarget {
 
 interface FplRouteRule {
   pattern: RegExp;
-  allowedParams: ReadonlyArray<string>;
+  allowedParams: readonly string[];
 }
 
-const FPL_ROUTE_RULES: ReadonlyArray<FplRouteRule> = [
+const FPL_ROUTE_RULES: readonly FplRouteRule[] = [
   { pattern: /^\/bootstrap-static\/$/, allowedParams: [] },
   { pattern: /^\/event\/\d+\/live\/$/, allowedParams: [] },
   { pattern: /^\/leagues-classic\/\d+\/standings\/$/, allowedParams: ['page_standings'] },

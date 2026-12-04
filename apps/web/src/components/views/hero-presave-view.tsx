@@ -161,7 +161,9 @@ export function HeroPreSaveView({ onSave }: HeroPreSaveViewProps = {}) {
               minHeight={48}
               value={input}
               onChangeText={setInput}
-              onSubmitEditing={handleSubmit}
+              onSubmitEditing={() => {
+                void handleSubmit();
+              }}
               placeholder={t('hero.input_placeholder')}
               fontFamily="$mono"
               fontSize={15}

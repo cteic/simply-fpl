@@ -74,7 +74,7 @@ export function NavBar() {
     FEATURE_AUTH && session
       ? {
           onSignOut: () => {
-            signOut();
+            void signOut();
           },
         }
       : {};
