@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 import type { Tier } from '@simplyfpl/types';
 
@@ -8,7 +8,9 @@ const feature = await loadFeature('./upgrade-view.feature');
 const FAKE_CHECKOUT_URL = 'https://checkout.stripe.com/pay/cs_test_abc123';
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+type FetchFn = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+
+let fetchMock: Mock<FetchFn>;
 
 async function callCheckout(plan: string): Promise<{ url?: string; error?: string }> {
   const res = await fetch('/api/stripe/checkout', {
@@ -28,7 +30,7 @@ function isOwned(tier: Tier, currentTier: Tier): boolean {
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
   BeforeEachScenario(() => {
-    fetchMock = vi.fn();
+    fetchMock = vi.fn<FetchFn>();
     globalThis.fetch = fetchMock;
   });
 

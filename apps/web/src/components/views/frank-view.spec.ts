@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 import { resolveFrankAccess } from '@simplyfpl/features/frank';
 import type { FrankAccess } from '@simplyfpl/features/frank';
@@ -8,7 +8,9 @@ import type { FrankWeeklyPayload, Tier } from '@simplyfpl/types';
 const feature = await loadFeature('./frank-view.feature');
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+type FetchFn = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+
+let fetchMock: Mock<FetchFn>;
 
 function frankPayload(gw = 10): FrankWeeklyPayload {
   return {
@@ -63,7 +65,7 @@ function buildFrankShareUrl(siteUrl: string, advice: string): string {
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
   BeforeEachScenario(() => {
-    fetchMock = vi.fn();
+    fetchMock = vi.fn<FetchFn>();
     globalThis.fetch = fetchMock;
   });
 
