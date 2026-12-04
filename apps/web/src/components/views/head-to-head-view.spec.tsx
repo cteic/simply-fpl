@@ -40,13 +40,24 @@ vi.mock('@simplyfpl/ui', () => ({
 describe('head-to-head server render', () => {
   const markup = renderToString(<HeadToHeadView />);
 
+  function branch(name: string): string {
+    const start = markup.indexOf(`data-h2h-branch="${name}"`);
+    expect(start).toBeGreaterThan(-1);
+    const next = markup.indexOf('data-h2h-branch="', start + 1);
+    return next === -1 ? markup.slice(start) : markup.slice(start, next);
+  }
+
   it('puts the invalid-URL state in the server HTML so it paints with it', () => {
-    expect(markup).toContain('data-h2h-branch="invalid"');
-    expect(markup).toContain('The URL needs two different positive integer team IDs');
+    const invalid = branch('invalid');
+    expect(invalid).toContain('Head to Head');
+    expect(invalid).toContain('Invalid team IDs in URL');
+    expect(invalid).toContain('The URL needs two different positive integer team IDs');
   });
 
   it('puts the pair shell in the server HTML too, for the rewritten path', () => {
-    expect(markup).toContain('data-h2h-branch="pair"');
+    const pair = branch('pair');
+    expect(pair).toContain('Head to Head');
+    expect(pair).toContain('Loading');
   });
 
   it('leaves the matchup itself to the client', () => {
