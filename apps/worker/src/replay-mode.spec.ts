@@ -103,7 +103,7 @@ function makeLive(totalPoints: number): FplLiveGameweek {
   };
 }
 
-function makeRecording(rows: Array<{ ts: string; points: number }>): string {
+function makeRecording(rows: { ts: string; points: number }[]): string {
   return rows.map((r) => JSON.stringify({ ts: r.ts, gw: 36, data: makeLive(r.points) })).join('\n');
 }
 
