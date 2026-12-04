@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 import { PAVAIL_SNAPSHOT_KEY, runPlayerAvailabilityCheck } from './player-availability';
 
@@ -100,7 +100,7 @@ function makeEnv(
 }
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: Mock<typeof fetch>;
 
 function setupFetchMock(opts: {
   userIds?: string[];
@@ -114,7 +114,8 @@ function setupFetchMock(opts: {
     quietHoursStart = null,
     quietHoursEnd = null,
   } = opts;
-  fetchMock = vi.fn((url: string, init?: RequestInit) => {
+  fetchMock = vi.fn<typeof fetch>((input, init) => {
+    const url = input instanceof Request ? input.url : input.toString();
     if (
       url.includes('/notification_prefs') &&
       url.includes('player_availability_changed=eq.true')
@@ -198,9 +199,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     });
 
     Then('the snapshot is written to KV', () => {
-      expect(
-        (env.FPL_CACHE as unknown as { put: ReturnType<typeof vi.fn> }).put
-      ).toHaveBeenCalledWith(
+      expect((env.FPL_CACHE as unknown as { put: Mock<typeof fetch> }).put).toHaveBeenCalledWith(
         PAVAIL_SNAPSHOT_KEY,
         expect.any(String),
         expect.objectContaining({ expirationTtl: expect.any(Number) })

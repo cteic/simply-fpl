@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 import { liveBattle } from '@simplyfpl/features';
 import { calculateLivePoints, computeRankDetails, predictBonusPoints } from '@simplyfpl/fpl-client';
@@ -15,7 +15,7 @@ import type {
 const { computeLiveBattle } = liveBattle;
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: Mock<typeof fetch>;
 
 const WORKER_URL = 'http://localhost:8787';
 
@@ -88,7 +88,7 @@ const sharedFeature = await loadFeature('../../tests/shared-features/live-rank.f
 
 describeFeature(localFeature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
   BeforeEachScenario(() => {
-    fetchMock = vi.fn();
+    fetchMock = vi.fn<typeof fetch>();
     globalThis.fetch = fetchMock;
   });
 

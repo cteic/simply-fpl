@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 import type { FplBootstrapStatic, FplPlayer } from '@simplyfpl/types';
 
@@ -93,11 +93,11 @@ function makeCtx(): FakeCtx {
 }
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: Mock<typeof fetch>;
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
   BeforeEachScenario(() => {
-    fetchMock = vi.fn();
+    fetchMock = vi.fn<typeof fetch>();
     globalThis.fetch = fetchMock;
   });
 
@@ -253,7 +253,8 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
 
       Given('the FPL upstream is healthy', () => {
         kv = makeKv();
-        fetchMock.mockImplementation(async (url: string) => {
+        fetchMock.mockImplementation(async (input) => {
+          const url = input instanceof Request ? input.url : input.toString();
           if (url.endsWith('/bootstrap-static/')) {
             return new Response(JSON.stringify(makeBootstrap()), { status: 200 });
           }
