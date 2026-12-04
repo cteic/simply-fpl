@@ -3,7 +3,6 @@ import { useMemo } from 'react';
 import { calculateLivePoints, estimateLiveRank, predictBonusPoints } from '@simplyfpl/fpl-client';
 import type { LiveRankEstimate } from '@simplyfpl/fpl-client';
 import type {
-  FplBootstrapStatic,
   FplEntrySnapshot,
   FplFixture,
   FplLiveElement,
@@ -215,4 +214,3 @@ export function useReplayLiveRank(input: UseReplayLiveRankInput): ReplayLiveRank
 export { interpolateLiveElement, interpolateLiveGw, interpolateFixtures };
 
 // Re-export the FplBootstrapStatic alias to keep the test surface explicit.
-export type ReplayBootstrap = FplBootstrapStatic;

@@ -13,7 +13,7 @@ export interface FixturesSlimResult {
 }
 
 export const FIXTURES_CACHE_KEY = 'fpl:/fixtures/';
-export const FIXTURES_TTL_SECONDS = 600;
+const FIXTURES_TTL_SECONDS = 600;
 export const FIXTURES_SLIM_CACHE_KEY = 'fixtures:slim';
 export const FIXTURES_SLIM_TTL_SECONDS = 600;
 

@@ -65,3 +65,30 @@ jobs:
       - name: Commitlint
         if: github.event_name == 'pull_request'
         run: pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
+
+  # Dead-code analysis (advisory). Four findings survive the first sweep by
+  # choice, so knip exits non-zero and a blocking job would be red on dev from
+  # the day it landed. It flips to blocking once both are true:
+  #   1. the eslint migration lands and packages/eslint-config either goes away
+  #      or drops the eslint-plugin-react / -react-hooks it never loads;
+  #   2. expo-system-ui and expo-updates are installed, or Expo's
+  #      recommendation is declined explicitly in apps/mobile/app.json.
+  # Then only the deliberate duplicate export in packages/ui/tamagui.config.ts
+  # remains, a one-line exclusion in knip.ts, and --no-exit-code comes off.
+  knip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      # Same racily-clean index cost as the job above.
+      - name: Refresh the git index
+        run: git update-index -q --refresh
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The report lands in the run summary so it is read without opening logs.
+      - name: knip (advisory)
+        run: pnpm exec knip --reporter markdown --no-exit-code >> "$GITHUB_STEP_SUMMARY"

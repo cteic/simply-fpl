@@ -1,4 +1,4 @@
-export interface TimedFetchResult {
+interface TimedFetchResult {
   target: string;
   url: string;
   durationMs: number;
@@ -16,7 +16,7 @@ export interface TimedFetchEnv {
   FPL_CACHE: KvStore;
 }
 
-export interface TargetFetchResult {
+interface TargetFetchResult {
   status: number;
   body: ArrayBuffer;
 }
@@ -96,7 +96,7 @@ export async function checkRateLimit(
   return { allowed: true, retryAfterSeconds: 0 };
 }
 
-export const defaultTargetFetcher: TargetFetcher = {
+const defaultTargetFetcher: TargetFetcher = {
   fetch: async (url: string) => {
     const res = await fetch(url, {
       headers: { 'User-Agent': 'SimplyFPL-SpeedTest/1.0' },

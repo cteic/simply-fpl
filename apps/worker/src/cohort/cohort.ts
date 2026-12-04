@@ -4,11 +4,11 @@ import type { CohortTier } from './aggregate';
 import { readAggregate, resumeCohortFetch, TIER_CONFIGS, type FetchTierEnv } from './fetch-tier';
 import { flushToSupabase, type FlushEnv } from './flush';
 
-export type CohortMode = 'live' | 'idle' | 'off';
+type CohortMode = 'live' | 'idle' | 'off';
 
 export interface CohortEnv extends FetchTierEnv, FlushEnv {}
 
-export function pickCronMode(now: Date, events: FplEvent[]): CohortMode {
+function pickCronMode(now: Date, events: FplEvent[]): CohortMode {
   const current = events.find((e) => e.is_current);
   if (!current) return 'off';
   if (current.finished) return 'idle';

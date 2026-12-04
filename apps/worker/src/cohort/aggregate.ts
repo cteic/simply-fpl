@@ -7,7 +7,7 @@ import type {
 
 export type CohortTier = 'top_10k' | 'top_100k' | 'overall' | 'legendary';
 
-export interface OwnershipCounts {
+interface OwnershipCounts {
   starting: number;
   bench: number;
 }
@@ -130,7 +130,7 @@ function buildPercentilesFromHistogram(
   };
 }
 
-export function buildScoreDistribution(agg: PartialAggregate): ScoreDistribution | null {
+function buildScoreDistribution(agg: PartialAggregate): ScoreDistribution | null {
   if (agg.entriesSeen === 0 || agg.scoreHistogram.size === 0) return null;
 
   const sortedEntries = Array.from(agg.scoreHistogram.entries()).sort(([a], [b]) => a - b);

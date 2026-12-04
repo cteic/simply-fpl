@@ -10,14 +10,14 @@ export const JSON_RPC_ERROR_CODES = {
 
 export type JsonRpcId = string | number | null;
 
-export interface JsonRpcRequest {
+interface JsonRpcRequest {
   jsonrpc: '2.0';
   id?: JsonRpcId;
   method: string;
   params?: Record<string, unknown>;
 }
 
-export interface JsonRpcErrorBody {
+interface JsonRpcErrorBody {
   code: number;
   message: string;
 }
@@ -28,7 +28,7 @@ export interface JsonRpcErrorResponse {
   error: JsonRpcErrorBody;
 }
 
-export interface JsonRpcSuccessResponse {
+interface JsonRpcSuccessResponse {
   jsonrpc: '2.0';
   id: JsonRpcId;
   result: Record<string, unknown>;
@@ -36,7 +36,7 @@ export interface JsonRpcSuccessResponse {
 
 export type JsonRpcResponse = JsonRpcSuccessResponse | JsonRpcErrorResponse;
 
-export interface ToolContent {
+interface ToolContent {
   type: 'text';
   text: string;
 }
@@ -65,7 +65,7 @@ export interface McpTool {
   execute(args: Record<string, unknown>): Promise<ToolResult>;
 }
 
-export function isJsonRpcRequest(value: unknown): value is JsonRpcRequest {
+function isJsonRpcRequest(value: unknown): value is JsonRpcRequest {
   if (typeof value !== 'object' || value === null) return false;
   if (!('jsonrpc' in value) || value.jsonrpc !== '2.0') return false;
   if (!('method' in value) || typeof value.method !== 'string') return false;
@@ -85,10 +85,7 @@ export function jsonRpcError(id: JsonRpcId, code: number, message: string): Json
   return { jsonrpc: '2.0', id, error: { code, message } };
 }
 
-export function jsonRpcSuccess(
-  id: JsonRpcId,
-  result: Record<string, unknown>
-): JsonRpcSuccessResponse {
+function jsonRpcSuccess(id: JsonRpcId, result: Record<string, unknown>): JsonRpcSuccessResponse {
   return { jsonrpc: '2.0', id, result };
 }
 

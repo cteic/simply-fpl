@@ -25,7 +25,7 @@ const GLOBAL_LEAGUE_ID = 314;
 const FPL_BASE = 'https://fantasy.premierleague.com/api';
 const REQUEST_GAP_MS = 1000;
 
-export interface Cursor {
+interface Cursor {
   page: number;
   entryIndexInPage: number;
 }

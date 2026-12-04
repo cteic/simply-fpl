@@ -9,9 +9,9 @@ import { Text, XStack, YStack } from '../../tamagui-primitives';
 import { Button } from '../button';
 import { LeagueInput } from './league-input';
 
-export type NotificationPermissionState = 'default' | 'granted' | 'denied' | 'unsupported';
+type NotificationPermissionState = 'default' | 'granted' | 'denied' | 'unsupported';
 
-export interface NotificationPrefs {
+interface NotificationPrefs {
   deadlineReminder: boolean;
   captainScored: boolean;
   bonusConfirmed: boolean;

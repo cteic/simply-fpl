@@ -71,7 +71,7 @@ import { useEntrySnapshot, useFixtures } from '@/queries/fpl';
 
 import type { LivePitchPlayer } from './live-pitch';
 
-export interface LiveRankDataOverride {
+interface LiveRankDataOverride {
   snapshot: FplEntrySnapshot | undefined;
   snapshotLoading: boolean;
   snapshotError: boolean;

@@ -100,7 +100,7 @@ interface RunOnPageDeps {
   timeoutMs: number;
 }
 
-export async function runOnPage({
+async function runOnPage({
   page,
   url,
   selector,
@@ -160,7 +160,7 @@ function adaptPage(
   };
 }
 
-export const defaultLauncher: BrowserLauncher = {
+const defaultLauncher: BrowserLauncher = {
   launch: async (endpoint) => {
     const browser = await puppeteer.launch(endpoint);
     return {
