@@ -74,7 +74,7 @@ export function LoginView() {
             tone="primary"
             size="md"
             onPress={() => {
-              handleSubmit();
+              void handleSubmit();
             }}
           >
             {status === 'sending' ? t('login.cta_sending') : t('login.cta_send')}

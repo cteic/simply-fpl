@@ -6,7 +6,7 @@ import { LIVE_RANK_TOOL_DEFINITION, MAX_ENTRY_ID, MIN_ENTRY_ID } from '@/app/mcp
 import type { ToolInputSchema } from '@/app/mcp/protocol';
 
 interface WebMcpToolResult {
-  content: Array<{ type: 'text'; text: string }>;
+  content: { type: 'text'; text: string }[];
   isError?: boolean;
 }
 

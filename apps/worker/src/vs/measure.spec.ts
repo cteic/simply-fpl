@@ -10,7 +10,7 @@ import {
 } from './measure';
 
 interface PageOptions {
-  resources?: Array<{ name: string; transferSize: number }>;
+  resources?: { name: string; transferSize: number }[];
   selectorAppears?: boolean;
   screenshot?: Uint8Array;
   failOnGoto?: boolean;

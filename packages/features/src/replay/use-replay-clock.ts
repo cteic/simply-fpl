@@ -55,14 +55,14 @@ export function useReplayClock(init: ReplayClockInit = {}): UseReplayClockResult
       if (useRaf) {
         frame = window.requestAnimationFrame(step);
       } else {
-        frame = setTimeout(() => step(Date.now()), RAF_FALLBACK_INTERVAL_MS) as unknown as number;
+        frame = setTimeout(() => step(Date.now()), RAF_FALLBACK_INTERVAL_MS);
       }
     }
 
     if (useRaf) {
       frame = window.requestAnimationFrame(step);
     } else {
-      frame = setTimeout(() => step(Date.now()), RAF_FALLBACK_INTERVAL_MS) as unknown as number;
+      frame = setTimeout(() => step(Date.now()), RAF_FALLBACK_INTERVAL_MS);
     }
 
     return () => {

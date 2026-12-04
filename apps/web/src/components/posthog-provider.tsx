@@ -21,7 +21,7 @@ type ConsentState = 'accepted' | 'declined' | null;
 
 function readConsentCookie(): ConsentState {
   if (typeof document === 'undefined') return null;
-  const match = document.cookie.match(/(?:^|;\s*)ph_consent=([^;]*)/);
+  const match = /(?:^|;\s*)ph_consent=([^;]*)/.exec(document.cookie);
   if (!match) return null;
   const v = match[1];
   return v === 'accepted' || v === 'declined' ? v : null;
@@ -77,7 +77,7 @@ export function PostHogProvider({ children }: PostHogProviderProps) {
         maskTextFn: (text: string) => {
           // Strip email-shaped strings
           let masked = text.replace(
-            /[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g,
+            /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g,
             '***@***.***'
           );
           // Strip 4+ digit numbers (covers FPL entry IDs, league IDs, etc.)
@@ -100,7 +100,7 @@ export function PostHogProvider({ children }: PostHogProviderProps) {
     if (!initialized) return;
     if (user && !identifyRef.current) {
       identifyRef.current = true;
-      resolveAnalyticsId().then((id) => {
+      void resolveAnalyticsId().then((id) => {
         if (id) posthog.identify(id);
       });
     }

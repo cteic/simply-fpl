@@ -33,8 +33,8 @@ export function hasDistribution(gw: number, cohort: RankDistributionCohort = 'ov
   return Boolean(file.cohorts[cohort]);
 }
 
-function buildPercentileBreakpoints(distribution: ScoreDistribution): Array<[number, number]> {
-  const out: Array<[number, number]> = [];
+function buildPercentileBreakpoints(distribution: ScoreDistribution): [number, number][] {
+  const out: [number, number][] = [];
   for (let i = 0; i < PERCENTILE_KEYS.length; i += 1) {
     const key = PERCENTILE_KEYS[i];
     const label = PERCENTILE_LABELS[i];

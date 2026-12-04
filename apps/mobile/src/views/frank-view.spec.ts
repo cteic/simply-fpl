@@ -3,7 +3,6 @@ import { expect } from 'vitest';
 
 import { frank } from '@simplyfpl/features';
 import type { FrankAccess } from '@simplyfpl/features/frank';
-import type { Tier } from '@simplyfpl/types';
 
 const { resolveFrankAccess, isFrankWeeklyPayload } = frank;
 
@@ -16,7 +15,7 @@ describeFeature(feature, ({ Scenario }) => {
     Given('a user on the "free" tier', () => {});
 
     When('Frank access is resolved', () => {
-      access = resolveFrankAccess('free' as Tier);
+      access = resolveFrankAccess('free');
     });
 
     Then('on-demand questions are not available', () => {
@@ -34,7 +33,7 @@ describeFeature(feature, ({ Scenario }) => {
     Given('a user on the "pro" tier', () => {});
 
     When('Frank access is resolved', () => {
-      access = resolveFrankAccess('pro' as Tier);
+      access = resolveFrankAccess('pro');
     });
 
     Then('on-demand questions are not available', () => {
@@ -52,7 +51,7 @@ describeFeature(feature, ({ Scenario }) => {
     Given('a user on the "ultimate" tier', () => {});
 
     When('Frank access is resolved', () => {
-      access = resolveFrankAccess('ultimate' as Tier);
+      access = resolveFrankAccess('ultimate');
     });
 
     Then('on-demand questions are available', () => {

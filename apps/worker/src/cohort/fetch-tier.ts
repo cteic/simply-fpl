@@ -67,7 +67,7 @@ async function fetchStandings(leagueId: number, page: number): Promise<FplLeague
     headers: { 'User-Agent': 'SimplyFPL/1.0', Accept: 'application/json' },
   });
   if (!res.ok) return null;
-  return (await res.json()) as FplLeague;
+  return await res.json<FplLeague>();
 }
 
 async function fetchEntryPicks(entryId: number, gw: number): Promise<FplEntryGameweekPicks | null> {
@@ -76,7 +76,7 @@ async function fetchEntryPicks(entryId: number, gw: number): Promise<FplEntryGam
     headers: { 'User-Agent': 'SimplyFPL/1.0', Accept: 'application/json' },
   });
   if (!res.ok) return null;
-  return (await res.json()) as FplEntryGameweekPicks;
+  return await res.json<FplEntryGameweekPicks>();
 }
 
 async function readCursor(env: FetchTierEnv, gw: number, tier: CohortTier): Promise<Cursor> {

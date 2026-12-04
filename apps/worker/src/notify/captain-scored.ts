@@ -54,7 +54,7 @@ async function fetchProUsersWithCaptainPref(env: Env): Promise<ProUserWithEntry[
   );
   if (!prefsRes.ok) return [];
 
-  const prefs: Array<{ user_id: string }> = await prefsRes.json();
+  const prefs: { user_id: string }[] = await prefsRes.json();
   if (prefs.length === 0) return [];
 
   const ids = prefs.map((p) => p.user_id).join(',');
@@ -64,7 +64,7 @@ async function fetchProUsersWithCaptainPref(env: Env): Promise<ProUserWithEntry[
   );
   if (!profilesRes.ok) return [];
 
-  const profiles: Array<{ id: string; fpl_entry_id: number | null; tier: string }> =
+  const profiles: { id: string; fpl_entry_id: number | null; tier: string }[] =
     await profilesRes.json();
 
   return profiles
