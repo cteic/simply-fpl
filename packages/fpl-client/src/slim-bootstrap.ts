@@ -11,7 +11,7 @@ import type {
  * slim payload. Half the scout inbox's own reporting threshold, so nothing the
  * inbox would show is lost.
  */
-export const SLIM_PRICE_PROGRESS_FLOOR = 25;
+const SLIM_PRICE_PROGRESS_FLOOR = 25;
 
 function projectPlayer(p: FplPlayer): FplPlayer {
   const slim: FplPlayer = {

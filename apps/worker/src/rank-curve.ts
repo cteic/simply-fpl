@@ -96,7 +96,7 @@ async function fetchPage(env: RankCurveEnv, page: number): Promise<RankCurveSamp
  * interpolates, so losing one sample widens a gap instead of breaking it.
  * `buildRankCurve` rejects the result if too few came back.
  */
-export async function buildCurveFromUpstream(
+async function buildCurveFromUpstream(
   env: RankCurveEnv,
   bootstrap: FplBootstrapStatic
 ): Promise<RankCurve | null> {

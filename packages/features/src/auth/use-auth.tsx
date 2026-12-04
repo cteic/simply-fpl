@@ -9,7 +9,7 @@ type Client = SupabaseClient<Database>;
 
 const ENTRY_ID_STORAGE_KEY = 'simplyfpl:lastEntryId';
 
-export interface AuthContextValue {
+interface AuthContextValue {
   client: Client;
   session: Session | null;
   user: User | null;
@@ -20,7 +20,7 @@ export interface AuthContextValue {
   signOut: () => Promise<void>;
 }
 
-export const AuthContext = createContext<AuthContextValue | null>(null);
+const AuthContext = createContext<AuthContextValue | null>(null);
 
 interface AuthProviderProps {
   client: Client;

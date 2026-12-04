@@ -23,6 +23,7 @@
     "lint:fix": "turbo run lint:fix",
     "check:pii": "node scripts/check-posthog-pii.mjs",
     "check:rls": "node scripts/check-migrations-rls.mjs",
+    "knip": "knip",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test:unit",
     "test:unit": "turbo run test:unit",
@@ -42,16 +43,15 @@
     "@cteic/eslint-config": "^1.0.1",
     "@cteic/prettier-config": "^1.0.1",
     "@playwright/test": "^1.59.1",
-    "@simplyfpl/tsconfig-config": "workspace:*",
     "@types/node": "^22.0.0",
     "eslint": "^10.16.0",
     "husky": "^9.1.7",
+    "knip": "^6.49.0",
     "lint-staged": "^15.2.10",
     "playwright-bdd": "^8.5.1",
     "prettier": "^3.5.1",
     "turbo": "^2.9.14",
-    "typescript": "^5.9.0",
-    "vitest": "^3.2.7"
+    "typescript": "^5.9.0"
   },
   "engines": {
     "node": ">=22.0.0",
