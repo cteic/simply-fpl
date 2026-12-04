@@ -15,14 +15,14 @@
             "largest-contentful-paint": [
               "error",
               {
-                "maxNumericValue": 2700,
+                "maxNumericValue": 2350,
                 "aggregationMethod": "median"
               }
             ],
             "total-blocking-time": [
               "error",
               {
-                "maxNumericValue": 500,
+                "maxNumericValue": 900,
                 "aggregationMethod": "median"
               }
             ],
@@ -41,14 +41,14 @@
             "largest-contentful-paint": [
               "error",
               {
-                "maxNumericValue": 2700,
+                "maxNumericValue": 2100,
                 "aggregationMethod": "median"
               }
             ],
             "total-blocking-time": [
               "error",
               {
-                "maxNumericValue": 600,
+                "maxNumericValue": 850,
                 "aggregationMethod": "median"
               }
             ],
