@@ -123,50 +123,71 @@ const EMPTY_MESSAGE = {
   no_match: 'No threats match this filter.',
 } as const;
 
-export function ThreatsView() {
-  const { entryId } = useSavedEntryId();
-  const [statusFilter, setStatusFilter] = useState<ThreatStatusFilter>('all');
+type ThreatInputs = Parameters<typeof resolveThreats>[0];
 
-  const { data: bootstrap, isError: bootstrapFailed } = useBootstrap();
+interface PendingThreatInputs {
+  yourPicks: ThreatInputs['yourPicks'] | undefined;
+  cohort: ThreatInputs['cohort'];
+  bootstrap: ThreatInputs['bootstrap'] | undefined;
+  liveGw: ThreatInputs['liveGw'] | undefined;
+  fixtures: ThreatInputs['fixtures'] | undefined;
+  gw: number | null;
+}
+
+function resolveThreatsWhenReady(inputs: PendingThreatInputs) {
+  const { yourPicks, cohort, bootstrap, liveGw, fixtures, gw } = inputs;
+  return !bootstrap || !liveGw || !yourPicks || !fixtures || gw === null
+    ? null
+    : resolveThreats({
+        yourPicks,
+        cohort,
+        bootstrap,
+        liveGw,
+        fixtures,
+        gw,
+      });
+}
+
+function useResolvedThreats(entryId: number | null) {
+  const { data: bootstrap, isError: isBootstrapFailed } = useBootstrap();
   const currentGw = bootstrap ? getCurrentGameweek(bootstrap) : null;
   const aggregates = useCohortAggregates(currentGw);
   const cohort = aggregates?.tiers.top_10k;
-  const { data: yourPicks, isError: picksFailed } = useEntryPicks(
+  const { data: yourPicks, isError: isPicksFailed } = useEntryPicks(
     entryId ?? 0,
     entryId === null ? null : currentGw
   );
-  const { data: liveGw, isError: liveFailed } = useLiveGameweek(currentGw);
-  const { data: fixtures, isError: fixturesFailed } = useFixtures(currentGw);
+  const { data: liveGw, isError: isLiveFailed } = useLiveGameweek(currentGw);
+  const { data: fixtures, isError: isFixturesFailed } = useFixtures(currentGw);
 
-  const resolved =
-    !bootstrap || !liveGw || !yourPicks || !fixtures || currentGw === null
-      ? null
-      : resolveThreats({
-          yourPicks,
-          cohort,
-          bootstrap,
-          liveGw,
-          fixtures,
-          gw: currentGw,
-        });
+  const resolved = resolveThreatsWhenReady({
+    yourPicks,
+    cohort,
+    bootstrap,
+    liveGw,
+    fixtures,
+    gw: currentGw,
+  });
 
-  const rows = resolved?.threats ?? EMPTY_THREATS;
-  const visibleRows = filterThreatsByStatus(rows, statusFilter).slice(0, MAX_ROWS);
+  return {
+    resolved,
+    currentGw,
+    isBootstrapLoaded: bootstrap !== undefined,
+    isFailed: [isBootstrapFailed, isPicksFailed, isLiveFailed, isFixturesFailed].some(Boolean),
+  };
+}
 
+type ResolvedThreats = ReturnType<typeof useResolvedThreats>['resolved'];
+
+function threatsMeta(entryId: number | null, currentGw: number | null): string {
   let meta = 'Save a team on Home to see who can hurt your rank';
   if (entryId !== null) {
     meta = `GW${currentGw ?? '\u2014'} \u00b7 players you don\u2019t own, ranked by the rank they can cost you`;
   }
+  return meta;
+}
 
-  const emptyState = threatsEmptyState({
-    hasEntry: entryId !== null,
-    resolved: resolved !== null,
-    bootstrapLoaded: bootstrap !== undefined,
-    gameweek: currentGw,
-    failed: bootstrapFailed || picksFailed || liveFailed || fixturesFailed,
-  });
-  const emptyMessage = EMPTY_MESSAGE[emptyState];
-
+function threatsFootnote(resolved: ResolvedThreats): string {
   let footnote = '';
   if (resolved?.source === 'top_10k') {
     footnote = 'Ownership and captaincy from a top-10k sample. Live points refresh every 60s.';
@@ -174,41 +195,83 @@ export function ThreatsView() {
     footnote =
       'Ownership is FPL\u2019s overall figure for every squad, so captaincy is not counted. Live points refresh every 60s.';
   }
+  return footnote;
+}
+
+interface StatusFilterBarProps {
+  statusFilter: ThreatStatusFilter;
+  onSelect: (value: ThreatStatusFilter) => void;
+}
+
+function StatusFilterBar({ statusFilter, onSelect }: StatusFilterBarProps) {
+  return (
+    <XStack gap={8} flexWrap="wrap">
+      {STATUS_FILTERS.map((f) => (
+        <FilterButton
+          key={f.value}
+          active={f.value === statusFilter}
+          onPress={() => onSelect(f.value)}
+        >
+          {f.label}
+        </FilterButton>
+      ))}
+    </XStack>
+  );
+}
+
+interface ThreatsCardProps {
+  visibleRows: Threat[];
+  emptyMessage: string;
+}
+
+function ThreatsCard({ visibleRows, emptyMessage }: ThreatsCardProps) {
+  return (
+    <Card paddingHorizontal={0} paddingVertical={0}>
+      <YStack paddingHorizontal={16} paddingTop={14} paddingBottom={8}>
+        <SectionHeader title={`Top threats (${visibleRows.length})`} />
+      </YStack>
+      {visibleRows.length === 0 ? (
+        <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
+          <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+            {emptyMessage}
+          </Text>
+        </YStack>
+      ) : (
+        <YStack>
+          {visibleRows.map((row, idx) => (
+            <ThreatRow key={row.elementId} threat={row} last={idx === visibleRows.length - 1} />
+          ))}
+        </YStack>
+      )}
+    </Card>
+  );
+}
+
+export function ThreatsView() {
+  const { entryId } = useSavedEntryId();
+  const [statusFilter, setStatusFilter] = useState<ThreatStatusFilter>('all');
+  const { resolved, currentGw, isBootstrapLoaded, isFailed } = useResolvedThreats(entryId);
+
+  const rows = resolved?.threats ?? EMPTY_THREATS;
+  const visibleRows = filterThreatsByStatus(rows, statusFilter).slice(0, MAX_ROWS);
+
+  const emptyState = threatsEmptyState({
+    hasEntry: entryId !== null,
+    resolved: resolved !== null,
+    bootstrapLoaded: isBootstrapLoaded,
+    gameweek: currentGw,
+    failed: isFailed,
+  });
+  const emptyMessage = EMPTY_MESSAGE[emptyState];
+  const footnote = threatsFootnote(resolved);
 
   return (
     <Screen testID="screen-threats" topInset>
-      <PageHeader compact tone="stadium" title="Threats" meta={meta} />
+      <PageHeader compact tone="stadium" title="Threats" meta={threatsMeta(entryId, currentGw)} />
 
-      <XStack gap={8} flexWrap="wrap">
-        {STATUS_FILTERS.map((f) => (
-          <FilterButton
-            key={f.value}
-            active={f.value === statusFilter}
-            onPress={() => setStatusFilter(f.value)}
-          >
-            {f.label}
-          </FilterButton>
-        ))}
-      </XStack>
+      <StatusFilterBar statusFilter={statusFilter} onSelect={setStatusFilter} />
 
-      <Card paddingHorizontal={0} paddingVertical={0}>
-        <YStack paddingHorizontal={16} paddingTop={14} paddingBottom={8}>
-          <SectionHeader title={`Top threats (${visibleRows.length})`} />
-        </YStack>
-        {visibleRows.length === 0 ? (
-          <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
-            <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
-              {emptyMessage}
-            </Text>
-          </YStack>
-        ) : (
-          <YStack>
-            {visibleRows.map((row, idx) => (
-              <ThreatRow key={row.elementId} threat={row} last={idx === visibleRows.length - 1} />
-            ))}
-          </YStack>
-        )}
-      </Card>
+      <ThreatsCard visibleRows={visibleRows} emptyMessage={emptyMessage} />
 
       {footnote ? <FNote>{footnote}</FNote> : null}
     </Screen>
