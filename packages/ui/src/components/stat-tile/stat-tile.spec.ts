@@ -8,13 +8,15 @@ const feature = await loadFeature('./src/components/stat-tile/stat-tile.feature'
 
 const ALL_TONES: StatTileTone[] = ['positive', 'brand', 'warning', 'neutral', 'negative'];
 
+interface ToneScenario {
+  name: string;
+  tone: StatTileTone;
+  expectedSurface: string;
+  expectedBorder: string;
+}
+
 describeFeature(feature, (f) => {
-  function toneScenario(
-    name: string,
-    tone: StatTileTone,
-    expectedSurface: string,
-    expectedBorder: string
-  ) {
+  function toneScenario({ name, tone, expectedSurface, expectedBorder }: ToneScenario) {
     f.Scenario(name, ({ When, Then, And }) => {
       let style: StatTileToneStyle;
       When(`the tile tone is "${tone}"`, () => {
@@ -29,31 +31,36 @@ describeFeature(feature, (f) => {
     });
   }
 
-  toneScenario(
-    'Positive tiles get the positive tint and accent',
-    'positive',
-    '$positiveBg',
-    '$positive'
-  );
-  toneScenario('Brand tiles get the brand tint and accent', 'brand', '$brandBg', '$brand');
-  toneScenario(
-    'Warning tiles get the warning tint and accent',
-    'warning',
-    '$warningBg',
-    '$warning'
-  );
-  toneScenario(
-    'Neutral tiles stay on surface with a strong border',
-    'neutral',
-    '$surface',
-    '$borderStrong'
-  );
-  toneScenario(
-    'Negative tiles stay on surface to avoid reading as an error',
-    'negative',
-    '$surface',
-    '$negative'
-  );
+  toneScenario({
+    name: 'Positive tiles get the positive tint and accent',
+    tone: 'positive',
+    expectedSurface: '$positiveBg',
+    expectedBorder: '$positive',
+  });
+  toneScenario({
+    name: 'Brand tiles get the brand tint and accent',
+    tone: 'brand',
+    expectedSurface: '$brandBg',
+    expectedBorder: '$brand',
+  });
+  toneScenario({
+    name: 'Warning tiles get the warning tint and accent',
+    tone: 'warning',
+    expectedSurface: '$warningBg',
+    expectedBorder: '$warning',
+  });
+  toneScenario({
+    name: 'Neutral tiles stay on surface with a strong border',
+    tone: 'neutral',
+    expectedSurface: '$surface',
+    expectedBorder: '$borderStrong',
+  });
+  toneScenario({
+    name: 'Negative tiles stay on surface to avoid reading as an error',
+    tone: 'negative',
+    expectedSurface: '$surface',
+    expectedBorder: '$negative',
+  });
 
   f.Scenario('Every tile uses tokenised colours only', ({ When, Then }) => {
     let styles: StatTileToneStyle[];

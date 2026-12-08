@@ -61,6 +61,46 @@ function baseColorForTone(tone: LogoTone): string {
   return '$color';
 }
 
+interface WordmarkGlyphsProps {
+  px: number;
+  wordColor: string;
+  tldColor: string;
+}
+
+function WordmarkGlyphs({ px, wordColor, tldColor }: WordmarkGlyphsProps) {
+  return (
+    <>
+      <WordGlyph fontSize={px} lineHeight={px} color={wordColor}>
+        simplyfpl
+      </WordGlyph>
+      <WordGlyph fontSize={px} lineHeight={px} color={tldColor}>
+        .com
+      </WordGlyph>
+    </>
+  );
+}
+
+interface LockupMarkImageProps {
+  markPx: number;
+  tone: LogoTone;
+}
+
+function LockupMarkImage({ markPx, tone }: LockupMarkImageProps) {
+  return (
+    <XStack
+      width={markPx}
+      height={markPx}
+      flexShrink={0}
+      style={{
+        backgroundImage: `url(${LOCKUP_MARK_SRC[tone]})`,
+        backgroundSize: 'contain',
+        backgroundRepeat: 'no-repeat',
+        backgroundPosition: 'center',
+      }}
+    />
+  );
+}
+
 export function Logo({ variant = 'wordmark', size = 'md', tone = 'default', href }: LogoProps) {
   const baseColor = baseColorForTone(tone);
   const isAccentTone = tone === 'inverse' || tone === 'stadium';
@@ -73,24 +113,9 @@ export function Logo({ variant = 'wordmark', size = 'md', tone = 'default', href
     const markPx = LOCKUP_MARK_SIZE[size];
     return (
       <Wrap {...linkProps} gap={9}>
-        <XStack
-          width={markPx}
-          height={markPx}
-          flexShrink={0}
-          style={{
-            backgroundImage: `url(${LOCKUP_MARK_SRC[tone]})`,
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            backgroundPosition: 'center',
-          }}
-        />
+        <LockupMarkImage markPx={markPx} tone={tone} />
         <XStack alignItems="center" gap={0}>
-          <WordGlyph fontSize={px} lineHeight={px} color={wordColor}>
-            simplyfpl
-          </WordGlyph>
-          <WordGlyph fontSize={px} lineHeight={px} color={tldColor}>
-            .com
-          </WordGlyph>
+          <WordmarkGlyphs px={px} wordColor={wordColor} tldColor={tldColor} />
         </XStack>
       </Wrap>
     );
@@ -113,12 +138,7 @@ export function Logo({ variant = 'wordmark', size = 'md', tone = 'default', href
   const px = WORDMARK_SIZE[size];
   return (
     <Wrap {...linkProps}>
-      <WordGlyph fontSize={px} lineHeight={px} color={wordColor}>
-        simplyfpl
-      </WordGlyph>
-      <WordGlyph fontSize={px} lineHeight={px} color={tldColor}>
-        .com
-      </WordGlyph>
+      <WordmarkGlyphs px={px} wordColor={wordColor} tldColor={tldColor} />
     </Wrap>
   );
 }
