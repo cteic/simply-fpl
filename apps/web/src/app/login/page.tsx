@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 import { LoginView } from '@/components/views/login-view';
-import { FEATURE_AUTH } from '@/lib/feature-flags';
+import { IS_AUTH_ENABLED } from '@/lib/feature-flags';
 
 const TITLE = 'Sign in';
 const DESCRIPTION = 'Sign in to SimplyFPL with a magic link.';
@@ -17,6 +17,6 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
-  if (!FEATURE_AUTH) redirect('/');
+  if (!IS_AUTH_ENABLED) redirect('/');
   return <LoginView />;
 }

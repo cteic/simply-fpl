@@ -153,11 +153,11 @@ function renderHtml(result: StatusResult): string {
 export async function GET(request: Request): Promise<Response> {
   const result = await fetchStatus();
   const accept = request.headers.get('Accept') ?? '';
-  const wantsJson = accept.includes('application/json');
+  const isJsonRequested = accept.includes('application/json');
 
   const httpStatus = result.ok ? 200 : 503;
 
-  if (wantsJson) {
+  if (isJsonRequested) {
     const body = result.payload ?? { error: result.error ?? 'unknown' };
     return new Response(JSON.stringify(body, null, 2), {
       status: httpStatus,
