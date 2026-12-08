@@ -35,15 +35,15 @@ export function LocaleSwitcher({ value, onSelect }: LocaleSwitcherProps) {
   return (
     <XStack role="radiogroup" aria-label={t('settings.section_language')} flexWrap="wrap" gap={8}>
       {SUPPORTED_LOCALES.map((code) => {
-        const selected = code === value;
+        const isSelected = code === value;
         return (
           <Option
             key={code}
             render="button"
             role="radio"
-            aria-checked={selected}
+            aria-checked={isSelected}
             aria-label={LOCALE_LABELS[code]}
-            selected={selected}
+            selected={isSelected}
             onPress={() => {
               onSelect(code);
             }}
@@ -51,8 +51,8 @@ export function LocaleSwitcher({ value, onSelect }: LocaleSwitcherProps) {
             <Text
               fontFamily="$body"
               fontSize={13}
-              fontWeight={selected ? '600' : '400'}
-              color={selected ? '$brand' : '$color'}
+              fontWeight={isSelected ? '600' : '400'}
+              color={isSelected ? '$brand' : '$color'}
             >
               {LOCALE_LABELS[code]}
             </Text>

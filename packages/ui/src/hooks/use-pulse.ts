@@ -18,7 +18,7 @@ export function usePulse(
   pulseKey: string | number | null | undefined,
   durationMs: number = MOTION_DURATIONS.slow
 ): PulseFrame {
-  const reducedMotion = useReducedMotion();
+  const isReducedMotion = useReducedMotion();
   const previousKeyRef = useRef<string | number | null | undefined>(pulseKey);
   const rafRef = useRef<number | null>(null);
   const [pulseCount, setPulseCount] = useState(0);
@@ -27,7 +27,7 @@ export function usePulse(
   useEffect(() => {
     const previousKey = previousKeyRef.current;
     previousKeyRef.current = pulseKey;
-    if (!shouldPulse(previousKey, pulseKey, reducedMotion)) return undefined;
+    if (!shouldPulse(previousKey, pulseKey, isReducedMotion)) return undefined;
     if (typeof requestAnimationFrame !== 'function') return undefined;
 
     setPulseCount((count) => count + 1);
@@ -46,7 +46,7 @@ export function usePulse(
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
-  }, [pulseKey, reducedMotion, durationMs]);
+  }, [pulseKey, isReducedMotion, durationMs]);
 
   const settled = easeOutQuart(progress);
   return {
