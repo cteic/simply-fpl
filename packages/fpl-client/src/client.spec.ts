@@ -2,7 +2,13 @@ import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, expect } from 'vitest';
 
-import type { FplBootstrapStatic, FplEntry, FplLiveGameweek } from '@simplyfpl/types';
+import type {
+  FplBootstrapStatic,
+  FplEntry,
+  FplEntryHistory,
+  FplEntryTransfer,
+  FplLiveGameweek,
+} from '@simplyfpl/types';
 
 import { createFplClient } from './client';
 import { server } from './test/server';
@@ -60,6 +66,110 @@ describeFeature(feature, ({ Scenario }) => {
     Then('I receive the manager name and overall rank', () => {
       expect(result.player_first_name).toBeDefined();
       expect(result.summary_overall_rank).toBeGreaterThan(0);
+    });
+  });
+
+  Scenario("Fetch a manager's season history via Worker proxy", ({ Given, When, Then, And }) => {
+    let result: FplEntryHistory;
+
+    Given('the Worker proxy is returning season history for manager 12345', () => {});
+
+    When('I call getEntryHistory for manager 12345', async () => {
+      result = await client.getEntryHistory(12345);
+    });
+
+    Then('I receive one row per gameweek played', () => {
+      expect(result.current.map((row) => row.event)).toEqual([1, 2]);
+      expect(result.current[1]?.event_transfers_cost).toBe(4);
+    });
+
+    And('I receive the chips the manager has played', () => {
+      expect(result.chips).toEqual([
+        { name: 'wildcard', time: '2025-09-09T19:38:06.096683Z', event: 2 },
+      ]);
+    });
+  });
+
+  Scenario("Fetch a manager's transfers via Worker proxy", ({ Given, When, Then }) => {
+    let result: FplEntryTransfer[];
+
+    Given('the Worker proxy is returning transfers for manager 12345', () => {});
+
+    When('I call getEntryTransfers for manager 12345', async () => {
+      result = await client.getEntryTransfers(12345);
+    });
+
+    Then('I receive each transfer with the players in and out and its time', () => {
+      expect(result).toHaveLength(2);
+      expect(result[0]).toMatchObject({
+        element_in: 2,
+        element_out: 3,
+        event: 2,
+        time: '2025-08-21T18:02:11.123456Z',
+      });
+    });
+  });
+
+  Scenario('A manager with no transfers returns an empty list', ({ Given, When, Then }) => {
+    let result: FplEntryTransfer[];
+
+    Given('the Worker proxy is returning no transfers for manager 12345', () => {});
+
+    When('I call getEntryTransfers for manager 12345', async () => {
+      server.use(http.get(`${BASE}/fpl/entry/:entryId/transfers/`, () => HttpResponse.json([])));
+      result = await client.getEntryTransfers(12345);
+    });
+
+    Then('I receive an empty list of transfers', () => {
+      expect(result).toEqual([]);
+    });
+  });
+
+  Scenario('A malformed transfers response is rejected', ({ Given, When, Then }) => {
+    let caughtError: Error | null = null;
+
+    Given('the Worker proxy returns transfers with a missing player id', () => {});
+
+    When('I call getEntryTransfers and it fails', async () => {
+      server.use(
+        http.get(`${BASE}/fpl/entry/:entryId/transfers/`, () =>
+          HttpResponse.json([{ element_out: 3, event: 2, time: '2025-08-21T18:02:11Z' }])
+        )
+      );
+      try {
+        await client.getEntryTransfers(12345);
+      } catch (e) {
+        caughtError = e instanceof Error ? e : new Error(String(e));
+      }
+    });
+
+    Then('an error naming the unexpected response shape is thrown', () => {
+      expect(caughtError?.message).toMatch('unexpected response shape');
+      expect(caughtError?.message).toMatch('/fpl/entry/12345/transfers/');
+    });
+  });
+
+  Scenario('A malformed history response is rejected', ({ Given, When, Then }) => {
+    let caughtError: Error | null = null;
+
+    Given('the Worker proxy returns a history payload with no gameweek rows', () => {});
+
+    When('I call getEntryHistory and it fails', async () => {
+      server.use(
+        http.get(`${BASE}/fpl/entry/:entryId/history/`, () =>
+          HttpResponse.json({ past: [], chips: [] })
+        )
+      );
+      try {
+        await client.getEntryHistory(12345);
+      } catch (e) {
+        caughtError = e instanceof Error ? e : new Error(String(e));
+      }
+    });
+
+    Then('an error naming the unexpected response shape is thrown', () => {
+      expect(caughtError?.message).toMatch('unexpected response shape');
+      expect(caughtError?.message).toMatch('/fpl/entry/12345/history/');
     });
   });
 

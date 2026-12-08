@@ -4,7 +4,9 @@ import {
   bootstrapStatic,
   classicLeague,
   entry,
+  entryHistory,
   entryPicks,
+  entryTransfers,
   fixtures,
   liveGameweek,
 } from './fixtures';
@@ -16,6 +18,8 @@ export const handlers = [
   http.get(`${BASE}/fpl/bootstrap-static/`, () => HttpResponse.json(bootstrapStatic)),
   http.get(`${BASE}/fpl/event/:eventId/live/`, () => HttpResponse.json(liveGameweek)),
   http.get(`${BASE}/fpl/entry/:entryId/`, () => HttpResponse.json(entry)),
+  http.get(`${BASE}/fpl/entry/:entryId/history/`, () => HttpResponse.json(entryHistory)),
+  http.get(`${BASE}/fpl/entry/:entryId/transfers/`, () => HttpResponse.json(entryTransfers)),
   http.get(`${BASE}/fpl/entry/:entryId/event/:eventId/picks/`, () => HttpResponse.json(entryPicks)),
   http.get(`${BASE}/fpl/leagues/:leagueId/summary`, () => HttpResponse.json(classicLeague)),
   http.get(`${BASE}/fpl/leagues-classic/:leagueId/standings/`, () =>
