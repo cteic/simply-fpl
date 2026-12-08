@@ -233,7 +233,12 @@ describe('loadDistribution failure modes', () => {
 describe('estimateLiveRankFromDistribution', () => {
   it('signals an upward move when the live rank is better than the pre-GW rank', () => {
     const distribution = loadDistribution(20, 'overall');
-    const estimate = estimateLiveRankFromDistribution(13_000_000, 75, distribution, 13_000_000);
+    const estimate = estimateLiveRankFromDistribution({
+      preGwRank: 13_000_000,
+      livePoints: 75,
+      distribution,
+      totalEntries: 13_000_000,
+    });
     expect(estimate.direction).toBe('up');
     expect(estimate.movement).toBeGreaterThan(0);
     expect(estimate.liveRank).toBeLessThan(13_000_000);
@@ -241,7 +246,12 @@ describe('estimateLiveRankFromDistribution', () => {
 
   it('signals a downward move when the live rank is worse than the pre-GW rank', () => {
     const distribution = loadDistribution(20, 'overall');
-    const estimate = estimateLiveRankFromDistribution(1, 20, distribution, 13_000_000);
+    const estimate = estimateLiveRankFromDistribution({
+      preGwRank: 1,
+      livePoints: 20,
+      distribution,
+      totalEntries: 13_000_000,
+    });
     expect(estimate.direction).toBe('down');
     expect(estimate.movement).toBeLessThan(0);
     expect(estimate.liveRank).toBeGreaterThan(1);

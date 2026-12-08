@@ -17,13 +17,13 @@ export interface SavedTeamState {
  */
 export function useSavedEntryId(): SavedTeamState {
   const [entryId, setEntryId] = useState<number | null>(null);
-  const [hydrated, setHydrated] = useState(false);
+  const [isHydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
+    let isCancelled = false;
     SecureStore.getItemAsync(STORAGE_KEY)
       .then((raw) => {
-        if (cancelled) return;
+        if (isCancelled) return;
         const parsed = raw === null ? NaN : Number(raw);
         if (Number.isInteger(parsed) && parsed > 0) setEntryId(parsed);
       })
@@ -31,10 +31,10 @@ export function useSavedEntryId(): SavedTeamState {
         // ignore — treat as no saved id
       })
       .finally(() => {
-        if (!cancelled) setHydrated(true);
+        if (!isCancelled) setHydrated(true);
       });
     return () => {
-      cancelled = true;
+      isCancelled = true;
     };
   }, []);
 
@@ -48,5 +48,5 @@ export function useSavedEntryId(): SavedTeamState {
     void SecureStore.deleteItemAsync(STORAGE_KEY);
   };
 
-  return { entryId, hydrated, save, clear };
+  return { entryId, hydrated: isHydrated, save, clear };
 }

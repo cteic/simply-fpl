@@ -14,12 +14,31 @@ import { auth } from '@simplyfpl/features';
 import { TamaguiProvider } from '@simplyfpl/ui';
 import { config } from '@simplyfpl/ui/tamagui.config';
 
+import { STACK_ROUTES } from '@/lib/app-routes';
 import { MobileLocaleProvider } from '@/lib/mobile-locale-provider';
 import { MobileThemeModeProvider, useMobileThemeMode } from '@/lib/mobile-theme-provider';
 import { NAV_COLORS } from '@/lib/nav-colors';
 import { supabaseClient } from '@/lib/supabase';
 
 const { AuthProvider } = auth;
+
+function AppStack() {
+  return (
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: NAV_COLORS.bg },
+        headerTintColor: NAV_COLORS.text,
+        headerShadowVisible: false,
+        headerBackButtonDisplayMode: 'minimal',
+      }}
+    >
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      {STACK_ROUTES.map((route) => (
+        <Stack.Screen key={route.name} name={route.name} options={{ title: route.title }} />
+      ))}
+    </Stack>
+  );
+}
 
 interface AppContentProps {
   queryClient: QueryClient;
@@ -35,19 +54,7 @@ function AppContent({ queryClient }: AppContentProps) {
           <MobileLocaleProvider>
             <AuthProvider client={supabaseClient}>
               <StatusBar style="dark" />
-              <Stack
-                screenOptions={{
-                  headerStyle: { backgroundColor: NAV_COLORS.bg },
-                  headerTintColor: NAV_COLORS.text,
-                  headerShadowVisible: false,
-                  headerBackButtonDisplayMode: 'minimal',
-                }}
-              >
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen name="rivals/[leagueId]" options={{ title: 'Rivals' }} />
-                <Stack.Screen name="login" options={{ title: 'Sign In' }} />
-                <Stack.Screen name="auth/callback" options={{ title: 'Signing In' }} />
-              </Stack>
+              <AppStack />
             </AuthProvider>
           </MobileLocaleProvider>
         </QueryClientProvider>
@@ -73,7 +80,7 @@ export default function RootLayout() {
   // config references (see packages/ui/tamagui.config.ts -> createFont face).
   // DM Sans (static) ships 400/500/700 only — map the config's SemiBold face
   // to Medium so every face name the Tamagui config references resolves.
-  const [fontsLoaded, fontError] = useFonts({
+  const [areFontsLoaded, fontError] = useFonts({
     'DMSans-Regular': DMSans_400Regular,
     'DMSans-Medium': DMSans_500Medium,
     'DMSans-SemiBold': DMSans_500Medium,
@@ -83,7 +90,7 @@ export default function RootLayout() {
     'DMMono-Medium': DMMono_500Medium,
   });
 
-  if (!fontsLoaded && !fontError) {
+  if (!areFontsLoaded && !fontError) {
     return null;
   }
 

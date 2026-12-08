@@ -67,8 +67,8 @@ interface TeamIdHelpProps {
 }
 
 export function TeamIdHelp({ tone = 'default', defaultOpen = false }: TeamIdHelpProps = {}) {
-  const [open, setOpen] = useState(defaultOpen);
-  return <TeamIdHelpView tone={tone} open={open} onToggle={() => setOpen((prev) => !prev)} />;
+  const [isOpen, setOpen] = useState(defaultOpen);
+  return <TeamIdHelpView tone={tone} open={isOpen} onToggle={() => setOpen((prev) => !prev)} />;
 }
 
 interface TeamIdHelpViewProps {
@@ -77,120 +77,151 @@ interface TeamIdHelpViewProps {
   onToggle: () => void;
 }
 
+interface PaletteProps {
+  palette: TonePalette;
+}
+
+interface HelpTriggerProps extends PaletteProps {
+  open: boolean;
+  onToggle: () => void;
+}
+
+function HelpTrigger({ palette, open, onToggle }: HelpTriggerProps) {
+  return (
+    <XStack
+      render="button"
+      role="button"
+      aria-expanded={open}
+      onPress={onToggle}
+      alignItems="center"
+      gap={6}
+      cursor="pointer"
+      backgroundColor="transparent"
+      borderWidth={0}
+      paddingVertical={4}
+    >
+      <Text
+        fontFamily="$body"
+        fontSize={11}
+        color={palette.accent}
+        style={{
+          display: 'inline-block',
+          transform: open ? 'rotate(90deg)' : 'rotate(0deg)',
+          transition: 'transform 180ms ease',
+        }}
+      >
+        ▸
+      </Text>
+      <Text
+        fontFamily="$body"
+        fontSize={13}
+        fontWeight="500"
+        color={palette.trigger}
+        hoverStyle={{ color: palette.triggerHover }}
+      >
+        {t('team_id_help.label')}
+      </Text>
+    </XStack>
+  );
+}
+
+function HelpSteps({ palette }: PaletteProps) {
+  return (
+    <YStack gap={10}>
+      {TEAM_ID_HELP_STEPS.map((step, index) => (
+        <XStack key={step} gap={10} alignItems="flex-start">
+          <Text
+            fontFamily="$mono"
+            fontSize={11}
+            fontWeight="500"
+            color={palette.accent}
+            backgroundColor={palette.accentBg}
+            width={20}
+            height={20}
+            borderRadius={10}
+            textAlign="center"
+            lineHeight={20}
+          >
+            {index + 1}
+          </Text>
+          <Text
+            flexShrink={1}
+            fontFamily="$body"
+            fontSize={13}
+            lineHeight={19}
+            color={palette.stepText}
+          >
+            {step}
+          </Text>
+        </XStack>
+      ))}
+    </YStack>
+  );
+}
+
+function HelpExample({ palette }: PaletteProps) {
+  return (
+    <YStack
+      gap={4}
+      paddingTop={12}
+      borderTopWidth={1}
+      borderColor={palette.divider}
+      alignItems="flex-start"
+    >
+      <Text fontFamily="$mono" fontSize={12} lineHeight={18} color={palette.urlMuted}>
+        {t('team_id_help.example_prefix')}
+        <Text fontFamily="$mono" fontSize={12} fontWeight="500" color={palette.accent}>
+          {t('team_id_help.example_id')}
+        </Text>
+        {t('team_id_help.example_suffix')}
+      </Text>
+      <Text fontFamily="$body" fontSize={11} color={palette.urlMuted}>
+        {t('team_id_help.id_note')}
+      </Text>
+    </YStack>
+  );
+}
+
+function HelpPanel({ palette }: PaletteProps) {
+  return (
+    <YStack
+      width="100%"
+      backgroundColor={palette.panelBg}
+      borderWidth={1}
+      borderColor={palette.panelBorder}
+      borderRadius={12}
+      paddingHorizontal={16}
+      paddingVertical={14}
+      gap={12}
+    >
+      <HelpSteps palette={palette} />
+
+      <HelpExample palette={palette} />
+
+      <Text
+        render={<a href={FPL_HREF} target="_blank" rel="noreferrer" />}
+        fontFamily="$body"
+        fontSize={12}
+        fontWeight="600"
+        color={palette.accent}
+        alignSelf="flex-start"
+        cursor="pointer"
+        hoverStyle={{ opacity: 0.8 }}
+      >
+        {t('team_id_help.open_fpl')}
+      </Text>
+    </YStack>
+  );
+}
+
 export function TeamIdHelpView({ tone, open, onToggle }: TeamIdHelpViewProps) {
   const palette = TONES[tone];
 
   return (
     <YStack width="100%" maxWidth={420} alignItems="center" gap={open ? 12 : 0}>
-      <XStack
-        render="button"
-        role="button"
-        aria-expanded={open}
-        onPress={onToggle}
-        alignItems="center"
-        gap={6}
-        cursor="pointer"
-        backgroundColor="transparent"
-        borderWidth={0}
-        paddingVertical={4}
-      >
-        <Text
-          fontFamily="$body"
-          fontSize={11}
-          color={palette.accent}
-          style={{
-            display: 'inline-block',
-            transform: open ? 'rotate(90deg)' : 'rotate(0deg)',
-            transition: 'transform 180ms ease',
-          }}
-        >
-          ▸
-        </Text>
-        <Text
-          fontFamily="$body"
-          fontSize={13}
-          fontWeight="500"
-          color={palette.trigger}
-          hoverStyle={{ color: palette.triggerHover }}
-        >
-          {t('team_id_help.label')}
-        </Text>
-      </XStack>
+      <HelpTrigger palette={palette} open={open} onToggle={onToggle} />
 
-      {open ? (
-        <YStack
-          width="100%"
-          backgroundColor={palette.panelBg}
-          borderWidth={1}
-          borderColor={palette.panelBorder}
-          borderRadius={12}
-          paddingHorizontal={16}
-          paddingVertical={14}
-          gap={12}
-        >
-          <YStack gap={10}>
-            {TEAM_ID_HELP_STEPS.map((step, index) => (
-              <XStack key={step} gap={10} alignItems="flex-start">
-                <Text
-                  fontFamily="$mono"
-                  fontSize={11}
-                  fontWeight="500"
-                  color={palette.accent}
-                  backgroundColor={palette.accentBg}
-                  width={20}
-                  height={20}
-                  borderRadius={10}
-                  textAlign="center"
-                  lineHeight={20}
-                >
-                  {index + 1}
-                </Text>
-                <Text
-                  flexShrink={1}
-                  fontFamily="$body"
-                  fontSize={13}
-                  lineHeight={19}
-                  color={palette.stepText}
-                >
-                  {step}
-                </Text>
-              </XStack>
-            ))}
-          </YStack>
-
-          <YStack
-            gap={4}
-            paddingTop={12}
-            borderTopWidth={1}
-            borderColor={palette.divider}
-            alignItems="flex-start"
-          >
-            <Text fontFamily="$mono" fontSize={12} lineHeight={18} color={palette.urlMuted}>
-              {t('team_id_help.example_prefix')}
-              <Text fontFamily="$mono" fontSize={12} fontWeight="500" color={palette.accent}>
-                {t('team_id_help.example_id')}
-              </Text>
-              {t('team_id_help.example_suffix')}
-            </Text>
-            <Text fontFamily="$body" fontSize={11} color={palette.urlMuted}>
-              {t('team_id_help.id_note')}
-            </Text>
-          </YStack>
-
-          <Text
-            render={<a href={FPL_HREF} target="_blank" rel="noreferrer" />}
-            fontFamily="$body"
-            fontSize={12}
-            fontWeight="600"
-            color={palette.accent}
-            alignSelf="flex-start"
-            cursor="pointer"
-            hoverStyle={{ opacity: 0.8 }}
-          >
-            {t('team_id_help.open_fpl')}
-          </Text>
-        </YStack>
-      ) : null}
+      {open ? <HelpPanel palette={palette} /> : null}
     </YStack>
   );
 }

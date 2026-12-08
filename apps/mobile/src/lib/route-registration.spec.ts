@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { STACK_ROUTES, VISIBLE_TABS } from './app-routes';
+
 // Expo Router 58 redirects a focused tab whose options are hidden (`href: null`)
 // to the first visible tab. A screen opened by push or deep link, such as the
 // rivals board, must therefore live in the root Stack, never as a hidden tab.
@@ -9,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 // Vitest runs with the package root as its working directory.
 const APP_DIR = join(process.cwd(), 'src', 'app');
 const TABS_DIR = join(APP_DIR, '(tabs)');
+const LAYOUTS = [join(APP_DIR, '_layout.tsx'), join(TABS_DIR, '_layout.tsx')];
 
 function routeFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -26,40 +29,37 @@ function routeName(file: string, root: string): string {
     .join('/');
 }
 
-function declaredScreens(layoutFile: string, navigator: 'Stack' | 'Tabs'): string[] {
-  const source = readFileSync(layoutFile, 'utf8');
-  const pattern = new RegExp(`<${navigator}\\.Screen\\s+name="([^"]+)"`, 'g');
-  return [...source.matchAll(pattern)].flatMap((match) => (match[1] ? [match[1]] : []));
+function sorted(names: string[]): string[] {
+  return [...names].sort();
 }
-
-const rootLayout = join(APP_DIR, '_layout.tsx');
-const tabsLayout = join(TABS_DIR, '_layout.tsx');
 
 describe('mobile route registration', () => {
   it('hides no tab with href: null, which Expo Router redirects to the first tab', () => {
-    for (const layout of [rootLayout, tabsLayout]) {
+    for (const layout of LAYOUTS) {
       expect(readFileSync(layout, 'utf8'), layout).not.toMatch(/href:\s*null/);
     }
   });
 
-  it('declares every route outside (tabs) as a root Stack screen', () => {
-    const stackScreens = declaredScreens(rootLayout, 'Stack');
+  it('registers every route outside (tabs) on the root Stack', () => {
     const routes = routeFiles(APP_DIR)
       .filter((file) => !file.startsWith(TABS_DIR + sep))
       .map((file) => routeName(file, APP_DIR));
 
-    expect(stackScreens).toContain('(tabs)');
     expect(routes).toContain('rivals/[leagueId]');
-    for (const route of routes) {
-      expect(stackScreens, route).toContain(route);
-    }
+    expect(sorted(STACK_ROUTES.map((route) => route.name))).toEqual(sorted(routes));
   });
 
-  it('declares every route inside (tabs) as a visible tab', () => {
-    const tabScreens = declaredScreens(tabsLayout, 'Tabs');
+  it('registers every route inside (tabs) as a visible tab', () => {
     const routes = routeFiles(TABS_DIR).map((file) => routeName(file, TABS_DIR));
 
     expect(routes.length).toBeGreaterThan(0);
-    expect(tabScreens.sort()).toEqual(routes.sort());
+    expect(sorted(VISIBLE_TABS.map((tab) => tab.name))).toEqual(sorted(routes));
+  });
+
+  it('mounts the (tabs) group and the Stack routes from the root layout', () => {
+    const source = readFileSync(join(APP_DIR, '_layout.tsx'), 'utf8');
+
+    expect(source).toMatch(/<Stack\.Screen\s+name="\(tabs\)"/);
+    expect(source).toMatch(/STACK_ROUTES\.map/);
   });
 });

@@ -36,11 +36,15 @@ function appendJsonlRow(existing: string | null, row: CaptureRow): string {
   return `${base}${line}\n`;
 }
 
+export interface CaptureSnapshot {
+  gw: number;
+  data: FplLiveGameweek;
+  nowMs: number;
+}
+
 export async function captureSnapshotToR2(
   bucket: CaptureBucket,
-  gw: number,
-  data: FplLiveGameweek,
-  nowMs: number
+  { gw, data, nowMs }: CaptureSnapshot
 ): Promise<boolean> {
   if (!shouldCaptureGw38(gw, nowMs)) return false;
   const existingObject = await bucket.get(GW38_RECORDING_KEY);

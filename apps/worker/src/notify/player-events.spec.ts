@@ -1,6 +1,12 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { describe, expect, it, vi, type Mock } from 'vitest';
 
+import {
+  isGetRequest,
+  jsonOkResponse,
+  respondFromRoutes,
+  type FetchRoute,
+} from '../test-support/fetch-routes';
 import { detectElementNewEvents, runPlayerEventsCheck } from './player-events';
 
 const feature = await loadFeature('./player-events.feature');
@@ -48,11 +54,15 @@ function makeBootstrap(gwId: number) {
   });
 }
 
+interface LiveGwExtras {
+  playerARedCards?: number;
+  playerBGoals?: number;
+}
+
 function makeLiveGw(
   playerAGoals: number,
   playerBAssists: number,
-  playerARedCards = 0,
-  playerBGoals = 0
+  { playerARedCards = 0, playerBGoals = 0 }: LiveGwExtras = {}
 ) {
   return JSON.stringify({
     elements: [
@@ -159,70 +169,60 @@ function setupFetchMock(
   includeUserInPlayerEventPrefs = true,
   subscriptionEndpoint = 'https://push.googleapis.com/test/1'
 ) {
-  fetchMock = vi.fn<typeof fetch>((input, init) => {
-    const url = input instanceof Request ? input.url : input.toString();
-    if (url.includes('/notification_prefs') && url.includes('or=(goal_scored')) {
-      return Promise.resolve(
-        new Response(
-          includeUserInPlayerEventPrefs ? JSON.stringify([{ user_id: USER_ID }]) : '[]',
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        )
-      );
-    }
-    if (url.includes('/profiles')) {
-      return Promise.resolve(
-        new Response(
+  const routes: FetchRoute[] = [
+    {
+      matches: (url) => url.includes('/notification_prefs') && url.includes('or=(goal_scored'),
+      respond: () => jsonOkResponse(includeUserInPlayerEventPrefs ? [{ user_id: USER_ID }] : []),
+    },
+    {
+      matches: (url) => url.includes('/profiles'),
+      respond: () =>
+        jsonOkResponse(
           includeUserInPlayerEventPrefs
-            ? JSON.stringify([{ id: USER_ID, fpl_entry_id: ENTRY_ID, tier: 'pro' }])
-            : '[]',
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        )
-      );
-    }
-    if (url.includes('/notification_prefs') && url.includes(`user_id=eq.${USER_ID}`)) {
-      return Promise.resolve(
+            ? [{ id: USER_ID, fpl_entry_id: ENTRY_ID, tier: 'pro' }]
+            : []
+        ),
+    },
+    {
+      matches: (url) =>
+        url.includes('/notification_prefs') && url.includes(`user_id=eq.${USER_ID}`),
+      respond: () =>
         new Response(prefsResponse, {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
-        })
-      );
-    }
-    if (url.includes('/notification_prefs')) {
-      return Promise.resolve(
-        new Response(
-          JSON.stringify([
-            {
-              user_id: USER_ID,
-              quiet_hours_start: null,
-              quiet_hours_end: null,
-            },
-          ]),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        )
-      );
-    }
-    if (url.includes('/push_subscriptions') && (!init?.method || init.method === 'GET')) {
-      return Promise.resolve(
-        new Response(
-          JSON.stringify([
-            {
-              id: 'sub-1',
-              user_id: USER_ID,
-              platform: 'web',
-              endpoint: subscriptionEndpoint,
-              p256dh: 'p256dh-key',
-              auth_key: 'auth-key',
-            },
-          ]),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        )
-      );
-    }
-    if (url.includes('/notification_log') && init?.method === 'POST') {
-      return Promise.resolve(new Response(null, { status: 201 }));
-    }
-    return Promise.resolve(new Response('Not found', { status: 404 }));
-  });
+        }),
+    },
+    {
+      matches: (url) => url.includes('/notification_prefs'),
+      respond: () =>
+        jsonOkResponse([
+          {
+            user_id: USER_ID,
+            quiet_hours_start: null,
+            quiet_hours_end: null,
+          },
+        ]),
+    },
+    {
+      matches: (url, init) => url.includes('/push_subscriptions') && isGetRequest(init),
+      respond: () =>
+        jsonOkResponse([
+          {
+            id: 'sub-1',
+            user_id: USER_ID,
+            platform: 'web',
+            endpoint: subscriptionEndpoint,
+            p256dh: 'p256dh-key',
+            auth_key: 'auth-key',
+          },
+        ]),
+    },
+    {
+      matches: (url, init) => url.includes('/notification_log') && init?.method === 'POST',
+      respond: () => new Response(null, { status: 201 }),
+    },
+  ];
+  fetchMock = vi.fn<typeof fetch>((input, init) => respondFromRoutes(routes, input, init));
   globalThis.fetch = fetchMock;
 }
 
@@ -350,7 +350,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
       });
       const kvStore: Record<string, string> = {
         'fpl:/bootstrap-static/': makeBootstrap(GW_ID),
-        [`fpl:/event/${GW_ID}/live/`]: makeLiveGw(0, 0, 1),
+        [`fpl:/event/${GW_ID}/live/`]: makeLiveGw(0, 0, { playerARedCards: 1 }),
         [`notify:pstats:gw${GW_ID}`]: prevStats,
         [`fpl:/entry/${ENTRY_ID}/event/${GW_ID}/picks/`]: makePicks(PLAYER_B_ID),
       };
@@ -447,7 +447,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
         });
         const kvStore: Record<string, string> = {
           'fpl:/bootstrap-static/': makeBootstrap(GW_ID),
-          [`fpl:/event/${GW_ID}/live/`]: makeLiveGw(0, 1, 0, 1),
+          [`fpl:/event/${GW_ID}/live/`]: makeLiveGw(0, 1, { playerBGoals: 1 }),
           [`notify:pstats:gw${GW_ID}`]: prevStats,
           [`fpl:/entry/${ENTRY_ID}/event/${GW_ID}/picks/`]: makePicks(PLAYER_B_ID),
         };
@@ -497,30 +497,42 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
 
 describe('detectElementNewEvents unit tests', () => {
   it('returns zeroes when no previous stats', () => {
-    const result = detectElementNewEvents(null, 2, 1, 0);
+    const result = detectElementNewEvents(null, { goals: 2, assists: 1, red_cards: 0 });
     expect(result).toEqual({ newGoals: 0, newAssists: 0, redCard: false });
   });
 
   it('detects a new goal', () => {
-    const result = detectElementNewEvents({ goals: 1, assists: 0, red_cards: 0 }, 2, 0, 0);
+    const result = detectElementNewEvents(
+      { goals: 1, assists: 0, red_cards: 0 },
+      { goals: 2, assists: 0, red_cards: 0 }
+    );
     expect(result.newGoals).toBe(1);
     expect(result.newAssists).toBe(0);
     expect(result.redCard).toBe(false);
   });
 
   it('detects a new assist', () => {
-    const result = detectElementNewEvents({ goals: 0, assists: 0, red_cards: 0 }, 0, 1, 0);
+    const result = detectElementNewEvents(
+      { goals: 0, assists: 0, red_cards: 0 },
+      { goals: 0, assists: 1, red_cards: 0 }
+    );
     expect(result.newGoals).toBe(0);
     expect(result.newAssists).toBe(1);
   });
 
   it('detects a red card', () => {
-    const result = detectElementNewEvents({ goals: 0, assists: 0, red_cards: 0 }, 0, 0, 1);
+    const result = detectElementNewEvents(
+      { goals: 0, assists: 0, red_cards: 0 },
+      { goals: 0, assists: 0, red_cards: 1 }
+    );
     expect(result.redCard).toBe(true);
   });
 
   it('does not report an already-counted goal', () => {
-    const result = detectElementNewEvents({ goals: 2, assists: 0, red_cards: 0 }, 2, 0, 0);
+    const result = detectElementNewEvents(
+      { goals: 2, assists: 0, red_cards: 0 },
+      { goals: 2, assists: 0, red_cards: 0 }
+    );
     expect(result.newGoals).toBe(0);
   });
 });

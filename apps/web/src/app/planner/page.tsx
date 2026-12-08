@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 
 import { JsonLd } from '@/components/json-ld';
 import { PlannerView } from '@/components/views/planner-view';
-import { FEATURE_PLANNER } from '@/lib/feature-flags';
+import { IS_PLANNER_ENABLED } from '@/lib/feature-flags';
 import { buildBreadcrumbSchema } from '@/lib/structured-data';
 
 const TITLE = 'Transfer Planner';
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default function PlannerPage() {
-  if (!FEATURE_PLANNER) redirect('/');
+  if (!IS_PLANNER_ENABLED) redirect('/');
   return (
     <>
       <JsonLd

@@ -1,6 +1,7 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { expect, vi, type Mock } from 'vitest';
 
+import { isGetRequest, respondFromRoutes, type FetchRoute } from '../test-support/fetch-routes';
 import { dispatchNotification } from './dispatch';
 
 const feature = await loadFeature('./dispatch.feature');
@@ -73,23 +74,32 @@ function makeSubsResponse(subs: SubRow[]): Response {
 }
 
 function setupFetchMock(prefs: { user_id: string }[], subs: SubRow[]) {
-  fetchMock = vi.fn<typeof fetch>((input, init) => {
-    const url = input instanceof Request ? input.url : input.toString();
-    if (url.includes('/notification_prefs')) return Promise.resolve(makePrefsResponse(prefs));
-    if (url.includes('/push_subscriptions') && (!init?.method || init.method === 'GET')) {
-      return Promise.resolve(makeSubsResponse(subs));
-    }
-    if (url.includes('/push_subscriptions') && init?.method === 'DELETE') {
-      const match = /id=eq\.([^&]+)/.exec(url);
-      if (match?.[1]) deletedSubIds.push(match[1]);
-      return Promise.resolve(new Response(null, { status: 204 }));
-    }
-    if (url.includes('/notification_log') && init?.method === 'POST') {
-      logInsertCount++;
-      return Promise.resolve(new Response(null, { status: 201 }));
-    }
-    return Promise.resolve(new Response('Not found', { status: 404 }));
-  });
+  const routes: FetchRoute[] = [
+    {
+      matches: (url) => url.includes('/notification_prefs'),
+      respond: () => makePrefsResponse(prefs),
+    },
+    {
+      matches: (url, init) => url.includes('/push_subscriptions') && isGetRequest(init),
+      respond: () => makeSubsResponse(subs),
+    },
+    {
+      matches: (url, init) => url.includes('/push_subscriptions') && init?.method === 'DELETE',
+      respond: (url) => {
+        const match = /id=eq\.([^&]+)/.exec(url);
+        if (match?.[1]) deletedSubIds.push(match[1]);
+        return new Response(null, { status: 204 });
+      },
+    },
+    {
+      matches: (url, init) => url.includes('/notification_log') && init?.method === 'POST',
+      respond: () => {
+        logInsertCount++;
+        return new Response(null, { status: 201 });
+      },
+    },
+  ];
+  fetchMock = vi.fn<typeof fetch>((input, init) => respondFromRoutes(routes, input, init));
   globalThis.fetch = fetchMock;
 }
 

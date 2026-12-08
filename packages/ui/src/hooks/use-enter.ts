@@ -13,12 +13,12 @@ import { useReducedMotion } from './use-reduced-motion';
  * requested it starts settled.
  */
 export function useEnter(durationMs: number = MOTION_DURATIONS.slow): number {
-  const reducedMotion = useReducedMotion();
+  const isReducedMotion = useReducedMotion();
   const rafRef = useRef<number | null>(null);
-  const [progress, setProgress] = useState(reducedMotion ? 1 : 0);
+  const [progress, setProgress] = useState(isReducedMotion ? 1 : 0);
 
   useEffect(() => {
-    if (reducedMotion || typeof requestAnimationFrame !== 'function') {
+    if (isReducedMotion || typeof requestAnimationFrame !== 'function') {
       setProgress(1);
       return undefined;
     }
@@ -34,7 +34,7 @@ export function useEnter(durationMs: number = MOTION_DURATIONS.slow): number {
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
-  }, [reducedMotion, durationMs]);
+  }, [isReducedMotion, durationMs]);
 
   return progress;
 }

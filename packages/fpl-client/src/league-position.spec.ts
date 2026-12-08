@@ -12,13 +12,15 @@ import { describeLeaguePosition, getGameweekPhase, getPlanningGameweek } from '.
 
 const feature = await loadFeature('./league-position.feature');
 
-function row(
+type RowValues = [
   rank: number,
   entry: number,
   playerName: string,
   eventTotal: number,
-  total: number
-): FplLeagueStanding {
+  total: number,
+];
+
+function row([rank, entry, playerName, eventTotal, total]: RowValues): FplLeagueStanding {
   return {
     id: entry,
     entry,
@@ -37,17 +39,17 @@ const ME = 219_895;
 /** The Trycare league after GW11 2026/27, as FPL reports it. */
 function league(): FplLeagueStanding[] {
   return [
-    row(1, 1, 'Oliver Smith', 29, 735),
-    row(2, 2, 'Jarred Cranfield', 24, 711),
-    row(3, 3, 'Niall Cranfield', 48, 707),
-    row(4, 4, 'Josh Allan', 35, 687),
-    row(5, 5, 'John Preston', 37, 664),
-    row(6, 6, 'Joanne Hurrell', 29, 659),
-    row(7, 7, 'Andrew gilroy', 46, 658),
-    row(8, 8, 'Ryan Allan', 44, 658),
-    row(9, 9, 'Tom Ridgway', 35, 644),
-    row(10, ME, 'Kyle Andrew Knowles', 25, 606),
-    row(11, 11, 'Last Place', 31, 560),
+    row([1, 1, 'Oliver Smith', 29, 735]),
+    row([2, 2, 'Jarred Cranfield', 24, 711]),
+    row([3, 3, 'Niall Cranfield', 48, 707]),
+    row([4, 4, 'Josh Allan', 35, 687]),
+    row([5, 5, 'John Preston', 37, 664]),
+    row([6, 6, 'Joanne Hurrell', 29, 659]),
+    row([7, 7, 'Andrew gilroy', 46, 658]),
+    row([8, 8, 'Ryan Allan', 44, 658]),
+    row([9, 9, 'Tom Ridgway', 35, 644]),
+    row([10, ME, 'Kyle Andrew Knowles', 25, 606]),
+    row([11, 11, 'Last Place', 31, 560]),
   ];
 }
 

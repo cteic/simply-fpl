@@ -71,24 +71,33 @@ function isInQuietHours(utcHour: number, start: number | null, end: number | nul
   return utcHour >= start || utcHour < end;
 }
 
-async function fetchTargetSubscriptions(
-  env: Env,
-  event: NotificationEvent,
-  userIds?: string[],
-  nowUtcHour?: number
-): Promise<PushSubscriptionRow[]> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE) return [];
+interface SubscriptionQuery {
+  event: NotificationEvent;
+  userIds?: string[] | undefined;
+  nowUtcHour?: number;
+}
 
-  const headers = serviceRoleHeaders(env.SUPABASE_SERVICE_ROLE);
+function buildPrefsUrl(
+  supabaseUrl: string,
+  event: NotificationEvent,
+  userIds?: string[]
+): string | null {
   const prefField = eventToPrefField(event);
 
-  let prefsUrl = `${env.SUPABASE_URL}/rest/v1/notification_prefs?select=user_id,quiet_hours_start,quiet_hours_end&${prefField}=eq.true`;
+  let prefsUrl = `${supabaseUrl}/rest/v1/notification_prefs?select=user_id,quiet_hours_start,quiet_hours_end&${prefField}=eq.true`;
   if (userIds && userIds.length > 0) {
-    if (!userIds.every(isValidUuid)) return [];
+    if (!userIds.every(isValidUuid)) return null;
     const encoded = userIds.map(encodeURIComponent).join(',');
     prefsUrl += `&user_id=in.(${encoded})`;
   }
+  return prefsUrl;
+}
 
+async function fetchActivePrefs(
+  prefsUrl: string,
+  headers: Record<string, string>,
+  nowUtcHour?: number
+): Promise<SupabasePrefRow[]> {
   const prefsRes = await fetch(prefsUrl, { headers });
   if (!prefsRes.ok) return [];
 
@@ -96,9 +105,21 @@ async function fetchTargetSubscriptions(
   if (prefs.length === 0) return [];
 
   const hour = nowUtcHour ?? new Date().getUTCHours();
-  const activePrefs = prefs.filter(
-    (p) => !isInQuietHours(hour, p.quiet_hours_start, p.quiet_hours_end)
-  );
+  return prefs.filter((p) => !isInQuietHours(hour, p.quiet_hours_start, p.quiet_hours_end));
+}
+
+async function fetchTargetSubscriptions(
+  env: Env,
+  { event, userIds, nowUtcHour }: SubscriptionQuery
+): Promise<PushSubscriptionRow[]> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE) return [];
+
+  const headers = serviceRoleHeaders(env.SUPABASE_SERVICE_ROLE);
+
+  const prefsUrl = buildPrefsUrl(env.SUPABASE_URL, event, userIds);
+  if (prefsUrl === null) return [];
+
+  const activePrefs = await fetchActivePrefs(prefsUrl, headers, nowUtcHour);
   if (activePrefs.length === 0) return [];
 
   const targetIds = activePrefs.map((p) => p.user_id).join(',');
@@ -133,6 +154,55 @@ async function deleteSubscription(env: Env, subId: string): Promise<void> {
   }).catch(() => undefined);
 }
 
+function errorStatusCode(err: unknown): number | null {
+  return err && typeof err === 'object' && 'statusCode' in err
+    ? (err as { statusCode: number }).statusCode
+    : null;
+}
+
+interface SendContext {
+  options: DispatchOptions;
+  now: string;
+}
+
+async function sendToSubscription(
+  env: Env,
+  sub: PushSubscriptionRow,
+  { options, now }: SendContext
+): Promise<SupabaseLogInsert | null> {
+  const notificationId = crypto.randomUUID();
+  const payload: PushPayload = {
+    v: 1,
+    type: options.event,
+    title: options.payload.title,
+    body: options.payload.body,
+    url: options.payload.url,
+    id: notificationId,
+    ...(options.payload.tag !== undefined ? { tag: options.payload.tag } : {}),
+  };
+
+  try {
+    await webpush.sendNotification(
+      { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_key } },
+      JSON.stringify(payload),
+      { TTL: 86400 }
+    );
+
+    return {
+      user_id: sub.user_id,
+      event: options.event,
+      payload,
+      sent_at: now,
+    };
+  } catch (err: unknown) {
+    const statusCode = errorStatusCode(err);
+    if (statusCode === 410) {
+      await deleteSubscription(env, sub.id);
+    }
+    return null;
+  }
+}
+
 export async function dispatchNotification(
   env: Env,
   options: DispatchOptions
@@ -142,7 +212,10 @@ export async function dispatchNotification(
     return { sent: 0, failed: 0 };
   }
 
-  const subscriptions = await fetchTargetSubscriptions(env, options.event, options.userIds);
+  const subscriptions = await fetchTargetSubscriptions(env, {
+    event: options.event,
+    userIds: options.userIds,
+  });
   if (subscriptions.length === 0) return { sent: 0, failed: 0 };
 
   webpush.setVapidDetails(
@@ -157,40 +230,12 @@ export async function dispatchNotification(
   const now = new Date().toISOString();
 
   for (const sub of subscriptions) {
-    const notificationId = crypto.randomUUID();
-    const payload: PushPayload = {
-      v: 1,
-      type: options.event,
-      title: options.payload.title,
-      body: options.payload.body,
-      url: options.payload.url,
-      id: notificationId,
-      ...(options.payload.tag !== undefined ? { tag: options.payload.tag } : {}),
-    };
-
-    try {
-      await webpush.sendNotification(
-        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_key } },
-        JSON.stringify(payload),
-        { TTL: 86400 }
-      );
-
-      logEntries.push({
-        user_id: sub.user_id,
-        event: options.event,
-        payload,
-        sent_at: now,
-      });
+    const logEntry = await sendToSubscription(env, sub, { options, now });
+    if (logEntry) {
+      logEntries.push(logEntry);
       sent++;
-    } catch (err: unknown) {
+    } else {
       failed++;
-      const statusCode =
-        err && typeof err === 'object' && 'statusCode' in err
-          ? (err as { statusCode: number }).statusCode
-          : null;
-      if (statusCode === 410) {
-        await deleteSubscription(env, sub.id);
-      }
     }
   }
 
