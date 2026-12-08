@@ -121,11 +121,22 @@ General TypeScript style is global; these are the rules particular to this repo.
 - `dev` is the integration branch and the **default branch** of the repo. PRs target `dev`.
 - Feature/fix/docs branches (`feat/*`, `fix/*`, `docs/*`, `chore/*`) branch from `dev` and PR back to `dev`.
 - **No stacked PRs.** Every PR branches off `dev` and targets `dev` directly — never branch a PR off another open PR's branch. Stacked PRs have repeatedly stranded work here: a PR gets merged into its parent branch instead of `dev`, the parent is then superseded, and the commits never reach `dev`/`main`. When several pieces of work are genuinely shared or dependent, put them in **one larger PR off `dev` with separate, well-scoped commits** rather than a stack.
+- **Check a PR's base before merging it.** `gh pr list` does not show the base, and `gh pr view` reports `MERGEABLE/CLEAN` for a PR that targets another feature branch, because `dev`'s rulesets do not apply to it. Read it explicitly: `gh api repos/cteic/simply-fpl/pulls/<N> --jq .base.ref`. This has gone wrong: a stack tip was merged into its parent while every signal said the work had landed on `dev`, and `dev` was untouched. To recover, branch from the merge commit, point that branch at `dev`, and open a fresh PR.
 - Releases are PRs from `dev` → `main`. Merge with a merge commit (preserves the per-feature history). Tag the merge commit on main `v0.X.0`.
 - After a release lands on main, the next PR to dev should include a `chore: sync main into dev` merge so dev stays at-or-ahead of main.
 - Hotfix exception: a true production hotfix can branch off `main` and PR to `main`, then cherry-pick back to `dev`. Use sparingly. Run `/hotfix` (see `.claude/commands/hotfix.md`) to automate the flow.
 
-Branch protection is **not enforced via GitHub** (the repo is private on Free tier — branch protection rules cost Pro). Discipline replaces enforcement: don't direct-push to `main`, don't force-push either branch, don't delete `main` or `dev`.
+Branch protection **is enforced via GitHub rulesets**. Both repos are public, so rulesets apply. Three are active:
+
+| Ruleset             | Applies to             | Requires                                                                  |
+| ------------------- | ---------------------- | ------------------------------------------------------------------------- |
+| `quality gate`      | default branch (`dev`) | `checks` and `CodeRabbit` status checks, a PR, no force-push, no deletion |
+| `pr-clean required` | default branch (`dev`) | `pr-clean / PR clean` status check                                        |
+| `main-production`   | `main`                 | `checks` status check, a PR, no force-push, no deletion                   |
+
+So a PR to `dev` cannot merge until `checks`, `CodeRabbit` and `pr-clean` all pass. Never reach for `gh pr merge --admin` to get past a ruleset; it exists to catch exactly the mistakes below. On top of the rulesets: don't direct-push to `main`, don't force-push either branch, don't delete `main` or `dev`.
+
+Rulesets only protect the branches they name. A PR whose base is another feature branch is covered by none of them, which is the trap in the next rule.
 
 ## FPL-specific notes
 
