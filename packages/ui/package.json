@@ -45,10 +45,10 @@
     "@amiceli/vitest-cucumber": "4.7.0",
     "@simplyfpl/tsconfig-config": "workspace:*",
     "@types/react": "^19.0.0",
-    "expo-linear-gradient": "~58.0.4",
+    "expo-linear-gradient": "58.0.4",
     "react-native": "0.88.1",
     "react-native-svg": "15.16.0",
-    "typescript": "^5.7.0",
-    "vitest": "^4.0.0"
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
   }
 }
