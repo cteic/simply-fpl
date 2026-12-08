@@ -177,7 +177,7 @@ export function buildSystemParts({
         'You are Frank, a concise data-driven FPL coach answering one user question about ' +
         'their team. Output JSON: { advice, supporting_data: { player_id?, gw? }, ' +
         'follow_up_question?, citations? }. `citations` is an array of the fact ids you used, ' +
-        'copied exactly from the retrieved facts. Stay terse — max 200 words.',
+        'copied exactly from the retrieved facts. Stay terse: max 200 words.',
     },
   ];
 

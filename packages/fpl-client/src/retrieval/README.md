@@ -85,6 +85,6 @@ vectors to serve 856 KB of facts, add a per-query embedding call, and discrimina
 worse, because the only thing separating "Haaland gameweek 12" from "Haaland
 gameweek 13" is a numeral and embeddings compress those hardest.
 
-`Retriever` in `types.ts` is the seam. A corpus of actual prose — scout reports,
-press conference text — would be the case for a vector backend, and this
+`Retriever` in `types.ts` is the seam. A corpus of actual prose, such as scout
+reports or press conference text, would be the case for a vector backend. This
 project holds none.
