@@ -1,5 +1,8 @@
 import { boundary, createConfig } from '@cteic/eslint-config';
 
+const APP_IMPORTS = ['@simplyfpl/web', '@simplyfpl/worker', '@simplyfpl/mobile'];
+const APPS_MESSAGE = 'Packages never depend on apps. Apps are thin shells that compose packages.';
+
 /**
  * Rules the shared config switches on through typescript-eslint's
  * strict-type-checked and stylistic-type-checked presets that this repo does
@@ -72,11 +75,30 @@ export default [
   },
   // The package boundaries in CLAUDE.md, enforced rather than described. Every
   // rule below already held on `dev` when this landed, so each one locks in the
-  // current shape instead of asking for a refactor. A new violation now fails
-  // lint at the point it is written.
+  // current shape instead of asking for a refactor.
+  //
+  // ORDER AND REPETITION BOTH MATTER. boundary() compiles to
+  // `no-restricted-imports`, and flat config OVERRIDES a same-named rule rather
+  // than merging it, so for a file matched by two boundaries only the last one
+  // applies. The broad `packages/**` rule therefore comes first, and every
+  // package-specific rule after it repeats APP_IMPORTS, because it replaces the
+  // broad rule for its own files rather than adding to it. Drop the repetition
+  // and the apps ban silently stops applying to that package.
+  boundary({
+    files: ['packages/**'],
+    imports: APP_IMPORTS,
+    message: APPS_MESSAGE,
+  }),
+  boundary({
+    files: ['packages/types/**'],
+    imports: [...APP_IMPORTS, 'react', 'react-native', 'next', 'tamagui', '@simplyfpl/*'],
+    message:
+      'types holds shared domain types only, with no logic and no dependencies. ' + APPS_MESSAGE,
+  }),
   boundary({
     files: ['packages/fpl-client/**'],
     imports: [
+      ...APP_IMPORTS,
       'react',
       'react-dom',
       'react/*',
@@ -93,28 +115,21 @@ export default [
     ],
     globals: ['window', 'document', 'localStorage', 'navigator'],
     message:
-      'fpl-client is pure domain logic: it depends on @simplyfpl/types only, with no React, no platform SDK and no browser globals. Put React-aware code in packages/features.',
+      'fpl-client is pure domain logic: it depends on @simplyfpl/types only, with no React, no platform SDK and no browser globals. Put React-aware code in packages/features. ' +
+      APPS_MESSAGE,
   }),
   boundary({
     files: ['packages/features/**'],
-    imports: ['react-native', 'react-native/*', 'expo', 'expo/*', 'next', 'next/*'],
+    imports: [...APP_IMPORTS, 'react-native', 'react-native/*', 'expo', 'expo/*', 'next', 'next/*'],
     message:
-      'features is cross-platform and must not import a platform SDK. Keep web-only code in apps/web and native-only code in apps/mobile. Browser globals are deliberately still allowed here: several hooks guard on them, and moving those is a refactor, not a boundary.',
-  }),
-  boundary({
-    files: ['packages/types/**'],
-    imports: ['react', 'react-native', 'next', 'tamagui', '@simplyfpl/*'],
-    message: 'types holds shared domain types only, with no logic and no dependencies.',
+      'features is cross-platform and must not import a platform SDK. Keep web-only code in apps/web and native-only code in apps/mobile. Browser globals are deliberately still allowed here: several hooks guard on them, and moving those is a refactor, not a boundary. ' +
+      APPS_MESSAGE,
   }),
   boundary({
     files: ['packages/ui/**'],
-    imports: ['@simplyfpl/features', '@simplyfpl/fpl-client'],
+    imports: [...APP_IMPORTS, '@simplyfpl/features', '@simplyfpl/fpl-client'],
     message:
-      'ui holds cross-platform components built on Tamagui and carries no business logic. Take data in through props.',
-  }),
-  boundary({
-    files: ['packages/**'],
-    imports: ['@simplyfpl/web', '@simplyfpl/worker', '@simplyfpl/mobile'],
-    message: 'Packages never depend on apps. Apps are thin shells that compose packages.',
+      'ui holds cross-platform components built on Tamagui and carries no business logic. Take data in through props. ' +
+      APPS_MESSAGE,
   }),
 ];
