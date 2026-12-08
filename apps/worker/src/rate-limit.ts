@@ -11,12 +11,11 @@ export async function enforceRateLimit(
   ip: string,
   limit: number
 ): Promise<Response | null> {
-  const check = await checkRateLimit(
-    env.FPL_CACHE,
-    `${RL_KEY_PREFIX}${limit}:${ip}`,
-    Date.now(),
-    limit
-  );
+  const check = await checkRateLimit(env.FPL_CACHE, {
+    ip: `${RL_KEY_PREFIX}${limit}:${ip}`,
+    now: Date.now(),
+    limit,
+  });
   if (!check.allowed) {
     return new Response(
       JSON.stringify({ error: 'rate_limited', retryAfterSeconds: check.retryAfterSeconds }),

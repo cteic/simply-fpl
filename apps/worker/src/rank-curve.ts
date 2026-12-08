@@ -65,7 +65,7 @@ interface StandingsRow {
   total?: unknown;
 }
 
-function readPage(payload: unknown): RankCurveSample | null {
+function readFirstRow(payload: unknown): StandingsRow | null {
   if (typeof payload !== 'object' || payload === null) return null;
   const envelope: { standings?: { results?: unknown } } = payload;
   const { standings } = envelope;
@@ -74,6 +74,12 @@ function readPage(payload: unknown): RankCurveSample | null {
   if (!Array.isArray(results) || results.length === 0) return null;
   const first: StandingsRow | undefined = results[0];
   if (typeof first !== 'object' || first === null) return null;
+  return first;
+}
+
+function readPage(payload: unknown): RankCurveSample | null {
+  const first = readFirstRow(payload);
+  if (first === null) return null;
   if (typeof first.rank !== 'number' || typeof first.total !== 'number') return null;
   return { rank: first.rank, totalPoints: first.total };
 }
