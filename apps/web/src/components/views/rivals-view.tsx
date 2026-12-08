@@ -329,7 +329,13 @@ function RivalsBoardSection({
 
   const board = useMemo(() => {
     if (!ready) return [];
-    return computeRivalsBoard(userEntryId, standings, rivalsData, liveGw, bootstrap);
+    return computeRivalsBoard({
+      userEntryId,
+      leagueStandings: standings,
+      rivalsData,
+      liveGw,
+      bootstrap,
+    });
   }, [ready, userEntryId, standings, rivalsData, liveGw, bootstrap]);
 
   const orderedRows = useMemo(() => {

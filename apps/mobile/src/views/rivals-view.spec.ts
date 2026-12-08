@@ -121,10 +121,10 @@ describeFeature(feature, ({ Scenario }) => {
         scoresB[100 + i] = i === 0 ? 5 : 4;
       }
       const liveData = makeLive({ ...scoresA, ...scoresB });
-      result = computeRivalsBoard(
-        0,
-        NO_STANDINGS,
-        [
+      result = computeRivalsBoard({
+        userEntryId: 0,
+        leagueStandings: NO_STANDINGS,
+        rivalsData: [
           {
             entryId: 1,
             entryName: 'Alpha FC',
@@ -138,9 +138,9 @@ describeFeature(feature, ({ Scenario }) => {
             picks: makePicks(null, 0, makeXi(100, 100)),
           },
         ],
-        liveData,
-        BOOTSTRAP
-      );
+        liveGw: liveData,
+        bootstrap: BOOTSTRAP,
+      });
     });
 
     Then('rival A should appear first with rank 1', () => {

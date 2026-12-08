@@ -60,7 +60,7 @@ function makePicks(
 
 function makeLive(pts: Record<number, number>): FplLiveGameweek {
   return {
-    elements: Object.entries(pts).map(([id, total_points]) => ({
+    elements: Object.entries(pts).map(([id, totalPoints]) => ({
       id: Number(id),
       stats: {
         minutes: 90,
@@ -73,7 +73,7 @@ function makeLive(pts: Record<number, number>): FplLiveGameweek {
         saves: 0,
         bonus: 0,
         bps: 0,
-        total_points,
+        total_points: totalPoints,
         clearances_blocks_interceptions: 0,
         tackles: 0,
       },
@@ -118,7 +118,13 @@ describe('computeRivalsBoard', () => {
       makePick(15, 15, { multiplier: 1 }),
     ]);
     // captain 5×2=10, starters 2-11 10×3=30, bench 4×4=16 → 56
-    const result = computeRivalsBoard(0, NO_STANDINGS, [makeRival(1, picks)], liveData, BOOTSTRAP);
+    const result = computeRivalsBoard({
+      userEntryId: 0,
+      leagueStandings: NO_STANDINGS,
+      rivalsData: [makeRival(1, picks)],
+      liveGw: liveData,
+      bootstrap: BOOTSTRAP,
+    });
     const [row] = result;
     expect(row?.livePoints).toBe(56);
     expect(row?.benchPointsWasted).toBe(0);
@@ -144,7 +150,13 @@ describe('computeRivalsBoard', () => {
       ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((e) => makePick(e, e)),
     ]);
     // captain 10×3=30, others 10×3=30 → 60
-    const result = computeRivalsBoard(0, NO_STANDINGS, [makeRival(1, picks)], liveData, BOOTSTRAP);
+    const result = computeRivalsBoard({
+      userEntryId: 0,
+      leagueStandings: NO_STANDINGS,
+      rivalsData: [makeRival(1, picks)],
+      liveGw: liveData,
+      bootstrap: BOOTSTRAP,
+    });
     const [row] = result;
     expect(row?.livePoints).toBe(60);
     expect(row?.captainMultiplier).toBe(3);
@@ -170,7 +182,13 @@ describe('computeRivalsBoard', () => {
       ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((e) => makePick(e, e)),
     ]);
     // captain 5×2=10, others 10×3=30 → 40 − 4 = 36
-    const result = computeRivalsBoard(0, NO_STANDINGS, [makeRival(1, picks)], liveData, BOOTSTRAP);
+    const result = computeRivalsBoard({
+      userEntryId: 0,
+      leagueStandings: NO_STANDINGS,
+      rivalsData: [makeRival(1, picks)],
+      liveGw: liveData,
+      bootstrap: BOOTSTRAP,
+    });
     const [row] = result;
     expect(row?.livePoints).toBe(36);
     expect(row?.transferHits).toBe(4);
@@ -204,7 +222,13 @@ describe('computeRivalsBoard', () => {
       makePick(15, 15),
     ]);
     // captain 0×2=0, starters 10×5=50 → 50; bench wasted 4×3=12
-    const result = computeRivalsBoard(0, NO_STANDINGS, [makeRival(1, picks)], liveData, BOOTSTRAP);
+    const result = computeRivalsBoard({
+      userEntryId: 0,
+      leagueStandings: NO_STANDINGS,
+      rivalsData: [makeRival(1, picks)],
+      liveGw: liveData,
+      bootstrap: BOOTSTRAP,
+    });
     const [row] = result;
     expect(row?.livePoints).toBe(50);
     expect(row?.captainElement).toBe(1);
@@ -237,7 +261,13 @@ describe('computeRivalsBoard', () => {
       makePick(14, 14),
       makePick(15, 15),
     ]);
-    const result = computeRivalsBoard(0, NO_STANDINGS, [makeRival(1, picks)], liveData, BOOTSTRAP);
+    const result = computeRivalsBoard({
+      userEntryId: 0,
+      leagueStandings: NO_STANDINGS,
+      rivalsData: [makeRival(1, picks)],
+      liveGw: liveData,
+      bootstrap: BOOTSTRAP,
+    });
     const [row] = result;
     expect(row?.livePoints).toBe(40);
     expect(row?.activeChip).toBe('freehit');
@@ -267,13 +297,13 @@ describe('computeRivalsBoard', () => {
       makePicks(null, 0, [makePick(401, 1, { captain: true }), makePick(402, 2)])
     );
 
-    const result = computeRivalsBoard(
-      0,
-      NO_STANDINGS,
-      [alpha, beta, gamma, delta],
-      liveData,
-      BOOTSTRAP
-    );
+    const result = computeRivalsBoard({
+      userEntryId: 0,
+      leagueStandings: NO_STANDINGS,
+      rivalsData: [alpha, beta, gamma, delta],
+      liveGw: liveData,
+      bootstrap: BOOTSTRAP,
+    });
 
     expect(result.map((r) => r.entryId)).toEqual([1, 2, 3, 4]);
     expect(result.map((r) => r.livePoints)).toEqual([60, 45, 45, 30]);
