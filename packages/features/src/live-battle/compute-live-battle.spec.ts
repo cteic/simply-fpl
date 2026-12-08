@@ -43,7 +43,7 @@ function makeBootstrap(players: FplPlayer[], teamIds: number[]): FplBootstrapSta
 
 function makeLive(scores: Record<number, number>): FplLiveGameweek {
   return {
-    elements: Object.entries(scores).map(([id, total_points]) => ({
+    elements: Object.entries(scores).map(([id, totalPoints]) => ({
       id: Number(id),
       stats: {
         minutes: 90,
@@ -56,7 +56,7 @@ function makeLive(scores: Record<number, number>): FplLiveGameweek {
         saves: 0,
         bonus: 0,
         bps: 0,
-        total_points,
+        total_points: totalPoints,
         clearances_blocks_interceptions: 0,
         tackles: 0,
       },
@@ -65,18 +65,20 @@ function makeLive(scores: Record<number, number>): FplLiveGameweek {
   };
 }
 
-function makeFixture(
-  id: number,
-  teamH: number,
-  teamA: number,
-  started: boolean,
-  finished: boolean
-): FplFixture {
+interface FixtureSpec {
+  id: number;
+  teamH: number;
+  teamA: number;
+  hasStarted: boolean;
+  isFinished: boolean;
+}
+
+function makeFixture({ id, teamH, teamA, hasStarted, isFinished }: FixtureSpec): FplFixture {
   return {
     id,
     event: 1,
-    started,
-    finished,
+    started: hasStarted,
+    finished: isFinished,
     finished_provisional: false,
     kickoff_time: null,
     team_h: teamH,
@@ -129,7 +131,7 @@ describeFeature(feature, ({ Scenario }) => {
         yourPicks: makePicks([{ element: 10 }]),
         bootstrap: makeBootstrap(players, [1]),
         liveGw: makeLive({ 10: 12 }),
-        fixtures: [makeFixture(1, 1, 2, true, false)],
+        fixtures: [makeFixture({ id: 1, teamH: 1, teamA: 2, hasStarted: true, isFinished: false })],
       });
     });
 
@@ -157,7 +159,7 @@ describeFeature(feature, ({ Scenario }) => {
         yourPicks: makePicks([]),
         bootstrap: makeBootstrap(players, [1]),
         liveGw: makeLive({ 20: 12 }),
-        fixtures: [makeFixture(1, 1, 2, true, false)],
+        fixtures: [makeFixture({ id: 1, teamH: 1, teamA: 2, hasStarted: true, isFinished: false })],
       });
     });
 
@@ -185,7 +187,9 @@ describeFeature(feature, ({ Scenario }) => {
           yourPicks: makePicks([{ element: 10 }, { element: 30 }]),
           bootstrap: makeBootstrap(players, [1]),
           liveGw: makeLive({ 10: 10, 30: 10 }),
-          fixtures: [makeFixture(1, 1, 2, true, false)],
+          fixtures: [
+            makeFixture({ id: 1, teamH: 1, teamA: 2, hasStarted: true, isFinished: false }),
+          ],
         });
       });
 
@@ -213,7 +217,10 @@ describeFeature(feature, ({ Scenario }) => {
         yourPicks: makePicks([{ element: 40 }]),
         bootstrap: makeBootstrap(players, [1, 2, 3]),
         liveGw: makeLive({ 11: 6, 40: 12 }),
-        fixtures: [makeFixture(1, 1, 3, true, false), makeFixture(2, 2, 3, false, false)],
+        fixtures: [
+          makeFixture({ id: 1, teamH: 1, teamA: 3, hasStarted: true, isFinished: false }),
+          makeFixture({ id: 2, teamH: 2, teamA: 3, hasStarted: false, isFinished: false }),
+        ],
       });
     });
 
@@ -234,7 +241,10 @@ describeFeature(feature, ({ Scenario }) => {
         yourPicks: makePicks([{ element: 10 }]),
         bootstrap: makeBootstrap(players, [1, 2]),
         liveGw: makeLive({ 10: 12 }),
-        fixtures: [makeFixture(1, 1, 2, false, false), makeFixture(2, 1, 2, true, true)],
+        fixtures: [
+          makeFixture({ id: 1, teamH: 1, teamA: 2, hasStarted: false, isFinished: false }),
+          makeFixture({ id: 2, teamH: 1, teamA: 2, hasStarted: true, isFinished: true }),
+        ],
       });
     });
 
@@ -264,7 +274,9 @@ describeFeature(feature, ({ Scenario }) => {
           yourPicks: makePicks([{ element: 10 }]),
           bootstrap: makeBootstrap(players, [1]),
           liveGw: makeLive({ 10: 12 }),
-          fixtures: [makeFixture(1, 1, 2, true, false)],
+          fixtures: [
+            makeFixture({ id: 1, teamH: 1, teamA: 2, hasStarted: true, isFinished: false }),
+          ],
         });
       });
 

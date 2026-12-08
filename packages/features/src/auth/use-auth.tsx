@@ -28,8 +28,8 @@ interface AuthProviderProps {
 }
 
 export function computeIsPro(profile: { is_pro: boolean; pro_until: string | null }): boolean {
-  const stillValid = profile.pro_until === null || new Date(profile.pro_until) > new Date();
-  return profile.is_pro && stillValid;
+  const isStillValid = profile.pro_until === null || new Date(profile.pro_until) > new Date();
+  return profile.is_pro && isStillValid;
 }
 
 interface EntryIdStorage {
@@ -87,18 +87,16 @@ export function shouldClearEntryIdOnSessionChange(
   return previousUserId !== null && previousUserId !== nextUserId;
 }
 
-export function AuthProvider({ client, children }: AuthProviderProps) {
+function useSessionState(client: Client) {
   const [session, setSession] = useState<Session | null>(null);
-  const [isPro, setIsPro] = useState(false);
-  const [tier, setTier] = useState<Tier>('free');
   const [isLoading, setIsLoading] = useState(true);
   const lastUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
+    let isCancelled = false;
 
     void client.auth.getSession().then(({ data }) => {
-      if (cancelled) return;
+      if (isCancelled) return;
       lastUserIdRef.current = data.session?.user.id ?? null;
       setSession(data.session);
       setIsLoading(false);
@@ -114,20 +112,37 @@ export function AuthProvider({ client, children }: AuthProviderProps) {
     });
 
     return () => {
-      cancelled = true;
+      isCancelled = true;
       data.subscription.unsubscribe();
     };
   }, [client]);
 
+  return { session, isLoading };
+}
+
+async function syncEntryId(client: Client, userId: string, remote: number | null) {
+  const local = readLocalEntryId();
+  if (local !== null && local !== remote) {
+    // localStorage wins — represents the user's most recent action on this device.
+    await client.from('profiles').update({ fpl_entry_id: local }).eq('id', userId);
+  } else if (local === null && remote !== null) {
+    writeLocalEntryId(remote);
+  }
+}
+
+function useProfileState(client: Client, user: User | undefined) {
+  const [isPro, setIsPro] = useState(false);
+  const [tier, setTier] = useState<Tier>('free');
+
   useEffect(() => {
-    if (!session?.user) {
+    if (!user) {
       setIsPro(false);
       setTier('free');
       return;
     }
 
-    let cancelled = false;
-    const userId = session.user.id;
+    let isCancelled = false;
+    const userId = user.id;
 
     async function fetchAndSyncProfile() {
       const { data } = await client
@@ -140,27 +155,27 @@ export function AuthProvider({ client, children }: AuthProviderProps) {
           fpl_entry_id: number | null;
           tier: Tier;
         }>();
-      if (cancelled || !data) return;
+      if (isCancelled || !data) return;
 
       setIsPro(computeIsPro(data));
       setTier(data.tier ?? 'free');
 
-      const local = readLocalEntryId();
-      const remote = data.fpl_entry_id;
-      if (local !== null && local !== remote) {
-        // localStorage wins — represents the user's most recent action on this device.
-        await client.from('profiles').update({ fpl_entry_id: local }).eq('id', userId);
-      } else if (local === null && remote !== null) {
-        writeLocalEntryId(remote);
-      }
+      await syncEntryId(client, userId, data.fpl_entry_id);
     }
 
     void fetchAndSyncProfile();
 
     return () => {
-      cancelled = true;
+      isCancelled = true;
     };
-  }, [client, session?.user]);
+  }, [client, user]);
+
+  return { isPro, tier };
+}
+
+export function AuthProvider({ client, children }: AuthProviderProps) {
+  const { session, isLoading } = useSessionState(client);
+  const { isPro, tier } = useProfileState(client, session?.user);
 
   const value = useMemo<AuthContextValue>(
     () => ({
