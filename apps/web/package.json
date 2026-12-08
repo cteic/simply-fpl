@@ -48,9 +48,9 @@
     "@tamagui/web": "2.4.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "babel-plugin-react-compiler": "^1.0.0",
-    "typescript": "^5.7.0",
-    "vitest": "^4.0.0",
-    "wrangler": "^4.161.0"
+    "babel-plugin-react-compiler": "1.0.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "wrangler": "4.161.0"
   }
 }
