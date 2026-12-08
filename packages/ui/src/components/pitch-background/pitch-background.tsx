@@ -14,6 +14,116 @@ const LINE_OPACITY = 0.5;
 const STRIPE_LIGHT = colors.overlay1;
 const STRIPE_DARK = colors.transparent;
 
+function PitchGradients() {
+  return (
+    <defs>
+      <radialGradient id="sfpl-pitch-flood" cx="0.85" cy="-0.1" r="1.25">
+        <stop offset="0%" stopColor={colors.stadium1} />
+        <stop offset="42%" stopColor={colors.stadium2} />
+        <stop offset="78%" stopColor={colors.stadium3} />
+        <stop offset="100%" stopColor={colors.stadium4} />
+      </radialGradient>
+      <radialGradient id="sfpl-pitch-darken" cx="0.5" cy="0.46" r="0.78">
+        <stop offset="0%" stopColor={colors.stadium4} stopOpacity={0.62} />
+        <stop offset="55%" stopColor={colors.stadium4} stopOpacity={0.32} />
+        <stop offset="100%" stopColor={colors.stadium4} stopOpacity={0} />
+      </radialGradient>
+    </defs>
+  );
+}
+
+function PitchStripes() {
+  return (
+    <>
+      {GEO.stripes.map((stripe) => (
+        <rect
+          key={`stripe-${stripe.x}`}
+          x={stripe.x}
+          y={0}
+          width={stripe.width}
+          height={GEO.viewBox.height}
+          fill={stripe.shade === 'light' ? STRIPE_LIGHT : STRIPE_DARK}
+        />
+      ))}
+    </>
+  );
+}
+
+function PitchBoxes() {
+  return (
+    <>
+      {GEO.penaltyAreas.map((rect) => (
+        <rect
+          key={`pen-area-${rect.x}`}
+          x={rect.x}
+          y={rect.y}
+          width={rect.width}
+          height={rect.height}
+        />
+      ))}
+      {GEO.goalAreas.map((rect) => (
+        <rect
+          key={`goal-area-${rect.x}`}
+          x={rect.x}
+          y={rect.y}
+          width={rect.width}
+          height={rect.height}
+        />
+      ))}
+      {GEO.goals.map((rect) => (
+        <rect
+          key={`goal-${rect.x}`}
+          x={rect.x}
+          y={rect.y}
+          width={rect.width}
+          height={rect.height}
+        />
+      ))}
+    </>
+  );
+}
+
+function PitchArcs() {
+  return (
+    <>
+      {GEO.penaltyArcs.map((arc) => (
+        <path key={`pen-arc-${arc.d}`} d={arc.d} />
+      ))}
+      {GEO.cornerArcs.map((arc) => (
+        <path key={`corner-${arc.d}`} d={arc.d} />
+      ))}
+    </>
+  );
+}
+
+function PitchLines() {
+  return (
+    <g fill="none" stroke={LINE_COLOR} strokeWidth={LINE_WIDTH} strokeOpacity={LINE_OPACITY}>
+      <rect x={GEO.field.x} y={GEO.field.y} width={GEO.field.width} height={GEO.field.height} />
+      <line
+        x1={GEO.centreLine.x1}
+        y1={GEO.centreLine.y1}
+        x2={GEO.centreLine.x2}
+        y2={GEO.centreLine.y2}
+      />
+      <circle cx={GEO.centreCircle.cx} cy={GEO.centreCircle.cy} r={GEO.centreCircle.r} />
+      <PitchBoxes />
+      <PitchArcs />
+    </g>
+  );
+}
+
+function PitchSpots() {
+  return (
+    <g fill={LINE_COLOR} fillOpacity={LINE_OPACITY}>
+      <circle cx={GEO.centreSpot.cx} cy={GEO.centreSpot.cy} r={GEO.centreSpot.r} />
+      {GEO.penaltySpots.map((spot) => (
+        <circle key={`pen-spot-${spot.cx}`} cx={spot.cx} cy={spot.cy} r={spot.r} />
+      ))}
+    </g>
+  );
+}
+
 export function PitchBackground() {
   return (
     <YStack
@@ -36,19 +146,7 @@ export function PitchBackground() {
         focusable="false"
         style={{ position: 'absolute', inset: 0, display: 'block' }}
       >
-        <defs>
-          <radialGradient id="sfpl-pitch-flood" cx="0.85" cy="-0.1" r="1.25">
-            <stop offset="0%" stopColor={colors.stadium1} />
-            <stop offset="42%" stopColor={colors.stadium2} />
-            <stop offset="78%" stopColor={colors.stadium3} />
-            <stop offset="100%" stopColor={colors.stadium4} />
-          </radialGradient>
-          <radialGradient id="sfpl-pitch-darken" cx="0.5" cy="0.46" r="0.78">
-            <stop offset="0%" stopColor={colors.stadium4} stopOpacity={0.62} />
-            <stop offset="55%" stopColor={colors.stadium4} stopOpacity={0.32} />
-            <stop offset="100%" stopColor={colors.stadium4} stopOpacity={0} />
-          </radialGradient>
-        </defs>
+        <PitchGradients />
 
         <rect
           x={0}
@@ -58,67 +156,11 @@ export function PitchBackground() {
           fill="url(#sfpl-pitch-flood)"
         />
 
-        {GEO.stripes.map((stripe) => (
-          <rect
-            key={`stripe-${stripe.x}`}
-            x={stripe.x}
-            y={0}
-            width={stripe.width}
-            height={GEO.viewBox.height}
-            fill={stripe.shade === 'light' ? STRIPE_LIGHT : STRIPE_DARK}
-          />
-        ))}
+        <PitchStripes />
 
-        <g fill="none" stroke={LINE_COLOR} strokeWidth={LINE_WIDTH} strokeOpacity={LINE_OPACITY}>
-          <rect x={GEO.field.x} y={GEO.field.y} width={GEO.field.width} height={GEO.field.height} />
-          <line
-            x1={GEO.centreLine.x1}
-            y1={GEO.centreLine.y1}
-            x2={GEO.centreLine.x2}
-            y2={GEO.centreLine.y2}
-          />
-          <circle cx={GEO.centreCircle.cx} cy={GEO.centreCircle.cy} r={GEO.centreCircle.r} />
-          {GEO.penaltyAreas.map((rect) => (
-            <rect
-              key={`pen-area-${rect.x}`}
-              x={rect.x}
-              y={rect.y}
-              width={rect.width}
-              height={rect.height}
-            />
-          ))}
-          {GEO.goalAreas.map((rect) => (
-            <rect
-              key={`goal-area-${rect.x}`}
-              x={rect.x}
-              y={rect.y}
-              width={rect.width}
-              height={rect.height}
-            />
-          ))}
-          {GEO.goals.map((rect) => (
-            <rect
-              key={`goal-${rect.x}`}
-              x={rect.x}
-              y={rect.y}
-              width={rect.width}
-              height={rect.height}
-            />
-          ))}
-          {GEO.penaltyArcs.map((arc) => (
-            <path key={`pen-arc-${arc.d}`} d={arc.d} />
-          ))}
-          {GEO.cornerArcs.map((arc) => (
-            <path key={`corner-${arc.d}`} d={arc.d} />
-          ))}
-        </g>
+        <PitchLines />
 
-        <g fill={LINE_COLOR} fillOpacity={LINE_OPACITY}>
-          <circle cx={GEO.centreSpot.cx} cy={GEO.centreSpot.cy} r={GEO.centreSpot.r} />
-          {GEO.penaltySpots.map((spot) => (
-            <circle key={`pen-spot-${spot.cx}`} cx={spot.cx} cy={spot.cy} r={spot.r} />
-          ))}
-        </g>
+        <PitchSpots />
 
         <rect
           x={0}
