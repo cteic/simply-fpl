@@ -79,7 +79,14 @@ function makeBootstrap(gwId: number, isCurrent: boolean, playerIds: number[]): F
   };
 }
 
-function makeFixture(event: number, teamH: number, teamA: number, id: number): FplFixture {
+interface FixtureSpec {
+  event: number;
+  teamH: number;
+  teamA: number;
+  id: number;
+}
+
+function makeFixture({ event, teamH, teamA, id }: FixtureSpec): FplFixture {
   return {
     id,
     event,
@@ -102,7 +109,9 @@ describeFeature(feature, ({ Scenario }) => {
 
     When('I compute the planner grid starting at GW1 with count 5', () => {
       const playerIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-      const fixtures = [1, 2, 3, 4, 5].map((gw) => makeFixture(gw, 1, 2, gw));
+      const fixtures = [1, 2, 3, 4, 5].map((gw) =>
+        makeFixture({ event: gw, teamH: 1, teamA: 2, id: gw })
+      );
       result = computePlannerGrid({
         picks: makePicks(playerIds),
         bootstrap: makeBootstrap(1, false, playerIds),
@@ -124,7 +133,10 @@ describeFeature(feature, ({ Scenario }) => {
 
     When('I compute the planner grid starting at GW1 with count 1', () => {
       const playerIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-      const fixtures = [makeFixture(1, 1, 2, 1), makeFixture(1, 3, 1, 2)];
+      const fixtures = [
+        makeFixture({ event: 1, teamH: 1, teamA: 2, id: 1 }),
+        makeFixture({ event: 1, teamH: 3, teamA: 1, id: 2 }),
+      ];
       result = computePlannerGrid({
         picks: makePicks(playerIds),
         bootstrap: makeBootstrap(1, false, playerIds),
@@ -170,7 +182,7 @@ describeFeature(feature, ({ Scenario }) => {
       result = computePlannerGrid({
         picks: makePicks(playerIds),
         bootstrap: makeBootstrap(2, true, playerIds),
-        fixtures: [makeFixture(2, 1, 2, 1)],
+        fixtures: [makeFixture({ event: 2, teamH: 1, teamA: 2, id: 1 })],
         startGameweek: 2,
         count: 1,
       });
@@ -194,7 +206,7 @@ describeFeature(feature, ({ Scenario }) => {
         result = computePlannerGrid({
           picks,
           bootstrap: makeBootstrap(1, false, allPlayerIds),
-          fixtures: [makeFixture(1, 1, 2, 1)],
+          fixtures: [makeFixture({ event: 1, teamH: 1, teamA: 2, id: 1 })],
           startGameweek: 1,
           count: 1,
         });
@@ -237,7 +249,7 @@ describeFeature(feature, ({ Scenario }) => {
       result = computePlannerGrid({
         picks: makePicks([1, 2, 3]),
         bootstrap,
-        fixtures: [makeFixture(1, 1, 2, 1)],
+        fixtures: [makeFixture({ event: 1, teamH: 1, teamA: 2, id: 1 })],
         startGameweek: 1,
         count: 1,
       });

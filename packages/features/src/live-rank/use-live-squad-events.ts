@@ -80,11 +80,11 @@ export function useLiveSquadEvents(input: UseLiveSquadEventsInput): UseLiveSquad
   useEffect(() => {
     if (!liveGw || !picks || !bootstrap) return;
     const gameweek = picks.entry_history.event;
-    const crossedGameweek = gameweekRef.current !== null && gameweekRef.current !== gameweek;
+    const hasCrossedGameweek = gameweekRef.current !== null && gameweekRef.current !== gameweek;
     const previous = baselineForGameweek(previousRef.current, gameweekRef.current, gameweek);
     previousRef.current = liveGw;
     gameweekRef.current = gameweek;
-    if (crossedGameweek) {
+    if (hasCrossedGameweek) {
       for (const pending of timersRef.current) clearTimeout(pending);
       timersRef.current.clear();
       setEvents([]);

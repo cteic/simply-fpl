@@ -188,7 +188,7 @@ export function selectActiveEstimate(
   return showPostSubs && postSubsEstimate ? postSubsEstimate : estimate;
 }
 
-export function useLiveRankEstimate(entryId: number | null): UseLiveRankEstimateResult {
+function useLiveRankQueries(entryId: number | null) {
   const snapshotQuery = useQuery({
     queryKey: ['entry-snapshot', entryId],
     queryFn: () => {
@@ -233,18 +233,32 @@ export function useLiveRankEstimate(entryId: number | null): UseLiveRankEstimate
   const fixtures = fixturesQuery.data;
   const curve = curveQuery.data;
 
-  const viewInput =
-    !snapshot?.picks || gw === null || !liveGw
-      ? null
-      : {
-          entry: snapshot.entry,
-          picks: snapshot.picks,
-          bootstrap: snapshot.bootstrap,
-          liveGw,
-          fixtures: fixtures ?? [],
-          gw,
-          curve,
-        };
+  return { snapshot, gw, liveGw, fixtures, curve };
+}
+
+type LiveRankQueries = ReturnType<typeof useLiveRankQueries>;
+
+function buildViewInput({
+  snapshot,
+  gw,
+  liveGw,
+  fixtures,
+  curve,
+}: LiveRankQueries): LiveRankEstimateInput | null {
+  if (!snapshot?.picks || gw === null || !liveGw) return null;
+  return {
+    entry: snapshot.entry,
+    picks: snapshot.picks,
+    bootstrap: snapshot.bootstrap,
+    liveGw,
+    fixtures: fixtures ?? [],
+    gw,
+    curve,
+  };
+}
+
+export function useLiveRankEstimate(entryId: number | null): UseLiveRankEstimateResult {
+  const viewInput = buildViewInput(useLiveRankQueries(entryId));
 
   const estimate = viewInput === null ? null : computeLiveRankEstimate(viewInput);
 

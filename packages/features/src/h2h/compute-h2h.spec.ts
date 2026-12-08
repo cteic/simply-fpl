@@ -26,12 +26,16 @@ function makeEntry(id: number): FplEntry {
   };
 }
 
+interface PickRoles {
+  multiplier: number;
+  isCaptain?: boolean;
+  isViceCaptain?: boolean;
+}
+
 function makePick(
   element: number,
   position: number,
-  multiplier: number,
-  isCaptain = false,
-  isViceCaptain = false
+  { multiplier, isCaptain = false, isViceCaptain = false }: PickRoles
 ): FplEntryPick {
   return { element, position, multiplier, is_captain: isCaptain, is_vice_captain: isViceCaptain };
 }
@@ -57,7 +61,7 @@ function makePicks(picks: FplEntryPick[], transferCost = 0): FplEntryGameweekPic
 
 function makeLive(scores: Record<number, number>): FplLiveGameweek {
   return {
-    elements: Object.entries(scores).map(([id, total_points]) => ({
+    elements: Object.entries(scores).map(([id, totalPoints]) => ({
       id: Number(id),
       stats: {
         minutes: 90,
@@ -70,7 +74,7 @@ function makeLive(scores: Record<number, number>): FplLiveGameweek {
         saves: 0,
         bonus: 0,
         bps: 0,
-        total_points,
+        total_points: totalPoints,
         clearances_blocks_interceptions: 0,
         tackles: 0,
       },
@@ -113,7 +117,10 @@ function makeBootstrap(playerIds: number[]): FplBootstrapStatic {
 
 function makeStandardXi(startId: number, captainPos = 1, multiplier = 2): FplEntryPick[] {
   return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((pos) =>
-    makePick(startId + pos - 1, pos, pos === captainPos ? multiplier : 1, pos === captainPos)
+    makePick(startId + pos - 1, pos, {
+      multiplier: pos === captainPos ? multiplier : 1,
+      isCaptain: pos === captainPos,
+    })
   );
 }
 
@@ -158,12 +165,14 @@ describeFeature(feature, ({ Scenario }) => {
       When('I compute the H2H result', () => {
         const sharedId = 1;
         const myPicks = [
-          makePick(sharedId, 1, 2, true),
-          ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
+          makePick(sharedId, 1, { multiplier: 2, isCaptain: true }),
+          ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, { multiplier: 1 })),
         ];
         const theirPicks = [
-          makePick(sharedId, 1, 2, true),
-          ...[12, 13, 14, 15, 16, 17, 18, 19, 20, 21].map((n, i) => makePick(n, i + 2, 1)),
+          makePick(sharedId, 1, { multiplier: 2, isCaptain: true }),
+          ...[12, 13, 14, 15, 16, 17, 18, 19, 20, 21].map((n, i) =>
+            makePick(n, i + 2, { multiplier: 1 })
+          ),
         ];
         const allIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
         const scores: Record<number, number> = {};
@@ -194,12 +203,14 @@ describeFeature(feature, ({ Scenario }) => {
 
     When('I compute the H2H result', () => {
       const myPicks = [
-        makePick(99, 1, 2, true),
-        ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
+        makePick(99, 1, { multiplier: 2, isCaptain: true }),
+        ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, { multiplier: 1 })),
       ];
       const theirPicks = [
-        makePick(50, 1, 2, true),
-        ...[51, 52, 53, 54, 55, 56, 57, 58, 59, 60].map((n, i) => makePick(n, i + 2, 1)),
+        makePick(50, 1, { multiplier: 2, isCaptain: true }),
+        ...[51, 52, 53, 54, 55, 56, 57, 58, 59, 60].map((n, i) =>
+          makePick(n, i + 2, { multiplier: 1 })
+        ),
       ];
       const allIds = [
         99, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60,

@@ -98,14 +98,16 @@ function makeSnapshot(
   };
 }
 
-function makeFixture(
-  id: number,
-  event: number,
-  teamH: number,
-  teamA: number,
-  hDiff: number,
-  aDiff: number
-): FplFixture {
+interface FixtureSpec {
+  id: number;
+  event: number;
+  teamH: number;
+  teamA: number;
+  hDiff: number;
+  aDiff: number;
+}
+
+function makeFixture({ id, event, teamH, teamA, hDiff, aDiff }: FixtureSpec): FplFixture {
   return {
     id,
     event,
@@ -185,9 +187,9 @@ describeFeature(feature, ({ Scenario }) => {
         input = {
           ...input,
           fixtures: [
-            makeFixture(1, 11, 1, 2, 2, 3),
-            makeFixture(2, 12, 3, 1, 4, 3),
-            makeFixture(3, 13, 1, 4, 4, 5),
+            makeFixture({ id: 1, event: 11, teamH: 1, teamA: 2, hDiff: 2, aDiff: 3 }),
+            makeFixture({ id: 2, event: 12, teamH: 3, teamA: 1, hDiff: 4, aDiff: 3 }),
+            makeFixture({ id: 3, event: 13, teamH: 1, teamA: 4, hDiff: 4, aDiff: 5 }),
           ],
         };
       });
