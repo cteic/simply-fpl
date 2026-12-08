@@ -31,11 +31,7 @@ export interface ComputeRivalsBoardArgs {
   bootstrap: FplBootstrapStatic;
 }
 
-export function computeRivalsBoard({
-  rivalsData,
-  liveGw,
-  bootstrap,
-}: ComputeRivalsBoardArgs): RivalRow[] {
+export function computeRivalsBoard({ rivalsData, liveGw }: ComputeRivalsBoardArgs): RivalRow[] {
   const liveMap = new Map(liveGw.elements.map((e) => [e.id, e]));
 
   const rows = rivalsData.map((rival) => {
