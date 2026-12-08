@@ -104,8 +104,14 @@ interface SeasonRetrievalPayload {
 
 const NO_FACTS_NOTE =
   'The archive holds no facts for this question. Do not state a figure: say the data is not available.';
-const FACTS_NOTE =
-  'Answer only from these facts and cite the ids you use. Any figure not present here is not available.';
+function factsNote(season: string): string {
+  return (
+    `Every fact here is from the ${season} season, the only season this archive covers. It ` +
+    'does not hold the current season: if the question was about the current season, say so ' +
+    'rather than answering from these facts. Otherwise answer only from them and cite the ids ' +
+    'you use. Any figure not present here is not available.'
+  );
+}
 
 export interface SeasonRetrievalToolOptions {
   apiBaseUrl: string;
@@ -133,7 +139,7 @@ async function searchSeasonData(
       gameweek: fact.gameweek,
       kind: fact.kind,
     })),
-    note: body.citations.length === 0 ? NO_FACTS_NOTE : FACTS_NOTE,
+    note: body.citations.length === 0 ? NO_FACTS_NOTE : factsNote(body.season),
     source: 'https://simplyfpl.com',
   };
 }
