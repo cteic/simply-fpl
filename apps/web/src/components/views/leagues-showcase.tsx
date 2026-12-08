@@ -20,7 +20,7 @@ import {
   YStack,
 } from '@simplyfpl/ui';
 
-import { FEATURE_AUTH } from '@/lib/feature-flags';
+import { IS_AUTH_ENABLED } from '@/lib/feature-flags';
 import { useEntry } from '@/queries/fpl';
 
 import { TrackedLeagueCard } from './tracked-league-card';
@@ -89,7 +89,7 @@ function EntryLeaguesView({ entryId, signedIn }: { entryId: number; signedIn: bo
         myEntryId={entryId}
       />
 
-      {FEATURE_AUTH && !signedIn ? (
+      {IS_AUTH_ENABLED && !signedIn ? (
         <Card paddingHorizontal={20} paddingVertical={16} marginTop={20}>
           <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
             {t('leagues.sign_in_note')}
@@ -134,7 +134,7 @@ function NoTeamView({ signedIn }: { signedIn: boolean }) {
             >
               {t('common.cta_enter_team_id')}
             </Button>
-            {FEATURE_AUTH && !signedIn ? (
+            {IS_AUTH_ENABLED && !signedIn ? (
               <Button
                 tone="ghost"
                 size="md"

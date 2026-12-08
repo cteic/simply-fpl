@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { auth, frank } from '@simplyfpl/features';
 
-import { FEATURE_FRANK_FREE_TIER } from '@/lib/feature-flags';
+import { IS_FRANK_FREE_TIER_ENABLED } from '@/lib/feature-flags';
 import { useFrankHistory, useFrankQuota } from '@/queries/frank';
 import type { FrankQuota } from '@/queries/frank';
 
@@ -34,7 +34,7 @@ function getQuotaStatus(answer: AskFormResponse | null, quota: FrankQuota | unde
 function useFrankAccountData() {
   const { tier, client, user } = useAuth();
   const userId = user?.id ?? null;
-  const access = resolveFrankAccess(tier, { freeTierEnabled: FEATURE_FRANK_FREE_TIER });
+  const access = resolveFrankAccess(tier, { freeTierEnabled: IS_FRANK_FREE_TIER_ENABLED });
   const { data: quota, refetch: refetchQuota } = useFrankQuota(client, userId, access.quota);
   const { data: history, refetch: refetchHistory } = useFrankHistory(client, userId);
   const period: 'week' | 'month' = access.quota?.period === 'week' ? 'week' : 'month';
