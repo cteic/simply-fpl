@@ -1,4 +1,9 @@
-import type { FplBootstrapStatic, FplEntryGameweekPicks, FplLiveGameweek } from '@simplyfpl/types';
+import type {
+  FplBootstrapStatic,
+  FplEntryGameweekPicks,
+  FplLiveElement,
+  FplLiveGameweek,
+} from '@simplyfpl/types';
 
 import type { Env } from '../index';
 import { buildDeepLink } from './deep-links';
@@ -87,42 +92,73 @@ export async function runCaptainScoredCheck(env: Env): Promise<void> {
   const users = (await fetchProUsersWithCaptainPref(env)).filter((u) => UUID_RE.test(u.user_id));
   if (users.length === 0) return;
 
+  const check: CaptainCheck = { bootstrap, eventId: currentEvent.id, liveByElement };
   for (const user of users) {
-    const dedupKey = `notify:captain-sent:${user.user_id}:gw${currentEvent.id}`;
-    const alreadySent = await env.FPL_CACHE.get(dedupKey);
-    if (alreadySent) continue;
-
-    const picks = await readKvJson(
-      env.FPL_CACHE,
-      `fpl:/entry/${user.fpl_entry_id}/event/${currentEvent.id}/picks/`,
-      isEntryPicks
-    );
-    if (!picks) continue;
-
-    const captainPick = picks.picks.find((p) => p.is_captain);
-    if (!captainPick) continue;
-
-    const liveEl = liveByElement.get(captainPick.element);
-    if (!liveEl) continue;
-
-    const captainPoints = liveEl.stats.total_points * captainPick.multiplier;
-    if (captainPoints <= 0) continue;
-
-    const playerEl = bootstrap.elements.find((e) => e.id === captainPick.element);
-    const playerName = playerEl ? playerEl.web_name : 'Your captain';
-
-    await dispatchNotification(env, {
-      event: 'captain_scored',
-      userIds: [user.user_id],
-      payload: {
-        type: 'captain_scored',
-        title: `${playerName} is scoring`,
-        body: `${captainPoints} points so far this gameweek.`,
-        url: buildDeepLink('captain_scored', { entryId: String(user.fpl_entry_id) }),
-        tag: `captain-scored:${user.user_id}:gw${currentEvent.id}`,
-      },
-    });
-
-    await env.FPL_CACHE.put(dedupKey, '1', { expirationTtl: CAPTAIN_DEDUP_TTL_S });
+    await checkUserCaptain(env, user, check);
   }
+}
+
+interface CaptainCheck {
+  bootstrap: FplBootstrapStatic;
+  eventId: number;
+  liveByElement: Map<number, FplLiveElement>;
+}
+
+interface CaptainScore {
+  captainPoints: number;
+  playerName: string;
+}
+
+async function scoreUserCaptain(
+  env: Env,
+  user: ProUserWithEntry,
+  { bootstrap, eventId, liveByElement }: CaptainCheck
+): Promise<CaptainScore | null> {
+  const picks = await readKvJson(
+    env.FPL_CACHE,
+    `fpl:/entry/${user.fpl_entry_id}/event/${eventId}/picks/`,
+    isEntryPicks
+  );
+  if (!picks) return null;
+
+  const captainPick = picks.picks.find((p) => p.is_captain);
+  if (!captainPick) return null;
+
+  const liveEl = liveByElement.get(captainPick.element);
+  if (!liveEl) return null;
+
+  const captainPoints = liveEl.stats.total_points * captainPick.multiplier;
+  if (captainPoints <= 0) return null;
+
+  const playerEl = bootstrap.elements.find((e) => e.id === captainPick.element);
+  const playerName = playerEl ? playerEl.web_name : 'Your captain';
+  return { captainPoints, playerName };
+}
+
+async function checkUserCaptain(
+  env: Env,
+  user: ProUserWithEntry,
+  check: CaptainCheck
+): Promise<void> {
+  const dedupKey = `notify:captain-sent:${user.user_id}:gw${check.eventId}`;
+  const wasAlreadySent = await env.FPL_CACHE.get(dedupKey);
+  if (wasAlreadySent) return;
+
+  const score = await scoreUserCaptain(env, user, check);
+  if (!score) return;
+  const { captainPoints, playerName } = score;
+
+  await dispatchNotification(env, {
+    event: 'captain_scored',
+    userIds: [user.user_id],
+    payload: {
+      type: 'captain_scored',
+      title: `${playerName} is scoring`,
+      body: `${captainPoints} points so far this gameweek.`,
+      url: buildDeepLink('captain_scored', { entryId: String(user.fpl_entry_id) }),
+      tag: `captain-scored:${user.user_id}:gw${check.eventId}`,
+    },
+  });
+
+  await env.FPL_CACHE.put(dedupKey, '1', { expirationTtl: CAPTAIN_DEDUP_TTL_S });
 }
