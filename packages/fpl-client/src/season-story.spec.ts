@@ -7,13 +7,15 @@ import { buildSeasonStory, seasonSparklinePoints } from './season-story';
 
 const feature = await loadFeature('./season-story.feature');
 
-function row(
+type RowValues = [
   event: number,
   points: number,
   overallRank: number,
   gwRank: number,
-  bench: number
-): FplEntryHistoryRow {
+  bench: number,
+];
+
+function row([event, points, overallRank, gwRank, bench]: RowValues): FplEntryHistoryRow {
   return {
     event,
     points,
@@ -34,17 +36,17 @@ function history(current: FplEntryHistoryRow[]): FplEntryHistory {
 /** Entry 219895, gameweeks 1 to 11 of 2026/27, as FPL reports them. */
 function realSeason(): FplEntryHistory {
   return history([
-    row(1, 61, 1_605_173, 1_605_175, 0),
-    row(2, 91, 1_769_269, 2_885_921, 18),
-    row(3, 46, 2_523_055, 7_165_954, 12),
-    row(4, 75, 2_513_299, 3_829_537, 17),
-    row(5, 36, 3_623_234, 9_176_671, 18),
-    row(6, 62, 3_553_831, 4_495_537, 6),
-    row(7, 51, 4_283_596, 8_006_650, 13),
-    row(8, 41, 4_614_421, 7_236_422, 6),
-    row(9, 40, 5_045_564, 8_058_245, 32),
-    row(10, 78, 3_797_347, 390_895, 11),
-    row(11, 25, 4_362_395, 9_743_212, 19),
+    row([1, 61, 1_605_173, 1_605_175, 0]),
+    row([2, 91, 1_769_269, 2_885_921, 18]),
+    row([3, 46, 2_523_055, 7_165_954, 12]),
+    row([4, 75, 2_513_299, 3_829_537, 17]),
+    row([5, 36, 3_623_234, 9_176_671, 18]),
+    row([6, 62, 3_553_831, 4_495_537, 6]),
+    row([7, 51, 4_283_596, 8_006_650, 13]),
+    row([8, 41, 4_614_421, 7_236_422, 6]),
+    row([9, 40, 5_045_564, 8_058_245, 32]),
+    row([10, 78, 3_797_347, 390_895, 11]),
+    row([11, 25, 4_362_395, 9_743_212, 19]),
   ]);
 }
 
@@ -115,11 +117,11 @@ describeFeature(feature, ({ Scenario }) => {
     Given('a season that ends on three green arrows', () => {
       story = buildSeasonStory(
         history([
-          row(1, 50, 900_000, 1, 0),
-          row(2, 40, 1_200_000, 1, 0),
-          row(3, 60, 1_000_000, 1, 0),
-          row(4, 60, 800_000, 1, 0),
-          row(6, 60, 600_000, 1, 0),
+          row([1, 50, 900_000, 1, 0]),
+          row([2, 40, 1_200_000, 1, 0]),
+          row([3, 60, 1_000_000, 1, 0]),
+          row([4, 60, 800_000, 1, 0]),
+          row([6, 60, 600_000, 1, 0]),
         ])
       );
     });
@@ -137,7 +139,7 @@ describeFeature(feature, ({ Scenario }) => {
     let story: SeasonStory;
 
     Given('a history with no ranked gameweeks', () => {
-      story = buildSeasonStory(history([row(1, 0, 0, 0, 0)]));
+      story = buildSeasonStory(history([row([1, 0, 0, 0, 0])]));
     });
 
     When('I build the season story', () => {
@@ -180,7 +182,7 @@ describeFeature(feature, ({ Scenario }) => {
       });
 
       And('a single gameweek yields no line at all', () => {
-        const one = buildSeasonStory(history([row(1, 61, 1_605_173, 1, 0)]));
+        const one = buildSeasonStory(history([row([1, 61, 1_605_173, 1, 0])]));
         expect(seasonSparklinePoints(one.trajectory, { width: 400, height: 40 })).toBeNull();
       });
     }

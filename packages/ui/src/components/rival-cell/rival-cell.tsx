@@ -140,6 +140,50 @@ export interface RivalCellProps {
   onPress?: () => void;
 }
 
+interface RivalHeadlineProps {
+  managerName: string;
+  teamName: string;
+  isYou: boolean;
+  chip: string | null;
+  transferHits: number;
+}
+
+function RivalHeadline({ managerName, teamName, isYou, chip, transferHits }: RivalHeadlineProps) {
+  return (
+    <YStack flex={1} minWidth={0}>
+      <XStack alignItems="center" flexWrap="wrap">
+        <Manager>{managerName}</Manager>
+        {isYou ? <YouTag>{t('shared.you')}</YouTag> : null}
+        {chip ? <ChipBadge>{chip}</ChipBadge> : null}
+        {transferHits > 0 ? <HitBadge>-{transferHits}</HitBadge> : null}
+      </XStack>
+      <TeamName numberOfLines={1}>{teamName}</TeamName>
+    </YStack>
+  );
+}
+
+interface CaptainMetaProps {
+  captainName: string;
+  captainPoints: number | null | undefined;
+  captainMultiplier: number;
+}
+
+function CaptainMeta({ captainName, captainPoints, captainMultiplier }: CaptainMetaProps) {
+  const captainSuffix = captainMultiplier === 3 ? ' (TC)' : ' (C)';
+  return (
+    <XStack alignItems="center">
+      <MetaLabel>{t('shared.cap')}</MetaLabel>
+      <MetaValue>
+        {captainName}
+        {captainSuffix}
+        {captainPoints !== undefined && captainPoints !== null
+          ? ` · ${captainPoints * captainMultiplier}`
+          : ''}
+      </MetaValue>
+    </XStack>
+  );
+}
+
 export function RivalCell({
   rank,
   managerName,
@@ -155,7 +199,6 @@ export function RivalCell({
   onPress,
 }: RivalCellProps) {
   const chip = chipLabel(activeChip);
-  const captainSuffix = captainMultiplier === 3 ? ' (TC)' : ' (C)';
   return (
     <Wrap
       you={isYou}
@@ -165,29 +208,22 @@ export function RivalCell({
     >
       <XStack alignItems="center" gap={10}>
         <Rank>{rank === null ? '—' : `#${rank}`}</Rank>
-        <YStack flex={1} minWidth={0}>
-          <XStack alignItems="center" flexWrap="wrap">
-            <Manager>{managerName}</Manager>
-            {isYou ? <YouTag>{t('shared.you')}</YouTag> : null}
-            {chip ? <ChipBadge>{chip}</ChipBadge> : null}
-            {transferHits > 0 ? <HitBadge>-{transferHits}</HitBadge> : null}
-          </XStack>
-          <TeamName numberOfLines={1}>{teamName}</TeamName>
-        </YStack>
+        <RivalHeadline
+          managerName={managerName}
+          teamName={teamName}
+          isYou={isYou}
+          chip={chip}
+          transferHits={transferHits}
+        />
         <Points>{livePoints}</Points>
       </XStack>
       <MetaRow>
         {captainName ? (
-          <XStack alignItems="center">
-            <MetaLabel>{t('shared.cap')}</MetaLabel>
-            <MetaValue>
-              {captainName}
-              {captainSuffix}
-              {captainPoints !== undefined && captainPoints !== null
-                ? ` · ${captainPoints * captainMultiplier}`
-                : ''}
-            </MetaValue>
-          </XStack>
+          <CaptainMeta
+            captainName={captainName}
+            captainPoints={captainPoints}
+            captainMultiplier={captainMultiplier}
+          />
         ) : null}
         <XStack alignItems="center">
           <MetaLabel>{t('shared.bench')}</MetaLabel>

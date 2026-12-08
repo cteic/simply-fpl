@@ -80,6 +80,56 @@ function ProGate() {
   );
 }
 
+interface ChipWatchProps {
+  note: string;
+}
+
+function ChipWatch({ note }: ChipWatchProps) {
+  return (
+    <>
+      <SectionHeader title="Chip Watch" />
+      <Card>
+        <YStack paddingHorizontal={16} paddingVertical={14}>
+          <Text fontFamily="$body" fontSize={12} color="$colorMuted" lineHeight={18}>
+            {note}
+          </Text>
+        </YStack>
+      </Card>
+    </>
+  );
+}
+
+interface Candidate {
+  name: string;
+  team: string;
+  reason: string;
+}
+
+interface CandidateSectionProps {
+  title: string;
+  keyPrefix: string;
+  candidates: Candidate[];
+}
+
+function CandidateSection({ title, keyPrefix, candidates }: CandidateSectionProps) {
+  return (
+    <>
+      <SectionHeader title={title} />
+      <Card>
+        {candidates.map((c, i) => (
+          <CandidateRow
+            key={`${keyPrefix}-${c.name}`}
+            name={c.name}
+            team={c.team}
+            reason={c.reason}
+            last={i === candidates.length - 1}
+          />
+        ))}
+      </Card>
+    </>
+  );
+}
+
 function WeeklyContent() {
   const { data, isLoading, isError } = useFrankWeekly();
 
@@ -107,44 +157,19 @@ function WeeklyContent() {
 
   return (
     <>
-      {data.chipNote ? (
-        <>
-          <SectionHeader title="Chip Watch" />
-          <Card>
-            <YStack paddingHorizontal={16} paddingVertical={14}>
-              <Text fontFamily="$body" fontSize={12} color="$colorMuted" lineHeight={18}>
-                {data.chipNote}
-              </Text>
-            </YStack>
-          </Card>
-        </>
-      ) : null}
+      {data.chipNote ? <ChipWatch note={data.chipNote} /> : null}
 
-      <SectionHeader title={`Captain picks · GW${data.gameweek}`} />
-      <Card>
-        {data.captainCandidates.map((c, i) => (
-          <CandidateRow
-            key={`cap-${c.name}`}
-            name={c.name}
-            team={c.team}
-            reason={c.reason}
-            last={i === data.captainCandidates.length - 1}
-          />
-        ))}
-      </Card>
+      <CandidateSection
+        title={`Captain picks · GW${data.gameweek}`}
+        keyPrefix="cap"
+        candidates={data.captainCandidates}
+      />
 
-      <SectionHeader title="Transfer targets" />
-      <Card>
-        {data.transferTargets.map((c, i) => (
-          <CandidateRow
-            key={`xfer-${c.name}`}
-            name={c.name}
-            team={c.team}
-            reason={c.reason}
-            last={i === data.transferTargets.length - 1}
-          />
-        ))}
-      </Card>
+      <CandidateSection
+        title="Transfer targets"
+        keyPrefix="xfer"
+        candidates={data.transferTargets}
+      />
     </>
   );
 }

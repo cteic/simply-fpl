@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import type { RefObject } from 'react';
 
 import { Text, XStack, YStack } from 'tamagui';
 
@@ -13,9 +14,32 @@ interface AnalyticsConsentBannerProps {
   onDecline: () => void;
 }
 
-export function AnalyticsConsentBanner({ onAccept, onDecline }: AnalyticsConsentBannerProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+function wrapTarget(
+  focusable: HTMLButtonElement[],
+  idx: number,
+  isBackward: boolean
+): HTMLButtonElement | undefined {
+  if (isBackward) {
+    return idx <= 0 ? focusable[focusable.length - 1] : undefined;
+  }
+  return idx === focusable.length - 1 || idx === -1 ? focusable[0] : undefined;
+}
 
+function wrapTabFocus(event: KeyboardEvent, container: HTMLDivElement | null): void {
+  const focusable = Array.from(container?.querySelectorAll('button') ?? []);
+  if (focusable.length === 0) return;
+
+  const idx = focusable.findIndex((button) => button === document.activeElement);
+  const target = wrapTarget(focusable, idx, event.shiftKey);
+  if (target === undefined) return;
+  event.preventDefault();
+  target.focus();
+}
+
+function useConsentFocusTrap(
+  containerRef: RefObject<HTMLDivElement | null>,
+  onDecline: () => void
+): void {
   useEffect(() => {
     const buttons = Array.from(containerRef.current?.querySelectorAll('button') ?? []);
     buttons[0]?.focus();
@@ -26,27 +50,47 @@ export function AnalyticsConsentBanner({ onAccept, onDecline }: AnalyticsConsent
         return;
       }
       if (event.key !== 'Tab') return;
-
-      const focusable = Array.from(containerRef.current?.querySelectorAll('button') ?? []);
-      if (focusable.length === 0) return;
-
-      const idx = focusable.indexOf(document.activeElement as HTMLButtonElement);
-      if (event.shiftKey) {
-        if (idx <= 0) {
-          event.preventDefault();
-          focusable[focusable.length - 1]?.focus();
-        }
-      } else {
-        if (idx === focusable.length - 1 || idx === -1) {
-          event.preventDefault();
-          focusable[0]?.focus();
-        }
-      }
+      wrapTabFocus(event, containerRef.current);
     }
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onDecline]);
+  }, [containerRef, onDecline]);
+}
+
+function ConsentBannerContent({ onAccept, onDecline }: AnalyticsConsentBannerProps) {
+  return (
+    <XStack
+      backgroundColor="$surface"
+      borderTopWidth={1}
+      borderTopColor="$border"
+      paddingHorizontal={28}
+      paddingVertical={14}
+      alignItems="center"
+      justifyContent="space-between"
+      gap={16}
+      $sm={{ flexDirection: 'column', alignItems: 'flex-start', paddingHorizontal: 16 }}
+    >
+      <YStack flex={1} gap={2}>
+        <Text fontFamily="$body" fontSize={12} color="$colorMuted" lineHeight={18}>
+          {t('analytics_consent.body')}
+        </Text>
+      </YStack>
+      <XStack gap={8} flexShrink={0}>
+        <Button tone="ghost" size="sm" onPress={onDecline}>
+          {t('analytics_consent.cta_decline')}
+        </Button>
+        <Button tone="primary" size="sm" onPress={onAccept}>
+          {t('analytics_consent.cta_accept')}
+        </Button>
+      </XStack>
+    </XStack>
+  );
+}
+
+export function AnalyticsConsentBanner({ onAccept, onDecline }: AnalyticsConsentBannerProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  useConsentFocusTrap(containerRef, onDecline);
 
   return (
     <div
@@ -57,31 +101,7 @@ export function AnalyticsConsentBanner({ onAccept, onDecline }: AnalyticsConsent
       aria-live="polite"
       style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 9999 }}
     >
-      <XStack
-        backgroundColor="$surface"
-        borderTopWidth={1}
-        borderTopColor="$border"
-        paddingHorizontal={28}
-        paddingVertical={14}
-        alignItems="center"
-        justifyContent="space-between"
-        gap={16}
-        $sm={{ flexDirection: 'column', alignItems: 'flex-start', paddingHorizontal: 16 }}
-      >
-        <YStack flex={1} gap={2}>
-          <Text fontFamily="$body" fontSize={12} color="$colorMuted" lineHeight={18}>
-            {t('analytics_consent.body')}
-          </Text>
-        </YStack>
-        <XStack gap={8} flexShrink={0}>
-          <Button tone="ghost" size="sm" onPress={onDecline}>
-            {t('analytics_consent.cta_decline')}
-          </Button>
-          <Button tone="primary" size="sm" onPress={onAccept}>
-            {t('analytics_consent.cta_accept')}
-          </Button>
-        </XStack>
-      </XStack>
+      <ConsentBannerContent onAccept={onAccept} onDecline={onDecline} />
     </div>
   );
 }

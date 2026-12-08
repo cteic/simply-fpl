@@ -58,7 +58,7 @@ export async function runScheduled(
 
     if (result.fetched > 0) {
       const agg = await readAggregate(env, gw, tierSlug);
-      await flushToSupabase(env, gw, tierSlug, agg, result.done);
+      await flushToSupabase(env, { gw, tier: tierSlug, agg, isComplete: result.done });
     }
   }
 }

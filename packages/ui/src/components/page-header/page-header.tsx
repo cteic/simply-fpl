@@ -41,6 +41,89 @@ interface PageHeaderProps {
   compact?: boolean;
 }
 
+function stadiumFrameProps(compact: boolean) {
+  return compact
+    ? { borderRadius: 12, marginBottom: 0, paddingHorizontal: 14, paddingVertical: 10 }
+    : { borderRadius: 14, marginBottom: 20, paddingHorizontal: 22, paddingVertical: 20 };
+}
+
+interface StadiumTitleProps {
+  title: string | ReactNode;
+  compact: boolean;
+  titleColor: string;
+}
+
+function StadiumTitle({ title, compact, titleColor }: StadiumTitleProps) {
+  if (typeof title !== 'string') return title;
+  return (
+    <Text
+      render="h1"
+      fontFamily="$body"
+      fontSize={compact ? 17 : '$13'}
+      fontWeight="600"
+      letterSpacing="$2"
+      color={titleColor}
+    >
+      {title}
+    </Text>
+  );
+}
+
+interface StadiumMetaProps {
+  meta: string;
+  compact: boolean;
+  metaColor: string;
+}
+
+function StadiumMeta({ meta, compact, metaColor }: StadiumMetaProps) {
+  return (
+    <Text
+      fontFamily="$body"
+      fontSize={compact ? 11.5 : '$4'}
+      letterSpacing="$6"
+      color={metaColor}
+      marginTop={compact ? 2 : 5}
+      {...(compact ? { numberOfLines: 2 } : {})}
+    >
+      {meta}
+    </Text>
+  );
+}
+
+interface StadiumPageHeaderProps {
+  title: string | ReactNode;
+  meta: string | undefined;
+  right: ReactNode;
+  compact: boolean;
+}
+
+function StadiumPageHeader({ title, meta, right, compact }: StadiumPageHeaderProps) {
+  const themeName = resolveThemeName(useThemeName());
+  const surface = featureSurfaceStyle(themeName, 'panel');
+  // Quiet has a light surface (no dark gradient), so hard-coded white text
+  // is invisible. Stadium + Bold both render onto a dark gradient.
+  const titleColor = themeName === 'quiet' ? '$color' : '#FFFFFF';
+  const metaColor = themeName === 'quiet' ? '$colorMuted' : 'rgba(255,255,255,0.72)';
+  return (
+    <YStack
+      {...stadiumFrameProps(compact)}
+      overflow="hidden"
+      backgroundColor="$featureSurface"
+      borderWidth={surface.borderWidth}
+      borderColor="$featureBorder"
+      style={{ backgroundImage: surface.backgroundImage }}
+    >
+      <XStack alignItems="center" justifyContent="space-between" gap={12} flexWrap="wrap">
+        <YStack flexShrink={1}>
+          <StadiumTitle title={title} compact={compact} titleColor={titleColor} />
+          {meta ? <StadiumMeta meta={meta} compact={compact} metaColor={metaColor} /> : null}
+        </YStack>
+        {right ? <YStack>{right}</YStack> : null}
+      </XStack>
+    </YStack>
+  );
+}
+
 export function PageHeader({
   title,
   meta,
@@ -48,58 +131,8 @@ export function PageHeader({
   tone = 'plain',
   compact = false,
 }: PageHeaderProps) {
-  const themeName = resolveThemeName(useThemeName());
   if (tone === 'stadium') {
-    const surface = featureSurfaceStyle(themeName, 'panel');
-    // Quiet has a light surface (no dark gradient), so hard-coded white text
-    // is invisible. Stadium + Bold both render onto a dark gradient.
-    const titleColor = themeName === 'quiet' ? '$color' : '#FFFFFF';
-    const metaColor = themeName === 'quiet' ? '$colorMuted' : 'rgba(255,255,255,0.72)';
-    return (
-      <YStack
-        borderRadius={compact ? 12 : 14}
-        overflow="hidden"
-        marginBottom={compact ? 0 : 20}
-        paddingHorizontal={compact ? 14 : 22}
-        paddingVertical={compact ? 10 : 20}
-        backgroundColor="$featureSurface"
-        borderWidth={surface.borderWidth}
-        borderColor="$featureBorder"
-        style={{ backgroundImage: surface.backgroundImage }}
-      >
-        <XStack alignItems="center" justifyContent="space-between" gap={12} flexWrap="wrap">
-          <YStack flexShrink={1}>
-            {typeof title === 'string' ? (
-              <Text
-                render="h1"
-                fontFamily="$body"
-                fontSize={compact ? 17 : '$13'}
-                fontWeight="600"
-                letterSpacing="$2"
-                color={titleColor}
-              >
-                {title}
-              </Text>
-            ) : (
-              title
-            )}
-            {meta ? (
-              <Text
-                fontFamily="$body"
-                fontSize={compact ? 11.5 : '$4'}
-                letterSpacing="$6"
-                color={metaColor}
-                marginTop={compact ? 2 : 5}
-                {...(compact ? { numberOfLines: 2 } : {})}
-              >
-                {meta}
-              </Text>
-            ) : null}
-          </YStack>
-          {right ? <YStack>{right}</YStack> : null}
-        </XStack>
-      </YStack>
-    );
+    return <StadiumPageHeader title={title} meta={meta} right={right} compact={compact} />;
   }
 
   return (
