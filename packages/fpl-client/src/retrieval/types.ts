@@ -116,24 +116,21 @@ export interface SeasonRetrievalIndex {
   cohortScores: readonly IndexedCohortScore[];
 }
 
-export const CHUNK_KINDS = [
-  'player-gameweek',
-  'player-season',
-  'gameweek-summary',
-  'gameweek-top-scorers',
-  'fixture',
-  'cohort-gameweek',
-  'team-season',
-] as const;
-
-export type ChunkKind = (typeof CHUNK_KINDS)[number];
+export type ChunkKind =
+  | 'player-gameweek'
+  | 'player-season'
+  | 'gameweek-summary'
+  | 'gameweek-top-scorers'
+  | 'fixture'
+  | 'cohort-gameweek'
+  | 'team-season';
 
 /**
  * Structured fields a query can filter on, kept beside the text rather than
  * buried in it. A gameweek number carries almost no weight inside a sentence,
  * so matching it as a field is what makes "gameweek 12" select gameweek 12.
  */
-export interface ChunkMetadata {
+interface ChunkMetadata {
   kind: ChunkKind;
   season: string;
   gameweek: number | null;
@@ -174,18 +171,15 @@ export interface RetrievalResult {
   resolved: ResolvedQuery;
 }
 
-export const QUESTION_INTENTS = [
-  'player-gameweek-points',
-  'player-season-points',
-  'gameweek-top-scorers',
-  'gameweek-average',
-  'cohort-average',
-  'fixture-result',
-  'player-ownership',
-  'player-price',
-] as const;
-
-export type QuestionIntent = (typeof QUESTION_INTENTS)[number];
+export type QuestionIntent =
+  | 'player-gameweek-points'
+  | 'player-season-points'
+  | 'gameweek-top-scorers'
+  | 'gameweek-average'
+  | 'cohort-average'
+  | 'fixture-result'
+  | 'player-ownership'
+  | 'player-price';
 
 export interface ResolvedQuery {
   /** Gameweeks the question named that the index actually holds. */

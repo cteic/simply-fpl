@@ -28,7 +28,7 @@ const COHORT_LABELS: Readonly<Record<string, string>> = {
   legendary: 'legendary (top 100)',
 };
 
-export function cohortLabel(cohort: string): string {
+function cohortLabel(cohort: string): string {
   return COHORT_LABELS[cohort] ?? cohort;
 }
 

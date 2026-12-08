@@ -15,9 +15,4 @@ export function getSeasonRetriever(): SeasonRetriever {
   return cached;
 }
 
-/** Only for tests that need a retriever built from a different artifact. */
-export function resetSeasonRetriever(): void {
-  cached = null;
-}
-
 export { SEASON_RETRIEVAL_INDEX };
