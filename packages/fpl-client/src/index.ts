@@ -174,55 +174,18 @@ export type {
   ExpectedCurvePoint,
 } from './simulator/expected-curve';
 
-export {
-  Bm25Index,
-  buildGroundingBlock,
-  CHUNK_KINDS,
-  COHORT_KEYS,
-  contentTerms,
-  DEFAULT_RETRIEVAL_LIMIT,
-  decodePerformance,
-  EVIDENCE_INSTRUCTION,
-  getSeasonRetriever,
-  hasEvidence,
-  MIN_LEXICAL_SCORE,
-  NO_EVIDENCE_INSTRUCTION,
-  nameSimilarity,
-  normalizeText,
-  parseCohorts,
-  parseGameweeks,
-  parseIntents,
-  parseRequestedGameweeks,
-  parseQuestion,
-  PlayerNameResolver,
-  QUESTION_INTENTS,
-  resetSeasonRetriever,
-  SEASON_RETRIEVAL_INDEX,
-  SeasonIndex,
-  SeasonRetriever,
-  TeamNameResolver,
-  toCitations,
-  tokenize,
-  TOP_SCORERS_PER_GAMEWEEK,
-} from './retrieval';
+// Season-archive retrieval. Only the grounding surface the worker reads is
+// exported; the chunking, parsing and ranking internals stay inside
+// ./retrieval and are imported directly by its own tests.
+export { buildGroundingBlock, toCitations } from './retrieval/ground';
+export type { Citation } from './retrieval/ground';
+export { getSeasonRetriever } from './retrieval/season-retriever-singleton';
+export { SeasonRetriever } from './retrieval/search';
 export type {
-  ChunkKind,
-  ChunkMetadata,
-  Citation,
-  CohortKey,
-  IndexedCohortScore,
-  IndexedEvent,
-  IndexedFixture,
-  IndexedPlayer,
-  IndexedTeam,
-  Performance,
-  PerformanceTuple,
-  QuestionIntent,
-  ResolvedQuery,
   RetrievalChunk,
   RetrievalConfidence,
   RetrievalResult,
   Retriever,
   ScoredChunk,
   SeasonRetrievalIndex,
-} from './retrieval';
+} from './retrieval/types';

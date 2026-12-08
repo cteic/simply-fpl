@@ -10,7 +10,7 @@ import type { EvalCase } from './cases';
  * is a separate question, measured by the live mode in the eval spec.
  */
 
-export interface CaseOutcome {
+interface CaseOutcome {
   question: string;
   category: EvalCase['category'];
   answerable: boolean;
@@ -26,7 +26,7 @@ export interface CaseOutcome {
   declined: boolean;
 }
 
-export interface CategoryMetrics {
+interface CategoryMetrics {
   category: string;
   cases: number;
   recallAt1: number;
@@ -60,11 +60,7 @@ function rate(hits: number, total: number): number {
   return total === 0 ? 0 : Number((hits / total).toFixed(4));
 }
 
-export function evaluateCase(
-  retriever: SeasonRetriever,
-  testCase: EvalCase,
-  limit: number
-): CaseOutcome {
+function evaluateCase(retriever: SeasonRetriever, testCase: EvalCase, limit: number): CaseOutcome {
   const result = retriever.searchSync(testCase.question, limit);
   const ids = result.chunks.map((scored) => scored.chunk.id);
   const goldRank = testCase.goldChunkId === null ? 0 : ids.indexOf(testCase.goldChunkId) + 1;

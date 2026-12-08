@@ -25,13 +25,13 @@ export interface Citation {
  * live weekly context, so a blanket refusal here would break them. What it must
  * never do is state a historical statistic it did not retrieve.
  */
-export const NO_EVIDENCE_INSTRUCTION =
+const NO_EVIDENCE_INSTRUCTION =
   'The season archive returned no facts for this question. Do not state any historical ' +
   'statistic, figure or record from memory. If the question asks for one, say plainly that ' +
   'you do not have the data to answer it and suggest what the user could ask instead. You ' +
   'may still give advice from the live context above, as advice rather than as data.';
 
-export const EVIDENCE_INSTRUCTION =
+const EVIDENCE_INSTRUCTION =
   'Answer any question about past season data only from the numbered facts above, which come ' +
   'from the archived season. List the fact ids you used in the `citations` array, copied ' +
   'exactly. If the facts do not contain what was asked, say you do not have that data rather ' +
@@ -61,8 +61,4 @@ export function buildGroundingBlock(result: RetrievalResult): string {
     .map((scored, position) => `[${position + 1}] (${scored.chunk.id}) ${scored.chunk.text}`)
     .join('\n');
   return `Retrieved facts from the archived FPL season data:\n${facts}\n\n${EVIDENCE_INSTRUCTION}`;
-}
-
-export function hasEvidence(result: RetrievalResult): boolean {
-  return result.chunks.length > 0;
 }

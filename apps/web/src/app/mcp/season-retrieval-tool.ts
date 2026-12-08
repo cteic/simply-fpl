@@ -8,9 +8,9 @@ import type { McpTool, ToolDefinition, ToolResult } from './protocol';
  * same citation ids rather than a second, drifting copy of the retrieval rules.
  */
 
-export const MIN_QUESTION_LENGTH = 2;
-export const MAX_QUESTION_LENGTH = 500;
-export const DEFAULT_MAX_FACTS = 8;
+const MIN_QUESTION_LENGTH = 2;
+const MAX_QUESTION_LENGTH = 500;
+const DEFAULT_MAX_FACTS = 8;
 export const MAX_MAX_FACTS = 20;
 
 export const SEASON_RETRIEVAL_TOOL_DEFINITION: ToolDefinition = {
@@ -45,7 +45,7 @@ export const SEASON_RETRIEVAL_TOOL_DEFINITION: ToolDefinition = {
   },
 };
 
-export function parseQuestionArgument(args: Record<string, unknown>): string | null {
+function parseQuestionArgument(args: Record<string, unknown>): string | null {
   const raw = args['question'];
   if (typeof raw !== 'string') return null;
   const trimmed = raw.trim();
@@ -53,7 +53,7 @@ export function parseQuestionArgument(args: Record<string, unknown>): string | n
   return trimmed.slice(0, MAX_QUESTION_LENGTH);
 }
 
-export function parseMaxFactsArgument(args: Record<string, unknown>): number {
+function parseMaxFactsArgument(args: Record<string, unknown>): number {
   const raw = args['maxFacts'];
   const value = typeof raw === 'string' ? Number(raw) : raw;
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
@@ -91,7 +91,7 @@ function isUpstreamPayload(value: unknown): value is UpstreamPayload {
   );
 }
 
-export interface SeasonRetrievalPayload {
+interface SeasonRetrievalPayload {
   season: string;
   question: string;
   confidence: string;
@@ -102,9 +102,9 @@ export interface SeasonRetrievalPayload {
   source: string;
 }
 
-export const NO_FACTS_NOTE =
+const NO_FACTS_NOTE =
   'The archive holds no facts for this question. Do not state a figure: say the data is not available.';
-export const FACTS_NOTE =
+const FACTS_NOTE =
   'Answer only from these facts and cite the ids you use. Any figure not present here is not available.';
 
 export interface SeasonRetrievalToolOptions {
@@ -112,7 +112,7 @@ export interface SeasonRetrievalToolOptions {
   fetchJson: FetchJson;
 }
 
-export async function searchSeasonData(
+async function searchSeasonData(
   question: string,
   maxFacts: number,
   { apiBaseUrl, fetchJson }: SeasonRetrievalToolOptions

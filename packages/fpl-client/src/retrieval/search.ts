@@ -21,7 +21,7 @@ import type {
  * expected to decline rather than let the model invent a figure.
  */
 
-export const DEFAULT_RETRIEVAL_LIMIT = 8;
+const DEFAULT_RETRIEVAL_LIMIT = 8;
 
 /** Scores are relative weights for ordering, not probabilities. */
 const SCORE_EXACT_PLAYER_GAMEWEEK = 100;
@@ -34,7 +34,7 @@ const SCORE_FIXTURE = 60;
 const SCORE_FIXTURE_BOTH_CLUBS = 95;
 
 /** Below this, a lexical-only hit is treated as no real match. */
-export const MIN_LEXICAL_SCORE = 1.5;
+const MIN_LEXICAL_SCORE = 1.5;
 
 const MAX_FIXTURES_PER_QUERY = 10;
 

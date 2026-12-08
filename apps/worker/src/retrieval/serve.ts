@@ -13,8 +13,8 @@ import type { Citation, RetrievalConfidence } from '@simplyfpl/fpl-client';
  * request.
  */
 
-export const MIN_QUERY_LENGTH = 2;
-export const MAX_QUERY_LENGTH = 500;
+const MIN_QUERY_LENGTH = 2;
+const MAX_QUERY_LENGTH = 500;
 export const DEFAULT_LIMIT = 8;
 export const MAX_LIMIT = 20;
 
@@ -35,7 +35,7 @@ export interface RetrievalSearchBody {
   };
 }
 
-export interface RetrievalErrorBody {
+interface RetrievalErrorBody {
   error: string;
 }
 
