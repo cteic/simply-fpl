@@ -13,7 +13,7 @@ import {
   YStack,
 } from '@simplyfpl/ui';
 
-import { FEATURE_FRANK_ONDEMAND } from '@/lib/feature-flags';
+import { IS_FRANK_ONDEMAND_ENABLED } from '@/lib/feature-flags';
 import { useFrankWeekly } from '@/queries/frank';
 
 import { AskFrankForm } from './frank-ask-form';
@@ -135,7 +135,7 @@ export function FrankView() {
 
       {!isLoading && data ? <FrankWeeklyAdvice data={data} /> : null}
 
-      {FEATURE_FRANK_ONDEMAND ? <AskFrankForm /> : null}
+      {IS_FRANK_ONDEMAND_ENABLED ? <AskFrankForm /> : null}
 
       <FNote>
         Frank is an AI coach powered by Claude. Advice is generated weekly and may not reflect

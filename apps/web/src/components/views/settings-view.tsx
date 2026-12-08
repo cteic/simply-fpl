@@ -21,7 +21,7 @@ import {
   YStack,
 } from '@simplyfpl/ui';
 
-import { FEATURE_WEB_PUSH, VAPID_PUBLIC_KEY } from '@/lib/feature-flags';
+import { IS_WEB_PUSH_ENABLED, VAPID_PUBLIC_KEY } from '@/lib/feature-flags';
 
 const { useAuth } = auth;
 const { isPro } = subscriptions;
@@ -269,7 +269,7 @@ export function SettingsView() {
         }}
       />
 
-      {FEATURE_WEB_PUSH ? <NotificationsCard tier={tier} notifications={notifications} /> : null}
+      {IS_WEB_PUSH_ENABLED ? <NotificationsCard tier={tier} notifications={notifications} /> : null}
 
       <FNote>{t('settings.fnote')}</FNote>
     </PageShell>

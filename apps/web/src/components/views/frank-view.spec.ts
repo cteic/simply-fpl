@@ -90,7 +90,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     });
 
     And('the FEATURE_FRANK_ONDEMAND flag is off', () => {
-      // checked in frank-view.tsx via FEATURE_FRANK_ONDEMAND import
+      // checked in frank-view.tsx via IS_FRANK_ONDEMAND_ENABLED import
     });
 
     When('the user visits the Frank page', async () => {
@@ -107,7 +107,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     });
 
     And('the Ask Frank form is not visible', () => {
-      // FEATURE_FRANK_ONDEMAND defaults to false in test env (env var not set)
+      // IS_FRANK_ONDEMAND_ENABLED defaults to false in test env (env var not set)
       expect(process.env['NEXT_PUBLIC_FEATURE_FRANK_ONDEMAND']).not.toBe('true');
     });
   });
@@ -129,7 +129,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     });
 
     And('the FEATURE_FRANK_ONDEMAND flag is off', () => {
-      // checked in frank-view.tsx via FEATURE_FRANK_ONDEMAND import
+      // checked in frank-view.tsx via IS_FRANK_ONDEMAND_ENABLED import
     });
 
     When('the user visits the Frank page', async () => {

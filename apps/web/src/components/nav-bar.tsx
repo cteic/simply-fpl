@@ -8,7 +8,12 @@ import { auth, liveRank } from '@simplyfpl/features';
 import { getCurrentGameweek, getGameweekPhase, getNextDeadline } from '@simplyfpl/fpl-client';
 import { LiveStatusPill, Nav } from '@simplyfpl/ui';
 
-import { FEATURE_AUTH, FEATURE_PLANNER, FEATURE_PRICES, FEATURE_SCOUT } from '@/lib/feature-flags';
+import {
+  IS_AUTH_ENABLED,
+  IS_PLANNER_ENABLED,
+  IS_PRICES_ENABLED,
+  IS_SCOUT_ENABLED,
+} from '@/lib/feature-flags';
 import { setSavedEntryId, useSavedEntryId } from '@/lib/saved-entry-id';
 import { useBootstrap } from '@/queries/fpl';
 
@@ -42,12 +47,12 @@ function useNavLinks(entryId: number | null, hasSession: boolean) {
   const pathname = usePathname() ?? '/';
   const baseLinks = buildNavLinks({
     hasEntry: entryId !== null,
-    prices: FEATURE_PRICES,
-    planner: FEATURE_PLANNER,
-    scout: FEATURE_SCOUT,
+    prices: IS_PRICES_ENABLED,
+    planner: IS_PLANNER_ENABLED,
+    scout: IS_SCOUT_ENABLED,
   });
   const allLinks =
-    FEATURE_AUTH && hasSession
+    IS_AUTH_ENABLED && hasSession
       ? [...baseLinks, { label: 'Settings', href: '/settings' }]
       : baseLinks;
 
@@ -134,7 +139,7 @@ export function NavBar() {
   const links = useNavLinks(entryId, Boolean(session));
 
   const authProps =
-    FEATURE_AUTH && session
+    IS_AUTH_ENABLED && session
       ? {
           onSignOut: () => {
             void signOut();
@@ -147,7 +152,7 @@ export function NavBar() {
       links={links}
       statusPill={<NavStatusPill entryId={entryId} />}
       signInHref="/login"
-      showAuthButton={FEATURE_AUTH}
+      showAuthButton={IS_AUTH_ENABLED}
       {...authProps}
     />
   );

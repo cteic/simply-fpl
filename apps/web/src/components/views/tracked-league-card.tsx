@@ -9,7 +9,7 @@ import type { LeaguePosition } from '@simplyfpl/types';
 import { AdSlot, Button, Card, LeagueCard, LeagueTable, Text, XStack, YStack } from '@simplyfpl/ui';
 import type { LeagueTableRow } from '@simplyfpl/ui';
 
-import { FEATURE_SCOUT } from '@/lib/feature-flags';
+import { IS_SCOUT_ENABLED } from '@/lib/feature-flags';
 import { useBootstrap, useClassicLeague } from '@/queries/fpl';
 
 const AD_FREQUENCY = 8;
@@ -206,7 +206,7 @@ function LeagueActions({
       >
         {t('league_card.cta_rivals')}
       </Button>
-      {FEATURE_SCOUT ? (
+      {IS_SCOUT_ENABLED ? (
         <Button
           tone="ghost"
           size="sm"
