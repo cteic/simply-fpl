@@ -193,6 +193,17 @@ export interface FplEntryHistory {
   chips: FplEntryChipPlay[];
 }
 
+/** One transfer from `/entry/{id}/transfers/`. Costs are in tenths. */
+export interface FplEntryTransfer {
+  element_in: number;
+  element_in_cost: number;
+  element_out: number;
+  element_out_cost: number;
+  entry: number;
+  event: number;
+  time: string;
+}
+
 export interface FplEntryGameweekPicks {
   active_chip: string | null;
   automatic_subs: unknown[];
