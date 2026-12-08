@@ -52,6 +52,12 @@ Feature: Grounding FPL answers in the archived season data
     Then the grounding block lists the facts with their chunk ids
     And the grounding block tells the model to answer only from those facts
 
+  Scenario: The grounding block names the only season the archive covers
+    Given the season retriever over the archive
+    When I ask "How many points did Haaland score in gameweek 12?"
+    Then the block says the facts are from the 2025-26 season
+    And the block says the archive does not hold the current season
+
   Scenario: An empty result turns into a refusal instruction
     Given the season retriever over the archive
     When I ask "What is the capital of Mongolia?"

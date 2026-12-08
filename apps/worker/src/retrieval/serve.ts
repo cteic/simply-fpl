@@ -70,7 +70,7 @@ export function handleRetrievalSearch(
       query: trimmed.slice(0, MAX_QUERY_LENGTH),
       confidence: result.confidence,
       citations: toCitations(result.chunks),
-      grounding: buildGroundingBlock(result),
+      grounding: buildGroundingBlock(result, retriever.season),
       resolved: {
         gameweeks: result.resolved.gameweeks,
         playerIds: result.resolved.playerIds,

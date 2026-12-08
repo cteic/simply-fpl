@@ -179,7 +179,8 @@ describeFeature(feature, ({ Scenario }) => {
 
       When('I ask "How many points did Haaland score in gameweek 12?"', () => {
         block = buildGroundingBlock(
-          retriever.searchSync('How many points did Haaland score in gameweek 12?')
+          retriever.searchSync('How many points did Haaland score in gameweek 12?'),
+          retriever.season
         );
       });
 
@@ -193,6 +194,33 @@ describeFeature(feature, ({ Scenario }) => {
     }
   );
 
+  Scenario(
+    'The grounding block names the only season the archive covers',
+    ({ Given, When, Then, And }) => {
+      let retriever: SeasonRetriever;
+      let block = '';
+
+      Given('the season retriever over the archive', () => {
+        retriever = getSeasonRetriever();
+      });
+
+      When('I ask "How many points did Haaland score in gameweek 12?"', () => {
+        block = buildGroundingBlock(
+          retriever.searchSync('How many points did Haaland score in gameweek 12?'),
+          retriever.season
+        );
+      });
+
+      Then('the block says the facts are from the 2025-26 season', () => {
+        expect(block).toContain('Every fact above is from the 2025-26 season');
+      });
+
+      And('the block says the archive does not hold the current season', () => {
+        expect(block).toContain('does not hold the current season');
+      });
+    }
+  );
+
   Scenario('An empty result turns into a refusal instruction', ({ Given, When, Then, And }) => {
     let retriever: SeasonRetriever;
     let block = '';
@@ -202,7 +230,10 @@ describeFeature(feature, ({ Scenario }) => {
     });
 
     When('I ask "What is the capital of Mongolia?"', () => {
-      block = buildGroundingBlock(retriever.searchSync('What is the capital of Mongolia?'));
+      block = buildGroundingBlock(
+        retriever.searchSync('What is the capital of Mongolia?'),
+        retriever.season
+      );
     });
 
     Then('the grounding block tells the model to say it does not know', () => {
