@@ -61,7 +61,7 @@ describeFeature(feature, ({ Scenario }) => {
 
   Scenario('Weekly payload shape is validated', ({ Given, When, Then }) => {
     let payload: unknown;
-    let result: boolean;
+    let isAccepted: boolean;
 
     Given('a valid frank weekly payload', () => {
       payload = {
@@ -73,28 +73,28 @@ describeFeature(feature, ({ Scenario }) => {
     });
 
     When('the payload is validated', () => {
-      result = isFrankWeeklyPayload(payload);
+      isAccepted = isFrankWeeklyPayload(payload);
     });
 
     Then('it is accepted as a FrankWeeklyPayload', () => {
-      expect(result).toBe(true);
+      expect(isAccepted).toBe(true);
     });
   });
 
   Scenario('Invalid shape is rejected', ({ Given, When, Then }) => {
     let payload: unknown;
-    let result: boolean;
+    let isAccepted: boolean;
 
     Given('an object missing required frank fields', () => {
       payload = { foo: 'bar' };
     });
 
     When('the payload is validated', () => {
-      result = isFrankWeeklyPayload(payload);
+      isAccepted = isFrankWeeklyPayload(payload);
     });
 
     Then('it is rejected', () => {
-      expect(result).toBe(false);
+      expect(isAccepted).toBe(false);
     });
   });
 });

@@ -136,18 +136,10 @@ export function measureContentExtent(
       if (!isContent(x, y)) {
         continue;
       }
-      if (x < left) {
-        left = x;
-      }
-      if (x > right) {
-        right = x;
-      }
-      if (y < top) {
-        top = y;
-      }
-      if (y > bottom) {
-        bottom = y;
-      }
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
       const offsetX = x + 0.5 - centreX;
       const offsetY = y + 0.5 - centreY;
       const radiusSquared = offsetX * offsetX + offsetY * offsetY;

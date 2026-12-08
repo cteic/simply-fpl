@@ -93,35 +93,35 @@ describeFeature(feature, ({ Scenario }) => {
 
   Scenario('Valid locale code is recognised', ({ Given, When, Then }) => {
     let code: string;
-    let result: boolean;
+    let isSupported: boolean;
 
     Given('the locale code "fr"', () => {
       code = 'fr';
     });
 
     When('the code is checked for support', () => {
-      result = isSupportedLocale(code);
+      isSupported = isSupportedLocale(code);
     });
 
     Then('it is a supported locale', () => {
-      expect(result).toBe(true);
+      expect(isSupported).toBe(true);
     });
   });
 
   Scenario('Unknown locale code is rejected', ({ Given, When, Then }) => {
     let code: string;
-    let result: boolean;
+    let isSupported: boolean;
 
     Given('the locale code "xx"', () => {
       code = 'xx';
     });
 
     When('the code is checked for support', () => {
-      result = isSupportedLocale(code);
+      isSupported = isSupportedLocale(code);
     });
 
     Then('it is not a supported locale', () => {
-      expect(result).toBe(false);
+      expect(isSupported).toBe(false);
     });
   });
 });
