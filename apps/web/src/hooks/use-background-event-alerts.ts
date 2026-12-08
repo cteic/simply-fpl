@@ -31,8 +31,8 @@ export interface BackgroundEventAlerts {
  */
 export function useBackgroundEventAlerts(): BackgroundEventAlerts {
   const [permission, setPermission] = useState<AlertPermission>('unsupported');
-  const [dismissed, setDismissed] = useState(true);
-  const [seenEvent, setSeenEvent] = useState(false);
+  const [isDismissed, setDismissed] = useState(true);
+  const [hasSeenEvent, setSeenEvent] = useState(false);
 
   useEffect(() => {
     setPermission(readAlertPermission());
@@ -62,5 +62,10 @@ export function useBackgroundEventAlerts(): BackgroundEventAlerts {
     }
   }, []);
 
-  return { offer: seenEvent && shouldOfferAlerts(permission, dismissed), enable, dismiss, notify };
+  return {
+    offer: hasSeenEvent && shouldOfferAlerts(permission, isDismissed),
+    enable,
+    dismiss,
+    notify,
+  };
 }

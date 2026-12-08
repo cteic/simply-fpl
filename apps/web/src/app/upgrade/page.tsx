@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 import { UpgradeView } from '@/components/views/upgrade-view';
-import { FEATURE_AUTH } from '@/lib/feature-flags';
+import { IS_AUTH_ENABLED } from '@/lib/feature-flags';
 
 const TITLE = 'Upgrade';
 const DESCRIPTION = 'Choose a SimplyFPL plan.';
@@ -15,6 +15,6 @@ export const metadata: Metadata = {
 };
 
 export default function UpgradePage() {
-  if (!FEATURE_AUTH) redirect('/');
+  if (!IS_AUTH_ENABLED) redirect('/');
   return <UpgradeView />;
 }
