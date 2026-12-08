@@ -44,7 +44,7 @@
   "devDependencies": {
     "@amiceli/vitest-cucumber": "4.7.0",
     "@simplyfpl/tsconfig-config": "workspace:*",
-    "@types/react": "^19.0.0",
+    "@types/react": "19.3.3",
     "expo-linear-gradient": "58.0.4",
     "react-native": "0.88.1",
     "react-native-svg": "15.16.0",
