@@ -40,6 +40,44 @@ const notYetSatisfied = {
   '@typescript-eslint/no-base-to-string': 'off',
 };
 
+const platformImports = [
+  'react-native',
+  'react-native/*',
+  'react-native-*',
+  '@react-native/*',
+  '@react-native-community/*',
+  'expo',
+  'expo/*',
+  'expo-*',
+  '@expo/*',
+  '@expo-*/*',
+  'next',
+  'next/*',
+];
+
+const appBoundary = boundary({
+  files: ['packages/**'],
+  imports: ['@simplyfpl/web', '@simplyfpl/worker', '@simplyfpl/mobile'],
+  message: 'Packages never depend on apps. Apps are thin shells that compose packages.',
+});
+
+// Flat config replaces rule options for overlapping files, so each package
+// rule must include the shared app restrictions.
+function packageBoundary({ importPattern, ...options }) {
+  const config = boundary(options);
+  const [, imports] = config.rules['no-restricted-imports'] ?? [];
+  const [, appImports] = appBoundary.rules['no-restricted-imports'];
+  const patterns = [...appImports.patterns, ...(imports?.patterns ?? [])];
+  if (importPattern) patterns.push(importPattern);
+  return {
+    ...config,
+    rules: {
+      ...config.rules,
+      'no-restricted-imports': ['error', { patterns }],
+    },
+  };
+}
+
 export default [
   ...createConfig(),
   {
@@ -74,18 +112,14 @@ export default [
   // rule below already held on `dev` when this landed, so each one locks in the
   // current shape instead of asking for a refactor. A new violation now fails
   // lint at the point it is written.
-  boundary({
+  appBoundary,
+  packageBoundary({
     files: ['packages/fpl-client/**'],
     imports: [
       'react',
       'react-dom',
       'react/*',
-      'react-native',
-      'react-native/*',
-      'expo',
-      'expo/*',
-      'next',
-      'next/*',
+      ...platformImports,
       'tamagui',
       '@simplyfpl/ui',
       '@simplyfpl/features',
@@ -95,26 +129,23 @@ export default [
     message:
       'fpl-client is pure domain logic: it depends on @simplyfpl/types only, with no React, no platform SDK and no browser globals. Put React-aware code in packages/features.',
   }),
-  boundary({
+  packageBoundary({
     files: ['packages/features/**'],
-    imports: ['react-native', 'react-native/*', 'expo', 'expo/*', 'next', 'next/*'],
+    imports: platformImports,
     message:
       'features is cross-platform and must not import a platform SDK. Keep web-only code in apps/web and native-only code in apps/mobile. Browser globals are deliberately still allowed here: several hooks guard on them, and moving those is a refactor, not a boundary.',
   }),
-  boundary({
+  packageBoundary({
     files: ['packages/types/**'],
-    imports: ['react', 'react-native', 'next', 'tamagui', '@simplyfpl/*'],
-    message: 'types holds shared domain types only, with no logic and no dependencies.',
+    importPattern: {
+      regex: String.raw`^(?!\.{1,2}(?:/|$))`,
+      message: 'types holds shared domain types only and may use only relative imports.',
+    },
   }),
-  boundary({
+  packageBoundary({
     files: ['packages/ui/**'],
     imports: ['@simplyfpl/features', '@simplyfpl/fpl-client'],
     message:
       'ui holds cross-platform components built on Tamagui and carries no business logic. Take data in through props.',
-  }),
-  boundary({
-    files: ['packages/**'],
-    imports: ['@simplyfpl/web', '@simplyfpl/worker', '@simplyfpl/mobile'],
-    message: 'Packages never depend on apps. Apps are thin shells that compose packages.',
   }),
 ];
