@@ -88,6 +88,46 @@ function hasPoints(curve: RankCurve): boolean {
   return Array.isArray(curve.points) && curve.points.length > 0;
 }
 
+function rankBelowLastSample(curve: RankCurve, last: RankCurveSample, totalPoints: number): number {
+  const floor = Math.max(curve.rankedCount, last.rank);
+  if (totalPoints <= 0 || last.totalPoints <= 0) return floor;
+  const fraction = (last.totalPoints - totalPoints) / last.totalPoints;
+  const rank = last.rank + fraction * (floor - last.rank);
+  return Math.max(1, Math.min(floor, Math.round(rank)));
+}
+
+function rankBetweenSamples(curve: RankCurve, totalPoints: number): number | null {
+  for (let i = 0; i < curve.points.length - 1; i += 1) {
+    const hi = curve.points[i];
+    const lo = curve.points[i + 1];
+    if (!hi || !lo) continue;
+    if (totalPoints <= hi.totalPoints && totalPoints >= lo.totalPoints) {
+      const span = hi.totalPoints - lo.totalPoints;
+      if (span === 0) return Math.max(1, hi.rank);
+      const fraction = (hi.totalPoints - totalPoints) / span;
+      const rank = hi.rank + fraction * (lo.rank - hi.rank);
+      return Math.max(1, Math.min(curve.rankedCount, Math.round(rank)));
+    }
+  }
+  return null;
+}
+
+function pointsBetweenSamples(curve: RankCurve, rank: number): number | null {
+  for (let i = 0; i < curve.points.length - 1; i += 1) {
+    const hi = curve.points[i];
+    const lo = curve.points[i + 1];
+    if (!hi || !lo) continue;
+    if (rank >= hi.rank && rank <= lo.rank) {
+      const span = lo.rank - hi.rank;
+      if (span === 0) return hi.totalPoints;
+      const fraction = (rank - hi.rank) / span;
+      const points = hi.totalPoints + fraction * (lo.totalPoints - hi.totalPoints);
+      return Math.round(points);
+    }
+  }
+  return null;
+}
+
 /**
  * The rank a given total-points figure sits at, interpolated linearly between
  * the two sampled points that bracket it.
@@ -110,28 +150,12 @@ export function rankForPoints(curve: RankCurve, totalPoints: number): number {
 
   if (totalPoints >= first.totalPoints) return Math.max(1, first.rank);
 
-  if (totalPoints <= last.totalPoints) {
-    const floor = Math.max(curve.rankedCount, last.rank);
-    if (totalPoints <= 0 || last.totalPoints <= 0) return floor;
-    const fraction = (last.totalPoints - totalPoints) / last.totalPoints;
-    const rank = last.rank + fraction * (floor - last.rank);
-    return Math.max(1, Math.min(floor, Math.round(rank)));
-  }
+  if (totalPoints <= last.totalPoints) return rankBelowLastSample(curve, last, totalPoints);
 
-  for (let i = 0; i < curve.points.length - 1; i += 1) {
-    const hi = curve.points[i];
-    const lo = curve.points[i + 1];
-    if (!hi || !lo) continue;
-    if (totalPoints <= hi.totalPoints && totalPoints >= lo.totalPoints) {
-      const span = hi.totalPoints - lo.totalPoints;
-      if (span === 0) return Math.max(1, hi.rank);
-      const fraction = (hi.totalPoints - totalPoints) / span;
-      const rank = hi.rank + fraction * (lo.rank - hi.rank);
-      return Math.max(1, Math.min(curve.rankedCount, Math.round(rank)));
-    }
-  }
-
-  return Math.min(Math.max(curve.rankedCount, last.rank), last.rank);
+  return (
+    rankBetweenSamples(curve, totalPoints) ??
+    Math.min(Math.max(curve.rankedCount, last.rank), last.rank)
+  );
 }
 
 /**
@@ -148,20 +172,7 @@ export function pointsForRank(curve: RankCurve, rank: number): number {
   if (rank <= first.rank) return first.totalPoints;
   if (rank >= last.rank) return last.totalPoints;
 
-  for (let i = 0; i < curve.points.length - 1; i += 1) {
-    const hi = curve.points[i];
-    const lo = curve.points[i + 1];
-    if (!hi || !lo) continue;
-    if (rank >= hi.rank && rank <= lo.rank) {
-      const span = lo.rank - hi.rank;
-      if (span === 0) return hi.totalPoints;
-      const fraction = (rank - hi.rank) / span;
-      const points = hi.totalPoints + fraction * (lo.totalPoints - hi.totalPoints);
-      return Math.round(points);
-    }
-  }
-
-  return last.totalPoints;
+  return pointsBetweenSamples(curve, rank) ?? last.totalPoints;
 }
 
 /**
