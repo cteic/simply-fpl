@@ -2,18 +2,48 @@
 
 import { useState } from 'react';
 
-import { Text, XStack } from '@simplyfpl/ui';
+import { t } from '@simplyfpl/i18n';
+import { Text, XStack, YStack } from '@simplyfpl/ui';
 
 import { SITE_URL } from '@/lib/site-url';
 
 export const TIER_LABELS = { free: 'Free', pro: 'Pro', ultimate: 'Ultimate' } as const;
 
+export interface RetrievedFact {
+  id: string;
+  text: string;
+}
+
 export interface AskFormResponse {
   advice: string;
   follow_up_question?: string | null;
+  /** The archived facts Frank's answer drew on, so a figure can be traced. */
+  citations?: RetrievedFact[];
   used?: number;
   softCap?: number;
   hardCap?: number;
+}
+
+/**
+ * The facts behind the answer.
+ *
+ * Folded under the advice rather than given a surface of its own: it matters
+ * when a user doubts a figure and should be invisible the rest of the time.
+ */
+export function SourceList({ facts }: { facts: readonly RetrievedFact[] }) {
+  if (facts.length === 0) return null;
+  return (
+    <YStack gap={4} paddingTop={2}>
+      <Text fontFamily="$body" fontSize={10} color="$colorSubtle" textTransform="uppercase">
+        {t('frank.sources_title')}
+      </Text>
+      {facts.map((fact) => (
+        <Text key={fact.id} fontFamily="$body" fontSize={11} color="$colorSubtle" lineHeight={16}>
+          {fact.text}
+        </Text>
+      ))}
+    </YStack>
+  );
 }
 
 function buildFrankShareUrl(advice: string): string {

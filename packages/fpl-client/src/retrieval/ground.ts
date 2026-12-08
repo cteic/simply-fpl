@@ -17,16 +17,25 @@ export interface Citation {
   kind: string;
 }
 
+/**
+ * What to tell the model when the archive had nothing.
+ *
+ * Scoped to figures on purpose. Frank also answers questions that are advice
+ * rather than lookup ("who should I captain?"), and those are answered from the
+ * live weekly context, so a blanket refusal here would break them. What it must
+ * never do is state a historical statistic it did not retrieve.
+ */
 export const NO_EVIDENCE_INSTRUCTION =
-  'No facts were retrieved from the season archive for this question. Say plainly that you ' +
-  'do not have the data to answer it and suggest what the user could ask instead. Do not ' +
-  'state any statistic, name any figure, or guess.';
+  'The season archive returned no facts for this question. Do not state any historical ' +
+  'statistic, figure or record from memory. If the question asks for one, say plainly that ' +
+  'you do not have the data to answer it and suggest what the user could ask instead. You ' +
+  'may still give advice from the live context above, as advice rather than as data.';
 
 export const EVIDENCE_INSTRUCTION =
-  'Answer only from the numbered facts above, which come from the archived season data. ' +
-  'Cite the fact ids you used in the `citations` array. If the facts do not contain what was ' +
-  'asked, say you do not have that data rather than estimating it. Never state a statistic ' +
-  'that is not in the facts above.';
+  'Answer any question about past season data only from the numbered facts above, which come ' +
+  'from the archived season. List the fact ids you used in the `citations` array, copied ' +
+  'exactly. If the facts do not contain what was asked, say you do not have that data rather ' +
+  'than estimating it. Never state a historical statistic that is not in the facts above.';
 
 export function toCitations(chunks: readonly ScoredChunk[]): Citation[] {
   return chunks.map((scored) => ({
