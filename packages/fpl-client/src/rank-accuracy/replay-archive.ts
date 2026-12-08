@@ -170,10 +170,15 @@ export function scoreSample(
   const points = mode === 'gross' ? sample.grossPoints : sample.netPoints;
   const estimate =
     estimator === 'smart'
-      ? estimateLiveRankSmart(sample.gw, sample.preGwRank, points, sample.avgEntryScore, {
-          totalEntries: sample.totalEntries,
-          useDistributionModel: true,
-        })
+      ? estimateLiveRankSmart(
+          {
+            gw: sample.gw,
+            preGwRank: sample.preGwRank,
+            livePoints: points,
+            avgEntryScore: sample.avgEntryScore,
+          },
+          { totalEntries: sample.totalEntries, useDistributionModel: true }
+        )
       : estimateLiveRank(sample.preGwRank, points, sample.avgEntryScore);
   const { liveRank } = estimate;
   const signedError = liveRank - sample.trueRank;
@@ -215,9 +220,13 @@ function statsForBand(band: RankBand, scored: ScoredSample[]): BandStats {
  * calls the real shipping `estimateLiveRank`, so tightening or replacing the
  * model is reflected here with no harness change.
  */
+export interface ReplayArchiveInput {
+  entries: ArchiveEntry[];
+  bootstrap: ArchiveBootstrap;
+}
+
 export function replayArchive(
-  entries: ArchiveEntry[],
-  bootstrap: ArchiveBootstrap,
+  { entries, bootstrap }: ReplayArchiveInput,
   mode: PointsMode,
   estimator: EstimatorKind = 'flat'
 ): ReplayResult {

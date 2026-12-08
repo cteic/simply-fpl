@@ -24,12 +24,16 @@ function buildHeaders(env: FlushEnv, preferOnConflict?: string): RestHeaders | n
   };
 }
 
+export interface FlushOptions {
+  gw: number;
+  tier: CohortTier;
+  agg: PartialAggregate;
+  isComplete: boolean;
+}
+
 export async function flushToSupabase(
   env: FlushEnv,
-  gw: number,
-  tier: CohortTier,
-  agg: PartialAggregate,
-  isComplete: boolean
+  { gw, tier, agg, isComplete }: FlushOptions
 ): Promise<{ ok: boolean; reason?: string }> {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE) {
     return { ok: false, reason: 'supabase-credentials-missing' };

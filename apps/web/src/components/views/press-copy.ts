@@ -16,28 +16,9 @@ export interface PressPageModel {
   stories: PressStoryModel[];
 }
 
-export function buildPressModel(
-  press: LeaguePress,
-  locale: SupportedLocale = DEFAULT_LOCALE
-): PressPageModel {
-  const tr = (key: TranslationKey, vars?: Record<string, string | number>) => t(key, vars, locale);
+type Translate = (key: TranslationKey, vars?: Record<string, string | number>) => string;
 
-  const headline = tr('press.headline', {
-    team: press.leader.entryName,
-    league: press.leagueName,
-    points: press.leader.eventTotal,
-  });
-
-  const lede =
-    press.chaser === null
-      ? tr('press.lede_clear', { team: press.leader.entryName, total: press.leader.total })
-      : tr('press.lede_chase', {
-          team: press.leader.entryName,
-          total: press.leader.total,
-          gap: press.chaser.gap,
-          chaser: press.chaser.entryName,
-        });
-
+function buildPressStories(press: LeaguePress, tr: Translate): PressStoryModel[] {
   const stories: PressStoryModel[] = [];
 
   if (press.isRivalryWeek && press.chaser !== null) {
@@ -88,6 +69,33 @@ export function buildPressModel(
       }),
     });
   }
+
+  return stories;
+}
+
+export function buildPressModel(
+  press: LeaguePress,
+  locale: SupportedLocale = DEFAULT_LOCALE
+): PressPageModel {
+  const tr: Translate = (key, vars) => t(key, vars, locale);
+
+  const headline = tr('press.headline', {
+    team: press.leader.entryName,
+    league: press.leagueName,
+    points: press.leader.eventTotal,
+  });
+
+  const lede =
+    press.chaser === null
+      ? tr('press.lede_clear', { team: press.leader.entryName, total: press.leader.total })
+      : tr('press.lede_chase', {
+          team: press.leader.entryName,
+          total: press.leader.total,
+          gap: press.chaser.gap,
+          chaser: press.chaser.entryName,
+        });
+
+  const stories = buildPressStories(press, tr);
 
   return { headline, lede, stories };
 }

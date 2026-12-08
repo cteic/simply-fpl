@@ -90,7 +90,143 @@ async function runAverage(
   return { avgMs: avg };
 }
 
-export function VsTimedFetchWidget() {
+type RunResult = Awaited<ReturnType<typeof runAverage>>;
+
+function resolveWidgetState(simplyfplResult: RunResult, livefplResult: RunResult): WidgetState {
+  if (!simplyfplResult || !livefplResult) {
+    return { status: 'error' };
+  }
+
+  if ('rateLimited' in simplyfplResult) {
+    return {
+      status: 'rate_limited',
+      retryAfterSeconds: simplyfplResult.retryAfterSeconds,
+    };
+  }
+
+  if ('rateLimited' in livefplResult) {
+    return {
+      status: 'rate_limited',
+      retryAfterSeconds: livefplResult.retryAfterSeconds,
+    };
+  }
+
+  return {
+    status: 'done',
+    simplyfplMs: simplyfplResult.avgMs,
+    livefplMs: livefplResult.avgMs,
+  };
+}
+
+type RunTest = ReturnType<typeof useTimedFetch>['runTest'];
+
+function IdlePanel({ onRun }: { onRun: RunTest }) {
+  return (
+    <YStack gap={12}>
+      <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
+        Run a live network timing test from your browser against both sites.
+      </Text>
+      <XStack>
+        <Text
+          render="button"
+          role="button"
+          onPress={onRun}
+          fontFamily="$body"
+          fontSize={13}
+          fontWeight="600"
+          color="$surface"
+          backgroundColor="$brand"
+          paddingHorizontal={18}
+          paddingVertical={10}
+          borderRadius="$3"
+          cursor="pointer"
+          hoverStyle={{ backgroundColor: '$brandHover' }}
+          pressStyle={{ opacity: 0.85 }}
+        >
+          Run live test →
+        </Text>
+      </XStack>
+    </YStack>
+  );
+}
+
+interface DonePanelProps {
+  simplyfplMs: number;
+  livefplMs: number;
+  onRun: RunTest;
+}
+
+function DonePanel({ simplyfplMs, livefplMs, onRun }: DonePanelProps) {
+  return (
+    <YStack gap={16}>
+      <SpeedMetricBar
+        label={t('vs_livefpl.test_label')}
+        a={{
+          label: 'SimplyFPL',
+          value: simplyfplMs,
+          formattedValue: `${simplyfplMs}ms`,
+        }}
+        b={{
+          label: 'livefpl.net',
+          value: livefplMs,
+          formattedValue: `${livefplMs}ms`,
+        }}
+      />
+      <XStack gap={16} alignItems="center" flexWrap="wrap">
+        <Text
+          render="button"
+          role="button"
+          onPress={onRun}
+          fontFamily="$body"
+          fontSize={12}
+          color="$colorMuted"
+          cursor="pointer"
+          hoverStyle={{ color: '$color' }}
+        >
+          Run again
+        </Text>
+        <Text fontFamily="$body" fontSize={11} color="$colorSubtle">
+          Byte-timing only — measures network response, not page render.
+        </Text>
+      </XStack>
+    </YStack>
+  );
+}
+
+interface RetryPanelProps {
+  message: string;
+  tone: 'muted' | 'negative';
+  retryLabel: string;
+  onReset: () => void;
+}
+
+function RetryPanel({ message, tone, retryLabel, onReset }: RetryPanelProps) {
+  return (
+    <YStack gap={8}>
+      <Text
+        fontFamily="$body"
+        fontSize={13}
+        color={tone === 'negative' ? '$negative' : '$colorMuted'}
+      >
+        {message}
+      </Text>
+      <Text
+        render="button"
+        role="button"
+        onPress={onReset}
+        fontFamily="$body"
+        fontSize={12}
+        color="$colorSubtle"
+        cursor="pointer"
+        hoverStyle={{ color: '$color' }}
+      >
+        {retryLabel}
+      </Text>
+    </YStack>
+  );
+}
+
+function useTimedFetch() {
   const [state, setState] = useState<WidgetState>({ status: 'idle' });
 
   const runTest = async () => {
@@ -107,66 +243,23 @@ export function VsTimedFetchWidget() {
       runAverage('livefpl', RUNS_PER_TARGET, onProgress),
     ]);
 
-    if (!simplyfplResult || !livefplResult) {
-      setState({ status: 'error' });
-      return;
-    }
-
-    if ('rateLimited' in simplyfplResult) {
-      setState({
-        status: 'rate_limited',
-        retryAfterSeconds: simplyfplResult.retryAfterSeconds,
-      });
-      return;
-    }
-
-    if ('rateLimited' in livefplResult) {
-      setState({
-        status: 'rate_limited',
-        retryAfterSeconds: livefplResult.retryAfterSeconds,
-      });
-      return;
-    }
-
-    setState({
-      status: 'done',
-      simplyfplMs: simplyfplResult.avgMs,
-      livefplMs: livefplResult.avgMs,
-    });
+    setState(resolveWidgetState(simplyfplResult, livefplResult));
   };
+
+  const reset = () => setState({ status: 'idle' });
+
+  return { state, runTest, reset };
+}
+
+export function VsTimedFetchWidget() {
+  const { state, runTest, reset } = useTimedFetch();
 
   return (
     <YStack gap={12}>
       <SectionHeader title={t('vs_livefpl.test_title')} />
       <Card padding={20}>
         <YStack gap={16}>
-          {state.status === 'idle' && (
-            <YStack gap={12}>
-              <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
-                Run a live network timing test from your browser against both sites.
-              </Text>
-              <XStack>
-                <Text
-                  render="button"
-                  role="button"
-                  onPress={runTest}
-                  fontFamily="$body"
-                  fontSize={13}
-                  fontWeight="600"
-                  color="$surface"
-                  backgroundColor="$brand"
-                  paddingHorizontal={18}
-                  paddingVertical={10}
-                  borderRadius="$3"
-                  cursor="pointer"
-                  hoverStyle={{ backgroundColor: '$brandHover' }}
-                  pressStyle={{ opacity: 0.85 }}
-                >
-                  Run live test →
-                </Text>
-              </XStack>
-            </YStack>
-          )}
+          {state.status === 'idle' && <IdlePanel onRun={runTest} />}
 
           {state.status === 'running' && (
             <Text fontFamily="$mono" fontSize={12} color="$colorMuted">
@@ -175,78 +268,29 @@ export function VsTimedFetchWidget() {
           )}
 
           {state.status === 'done' && (
-            <YStack gap={16}>
-              <SpeedMetricBar
-                label={t('vs_livefpl.test_label')}
-                a={{
-                  label: 'SimplyFPL',
-                  value: state.simplyfplMs,
-                  formattedValue: `${state.simplyfplMs}ms`,
-                }}
-                b={{
-                  label: 'livefpl.net',
-                  value: state.livefplMs,
-                  formattedValue: `${state.livefplMs}ms`,
-                }}
-              />
-              <XStack gap={16} alignItems="center" flexWrap="wrap">
-                <Text
-                  render="button"
-                  role="button"
-                  onPress={runTest}
-                  fontFamily="$body"
-                  fontSize={12}
-                  color="$colorMuted"
-                  cursor="pointer"
-                  hoverStyle={{ color: '$color' }}
-                >
-                  Run again
-                </Text>
-                <Text fontFamily="$body" fontSize={11} color="$colorSubtle">
-                  Byte-timing only — measures network response, not page render.
-                </Text>
-              </XStack>
-            </YStack>
+            <DonePanel
+              simplyfplMs={state.simplyfplMs}
+              livefplMs={state.livefplMs}
+              onRun={runTest}
+            />
           )}
 
           {state.status === 'rate_limited' && (
-            <YStack gap={8}>
-              <Text fontFamily="$body" fontSize={13} color="$colorMuted">
-                Too many requests. Try again in {state.retryAfterSeconds}s.
-              </Text>
-              <Text
-                render="button"
-                role="button"
-                onPress={() => setState({ status: 'idle' })}
-                fontFamily="$body"
-                fontSize={12}
-                color="$colorSubtle"
-                cursor="pointer"
-                hoverStyle={{ color: '$color' }}
-              >
-                Reset
-              </Text>
-            </YStack>
+            <RetryPanel
+              message={`Too many requests. Try again in ${state.retryAfterSeconds}s.`}
+              tone="muted"
+              retryLabel="Reset"
+              onReset={reset}
+            />
           )}
 
           {state.status === 'error' && (
-            <YStack gap={8}>
-              <Text fontFamily="$body" fontSize={13} color="$negative">
-                Could not reach the timing endpoint. Check your connection and try again.
-              </Text>
-              <Text
-                render="button"
-                role="button"
-                onPress={() => setState({ status: 'idle' })}
-                fontFamily="$body"
-                fontSize={12}
-                color="$colorSubtle"
-                cursor="pointer"
-                hoverStyle={{ color: '$color' }}
-              >
-                Try again
-              </Text>
-            </YStack>
+            <RetryPanel
+              message="Could not reach the timing endpoint. Check your connection and try again."
+              tone="negative"
+              retryLabel="Try again"
+              onReset={reset}
+            />
           )}
         </YStack>
       </Card>

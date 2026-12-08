@@ -101,14 +101,9 @@ interface PlanCardProps {
   currentTier: string;
 }
 
-function PlanCard({ tier, title, features, options, currentTier }: PlanCardProps) {
-  const [selected, setSelected] = useState<BillingCycle>('monthly');
+function usePlanCheckout(tier: PlanTier, selected: BillingCycle) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const isUltimate = tier === 'ultimate';
-  const isOwned = currentTier === tier || (tier === 'pro' && currentTier === 'ultimate');
-  const selectedOption = options.find((o) => o.cycle === selected) ?? options[0];
 
   async function handleUpgrade() {
     setIsLoading(true);
@@ -139,6 +134,120 @@ function PlanCard({ tier, title, features, options, currentTier }: PlanCardProps
     }
   }
 
+  return { isLoading, error, handleUpgrade };
+}
+
+function PlanTitle({ title, isUltimate }: { title: string; isUltimate: boolean }) {
+  return (
+    <XStack alignItems="center" gap={8} marginBottom={4}>
+      <Text fontFamily="$body" fontSize={16} fontWeight="700" color="$color">
+        {title}
+      </Text>
+      {isUltimate ? (
+        <XStack
+          backgroundColor="$brandBg"
+          borderWidth={1}
+          borderStyle="solid"
+          borderColor="$brand"
+          borderRadius={4}
+          paddingHorizontal={6}
+          paddingVertical={2}
+        >
+          <Text fontFamily="$body" fontSize={9} fontWeight="700" color="$brand" letterSpacing={0.8}>
+            BEST VALUE
+          </Text>
+        </XStack>
+      ) : null}
+    </XStack>
+  );
+}
+
+function PlanFeatures({ features }: { features: string[] }) {
+  return (
+    <YStack gap={6} marginTop={8} marginBottom={4}>
+      {features.map((f) => (
+        <XStack key={f} gap={6} alignItems="flex-start">
+          <Text fontFamily="$body" fontSize={12} color="$brand" marginTop={1}>
+            ✓
+          </Text>
+          <Text fontFamily="$body" fontSize={12} color="$colorMuted">
+            {f}
+          </Text>
+        </XStack>
+      ))}
+    </YStack>
+  );
+}
+
+function PlanPrice({ selectedOption }: { selectedOption: PlanOption | undefined }) {
+  return (
+    <YStack gap={4} marginBottom={16}>
+      <Text fontFamily="$mono" fontSize={21} fontWeight="600" color="$color">
+        {selectedOption?.price}
+      </Text>
+      {selectedOption?.note ? (
+        <Text fontFamily="$body" fontSize={11} color="$colorSubtle">
+          {selectedOption.note}
+        </Text>
+      ) : null}
+    </YStack>
+  );
+}
+
+interface PlanActionProps {
+  title: string;
+  isOwned: boolean;
+  tier: PlanTier;
+  selected: BillingCycle;
+}
+
+function PlanAction({ title, isOwned, tier, selected }: PlanActionProps) {
+  const { isLoading, error, handleUpgrade } = usePlanCheckout(tier, selected);
+
+  if (isOwned) {
+    return (
+      <XStack
+        backgroundColor="$positiveBg"
+        borderRadius="$3"
+        paddingHorizontal={12}
+        paddingVertical={8}
+        alignItems="center"
+        justifyContent="center"
+      >
+        <Text fontFamily="$body" fontSize={12} fontWeight="600" color="$positive">
+          Current plan
+        </Text>
+      </XStack>
+    );
+  }
+
+  return (
+    <>
+      <Button
+        tone="primary"
+        size="md"
+        onPress={() => {
+          if (!isLoading) void handleUpgrade();
+        }}
+      >
+        {isLoading ? 'Redirecting…' : `Get ${title}`}
+      </Button>
+      {error ? (
+        <Text fontFamily="$body" fontSize={12} color="$negative" marginTop={8}>
+          {error}
+        </Text>
+      ) : null}
+    </>
+  );
+}
+
+function PlanCard({ tier, title, features, options, currentTier }: PlanCardProps) {
+  const [selected, setSelected] = useState<BillingCycle>('monthly');
+
+  const isUltimate = tier === 'ultimate';
+  const isOwned = currentTier === tier || (tier === 'pro' && currentTier === 'ultimate');
+  const selectedOption = options.find((o) => o.cycle === selected) ?? options[0];
+
   return (
     <Card
       flex={1}
@@ -147,90 +256,15 @@ function PlanCard({ tier, title, features, options, currentTier }: PlanCardProps
       borderColor={isUltimate ? '$stadiumAccent' : '$brand'}
       borderWidth={isUltimate ? 2 : 1}
     >
-      <XStack alignItems="center" gap={8} marginBottom={4}>
-        <Text fontFamily="$body" fontSize={16} fontWeight="700" color="$color">
-          {title}
-        </Text>
-        {isUltimate ? (
-          <XStack
-            backgroundColor="$brandBg"
-            borderWidth={1}
-            borderStyle="solid"
-            borderColor="$brand"
-            borderRadius={4}
-            paddingHorizontal={6}
-            paddingVertical={2}
-          >
-            <Text
-              fontFamily="$body"
-              fontSize={9}
-              fontWeight="700"
-              color="$brand"
-              letterSpacing={0.8}
-            >
-              BEST VALUE
-            </Text>
-          </XStack>
-        ) : null}
-      </XStack>
+      <PlanTitle title={title} isUltimate={isUltimate} />
 
-      <YStack gap={6} marginTop={8} marginBottom={4}>
-        {features.map((f) => (
-          <XStack key={f} gap={6} alignItems="flex-start">
-            <Text fontFamily="$body" fontSize={12} color="$brand" marginTop={1}>
-              ✓
-            </Text>
-            <Text fontFamily="$body" fontSize={12} color="$colorMuted">
-              {f}
-            </Text>
-          </XStack>
-        ))}
-      </YStack>
+      <PlanFeatures features={features} />
 
       <BillingToggle options={options} selected={selected} onSelect={setSelected} />
 
-      <YStack gap={4} marginBottom={16}>
-        <Text fontFamily="$mono" fontSize={21} fontWeight="600" color="$color">
-          {selectedOption?.price}
-        </Text>
-        {selectedOption?.note ? (
-          <Text fontFamily="$body" fontSize={11} color="$colorSubtle">
-            {selectedOption.note}
-          </Text>
-        ) : null}
-      </YStack>
+      <PlanPrice selectedOption={selectedOption} />
 
-      {isOwned ? (
-        <XStack
-          backgroundColor="$positiveBg"
-          borderRadius="$3"
-          paddingHorizontal={12}
-          paddingVertical={8}
-          alignItems="center"
-          justifyContent="center"
-        >
-          <Text fontFamily="$body" fontSize={12} fontWeight="600" color="$positive">
-            Current plan
-          </Text>
-        </XStack>
-      ) : (
-        <>
-          <Button
-            tone="primary"
-            size="md"
-            onPress={() => {
-              if (!isLoading) void handleUpgrade();
-            }}
-          >
-            {isLoading ? 'Redirecting…' : `Get ${title}`}
-          </Button>
-          {error ? (
-            <Text fontFamily="$body" fontSize={12} color="$negative" marginTop={8}>
-              {error}
-            </Text>
-          ) : null}
-        </>
-      )}
+      <PlanAction title={title} isOwned={isOwned} tier={tier} selected={selected} />
     </Card>
   );
 }

@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
@@ -56,6 +58,86 @@ async function getMonthlyStats(): Promise<MonthlyRow[]> {
   }
 }
 
+interface UsageTotals {
+  queries: number;
+  tokensIn: number;
+  tokensOut: number;
+}
+
+const MAIN_STYLE: CSSProperties = {
+  maxWidth: 720,
+  margin: '0 auto',
+  padding: '32px 16px',
+  fontFamily: 'var(--font-body, sans-serif)',
+  fontSize: 13,
+  color: 'var(--color, #1A1A18)',
+};
+
+const TABLE_STYLE: CSSProperties = {
+  width: '100%',
+  borderCollapse: 'collapse',
+  fontSize: 12,
+};
+
+const USER_ID_CELL_STYLE: CSSProperties = {
+  padding: '6px 8px',
+  fontFamily: 'var(--font-mono, monospace)',
+  fontSize: 11,
+  color: 'var(--colorSubtle, #767672)',
+};
+
+const ROW_STYLE: CSSProperties = { borderBottom: '1px solid var(--border, #E9E8E4)' };
+const CELL_STYLE: CSSProperties = { padding: '6px 8px' };
+const NUMBER_CELL_STYLE: CSSProperties = { padding: '6px 8px', textAlign: 'right' };
+
+interface UsageRowProps {
+  row: MonthlyRow;
+}
+
+function UsageRow({ row }: UsageRowProps) {
+  return (
+    <tr style={ROW_STYLE}>
+      <td style={USER_ID_CELL_STYLE}>{row.user_id}</td>
+      <td style={NUMBER_CELL_STYLE}>{row.query_count}</td>
+      <td style={NUMBER_CELL_STYLE}>{row.tokens_in_total.toLocaleString()}</td>
+      <td style={NUMBER_CELL_STYLE}>{row.tokens_out_total.toLocaleString()}</td>
+    </tr>
+  );
+}
+
+interface UsageTableProps {
+  stats: MonthlyRow[];
+  totals: UsageTotals;
+}
+
+function UsageTable({ stats, totals }: UsageTableProps) {
+  return (
+    <table style={TABLE_STYLE}>
+      <thead>
+        <tr style={{ borderBottom: '1px solid var(--border, #E9E8E4)', textAlign: 'left' }}>
+          <th style={{ padding: '6px 8px', fontWeight: 600 }}>User ID</th>
+          <th style={{ padding: '6px 8px', fontWeight: 600, textAlign: 'right' }}>Queries</th>
+          <th style={{ padding: '6px 8px', fontWeight: 600, textAlign: 'right' }}>Tokens in</th>
+          <th style={{ padding: '6px 8px', fontWeight: 600, textAlign: 'right' }}>Tokens out</th>
+        </tr>
+      </thead>
+      <tbody>
+        {stats.map((row) => (
+          <UsageRow key={row.user_id} row={row} />
+        ))}
+      </tbody>
+      <tfoot>
+        <tr style={{ borderTop: '2px solid var(--border, #E9E8E4)', fontWeight: 600 }}>
+          <td style={CELL_STYLE}>Total</td>
+          <td style={NUMBER_CELL_STYLE}>{totals.queries}</td>
+          <td style={NUMBER_CELL_STYLE}>{totals.tokensIn.toLocaleString()}</td>
+          <td style={NUMBER_CELL_STYLE}>{totals.tokensOut.toLocaleString()}</td>
+        </tr>
+      </tfoot>
+    </table>
+  );
+}
+
 export default async function AdminFrankPage() {
   const supabase = await getSupabaseServerClient();
   const {
@@ -68,80 +150,23 @@ export default async function AdminFrankPage() {
 
   const stats = await getMonthlyStats();
 
-  const totalQueries = stats.reduce((s, r) => s + r.query_count, 0);
-  const totalTokensIn = stats.reduce((s, r) => s + r.tokens_in_total, 0);
-  const totalTokensOut = stats.reduce((s, r) => s + r.tokens_out_total, 0);
+  const totals: UsageTotals = {
+    queries: stats.reduce((s, r) => s + r.query_count, 0),
+    tokensIn: stats.reduce((s, r) => s + r.tokens_in_total, 0),
+    tokensOut: stats.reduce((s, r) => s + r.tokens_out_total, 0),
+  };
 
   const now = new Date();
   const monthLabel = now.toLocaleString('default', { month: 'long', year: 'numeric' });
 
   return (
-    <main
-      style={{
-        maxWidth: 720,
-        margin: '0 auto',
-        padding: '32px 16px',
-        fontFamily: 'var(--font-body, sans-serif)',
-        fontSize: 13,
-        color: 'var(--color, #1A1A18)',
-      }}
-    >
+    <main style={MAIN_STYLE}>
       <h1 style={{ fontSize: 18, fontWeight: 600, marginBottom: 4 }}>Frank admin</h1>
       <p style={{ fontSize: 12, color: 'var(--colorSubtle, #767672)', marginBottom: 24 }}>
-        {monthLabel} · {stats.length} users · {totalQueries} queries
+        {monthLabel} · {stats.length} users · {totals.queries} queries
       </p>
 
-      <table
-        style={{
-          width: '100%',
-          borderCollapse: 'collapse',
-          fontSize: 12,
-        }}
-      >
-        <thead>
-          <tr style={{ borderBottom: '1px solid var(--border, #E9E8E4)', textAlign: 'left' }}>
-            <th style={{ padding: '6px 8px', fontWeight: 600 }}>User ID</th>
-            <th style={{ padding: '6px 8px', fontWeight: 600, textAlign: 'right' }}>Queries</th>
-            <th style={{ padding: '6px 8px', fontWeight: 600, textAlign: 'right' }}>Tokens in</th>
-            <th style={{ padding: '6px 8px', fontWeight: 600, textAlign: 'right' }}>Tokens out</th>
-          </tr>
-        </thead>
-        <tbody>
-          {stats.map((row) => (
-            <tr key={row.user_id} style={{ borderBottom: '1px solid var(--border, #E9E8E4)' }}>
-              <td
-                style={{
-                  padding: '6px 8px',
-                  fontFamily: 'var(--font-mono, monospace)',
-                  fontSize: 11,
-                  color: 'var(--colorSubtle, #767672)',
-                }}
-              >
-                {row.user_id}
-              </td>
-              <td style={{ padding: '6px 8px', textAlign: 'right' }}>{row.query_count}</td>
-              <td style={{ padding: '6px 8px', textAlign: 'right' }}>
-                {row.tokens_in_total.toLocaleString()}
-              </td>
-              <td style={{ padding: '6px 8px', textAlign: 'right' }}>
-                {row.tokens_out_total.toLocaleString()}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr style={{ borderTop: '2px solid var(--border, #E9E8E4)', fontWeight: 600 }}>
-            <td style={{ padding: '6px 8px' }}>Total</td>
-            <td style={{ padding: '6px 8px', textAlign: 'right' }}>{totalQueries}</td>
-            <td style={{ padding: '6px 8px', textAlign: 'right' }}>
-              {totalTokensIn.toLocaleString()}
-            </td>
-            <td style={{ padding: '6px 8px', textAlign: 'right' }}>
-              {totalTokensOut.toLocaleString()}
-            </td>
-          </tr>
-        </tfoot>
-      </table>
+      <UsageTable stats={stats} totals={totals} />
     </main>
   );
 }

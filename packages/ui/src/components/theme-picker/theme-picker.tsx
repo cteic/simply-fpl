@@ -39,15 +39,15 @@ export function ThemePicker({ value, onSelect }: ThemePickerProps) {
   return (
     <XStack role="radiogroup" aria-label={t('theme_picker.aria_label')} flexWrap="wrap" gap={12}>
       {THEME_OPTIONS.map((option) => {
-        const selected = option.name === value;
+        const isSelected = option.name === value;
         return (
           <Option
             key={option.name}
             render="button"
             role="radio"
-            aria-checked={selected}
+            aria-checked={isSelected}
             aria-label={option.label}
-            selected={selected}
+            selected={isSelected}
             onPress={() => {
               onSelect(option.name);
             }}
@@ -62,8 +62,8 @@ export function ThemePicker({ value, onSelect }: ThemePickerProps) {
                 width={10}
                 height={10}
                 borderRadius={99}
-                backgroundColor={selected ? '$brand' : 'transparent'}
-                borderWidth={selected ? 0 : 1}
+                backgroundColor={isSelected ? '$brand' : 'transparent'}
+                borderWidth={isSelected ? 0 : 1}
                 borderColor="$borderStrong"
               />
             </XStack>

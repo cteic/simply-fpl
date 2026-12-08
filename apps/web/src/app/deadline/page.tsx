@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 import { DeadlineView } from '@/components/views/deadline-view';
-import { FEATURE_SCOUT } from '@/lib/feature-flags';
+import { IS_SCOUT_ENABLED } from '@/lib/feature-flags';
 
 const TITLE = 'Deadline Day';
 const DESCRIPTION =
@@ -17,6 +17,6 @@ export const metadata: Metadata = {
 };
 
 export default function DeadlinePage() {
-  if (!FEATURE_SCOUT) redirect('/');
+  if (!IS_SCOUT_ENABLED) redirect('/');
   return <DeadlineView />;
 }

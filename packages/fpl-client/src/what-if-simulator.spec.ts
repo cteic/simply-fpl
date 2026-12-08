@@ -1,35 +1,22 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { expect } from 'vitest';
 
-import type {
-  FplBootstrapStatic,
-  FplEntryGameweekPicks,
-  FplEntryPick,
-  FplLiveGameweek,
-} from '@simplyfpl/types';
+import type { FplEntryGameweekPicks, FplEntryPick, FplLiveGameweek } from '@simplyfpl/types';
 
 import { simulateWhatIf } from './what-if-simulator';
 import type { WhatIfResult } from './what-if-simulator';
 
 const feature = await loadFeature('./what-if-simulator.feature');
 
-const EMPTY_BOOTSTRAP: FplBootstrapStatic = {
-  elements: [],
-  teams: [],
-  events: [],
-  element_types: [],
-};
-
 const PRE_GW_RANK = 100_000;
 const AVG_ENTRY_SCORE = 30;
 
-function makePick(
-  element: number,
-  position: number,
-  multiplier: number,
-  isCaptain = false
-): FplEntryPick {
-  return { element, position, multiplier, is_captain: isCaptain, is_vice_captain: false };
+function makePick(element: number, position: number, multiplier: number): FplEntryPick {
+  return { element, position, multiplier, is_captain: false, is_vice_captain: false };
+}
+
+function makeCaptain(element: number, position: number, multiplier: number): FplEntryPick {
+  return { element, position, multiplier, is_captain: true, is_vice_captain: false };
 }
 
 function makePicks(chip: string | null, picks: FplEntryPick[]): FplEntryGameweekPicks {
@@ -53,7 +40,7 @@ function makePicks(chip: string | null, picks: FplEntryPick[]): FplEntryGameweek
 
 function makeLive(scores: Record<number, number>): FplLiveGameweek {
   return {
-    elements: Object.entries(scores).map(([id, total_points]) => ({
+    elements: Object.entries(scores).map(([id, totalPoints]) => ({
       id: Number(id),
       stats: {
         minutes: 90,
@@ -66,7 +53,7 @@ function makeLive(scores: Record<number, number>): FplLiveGameweek {
         saves: 0,
         bonus: 0,
         bps: 0,
-        total_points,
+        total_points: totalPoints,
         clearances_blocks_interceptions: 0,
         tackles: 0,
       },
@@ -91,7 +78,7 @@ describeFeature(feature, ({ Scenario }) => {
           for (let i = 2; i <= 11; i++) scores[i] = 2;
           liveGw = makeLive(scores);
           picks = makePicks(null, [
-            makePick(1, 1, 2, true),
+            makeCaptain(1, 1, 2),
             ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
           ]);
           currentLivePoints = 4 * 2 + 10 * 2;
@@ -107,15 +94,14 @@ describeFeature(feature, ({ Scenario }) => {
       });
 
       When('I simulate a transfer swap from Salah to Haaland', () => {
-        result = simulateWhatIf(
+        result = simulateWhatIf({
           picks,
           liveGw,
-          EMPTY_BOOTSTRAP,
-          { type: 'transfer', from: 1, to: 100 },
-          PRE_GW_RANK,
-          AVG_ENTRY_SCORE,
-          currentLivePoints
-        );
+          swap: { type: 'transfer', from: 1, to: 100 },
+          preGwRank: PRE_GW_RANK,
+          avgEntryScore: AVG_ENTRY_SCORE,
+          currentLivePoints,
+        });
       });
 
       Then('the simulated total increases by 16 points', () => {
@@ -144,7 +130,7 @@ describeFeature(feature, ({ Scenario }) => {
           for (let i = 3; i <= 11; i++) scores[i] = 2;
           liveGw = makeLive(scores);
           picks = makePicks(null, [
-            makePick(1, 1, 2, true),
+            makeCaptain(1, 1, 2),
             makePick(2, 2, 1),
             ...[3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
           ]);
@@ -153,15 +139,14 @@ describeFeature(feature, ({ Scenario }) => {
       );
 
       When('I simulate a captain swap from Salah to Haaland', () => {
-        result = simulateWhatIf(
+        result = simulateWhatIf({
           picks,
           liveGw,
-          EMPTY_BOOTSTRAP,
-          { type: 'captain', from: 1, to: 2 },
-          PRE_GW_RANK,
-          AVG_ENTRY_SCORE,
-          currentLivePoints
-        );
+          swap: { type: 'captain', from: 1, to: 2 },
+          preGwRank: PRE_GW_RANK,
+          avgEntryScore: AVG_ENTRY_SCORE,
+          currentLivePoints,
+        });
       });
 
       Then('the simulated total increases by 8 points', () => {
@@ -186,7 +171,7 @@ describeFeature(feature, ({ Scenario }) => {
       liveGw = makeLive(scores);
       picks = makePicks(null, [
         ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
-        makePick(12, 12, 2, true),
+        makeCaptain(12, 12, 2),
         makePick(13, 13, 1),
         makePick(14, 14, 1),
         makePick(15, 15, 1),
@@ -194,15 +179,14 @@ describeFeature(feature, ({ Scenario }) => {
     });
 
     When('I simulate a captain swap targeting that bench player', () => {
-      result = simulateWhatIf(
+      result = simulateWhatIf({
         picks,
         liveGw,
-        EMPTY_BOOTSTRAP,
-        { type: 'captain', from: 12, to: 1 },
-        PRE_GW_RANK,
-        AVG_ENTRY_SCORE,
-        55
-      );
+        swap: { type: 'captain', from: 12, to: 1 },
+        preGwRank: PRE_GW_RANK,
+        avgEntryScore: AVG_ENTRY_SCORE,
+        currentLivePoints: 55,
+      });
     });
 
     Then('the simulation result is null', () => {
@@ -222,22 +206,21 @@ describeFeature(feature, ({ Scenario }) => {
         for (let i = 1; i <= 15; i++) scores[i] = 5;
         liveGw = makeLive(scores);
         picks = makePicks(null, [
-          makePick(1, 1, 2, true),
+          makeCaptain(1, 1, 2),
           ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
           ...[12, 13, 14, 15].map((n) => makePick(n, n, 1)),
         ]);
       });
 
       When('I simulate a transfer of a player at bench position 12', () => {
-        result = simulateWhatIf(
+        result = simulateWhatIf({
           picks,
           liveGw,
-          EMPTY_BOOTSTRAP,
-          { type: 'transfer', from: 12, to: 100 },
-          PRE_GW_RANK,
-          AVG_ENTRY_SCORE,
-          55
-        );
+          swap: { type: 'transfer', from: 12, to: 100 },
+          preGwRank: PRE_GW_RANK,
+          avgEntryScore: AVG_ENTRY_SCORE,
+          currentLivePoints: 55,
+        });
       });
 
       Then('the simulation result is null', () => {
@@ -256,21 +239,20 @@ describeFeature(feature, ({ Scenario }) => {
       for (let i = 1; i <= 11; i++) scores[i] = 5;
       liveGw = makeLive(scores);
       picks = makePicks(null, [
-        makePick(1, 1, 2, true),
+        makeCaptain(1, 1, 2),
         ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
       ]);
     });
 
     When('I simulate a captain swap from Salah to Salah', () => {
-      result = simulateWhatIf(
+      result = simulateWhatIf({
         picks,
         liveGw,
-        EMPTY_BOOTSTRAP,
-        { type: 'captain', from: 1, to: 1 },
-        PRE_GW_RANK,
-        AVG_ENTRY_SCORE,
-        55
-      );
+        swap: { type: 'captain', from: 1, to: 1 },
+        preGwRank: PRE_GW_RANK,
+        avgEntryScore: AVG_ENTRY_SCORE,
+        currentLivePoints: 55,
+      });
     });
 
     Then('the simulation result is null', () => {
@@ -293,7 +275,7 @@ describeFeature(feature, ({ Scenario }) => {
           for (let i = 3; i <= 11; i++) scores[i] = 2;
           liveGw = makeLive(scores);
           picks = makePicks('3xc', [
-            makePick(1, 1, 3, true),
+            makeCaptain(1, 1, 3),
             makePick(2, 2, 1),
             ...[3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
           ]);
@@ -302,15 +284,14 @@ describeFeature(feature, ({ Scenario }) => {
       );
 
       When('I simulate a captain swap from Salah to Haaland', () => {
-        result = simulateWhatIf(
+        result = simulateWhatIf({
           picks,
           liveGw,
-          EMPTY_BOOTSTRAP,
-          { type: 'captain', from: 1, to: 2 },
-          PRE_GW_RANK,
-          AVG_ENTRY_SCORE,
-          currentLivePoints
-        );
+          swap: { type: 'captain', from: 1, to: 2 },
+          preGwRank: PRE_GW_RANK,
+          avgEntryScore: AVG_ENTRY_SCORE,
+          currentLivePoints,
+        });
       });
 
       Then('the simulated total increases by 12 points', () => {
@@ -330,7 +311,7 @@ describeFeature(feature, ({ Scenario }) => {
       for (let i = 1; i <= 11; i++) scores[i] = 0;
       liveGw = makeLive(scores);
       picks = makePicks(null, [
-        makePick(1, 1, 2, true),
+        makeCaptain(1, 1, 2),
         ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
       ]);
     });
@@ -338,15 +319,14 @@ describeFeature(feature, ({ Scenario }) => {
     When(
       'I simulate a captain swap from Salah to a different XI player who also has 0 points',
       () => {
-        result = simulateWhatIf(
+        result = simulateWhatIf({
           picks,
           liveGw,
-          EMPTY_BOOTSTRAP,
-          { type: 'captain', from: 1, to: 2 },
-          PRE_GW_RANK,
-          AVG_ENTRY_SCORE,
-          0
-        );
+          swap: { type: 'captain', from: 1, to: 2 },
+          preGwRank: PRE_GW_RANK,
+          avgEntryScore: AVG_ENTRY_SCORE,
+          currentLivePoints: 0,
+        });
       }
     );
 
