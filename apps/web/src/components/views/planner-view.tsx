@@ -28,7 +28,7 @@ const STORAGE_KEY = 'simplyfpl:lastEntryId';
 
 export function PlannerView() {
   const [entryId, setEntryId] = useState<number | null>(null);
-  const [hydrated, setHydrated] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -36,10 +36,10 @@ export function PlannerView() {
     if (Number.isInteger(id) && id > 0) {
       setEntryId(id);
     }
-    setHydrated(true);
+    setIsHydrated(true);
   }, []);
 
-  if (!hydrated) {
+  if (!isHydrated) {
     return (
       <PageShell>
         <PageHeader title={t('planner.title')} meta={t('common.loading')} />
@@ -54,7 +54,7 @@ export function PlannerView() {
   return <RealPlannerView entryId={entryId} />;
 }
 
-function RealPlannerView({ entryId }: { entryId: number }) {
+function usePlannerData(entryId: number) {
   const { data: bootstrap } = useBootstrap();
   const currentGw = useMemo(() => {
     if (!bootstrap) return null;
@@ -70,8 +70,8 @@ function RealPlannerView({ entryId }: { entryId: number }) {
     [bootstrap]
   );
   const firstGw = planningGw ?? currentGw;
-  const { data: picks, isLoading: picksLoading } = useEntryPicks(entryId, currentGw);
-  const { data: fixtures, isLoading: fixturesLoading } = useFixtures(null);
+  const { data: picks, isLoading: isPicksLoading } = useEntryPicks(entryId, currentGw);
+  const { data: fixtures, isLoading: isFixturesLoading } = useFixtures(null);
 
   const grid: PlannerGridCell[] = useMemo(() => {
     if (!bootstrap || !picks || !fixtures || currentGw === null) return [];
@@ -97,7 +97,13 @@ function RealPlannerView({ entryId }: { entryId: number }) {
     [grid]
   );
 
-  const isLoading = picksLoading || fixturesLoading || !bootstrap || currentGw === null;
+  const isLoading = isPicksLoading || isFixturesLoading || !bootstrap || currentGw === null;
+
+  return { firstGw, uiCells, isLoading };
+}
+
+function RealPlannerView({ entryId }: { entryId: number }) {
+  const { firstGw, uiCells, isLoading } = usePlannerData(entryId);
 
   const meta = isLoading
     ? t('common.loading')

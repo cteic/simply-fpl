@@ -33,7 +33,7 @@ const MAX_CLASSIC_LEAGUES = 5;
 export function LeaguesShowcase() {
   const { session, isLoading: isAuthLoading } = useAuth();
   const [entryId, setEntryId] = useState<number | null>(null);
-  const [hydrated, setHydrated] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -41,10 +41,10 @@ export function LeaguesShowcase() {
     if (Number.isInteger(id) && id > 0) {
       setEntryId(id);
     }
-    setHydrated(true);
+    setIsHydrated(true);
   }, []);
 
-  if (isAuthLoading || !hydrated) {
+  if (isAuthLoading || !isHydrated) {
     return (
       <PageShell>
         <PageHeader title={t('leagues.title')} meta={t('common.loading')} />
@@ -159,6 +159,40 @@ interface LeagueTab {
   name: string;
 }
 
+interface LeagueTabPickerProps {
+  leagues: LeagueTab[];
+  activeId: number | null;
+  onSelect: (leagueId: number) => void;
+}
+
+function LeagueTabPicker({ leagues, activeId, onSelect }: LeagueTabPickerProps) {
+  return (
+    <XStack
+      gap={6}
+      flexWrap="wrap"
+      alignItems="center"
+      role="group"
+      aria-label={t('leagues.aria_mini_leagues')}
+      backgroundColor="$surface"
+      borderWidth={1}
+      borderColor="$border"
+      borderRadius="$7"
+      paddingHorizontal={6}
+      paddingVertical={6}
+    >
+      {leagues.map((league) => (
+        <FilterButton
+          key={league.id}
+          active={league.id === activeId}
+          onPress={() => onSelect(league.id)}
+        >
+          {league.name}
+        </FilterButton>
+      ))}
+    </XStack>
+  );
+}
+
 interface LeagueTabsBodyProps {
   isLoading: boolean;
   isError: boolean;
@@ -204,29 +238,7 @@ function LeagueTabsBody({
 
   return (
     <YStack gap={14}>
-      <XStack
-        gap={6}
-        flexWrap="wrap"
-        alignItems="center"
-        role="group"
-        aria-label={t('leagues.aria_mini_leagues')}
-        backgroundColor="$surface"
-        borderWidth={1}
-        borderColor="$border"
-        borderRadius="$7"
-        paddingHorizontal={6}
-        paddingVertical={6}
-      >
-        {leagues.map((league) => (
-          <FilterButton
-            key={league.id}
-            active={league.id === activeId}
-            onPress={() => onSelect(league.id)}
-          >
-            {league.name}
-          </FilterButton>
-        ))}
-      </XStack>
+      <LeagueTabPicker leagues={leagues} activeId={activeId} onSelect={onSelect} />
       {activeId !== null ? (
         <YStack gap={12}>
           <XStack justifyContent="flex-end">
