@@ -455,7 +455,7 @@ function LiveRankInner({ entryId, dataOverride }: InnerProps) {
     ready && fixtures
       ? predictBonusPoints(liveGw, fixtures, bootstrap)
       : new Map<number, BonusPrediction>();
-  const livePoints = ready ? calculateLivePoints(picks, liveGw, bootstrap, bonusMap) : 0;
+  const livePoints = ready ? calculateLivePoints(picks, liveGw, bonusMap) : 0;
   const avgEntryScore = bootstrap?.events.find((e) => e.id === currentGw)?.average_entry_score ?? 0;
   const whatIfSim = whatIf.useWhatIfSimulation({
     picks: ready ? picks : null,
@@ -525,18 +525,16 @@ function LiveRankInner({ entryId, dataOverride }: InnerProps) {
       : null;
   const postSubsPicks = ready ? applyAutosubs(picks, liveGw, bootstrap) : null;
   const postSubsPoints =
-    ready && postSubsPicks
-      ? calculateLivePoints(postSubsPicks, liveGw, bootstrap, bonusMap)
-      : livePoints;
+    ready && postSubsPicks ? calculateLivePoints(postSubsPicks, liveGw, bonusMap) : livePoints;
   const preGwRank = entry?.summary_overall_rank ?? 0;
   const replayRankDetails = ready
-    ? computeRankDetails(
+    ? computeRankDetails({
         preGwRank,
         livePoints,
         postSubsPoints,
         avgEntryScore,
-        currentGw ?? undefined
-      )
+        gw: currentGw ?? undefined,
+      })
     : null;
   const autosubsApply = postSubsPoints !== livePoints;
   const showPostSubs = autosubsApply && subsMode === 'post';

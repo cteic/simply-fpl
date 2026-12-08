@@ -39,15 +39,14 @@ export function useWhatIfSimulation({
       setActiveSwap(null);
       return;
     }
-    const computed = simulateWhatIf(
+    const computed = simulateWhatIf({
       picks,
       liveGw,
-      bootstrap,
       swap,
       preGwRank,
       avgEntryScore,
-      currentLivePoints
-    );
+      currentLivePoints,
+    });
     setResult(computed);
     setActiveSwap(swap);
   };

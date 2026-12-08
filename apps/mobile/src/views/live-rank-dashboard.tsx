@@ -368,14 +368,12 @@ export function LiveRankDashboard({ entryId, onChangeTeam }: LiveRankDashboardPr
       ? computeLiveBattle({ yourPicks: picks, bootstrap, liveGw, fixtures, bonusMap })
       : null;
   const livePoints =
-    ready && picks && liveGw && bootstrap
-      ? calculateLivePoints(picks, liveGw, bootstrap, bonusMap)
-      : 0;
+    ready && picks && liveGw && bootstrap ? calculateLivePoints(picks, liveGw, bonusMap) : 0;
   const postSubsPicks =
     ready && picks && liveGw && bootstrap ? applyAutosubs(picks, liveGw, bootstrap) : null;
   const postSubsPoints =
     postSubsPicks && liveGw && bootstrap
-      ? calculateLivePoints(postSubsPicks, liveGw, bootstrap, bonusMap)
+      ? calculateLivePoints(postSubsPicks, liveGw, bonusMap)
       : livePoints;
   const preGwRank = entry?.summary_overall_rank ?? 0;
   const autosubsApply = postSubsPoints !== livePoints;

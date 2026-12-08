@@ -66,11 +66,10 @@ function deriveLiveRankInputs(input: LiveRankEstimateInput): LiveRankInputs | nu
   if (event?.finished === true) return null;
 
   const bonusMap = predictBonusPoints(liveGw, fixtures, bootstrap);
-  const livePoints = calculateLivePoints(picks, liveGw, bootstrap, bonusMap);
+  const livePoints = calculateLivePoints(picks, liveGw, bonusMap);
   const postSubsPoints = calculateLivePoints(
     applyAutosubs(picks, liveGw, bootstrap),
     liveGw,
-    bootstrap,
     bonusMap
   );
 
@@ -148,15 +147,23 @@ function estimateFor(
   // the manager last, so the curve only runs when the figure is usable.
   const canUseCurve = input.curve !== undefined && derived.preGwTotal > 0;
 
-  return estimateLiveRankSmart(input.gw, derived.preGwRank, points, derived.fieldLiveAverage, {
-    bootstrap: input.bootstrap,
-    preGwTotal: derived.preGwTotal,
-    ...(canUseCurve && input.curve !== undefined ? { curve: input.curve } : {}),
-    ...(input.liveAggregate === undefined ? {} : { liveAggregate: input.liveAggregate }),
-    ...(input.useDistributionModel === undefined
-      ? {}
-      : { useDistributionModel: input.useDistributionModel }),
-  });
+  return estimateLiveRankSmart(
+    {
+      gw: input.gw,
+      preGwRank: derived.preGwRank,
+      livePoints: points,
+      avgEntryScore: derived.fieldLiveAverage,
+    },
+    {
+      bootstrap: input.bootstrap,
+      preGwTotal: derived.preGwTotal,
+      ...(canUseCurve && input.curve !== undefined ? { curve: input.curve } : {}),
+      ...(input.liveAggregate === undefined ? {} : { liveAggregate: input.liveAggregate }),
+      ...(input.useDistributionModel === undefined
+        ? {}
+        : { useDistributionModel: input.useDistributionModel }),
+    }
+  );
 }
 
 export interface UseLiveRankEstimateResult {

@@ -1,4 +1,4 @@
-import type { FplBootstrapStatic, FplEntryGameweekPicks, FplLiveGameweek } from '@simplyfpl/types';
+import type { FplEntryGameweekPicks, FplLiveGameweek } from '@simplyfpl/types';
 
 import type { BonusPrediction } from './bonus-points';
 import { calculateLivePoints, estimateLiveRank } from './live-rank';
@@ -65,16 +65,25 @@ function applyTransferSwap(
   return cloned;
 }
 
-export function simulateWhatIf(
-  picks: FplEntryGameweekPicks,
-  liveGw: FplLiveGameweek,
-  bootstrap: FplBootstrapStatic,
-  swap: WhatIfSwap,
-  preGwRank: number,
-  avgEntryScore: number,
-  currentLivePoints: number,
-  bonusMap?: Map<number, BonusPrediction>
-): WhatIfResult | null {
+export interface WhatIfInput {
+  picks: FplEntryGameweekPicks;
+  liveGw: FplLiveGameweek;
+  swap: WhatIfSwap;
+  preGwRank: number;
+  avgEntryScore: number;
+  currentLivePoints: number;
+  bonusMap?: Map<number, BonusPrediction>;
+}
+
+export function simulateWhatIf({
+  picks,
+  liveGw,
+  swap,
+  preGwRank,
+  avgEntryScore,
+  currentLivePoints,
+  bonusMap,
+}: WhatIfInput): WhatIfResult | null {
   const modifiedPicks =
     swap.type === 'captain'
       ? applyCaptainSwap(picks, swap.from, swap.to)
@@ -82,7 +91,7 @@ export function simulateWhatIf(
 
   if (!modifiedPicks) return null;
 
-  const newLivePoints = calculateLivePoints(modifiedPicks, liveGw, bootstrap, bonusMap);
+  const newLivePoints = calculateLivePoints(modifiedPicks, liveGw, bonusMap);
   const deltaPoints = newLivePoints - currentLivePoints;
 
   const newRankEstimate = estimateLiveRank(preGwRank, newLivePoints, avgEntryScore);
