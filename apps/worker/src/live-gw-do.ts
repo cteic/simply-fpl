@@ -499,7 +499,7 @@ export class LiveGwDO {
     const bucket = this.env.RECORDINGS_R2;
     if (!bucket) return;
     try {
-      await captureSnapshotToR2(bucket, gw, data, Date.now());
+      await captureSnapshotToR2(bucket, { gw, data, nowMs: Date.now() });
     } catch (err) {
       console.warn(`LiveGwDO[gw:${gw}]: gw38 capture failed: ${String(err)}`);
     }
