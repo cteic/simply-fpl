@@ -1,9 +1,7 @@
 import { useState } from 'react';
 
-import type { ColorValue } from 'react-native';
-
 import { useFonts } from 'expo-font';
-import { Tabs } from 'expo-router';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { DMMono_300Light, DMMono_400Regular, DMMono_500Medium } from '@expo-google-fonts/dm-mono';
@@ -16,28 +14,12 @@ import { auth } from '@simplyfpl/features';
 import { TamaguiProvider } from '@simplyfpl/ui';
 import { config } from '@simplyfpl/ui/tamagui.config';
 
-import { TabIcon } from '@/components/tab-icon';
-import type { TabIconName } from '@/components/tab-icon';
 import { MobileLocaleProvider } from '@/lib/mobile-locale-provider';
 import { MobileThemeModeProvider, useMobileThemeMode } from '@/lib/mobile-theme-provider';
+import { NAV_COLORS } from '@/lib/nav-colors';
 import { supabaseClient } from '@/lib/supabase';
 
 const { AuthProvider } = auth;
-
-const COLORS = {
-  bg: '#F7F7F5',
-  surface: '#FFFFFF',
-  border: '#E9E8E4',
-  brand: '#0F766E',
-  text: '#1A1A18',
-  inactive: '#A8A8A0',
-};
-
-function tabIcon(name: TabIconName) {
-  return function Icon({ color }: { color: ColorValue }) {
-    return <TabIcon name={name} color={color} />;
-  };
-}
 
 interface AppContentProps {
   queryClient: QueryClient;
@@ -53,97 +35,19 @@ function AppContent({ queryClient }: AppContentProps) {
           <MobileLocaleProvider>
             <AuthProvider client={supabaseClient}>
               <StatusBar style="dark" />
-              <Tabs
+              <Stack
                 screenOptions={{
-                  tabBarStyle: {
-                    backgroundColor: COLORS.surface,
-                    borderTopColor: COLORS.border,
-                  },
-                  tabBarActiveTintColor: COLORS.brand,
-                  tabBarInactiveTintColor: COLORS.inactive,
-                  // Eight tabs share a phone's width, so the label has to be
-                  // small enough for "Leagues" and "Planner" not to truncate.
-                  tabBarLabelStyle: { fontSize: 9.5, fontFamily: 'DMSans-Medium' },
-                  headerStyle: { backgroundColor: COLORS.bg },
-                  headerTintColor: COLORS.text,
+                  headerStyle: { backgroundColor: NAV_COLORS.bg },
+                  headerTintColor: NAV_COLORS.text,
                   headerShadowVisible: false,
+                  headerBackButtonDisplayMode: 'minimal',
                 }}
               >
-                <Tabs.Screen
-                  name="index"
-                  options={{
-                    tabBarIcon: tabIcon('home'),
-                    title: 'Live Rank',
-                    tabBarLabel: 'Home',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="leagues"
-                  options={{
-                    tabBarIcon: tabIcon('leagues'),
-                    title: 'Mini-Leagues',
-                    tabBarLabel: 'Leagues',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="h2h"
-                  options={{
-                    tabBarIcon: tabIcon('h2h'),
-                    title: 'Head to Head',
-                    tabBarLabel: 'H2H',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="planner"
-                  options={{
-                    tabBarIcon: tabIcon('planner'),
-                    title: 'Transfer Planner',
-                    tabBarLabel: 'Planner',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="prices"
-                  options={{
-                    tabBarIcon: tabIcon('prices'),
-                    title: 'Price Changes',
-                    tabBarLabel: 'Prices',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="threats"
-                  options={{
-                    tabBarIcon: tabIcon('threats'),
-                    title: 'Threats',
-                    tabBarLabel: 'Threats',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="frank"
-                  options={{
-                    tabBarIcon: tabIcon('frank'),
-                    title: 'Frank',
-                    tabBarLabel: 'Frank',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="profile"
-                  options={{
-                    tabBarIcon: tabIcon('profile'),
-                    title: 'Profile',
-                    tabBarLabel: 'Profile',
-                  }}
-                />
-                <Tabs.Screen name="rivals/[leagueId]" options={{ title: 'Rivals', href: null }} />
-                <Tabs.Screen name="login" options={{ title: 'Sign In', href: null }} />
-                <Tabs.Screen name="auth/callback" options={{ title: 'Signing In', href: null }} />
-              </Tabs>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="rivals/[leagueId]" options={{ title: 'Rivals' }} />
+                <Stack.Screen name="login" options={{ title: 'Sign In' }} />
+                <Stack.Screen name="auth/callback" options={{ title: 'Signing In' }} />
+              </Stack>
             </AuthProvider>
           </MobileLocaleProvider>
         </QueryClientProvider>
