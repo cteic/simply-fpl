@@ -37,16 +37,27 @@ function chunkId(kind: ChunkKind, ...parts: (number | string)[]): string {
 }
 
 /** Only the stat lines that actually happened, so the text stays readable. */
+const STAT_LABELS: readonly {
+  read: (perf: Performance) => number;
+  one: string;
+  many: string;
+}[] = [
+  { read: (p) => p.goals, one: 'goal', many: 'goals' },
+  { read: (p) => p.assists, one: 'assist', many: 'assists' },
+  { read: (p) => p.cleanSheets, one: 'clean sheet', many: 'clean sheets' },
+  { read: (p) => p.saves, one: 'save', many: 'saves' },
+  { read: (p) => p.goalsConceded, one: 'conceded', many: 'conceded' },
+  { read: (p) => p.bonus, one: 'bonus', many: 'bonus' },
+  { read: (p) => p.yellowCards, one: 'yellow card', many: 'yellow cards' },
+  { read: (p) => p.redCards, one: 'red card', many: 'red cards' },
+];
+
 function statPhrases(perf: Performance): string[] {
   const parts: string[] = [`${perf.minutes} minutes`];
-  if (perf.goals > 0) parts.push(`${perf.goals} ${perf.goals === 1 ? 'goal' : 'goals'}`);
-  if (perf.assists > 0) parts.push(`${perf.assists} ${perf.assists === 1 ? 'assist' : 'assists'}`);
-  if (perf.cleanSheets > 0) parts.push('a clean sheet');
-  if (perf.saves > 0) parts.push(`${perf.saves} ${perf.saves === 1 ? 'save' : 'saves'}`);
-  if (perf.goalsConceded > 0) parts.push(`${perf.goalsConceded} conceded`);
-  if (perf.bonus > 0) parts.push(`${perf.bonus} bonus`);
-  if (perf.yellowCards > 0) parts.push('a yellow card');
-  if (perf.redCards > 0) parts.push('a red card');
+  for (const label of STAT_LABELS) {
+    const value = label.read(perf);
+    if (value > 0) parts.push(`${value} ${value === 1 ? label.one : label.many}`);
+  }
   parts.push(`${perf.bps} BPS`);
   return parts;
 }
@@ -193,11 +204,15 @@ export function gameweekTopScorersChunk(
   };
 }
 
+export interface FixtureNames {
+  homeName: string;
+  awayName: string;
+  season: string;
+}
+
 export function fixtureChunk(
   fixture: IndexedFixture,
-  homeName: string,
-  awayName: string,
-  season: string
+  { homeName, awayName, season }: FixtureNames
 ): RetrievalChunk {
   const result =
     fixture.homeScore === null || fixture.awayScore === null
@@ -244,11 +259,15 @@ export function cohortGameweekChunk(score: IndexedCohortScore, season: string): 
   };
 }
 
+export interface TeamSeasonFacts {
+  squadSize: number;
+  topPlayer: { name: string; points: number } | null;
+  season: string;
+}
+
 export function teamSeasonChunk(
   team: IndexedTeam,
-  squadSize: number,
-  topPlayer: { name: string; points: number } | null,
-  season: string
+  { squadSize, topPlayer, season }: TeamSeasonFacts
 ): RetrievalChunk {
   const best =
     topPlayer === null
