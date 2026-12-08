@@ -73,7 +73,24 @@ function compactMovement(value: number): string {
   return String(abs);
 }
 
-export function LiveRankPill({ rank, movement, direction, href }: LiveRankPillProps) {
+interface RankMoveProps {
+  movement: number | null | undefined;
+  dir: MoveDirection;
+}
+
+function RankMove({ movement, dir }: RankMoveProps) {
+  const shouldShowMove =
+    typeof movement === 'number' && movement !== 0 && (dir === 'up' || dir === 'down');
+  if (!shouldShowMove) return null;
+  return (
+    <Move move={dir}>
+      {dir === 'up' ? '↑' : '↓'}
+      {compactMovement(movement)}
+    </Move>
+  );
+}
+
+function useRankPulseKey(rank: number | null): number {
   const [pulseKey, setPulseKey] = useState(0);
   const prevRank = useRef<number | null>(rank);
 
@@ -84,9 +101,13 @@ export function LiveRankPill({ rank, movement, direction, href }: LiveRankPillPr
     prevRank.current = rank;
   }, [rank]);
 
+  return pulseKey;
+}
+
+export function LiveRankPill({ rank, movement, direction, href }: LiveRankPillProps) {
+  const pulseKey = useRankPulseKey(rank);
+
   const dir: MoveDirection = direction ?? 'flat';
-  const showMove =
-    typeof movement === 'number' && movement !== 0 && (dir === 'up' || dir === 'down');
 
   const content = (
     <>
@@ -99,12 +120,7 @@ export function LiveRankPill({ rank, movement, direction, href }: LiveRankPillPr
       />
       <Label>{t('shared.rank')}</Label>
       <Value>{rank === null ? '—' : rank.toLocaleString()}</Value>
-      {showMove ? (
-        <Move move={dir}>
-          {dir === 'up' ? '↑' : '↓'}
-          {compactMovement(movement)}
-        </Move>
-      ) : null}
+      <RankMove movement={movement} dir={dir} />
     </>
   );
 

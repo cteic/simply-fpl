@@ -29,6 +29,42 @@ interface RivalsSectionProps {
   entryId: number;
 }
 
+interface LeaguePickerProps {
+  leagues: FplEntryLeague[];
+  activeLeagueId: number | null;
+  onSelect: (leagueId: number) => void;
+}
+
+function LeaguePicker({ leagues, activeLeagueId, onSelect }: LeaguePickerProps) {
+  return (
+    <PageShell>
+      <YStack gap={10}>
+        <Text
+          fontFamily="$body"
+          fontSize={11}
+          fontWeight="600"
+          color="$colorSubtle"
+          textTransform="uppercase"
+          letterSpacing={1.2}
+        >
+          Your leagues
+        </Text>
+        <XStack gap={8} flexWrap="wrap" data-testid="home-unified-rivals-picker">
+          {leagues.map((league) => (
+            <FilterButton
+              key={league.id}
+              active={league.id === activeLeagueId}
+              onPress={() => onSelect(league.id)}
+            >
+              {league.name}
+            </FilterButton>
+          ))}
+        </XStack>
+      </YStack>
+    </PageShell>
+  );
+}
+
 export function RivalsSection({ entryId }: RivalsSectionProps) {
   const { data: entry, isLoading } = useEntry(entryId);
   const [selectedLeagueId, setSelectedLeagueId] = useState<number | null>(null);
@@ -67,31 +103,11 @@ export function RivalsSection({ entryId }: RivalsSectionProps) {
 
   return (
     <section data-testid="home-unified-rivals">
-      <PageShell>
-        <YStack gap={10}>
-          <Text
-            fontFamily="$body"
-            fontSize={11}
-            fontWeight="600"
-            color="$colorSubtle"
-            textTransform="uppercase"
-            letterSpacing={1.2}
-          >
-            Your leagues
-          </Text>
-          <XStack gap={8} flexWrap="wrap" data-testid="home-unified-rivals-picker">
-            {leagues.map((league) => (
-              <FilterButton
-                key={league.id}
-                active={league.id === activeLeagueId}
-                onPress={() => setSelectedLeagueId(league.id)}
-              >
-                {league.name}
-              </FilterButton>
-            ))}
-          </XStack>
-        </YStack>
-      </PageShell>
+      <LeaguePicker
+        leagues={leagues}
+        activeLeagueId={activeLeagueId}
+        onSelect={setSelectedLeagueId}
+      />
       {activeLeagueId !== null ? (
         <RivalsInner leagueId={activeLeagueId} userEntryId={entryId} />
       ) : null}

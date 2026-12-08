@@ -18,7 +18,7 @@ interface PageOptions {
 
 function makePage(opts: PageOptions = {}): PageLike {
   const resources = opts.resources ?? [];
-  const selectorAppears = opts.selectorAppears ?? true;
+  const doesSelectorAppear = opts.selectorAppears ?? true;
   const screenshot = opts.screenshot ?? new Uint8Array([0xff, 0xd8, 0xff]);
   return {
     setViewport: vi.fn(async () => undefined),
@@ -27,7 +27,7 @@ function makePage(opts: PageOptions = {}): PageLike {
       if (opts.failOnGoto) throw new Error('boom');
     }),
     waitForScript: vi.fn(async () => {
-      if (!selectorAppears) {
+      if (!doesSelectorAppear) {
         throw new Error('TimeoutError: waiting for function failed');
       }
     }),
@@ -37,13 +37,13 @@ function makePage(opts: PageOptions = {}): PageLike {
 }
 
 function makeBrowser(page: PageLike): BrowserLike & { closed: () => boolean } {
-  let closed = false;
+  let isClosed = false;
   return {
     newPage: vi.fn(async () => page),
     close: vi.fn(async () => {
-      closed = true;
+      isClosed = true;
     }),
-    closed: () => closed,
+    closed: () => isClosed,
   };
 }
 

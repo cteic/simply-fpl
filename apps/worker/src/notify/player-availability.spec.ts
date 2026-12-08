@@ -1,6 +1,12 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { expect, vi, type Mock } from 'vitest';
 
+import {
+  isGetRequest,
+  jsonOkResponse,
+  respondFromRoutes,
+  type FetchRoute,
+} from '../test-support/fetch-routes';
 import { PAVAIL_SNAPSHOT_KEY, runPlayerAvailabilityCheck } from './player-availability';
 
 const feature = await loadFeature('./player-availability.feature');
@@ -114,57 +120,42 @@ function setupFetchMock(opts: {
     quietHoursStart = null,
     quietHoursEnd = null,
   } = opts;
-  fetchMock = vi.fn<typeof fetch>((input, init) => {
-    const url = input instanceof Request ? input.url : input.toString();
-    if (
-      url.includes('/notification_prefs') &&
-      url.includes('player_availability_changed=eq.true')
-    ) {
-      return Promise.resolve(
-        new Response(JSON.stringify(userIds.map((id) => ({ user_id: id }))), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        })
-      );
-    }
-    if (url.includes('/profiles')) {
-      return Promise.resolve(
-        new Response(
-          JSON.stringify(userIds.map((id) => ({ id, fpl_entry_id: entryId, tier: 'pro' }))),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        )
-      );
-    }
-    if (url.includes('/notification_prefs') && url.includes('quiet_hours_start')) {
-      return Promise.resolve(
-        new Response(
-          JSON.stringify([{ quiet_hours_start: quietHoursStart, quiet_hours_end: quietHoursEnd }]),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        )
-      );
-    }
-    if (url.includes('/push_subscriptions') && (!init?.method || init.method === 'GET')) {
-      return Promise.resolve(
-        new Response(
-          JSON.stringify([
-            {
-              id: 'sub-1',
-              user_id: userIds[0],
-              platform: 'web',
-              endpoint: 'https://push.example.com/1',
-              p256dh: 'p256dh-key',
-              auth_key: 'auth-key',
-            },
-          ]),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        )
-      );
-    }
-    if (url.includes('/notification_log') && init?.method === 'POST') {
-      return Promise.resolve(new Response(null, { status: 201 }));
-    }
-    return Promise.resolve(new Response('Not found', { status: 404 }));
-  });
+  const routes: FetchRoute[] = [
+    {
+      matches: (url) =>
+        url.includes('/notification_prefs') && url.includes('player_availability_changed=eq.true'),
+      respond: () => jsonOkResponse(userIds.map((id) => ({ user_id: id }))),
+    },
+    {
+      matches: (url) => url.includes('/profiles'),
+      respond: () =>
+        jsonOkResponse(userIds.map((id) => ({ id, fpl_entry_id: entryId, tier: 'pro' }))),
+    },
+    {
+      matches: (url) => url.includes('/notification_prefs') && url.includes('quiet_hours_start'),
+      respond: () =>
+        jsonOkResponse([{ quiet_hours_start: quietHoursStart, quiet_hours_end: quietHoursEnd }]),
+    },
+    {
+      matches: (url, init) => url.includes('/push_subscriptions') && isGetRequest(init),
+      respond: () =>
+        jsonOkResponse([
+          {
+            id: 'sub-1',
+            user_id: userIds[0],
+            platform: 'web',
+            endpoint: 'https://push.example.com/1',
+            p256dh: 'p256dh-key',
+            auth_key: 'auth-key',
+          },
+        ]),
+    },
+    {
+      matches: (url, init) => url.includes('/notification_log') && init?.method === 'POST',
+      respond: () => new Response(null, { status: 201 }),
+    },
+  ];
+  fetchMock = vi.fn<typeof fetch>((input, init) => respondFromRoutes(routes, input, init));
   globalThis.fetch = fetchMock;
 }
 

@@ -46,58 +46,41 @@ interface PostHogProviderProps {
   children: ReactNode;
 }
 
-export function PostHogProvider({ children }: PostHogProviderProps) {
-  const [consent, setConsent] = useState<ConsentState>(null);
-  const [initialized, setInitialized] = useState(false);
-  const pathname = usePathname();
+function initPostHog(key: string) {
+  posthog.init(key, {
+    api_host: POSTHOG_HOST,
+    capture_pageview: false,
+    capture_pageleave: true,
+    person_profiles: 'identified_only',
+    // Manual capture only — prevents URL-embedded IDs reaching PostHog via autocapture.
+    autocapture: false,
+    session_recording: {
+      maskAllInputs: true,
+      blockSelector: '[data-private]',
+      maskTextFn: (text: string) => {
+        // Strip email-shaped strings
+        let masked = text.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '***@***.***');
+        // Strip 4+ digit numbers (covers FPL entry IDs, league IDs, etc.)
+        masked = masked.replace(/\b\d{4,}\b/g, '****');
+        return masked;
+      },
+      // 10% of free-tier sessions are sampled. Pro sessions that touch a Pro
+      // feature are force-started below (100%) so subscriber pain is always
+      // visible without recording the full free cohort.
+      sampleRate: 0.1,
+    },
+  });
+}
+
+function usePostHogIdentity(isInitialized: boolean) {
   const identifyRef = useRef(false);
   const proRecordingRef = useRef(false);
   const { user, isPro } = auth.useAuth();
 
-  useEffect(() => {
-    const saved = readConsentCookie();
-    if (saved !== null) setConsent(saved);
-  }, []);
-
-  // PostHog is dormant (no cookies, no network) until consent is accepted.
-  // posthog-js is bundled but the SDK does nothing before .init() is called.
-  useEffect(() => {
-    if (consent !== 'accepted' || !POSTHOG_KEY || initialized) return;
-
-    posthog.init(POSTHOG_KEY, {
-      api_host: POSTHOG_HOST,
-      capture_pageview: false,
-      capture_pageleave: true,
-      person_profiles: 'identified_only',
-      // Manual capture only — prevents URL-embedded IDs reaching PostHog via autocapture.
-      autocapture: false,
-      session_recording: {
-        maskAllInputs: true,
-        blockSelector: '[data-private]',
-        maskTextFn: (text: string) => {
-          // Strip email-shaped strings
-          let masked = text.replace(
-            /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g,
-            '***@***.***'
-          );
-          // Strip 4+ digit numbers (covers FPL entry IDs, league IDs, etc.)
-          masked = masked.replace(/\b\d{4,}\b/g, '****');
-          return masked;
-        },
-        // 10% of free-tier sessions are sampled. Pro sessions that touch a Pro
-        // feature are force-started below (100%) so subscriber pain is always
-        // visible without recording the full free cohort.
-        sampleRate: 0.1,
-      },
-    });
-
-    setInitialized(true);
-  }, [consent, initialized]);
-
   // Identify authenticated users with a server-issued, salted SHA-256 hash.
   // No email, name, or raw Supabase user ID is ever sent to PostHog.
   useEffect(() => {
-    if (!initialized) return;
+    if (!isInitialized) return;
     if (user && !identifyRef.current) {
       identifyRef.current = true;
       void resolveAnalyticsId().then((id) => {
@@ -108,20 +91,43 @@ export function PostHogProvider({ children }: PostHogProviderProps) {
       identifyRef.current = false;
       posthog.reset();
     }
-  }, [initialized, user]);
+  }, [isInitialized, user]);
 
   // Force 100% session recording for Pro users touching a Pro feature.
   useEffect(() => {
-    if (!initialized || !isPro || proRecordingRef.current) return;
+    if (!isInitialized || !isPro || proRecordingRef.current) return;
     proRecordingRef.current = true;
     posthog.startSessionRecording();
-  }, [initialized, isPro]);
+  }, [isInitialized, isPro]);
+}
+
+export function PostHogProvider({ children }: PostHogProviderProps) {
+  const [consent, setConsent] = useState<ConsentState>(null);
+  const [isInitialized, setIsInitialized] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const saved = readConsentCookie();
+    if (saved !== null) setConsent(saved);
+  }, []);
+
+  // PostHog is dormant (no cookies, no network) until consent is accepted.
+  // posthog-js is bundled but the SDK does nothing before .init() is called.
+  useEffect(() => {
+    if (consent !== 'accepted' || !POSTHOG_KEY || isInitialized) return;
+
+    initPostHog(POSTHOG_KEY);
+
+    setIsInitialized(true);
+  }, [consent, isInitialized]);
+
+  usePostHogIdentity(isInitialized);
 
   // Capture page views with numeric segments stripped from the path.
   useEffect(() => {
-    if (!initialized) return;
+    if (!isInitialized) return;
     posthog.capture(ANALYTICS_EVENT.PAGE_VIEWED, { path: sanitizePath(pathname) });
-  }, [initialized, pathname]);
+  }, [isInitialized, pathname]);
 
   function handleAccept() {
     writeConsentCookie('accepted');
@@ -142,7 +148,7 @@ export function PostHogProvider({ children }: PostHogProviderProps) {
     </>
   );
 
-  if (!initialized) return content;
+  if (!isInitialized) return content;
 
   return <PHProvider client={posthog}>{content}</PHProvider>;
 }

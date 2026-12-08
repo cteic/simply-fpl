@@ -64,8 +64,8 @@ async function generateSummaryForTeam(
   const cached = await env.FPL_CACHE.get(key, 'text');
   if (cached !== null) return cached;
 
-  const allowed = await checkAndIncrementDailySpend(env.FPL_CACHE);
-  if (!allowed) return null;
+  const isAllowed = await checkAndIncrementDailySpend(env.FPL_CACHE);
+  if (!isAllowed) return null;
 
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
 

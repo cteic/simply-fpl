@@ -177,7 +177,71 @@ function compactMovement(value: number): string {
   return String(abs);
 }
 
-export function LiveStatusPill({
+interface RankMoveProps {
+  movement: number | null | undefined;
+  dir: MoveDirection;
+}
+
+function RankMove({ movement, dir }: RankMoveProps) {
+  const shouldShowMove =
+    typeof movement === 'number' && movement !== 0 && (dir === 'up' || dir === 'down');
+  if (!shouldShowMove) return null;
+  return (
+    <Move move={dir}>
+      {dir === 'up' ? '↑' : '↓'}
+      {compactMovement(movement)}
+    </Move>
+  );
+}
+
+interface RankSegmentProps {
+  rank: number;
+  movement: number | null | undefined;
+  direction: MoveDirection | null | undefined;
+}
+
+function RankSegment({ rank, movement, direction }: RankSegmentProps) {
+  const dir: MoveDirection = direction ?? 'flat';
+  return (
+    <>
+      <DividerSm />
+      <MetaLabel>{t('shared.rank')}</MetaLabel>
+      <RankValue data-testid="live-status-pill-rank">{rank.toLocaleString()}</RankValue>
+      <RankMove movement={movement} dir={dir} />
+    </>
+  );
+}
+
+interface DeadlineSegmentProps {
+  deadlineLabel: string | undefined;
+  deadlineCountdown: string | undefined;
+}
+
+function DeadlineSegment({ deadlineLabel, deadlineCountdown }: DeadlineSegmentProps) {
+  const hasDeadline = typeof deadlineLabel === 'string' && typeof deadlineCountdown === 'string';
+  if (!hasDeadline) return null;
+  return (
+    <HideSm>
+      <Divider />
+      <MetaLabel>{deadlineLabel}</MetaLabel>
+      <DeadlineValue>{deadlineCountdown}</DeadlineValue>
+    </HideSm>
+  );
+}
+
+type PillContentProps = Pick<
+  LiveStatusPillProps,
+  | 'liveLabel'
+  | 'agoMs'
+  | 'rank'
+  | 'movement'
+  | 'direction'
+  | 'deadlineLabel'
+  | 'deadlineCountdown'
+  | 'teamId'
+>;
+
+function PillContent({
   liveLabel,
   agoMs,
   rank,
@@ -185,38 +249,20 @@ export function LiveStatusPill({
   direction,
   deadlineLabel,
   deadlineCountdown,
-  href,
   teamId,
-  onDeselect,
-}: LiveStatusPillProps) {
+}: PillContentProps) {
   const tone = toneForAge(agoMs);
   const hasRank = rank !== null && rank !== undefined;
   const hasTeam = teamId !== null && teamId !== undefined;
-  const dir: MoveDirection = direction ?? 'flat';
-  const showMove =
-    typeof movement === 'number' && movement !== 0 && (dir === 'up' || dir === 'down');
-  const hasDeadline = typeof deadlineLabel === 'string' && typeof deadlineCountdown === 'string';
 
   const liveLabelNode = <LiveLabel tone={tone}>{liveLabel}</LiveLabel>;
 
-  const content = (
+  return (
     <>
       <Dot tone={tone} />
       {hasRank ? <HideSm>{liveLabelNode}</HideSm> : liveLabelNode}
 
-      {hasRank ? (
-        <>
-          <DividerSm />
-          <MetaLabel>{t('shared.rank')}</MetaLabel>
-          <RankValue data-testid="live-status-pill-rank">{rank.toLocaleString()}</RankValue>
-          {showMove ? (
-            <Move move={dir}>
-              {dir === 'up' ? '↑' : '↓'}
-              {compactMovement(movement)}
-            </Move>
-          ) : null}
-        </>
-      ) : null}
+      {hasRank ? <RankSegment rank={rank} movement={movement} direction={direction} /> : null}
 
       {hasTeam ? (
         <HideSm>
@@ -226,33 +272,40 @@ export function LiveStatusPill({
         </HideSm>
       ) : null}
 
-      {hasDeadline ? (
-        <HideSm>
-          <Divider />
-          <MetaLabel>{deadlineLabel}</MetaLabel>
-          <DeadlineValue>{deadlineCountdown}</DeadlineValue>
-        </HideSm>
-      ) : null}
+      <DeadlineSegment deadlineLabel={deadlineLabel} deadlineCountdown={deadlineCountdown} />
     </>
   );
+}
+
+interface DeselectControlProps {
+  onDeselect: () => void;
+}
+
+function DeselectControl({ onDeselect }: DeselectControlProps) {
+  return (
+    <DeselectButton
+      render={
+        <button
+          type="button"
+          title={t('live_status_pill.deselect_title')}
+          aria-label={t('live_status_pill.deselect_title')}
+        />
+      }
+      onPress={onDeselect}
+    >
+      <svg width={9} height={9} viewBox="0 0 9 9" fill="none" aria-hidden="true">
+        <path d="M2 2l5 5M7 2l-5 5" stroke="#C2333B" strokeWidth="1.3" strokeLinecap="round" />
+      </svg>
+    </DeselectButton>
+  );
+}
+
+export function LiveStatusPill({ href, onDeselect, ...contentProps }: LiveStatusPillProps) {
+  const hasTeam = contentProps.teamId !== null && contentProps.teamId !== undefined;
+  const content = <PillContent {...contentProps} />;
 
   const deselectControl =
-    hasTeam && onDeselect ? (
-      <DeselectButton
-        render={
-          <button
-            type="button"
-            title={t('live_status_pill.deselect_title')}
-            aria-label={t('live_status_pill.deselect_title')}
-          />
-        }
-        onPress={onDeselect}
-      >
-        <svg width={9} height={9} viewBox="0 0 9 9" fill="none" aria-hidden="true">
-          <path d="M2 2l5 5M7 2l-5 5" stroke="#C2333B" strokeWidth="1.3" strokeLinecap="round" />
-        </svg>
-      </DeselectButton>
-    ) : null;
+    hasTeam && onDeselect ? <DeselectControl onDeselect={onDeselect} /> : null;
 
   if (href !== undefined) {
     return (

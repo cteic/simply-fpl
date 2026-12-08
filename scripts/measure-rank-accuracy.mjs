@@ -152,10 +152,10 @@ async function main() {
     `Loaded ${archive.entries.length} entries, total_players=${archive.bootstrap.totalPlayers.toLocaleString('en-US')}\n`
   );
 
-  const net = replayArchive(archive.entries, archive.bootstrap, 'net', 'flat');
-  const gross = replayArchive(archive.entries, archive.bootstrap, 'gross', 'flat');
-  const smartNet = replayArchive(archive.entries, archive.bootstrap, 'net', 'smart');
-  const smartGross = replayArchive(archive.entries, archive.bootstrap, 'gross', 'smart');
+  const net = replayArchive(archive, 'net', 'flat');
+  const gross = replayArchive(archive, 'gross', 'flat');
+  const smartNet = replayArchive(archive, 'net', 'smart');
+  const smartGross = replayArchive(archive, 'gross', 'smart');
 
   printResult(net);
   printResult(gross);

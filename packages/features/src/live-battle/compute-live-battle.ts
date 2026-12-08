@@ -80,13 +80,98 @@ export function fieldOwnershipFromBootstrap(bootstrap: FplBootstrapStatic): Fiel
 function teamsInLiveFixtures(fixtures: FplFixture[]): Set<number> {
   const teams = new Set<number>();
   for (const fixture of fixtures) {
-    const inProgress =
+    const isInProgress =
       fixture.started === true && !fixture.finished && fixture.finished_provisional !== true;
-    if (!inProgress) continue;
+    if (!isInProgress) continue;
     teams.add(fixture.team_h);
     teams.add(fixture.team_a);
   }
   return teams;
+}
+
+type LiveElement = FplLiveGameweek['elements'][number];
+
+interface BattleContext {
+  playersById: Map<number, FplPlayer>;
+  teamById: Map<number, { shortName: string; code: number }>;
+  liveTeams: Set<number>;
+  field: FieldOwnershipSource;
+  bonus: Map<number, BonusPrediction>;
+  pickByElement: Map<number, FplEntryPick>;
+  isBenchBoost: boolean;
+}
+
+function userMultiplierFor(pick: FplEntryPick | undefined, isBenchBoost: boolean): number {
+  const isActive = pick !== undefined && (pick.position <= 11 || isBenchBoost);
+  if (isActive && pick !== undefined) {
+    return pick.multiplier;
+  }
+  return 0;
+}
+
+function livePointsFor(liveEl: LiveElement, bonus: Map<number, BonusPrediction>): number {
+  const bonusInfo = bonus.get(liveEl.id);
+  const provisionalBonus = bonusInfo?.provisional ? bonusInfo.bonus : 0;
+  return liveEl.stats.total_points + provisionalBonus;
+}
+
+function playerIdentity(player: FplPlayer, ctx: BattleContext) {
+  const team = ctx.teamById.get(player.team);
+  return {
+    name: player.web_name,
+    teamShort: team?.shortName ?? '',
+    teamCode: team?.code ?? 0,
+    position: POSITION_FROM_ELEMENT_TYPE[player.element_type] ?? 'mid',
+  };
+}
+
+function buildBattlePlayer(liveEl: LiveElement, ctx: BattleContext): LiveBattlePlayer | null {
+  const player = ctx.playersById.get(liveEl.id);
+  if (!player) return null;
+  if (!ctx.liveTeams.has(player.team)) return null;
+
+  const livePoints = livePointsFor(liveEl, ctx.bonus);
+
+  const pick = ctx.pickByElement.get(liveEl.id);
+  const isOwned = pick !== undefined;
+  const userMultiplier = userMultiplierFor(pick, ctx.isBenchBoost);
+
+  const fieldOwnershipPct = ctx.field.get(liveEl.id) ?? 0;
+  const fieldFraction = fieldOwnershipPct / 100;
+  const rankImpact = livePoints * (userMultiplier - fieldFraction);
+  if (rankImpact === 0) return null;
+
+  return {
+    elementId: liveEl.id,
+    ...playerIdentity(player, ctx),
+    owned: isOwned,
+    isCaptain: pick?.is_captain ?? false,
+    userMultiplier,
+    fieldOwnershipPct,
+    livePoints,
+    rankImpact,
+  };
+}
+
+function buildBattleContext(args: ComputeLiveBattleArgs, liveTeams: Set<number>): BattleContext {
+  const { yourPicks, bootstrap, liveGw, fixtures, fieldOwnership, bonusMap } = args;
+
+  const playersById = new Map<number, FplPlayer>();
+  for (const player of bootstrap.elements) playersById.set(player.id, player);
+
+  const teamById = new Map<number, { shortName: string; code: number }>();
+  for (const team of bootstrap.teams) {
+    teamById.set(team.id, { shortName: team.short_name, code: team.code });
+  }
+
+  const field = fieldOwnership ?? fieldOwnershipFromBootstrap(bootstrap);
+  const bonus = bonusMap ?? predictBonusPoints(liveGw, fixtures, bootstrap);
+
+  const isBenchBoost = yourPicks.active_chip === 'bboost';
+  const pickByElement = new Map<number, FplEntryPick>();
+  for (const pick of yourPicks.picks) pickByElement.set(pick.element, pick);
+
+  return { playersById, teamById, liveTeams, field, bonus, pickByElement, isBenchBoost };
 }
 
 /**
@@ -108,73 +193,19 @@ function teamsInLiveFixtures(fixtures: FplFixture[]): Set<number> {
  * Only players whose fixture is in progress are considered, and players with no
  * live contribution (rankImpact 0) are dropped.
  */
-export function computeLiveBattle({
-  yourPicks,
-  bootstrap,
-  liveGw,
-  fixtures,
-  fieldOwnership,
-  bonusMap,
-}: ComputeLiveBattleArgs): LiveBattle {
-  const liveTeams = teamsInLiveFixtures(fixtures);
+export function computeLiveBattle(args: ComputeLiveBattleArgs): LiveBattle {
+  const liveTeams = teamsInLiveFixtures(args.fixtures);
   if (liveTeams.size === 0) {
     return { isLive: false, gains: [], losses: [], totalImpact: 0 };
   }
 
-  const playersById = new Map<number, FplPlayer>();
-  for (const player of bootstrap.elements) playersById.set(player.id, player);
-
-  const teamById = new Map<number, { shortName: string; code: number }>();
-  for (const team of bootstrap.teams) {
-    teamById.set(team.id, { shortName: team.short_name, code: team.code });
-  }
-
-  const field = fieldOwnership ?? fieldOwnershipFromBootstrap(bootstrap);
-  const bonus = bonusMap ?? predictBonusPoints(liveGw, fixtures, bootstrap);
-
-  const isBenchBoost = yourPicks.active_chip === 'bboost';
-  const pickByElement = new Map<number, FplEntryPick>();
-  for (const pick of yourPicks.picks) pickByElement.set(pick.element, pick);
+  const ctx = buildBattleContext(args, liveTeams);
 
   const players: LiveBattlePlayer[] = [];
 
-  for (const liveEl of liveGw.elements) {
-    const player = playersById.get(liveEl.id);
-    if (!player) continue;
-    if (!liveTeams.has(player.team)) continue;
-
-    const bonusInfo = bonus.get(liveEl.id);
-    const provisionalBonus = bonusInfo?.provisional ? bonusInfo.bonus : 0;
-    const livePoints = liveEl.stats.total_points + provisionalBonus;
-
-    const pick = pickByElement.get(liveEl.id);
-    const owned = pick !== undefined;
-    const active = pick !== undefined && (pick.position <= 11 || isBenchBoost);
-    let userMultiplier = 0;
-    if (active && pick !== undefined) {
-      userMultiplier = pick.multiplier;
-    }
-
-    const fieldOwnershipPct = field.get(liveEl.id) ?? 0;
-    const fieldFraction = fieldOwnershipPct / 100;
-    const rankImpact = livePoints * (userMultiplier - fieldFraction);
-    if (rankImpact === 0) continue;
-
-    const team = teamById.get(player.team);
-
-    players.push({
-      elementId: liveEl.id,
-      name: player.web_name,
-      teamShort: team?.shortName ?? '',
-      teamCode: team?.code ?? 0,
-      position: POSITION_FROM_ELEMENT_TYPE[player.element_type] ?? 'mid',
-      owned,
-      isCaptain: pick?.is_captain ?? false,
-      userMultiplier,
-      fieldOwnershipPct,
-      livePoints,
-      rankImpact,
-    });
+  for (const liveEl of args.liveGw.elements) {
+    const built = buildBattlePlayer(liveEl, ctx);
+    if (built) players.push(built);
   }
 
   const gains = players.filter((p) => p.rankImpact > 0).sort((a, b) => b.rankImpact - a.rankImpact);

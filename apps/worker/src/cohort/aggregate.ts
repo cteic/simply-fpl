@@ -66,22 +66,26 @@ export function mergePicks(
   }
 
   for (const pick of picks.picks) {
-    const playerId = pick.element;
-    const isBench = pick.position > 11;
-    const current = agg.ownership.get(playerId) ?? { starting: 0, bench: 0 };
-    if (isBench) {
-      current.bench += 1;
-    } else {
-      current.starting += 1;
-    }
-    agg.ownership.set(playerId, current);
-
-    if (pick.is_captain) {
-      agg.captains.set(playerId, (agg.captains.get(playerId) ?? 0) + 1);
-    }
+    mergePick(agg, pick);
   }
 
   return agg;
+}
+
+function mergePick(agg: PartialAggregate, pick: FplEntryGameweekPicks['picks'][number]): void {
+  const playerId = pick.element;
+  const isBench = pick.position > 11;
+  const current = agg.ownership.get(playerId) ?? { starting: 0, bench: 0 };
+  if (isBench) {
+    current.bench += 1;
+  } else {
+    current.starting += 1;
+  }
+  agg.ownership.set(playerId, current);
+
+  if (pick.is_captain) {
+    agg.captains.set(playerId, (agg.captains.get(playerId) ?? 0) + 1);
+  }
 }
 
 export function addTransfers(
@@ -178,31 +182,31 @@ function mapToSortedArray<T>(
 export function aggregateToPayload(agg: PartialAggregate): CohortSnapshotPayload {
   const captains = mapToSortedArray(
     agg.captains,
-    (player_id, count) => ({ player_id, count }),
+    (playerId, count) => ({ player_id: playerId, count }),
     'count'
   ) as { player_id: number; count: number }[];
 
   const ownership = Array.from(agg.ownership.entries())
-    .map(([player_id, value]) => ({
-      player_id,
+    .map(([playerId, value]) => ({
+      player_id: playerId,
       starting_count: value.starting,
       bench_count: value.bench,
     }))
     .sort((a, b) => b.starting_count - a.starting_count);
 
-  const transfers_in = mapToSortedArray(
+  const transfersIn = mapToSortedArray(
     agg.transfersIn,
-    (player_id, count) => ({ player_id, count }),
+    (playerId, count) => ({ player_id: playerId, count }),
     'count'
   ) as { player_id: number; count: number }[];
 
-  const transfers_out = mapToSortedArray(
+  const transfersOut = mapToSortedArray(
     agg.transfersOut,
-    (player_id, count) => ({ player_id, count }),
+    (playerId, count) => ({ player_id: playerId, count }),
     'count'
   ) as { player_id: number; count: number }[];
 
-  const avg_event_points =
+  const avgEventPoints =
     agg.entriesSeen > 0 ? Number((agg.totalEventPoints / agg.entriesSeen).toFixed(2)) : 0;
 
   const scoreDist = buildScoreDistribution(agg);
@@ -210,11 +214,11 @@ export function aggregateToPayload(agg: PartialAggregate): CohortSnapshotPayload
   return {
     captains,
     ownership,
-    transfers_in,
-    transfers_out,
+    transfers_in: transfersIn,
+    transfers_out: transfersOut,
     chips: agg.chips,
     entries_sampled: agg.entriesSeen,
-    avg_event_points,
+    avg_event_points: avgEventPoints,
     ...(scoreDist !== null && { score_distribution: scoreDist }),
   };
 }

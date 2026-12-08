@@ -32,7 +32,7 @@ export interface ReplayLiveRankData {
  * the end of the GW so we hold them at 0 until the final 10% of the GW.
  */
 function interpolateLiveElement(final: FplLiveElement, progress: number): FplLiveElement {
-  const bonusVisible = progress >= 0.9;
+  const isBonusVisible = progress >= 0.9;
   return {
     id: final.id,
     stats: {
@@ -44,10 +44,10 @@ function interpolateLiveElement(final: FplLiveElement, progress: number): FplLiv
       yellow_cards: Math.round(final.stats.yellow_cards * progress),
       red_cards: Math.round(final.stats.red_cards * progress),
       saves: Math.round(final.stats.saves * progress),
-      bonus: bonusVisible ? final.stats.bonus : 0,
+      bonus: isBonusVisible ? final.stats.bonus : 0,
       bps: Math.round(final.stats.bps * progress),
       total_points: Math.round(
-        final.stats.total_points * progress + (bonusVisible ? 0 : -final.stats.bonus * progress)
+        final.stats.total_points * progress + (isBonusVisible ? 0 : -final.stats.bonus * progress)
       ),
       clearances_blocks_interceptions: Math.round(
         final.stats.clearances_blocks_interceptions * progress
@@ -69,15 +69,15 @@ function interpolateLiveGw(final: FplLiveGameweek, progress: number): FplLiveGam
 }
 
 function interpolateFixtures(fixtures: FplFixture[], progress: number): FplFixture[] {
-  const finished = progress >= 0.95;
-  const started = progress > 0.02;
+  const isFinished = progress >= 0.95;
+  const hasStarted = progress > 0.02;
   return fixtures.map((f) => ({
     ...f,
-    started: started && (f.started ?? false),
-    finished: finished && f.finished,
-    finished_provisional: finished && (f.finished_provisional ?? f.finished),
-    team_h_score: finished ? f.team_h_score : null,
-    team_a_score: finished ? f.team_a_score : null,
+    started: hasStarted && (f.started ?? false),
+    finished: isFinished && f.finished,
+    finished_provisional: isFinished && (f.finished_provisional ?? f.finished),
+    team_h_score: isFinished ? f.team_h_score : null,
+    team_a_score: isFinished ? f.team_a_score : null,
   }));
 }
 
@@ -164,7 +164,7 @@ export function buildReplayLiveRankData(input: BuildReplayInput): ReplayLiveRank
   const fixtures = interpolateFixtures(gwFile.fixtures, progress);
 
   const bonusMap = predictBonusPoints(liveGw, fixtures, bundle.bootstrap);
-  const livePoints = calculateLivePoints(gwFile.picks, liveGw, bundle.bootstrap, bonusMap);
+  const livePoints = calculateLivePoints(gwFile.picks, liveGw, bonusMap);
   const avgEntryScore =
     bundle.bootstrap.events.find((e) => e.id === clock.gw)?.average_entry_score ?? 0;
   const estimate: LiveRankEstimate | null =

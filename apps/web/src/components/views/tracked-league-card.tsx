@@ -9,7 +9,7 @@ import type { LeaguePosition } from '@simplyfpl/types';
 import { AdSlot, Button, Card, LeagueCard, LeagueTable, Text, XStack, YStack } from '@simplyfpl/ui';
 import type { LeagueTableRow } from '@simplyfpl/ui';
 
-import { FEATURE_SCOUT } from '@/lib/feature-flags';
+import { IS_SCOUT_ENABLED } from '@/lib/feature-flags';
 import { useBootstrap, useClassicLeague } from '@/queries/fpl';
 
 const AD_FREQUENCY = 8;
@@ -42,12 +42,16 @@ interface TrackedLeagueCardProps {
   myEntryId?: number;
 }
 
-export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProps) {
-  const adFree = ads.useAdFree();
-  const { data, isLoading, error } = useClassicLeague(leagueId);
-  const { data: bootstrap } = useBootstrap();
-  const [expanded, setExpanded] = useState(false);
+type ClassicLeague = NonNullable<ReturnType<typeof useClassicLeague>['data']>;
 
+interface LeagueStatusCardProps {
+  leagueId: number;
+  isLoading: boolean;
+  error: unknown;
+  data: ClassicLeague | undefined;
+}
+
+function LeagueStatusCard({ leagueId, isLoading, error, data }: LeagueStatusCardProps) {
   if (isLoading) {
     return (
       <Card paddingHorizontal={16} paddingVertical={13}>
@@ -73,21 +77,27 @@ export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProp
     );
   }
 
-  if (data.standings.results.length === 0) {
-    return (
-      <Card paddingHorizontal={16} paddingVertical={13}>
-        <YStack gap={4}>
-          <Text fontFamily="$body" fontSize={13} fontWeight="600" color="$color">
-            {data.league.name}
-          </Text>
-          <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
-            {t('league_card.empty')}
-          </Text>
-        </YStack>
-      </Card>
-    );
-  }
+  return (
+    <Card paddingHorizontal={16} paddingVertical={13}>
+      <YStack gap={4}>
+        <Text fontFamily="$body" fontSize={13} fontWeight="600" color="$color">
+          {data.league.name}
+        </Text>
+        <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+          {t('league_card.empty')}
+        </Text>
+      </YStack>
+    </Card>
+  );
+}
 
+interface StandingsInput {
+  data: ClassicLeague;
+  myEntryId: number | undefined;
+  isExpanded: boolean;
+}
+
+function buildStandings({ data, myEntryId, isExpanded }: StandingsInput) {
   const totalRows = data.standings.results.length;
   const position =
     myEntryId === undefined
@@ -103,10 +113,9 @@ export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProp
       : data.standings.results.findIndex((row) => row.entry === myEntryId);
   const collapsedCount = Math.max(10, myIndex + 1);
   const visible =
-    expanded || totalRows <= collapsedCount
+    isExpanded || totalRows <= collapsedCount
       ? data.standings.results
       : data.standings.results.slice(0, collapsedCount);
-  const phase = bootstrap ? getGameweekPhase(bootstrap) : null;
 
   const rows: LeagueTableRow[] = visible.map((row) => ({
     position: row.rank,
@@ -118,6 +127,124 @@ export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProp
     totalPoints: row.total,
   }));
 
+  const chunks: LeagueTableRow[][] = [];
+  for (let i = 0; i < rows.length; i += AD_FREQUENCY) {
+    chunks.push(rows.slice(i, i + AD_FREQUENCY));
+  }
+
+  return { totalRows, position, collapsedCount, chunks };
+}
+
+interface LeagueChunksProps {
+  leagueName: string;
+  chunks: LeagueTableRow[][];
+  totalRows: number;
+  isLive: boolean;
+  position: LeaguePosition | null;
+  onRowClick: ((theirEntryId: number) => void) | undefined;
+  isAdFree: boolean;
+}
+
+function LeagueChunks({
+  leagueName,
+  chunks,
+  totalRows,
+  isLive,
+  position,
+  onRowClick,
+  isAdFree,
+}: LeagueChunksProps) {
+  return (
+    <>
+      {chunks.map((chunk, idx) =>
+        idx === 0 ? (
+          <LeagueCard
+            key={idx}
+            name={leagueName}
+            meta={`Classic · ${totalRows} managers`}
+            rows={chunk}
+            badge={isLive ? t('league_card.badge_live') : undefined}
+            summary={position ? summariseLeaguePosition(position) : undefined}
+            {...(onRowClick !== undefined ? { onRowClick } : {})}
+          />
+        ) : (
+          <YStack key={idx} gap={6}>
+            <AdSlot placement="leagues-row" minHeight={120} adFree={isAdFree} />
+            <Card>
+              <LeagueTable rows={chunk} {...(onRowClick !== undefined ? { onRowClick } : {})} />
+            </Card>
+          </YStack>
+        )
+      )}
+    </>
+  );
+}
+
+interface LeagueActionsProps {
+  leagueId: number;
+  totalRows: number;
+  collapsedCount: number;
+  isExpanded: boolean;
+  onToggle: () => void;
+}
+
+function LeagueActions({
+  leagueId,
+  totalRows,
+  collapsedCount,
+  isExpanded,
+  onToggle,
+}: LeagueActionsProps) {
+  return (
+    <XStack gap={8}>
+      <Button
+        tone="primary"
+        size="sm"
+        onPress={() => {
+          window.location.href = `/rivals/${leagueId}`;
+        }}
+      >
+        {t('league_card.cta_rivals')}
+      </Button>
+      {IS_SCOUT_ENABLED ? (
+        <Button
+          tone="ghost"
+          size="sm"
+          onPress={() => {
+            window.location.href = `/press/${leagueId}`;
+          }}
+        >
+          {t('league_card.cta_press')}
+        </Button>
+      ) : null}
+      {totalRows > collapsedCount ? (
+        <Button tone="ghost" size="sm" onPress={onToggle}>
+          {isExpanded
+            ? t('league_card.show_top_10')
+            : t('league_card.show_all', { count: totalRows })}
+        </Button>
+      ) : null}
+    </XStack>
+  );
+}
+
+export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProps) {
+  const isAdFree = ads.useAdFree();
+  const { data, isLoading, error } = useClassicLeague(leagueId);
+  const { data: bootstrap } = useBootstrap();
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  if (isLoading || error || !data || data.standings.results.length === 0) {
+    return <LeagueStatusCard leagueId={leagueId} isLoading={isLoading} error={error} data={data} />;
+  }
+
+  const { totalRows, position, collapsedCount, chunks } = buildStandings({
+    data,
+    myEntryId,
+    isExpanded,
+  });
+  const phase = bootstrap ? getGameweekPhase(bootstrap) : null;
+
   const onRowClick =
     myEntryId !== undefined
       ? (theirEntryId: number) => {
@@ -125,62 +252,24 @@ export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProp
         }
       : undefined;
 
-  const chunks: LeagueTableRow[][] = [];
-  for (let i = 0; i < rows.length; i += AD_FREQUENCY) {
-    chunks.push(rows.slice(i, i + AD_FREQUENCY));
-  }
-
   return (
     <YStack gap={6}>
-      {chunks.map((chunk, idx) =>
-        idx === 0 ? (
-          <LeagueCard
-            key={idx}
-            name={data.league.name}
-            meta={`Classic · ${totalRows} managers`}
-            rows={chunk}
-            badge={phase === 'live' ? t('league_card.badge_live') : undefined}
-            summary={position ? summariseLeaguePosition(position) : undefined}
-            {...(onRowClick !== undefined ? { onRowClick } : {})}
-          />
-        ) : (
-          <YStack key={idx} gap={6}>
-            <AdSlot placement="leagues-row" minHeight={120} adFree={adFree} />
-            <Card>
-              <LeagueTable rows={chunk} {...(onRowClick !== undefined ? { onRowClick } : {})} />
-            </Card>
-          </YStack>
-        )
-      )}
-      <XStack gap={8}>
-        <Button
-          tone="primary"
-          size="sm"
-          onPress={() => {
-            window.location.href = `/rivals/${leagueId}`;
-          }}
-        >
-          {t('league_card.cta_rivals')}
-        </Button>
-        {FEATURE_SCOUT ? (
-          <Button
-            tone="ghost"
-            size="sm"
-            onPress={() => {
-              window.location.href = `/press/${leagueId}`;
-            }}
-          >
-            {t('league_card.cta_press')}
-          </Button>
-        ) : null}
-        {totalRows > collapsedCount ? (
-          <Button tone="ghost" size="sm" onPress={() => setExpanded((v: boolean) => !v)}>
-            {expanded
-              ? t('league_card.show_top_10')
-              : t('league_card.show_all', { count: totalRows })}
-          </Button>
-        ) : null}
-      </XStack>
+      <LeagueChunks
+        leagueName={data.league.name}
+        chunks={chunks}
+        totalRows={totalRows}
+        isLive={phase === 'live'}
+        position={position}
+        onRowClick={onRowClick}
+        isAdFree={isAdFree}
+      />
+      <LeagueActions
+        leagueId={leagueId}
+        totalRows={totalRows}
+        collapsedCount={collapsedCount}
+        isExpanded={isExpanded}
+        onToggle={() => setIsExpanded((v: boolean) => !v)}
+      />
     </YStack>
   );
 }

@@ -45,29 +45,20 @@ function buildPercentileBreakpoints(distribution: ScoreDistribution): [number, n
   return out;
 }
 
-/**
- * Position a raw GW score on the cohort's empirical CDF, expressed as a
- * percentile in [0, 100]. Linear interpolation between the captured
- * (p1, p5, p10, p25, p50, p75, p90, p95, p99) breakpoints. Below p1 we
- * interpolate down to (0%, min); above p99 we interpolate up to (100%, max).
- */
-export function scoreToPercentile(score: number, distribution: ScoreDistribution): number {
-  const breakpoints = buildPercentileBreakpoints(distribution);
-  const first = breakpoints[0];
-  const last = breakpoints[breakpoints.length - 1];
-  if (!first || !last) return 50;
+type Breakpoint = [number, number];
+
+function interpolateHead(
+  score: number,
+  first: Breakpoint,
+  distribution: ScoreDistribution
+): number {
   const [firstP, firstS] = first;
-  const [lastP, lastS] = last;
+  if (firstS === distribution.min) return firstP;
+  const fraction = (score - distribution.min) / (firstS - distribution.min);
+  return Math.max(0, firstP * fraction);
+}
 
-  if (score <= distribution.min) return 0;
-  if (score >= distribution.max) return 100;
-
-  if (score <= firstS) {
-    if (firstS === distribution.min) return firstP;
-    const fraction = (score - distribution.min) / (firstS - distribution.min);
-    return Math.max(0, firstP * fraction);
-  }
-
+function interpolateInterior(score: number, breakpoints: Breakpoint[]): number | null {
   for (let i = 1; i < breakpoints.length; i += 1) {
     const lo = breakpoints[i - 1];
     const hi = breakpoints[i];
@@ -79,10 +70,34 @@ export function scoreToPercentile(score: number, distribution: ScoreDistribution
       return pLo + (pHi - pLo) * ((score - sLo) / (sHi - sLo));
     }
   }
+  return null;
+}
 
+function interpolateTail(score: number, last: Breakpoint, distribution: ScoreDistribution): number {
+  const [lastP, lastS] = last;
   if (lastS === distribution.max) return lastP;
   const tailFraction = (score - lastS) / (distribution.max - lastS);
   return Math.min(100, lastP + (100 - lastP) * tailFraction);
+}
+
+/**
+ * Position a raw GW score on the cohort's empirical CDF, expressed as a
+ * percentile in [0, 100]. Linear interpolation between the captured
+ * (p1, p5, p10, p25, p50, p75, p90, p95, p99) breakpoints. Below p1 we
+ * interpolate down to (0%, min); above p99 we interpolate up to (100%, max).
+ */
+export function scoreToPercentile(score: number, distribution: ScoreDistribution): number {
+  const breakpoints = buildPercentileBreakpoints(distribution);
+  const first = breakpoints[0];
+  const last = breakpoints[breakpoints.length - 1];
+  if (!first || !last) return 50;
+
+  if (score <= distribution.min) return 0;
+  if (score >= distribution.max) return 100;
+
+  if (score <= first[1]) return interpolateHead(score, first, distribution);
+
+  return interpolateInterior(score, breakpoints) ?? interpolateTail(score, last, distribution);
 }
 
 /**
@@ -118,12 +133,19 @@ export interface DistributionRankEstimate {
  * can show both an absolute estimate and a signed movement. Movement is
  * positive when the live rank is better than the pre-GW rank.
  */
-export function estimateLiveRankFromDistribution(
-  preGwRank: number,
-  livePoints: number,
-  distribution: ScoreDistribution,
-  totalEntries: number
-): DistributionRankEstimate {
+export interface DistributionRankInput {
+  preGwRank: number;
+  livePoints: number;
+  distribution: ScoreDistribution;
+  totalEntries: number;
+}
+
+export function estimateLiveRankFromDistribution({
+  preGwRank,
+  livePoints,
+  distribution,
+  totalEntries,
+}: DistributionRankInput): DistributionRankEstimate {
   const percentile = scoreToPercentile(livePoints, distribution);
   const liveRank = estimateRankFromScore(livePoints, distribution, totalEntries);
   const movement = preGwRank > 0 ? preGwRank - liveRank : 0;

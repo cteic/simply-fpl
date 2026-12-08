@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 
 import {
   createReplayClock,
@@ -24,6 +25,50 @@ export interface UseReplayClockResult {
 
 const RAF_FALLBACK_INTERVAL_MS = 50;
 
+interface ReplayLoopRefs {
+  lastTickRef: { current: number | null };
+  playingRef: { current: boolean };
+  setState: Dispatch<SetStateAction<ReplayClockState>>;
+}
+
+function startReplayLoop({ lastTickRef, playingRef, setState }: ReplayLoopRefs): () => void {
+  let frame: ReturnType<typeof setTimeout> | number | null = null;
+  let isCancelled = false;
+  const shouldUseRaf =
+    typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function';
+
+  function step(now: number): void {
+    if (isCancelled) return;
+    const last = lastTickRef.current ?? now;
+    const dt = Math.max(0, now - last);
+    lastTickRef.current = now;
+    if (dt > 0) {
+      setState((prev) => tickReplayClock(prev, dt));
+    }
+    if (!playingRef.current) return;
+    if (shouldUseRaf) {
+      frame = window.requestAnimationFrame(step);
+    } else {
+      frame = setTimeout(() => step(Date.now()), RAF_FALLBACK_INTERVAL_MS);
+    }
+  }
+
+  if (shouldUseRaf) {
+    frame = window.requestAnimationFrame(step);
+  } else {
+    frame = setTimeout(() => step(Date.now()), RAF_FALLBACK_INTERVAL_MS);
+  }
+
+  return () => {
+    isCancelled = true;
+    if (frame !== null) {
+      if (shouldUseRaf) window.cancelAnimationFrame(frame as number);
+      else clearTimeout(frame as unknown as ReturnType<typeof setTimeout>);
+    }
+    lastTickRef.current = null;
+  };
+}
+
 export function useReplayClock(init: ReplayClockInit = {}): UseReplayClockResult {
   const [state, setState] = useState<ReplayClockState>(() => createReplayClock(init));
   const lastTickRef = useRef<number | null>(null);
@@ -38,41 +83,7 @@ export function useReplayClock(init: ReplayClockInit = {}): UseReplayClockResult
       lastTickRef.current = null;
       return undefined;
     }
-    let frame: ReturnType<typeof setTimeout> | number | null = null;
-    let cancelled = false;
-    const useRaf =
-      typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function';
-
-    function step(now: number): void {
-      if (cancelled) return;
-      const last = lastTickRef.current ?? now;
-      const dt = Math.max(0, now - last);
-      lastTickRef.current = now;
-      if (dt > 0) {
-        setState((prev) => tickReplayClock(prev, dt));
-      }
-      if (!playingRef.current) return;
-      if (useRaf) {
-        frame = window.requestAnimationFrame(step);
-      } else {
-        frame = setTimeout(() => step(Date.now()), RAF_FALLBACK_INTERVAL_MS);
-      }
-    }
-
-    if (useRaf) {
-      frame = window.requestAnimationFrame(step);
-    } else {
-      frame = setTimeout(() => step(Date.now()), RAF_FALLBACK_INTERVAL_MS);
-    }
-
-    return () => {
-      cancelled = true;
-      if (frame !== null) {
-        if (useRaf) window.cancelAnimationFrame(frame as number);
-        else clearTimeout(frame as unknown as ReturnType<typeof setTimeout>);
-      }
-      lastTickRef.current = null;
-    };
+    return startReplayLoop({ lastTickRef, playingRef, setState });
   }, [state.status]);
 
   const play = () => setState(playReplayClock);

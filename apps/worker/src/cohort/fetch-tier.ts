@@ -90,13 +90,13 @@ async function readCursor(env: FetchTierEnv, gw: number, tier: CohortTier): Prom
   return { page: 1, entryIndexInPage: 0 };
 }
 
-async function writeCursor(
-  env: FetchTierEnv,
-  gw: number,
-  tier: CohortTier,
-  cursor: Cursor
-): Promise<void> {
-  await env.FPL_CACHE.put(cursorKey(gw, tier), JSON.stringify(cursor), {
+interface TierKey {
+  gw: number;
+  tier: CohortTier;
+}
+
+async function writeCursor(env: FetchTierEnv, key: TierKey, cursor: Cursor): Promise<void> {
+  await env.FPL_CACHE.put(cursorKey(key.gw, key.tier), JSON.stringify(cursor), {
     expirationTtl: 60 * 60 * 24 * 7,
   });
 }
@@ -111,33 +111,42 @@ export async function readAggregate(
   return rehydrateAggregate(raw);
 }
 
-function rehydrateAggregate(raw: unknown): PartialAggregate {
-  const agg = emptyAggregate();
-  if (typeof raw !== 'object' || raw === null) return agg;
-  const r = raw as Record<string, unknown>;
+function isNumberPair(entry: unknown): entry is [number, number] {
+  return Array.isArray(entry) && typeof entry[0] === 'number' && typeof entry[1] === 'number';
+}
 
-  if (Array.isArray(r['captains'])) {
-    for (const entry of r['captains']) {
-      if (Array.isArray(entry) && typeof entry[0] === 'number' && typeof entry[1] === 'number') {
-        agg.captains.set(entry[0], entry[1]);
-      }
+function rehydrateNumberMap(source: unknown, target: Map<number, number>): void {
+  if (!Array.isArray(source)) return;
+  for (const entry of source) {
+    if (isNumberPair(entry)) {
+      target.set(entry[0], entry[1]);
     }
   }
-  if (Array.isArray(r['ownership'])) {
-    for (const entry of r['ownership']) {
-      if (
-        Array.isArray(entry) &&
-        typeof entry[0] === 'number' &&
-        entry[1] &&
-        typeof entry[1] === 'object'
-      ) {
-        const v = entry[1] as { starting?: unknown; bench?: unknown };
-        if (typeof v.starting === 'number' && typeof v.bench === 'number') {
-          agg.ownership.set(entry[0], { starting: v.starting, bench: v.bench });
-        }
-      }
-    }
+}
+
+function rehydrateOwnershipEntry(agg: PartialAggregate, entry: unknown): void {
+  if (
+    !Array.isArray(entry) ||
+    typeof entry[0] !== 'number' ||
+    !entry[1] ||
+    typeof entry[1] !== 'object'
+  ) {
+    return;
   }
+  const v = entry[1] as { starting?: unknown; bench?: unknown };
+  if (typeof v.starting === 'number' && typeof v.bench === 'number') {
+    agg.ownership.set(entry[0], { starting: v.starting, bench: v.bench });
+  }
+}
+
+function rehydrateOwnership(agg: PartialAggregate, source: unknown): void {
+  if (!Array.isArray(source)) return;
+  for (const entry of source) {
+    rehydrateOwnershipEntry(agg, entry);
+  }
+}
+
+function rehydrateScalars(agg: PartialAggregate, r: Record<string, unknown>): void {
   if (typeof r['entriesSeen'] === 'number') agg.entriesSeen = r['entriesSeen'];
   if (typeof r['totalEventPoints'] === 'number') agg.totalEventPoints = r['totalEventPoints'];
   if (r['chips'] && typeof r['chips'] === 'object') {
@@ -148,13 +157,17 @@ function rehydrateAggregate(raw: unknown): PartialAggregate {
       if (typeof id === 'number') agg.seenEntryIds.add(id);
     }
   }
-  if (Array.isArray(r['scoreHistogram'])) {
-    for (const entry of r['scoreHistogram']) {
-      if (Array.isArray(entry) && typeof entry[0] === 'number' && typeof entry[1] === 'number') {
-        agg.scoreHistogram.set(entry[0], entry[1]);
-      }
-    }
-  }
+}
+
+function rehydrateAggregate(raw: unknown): PartialAggregate {
+  const agg = emptyAggregate();
+  if (typeof raw !== 'object' || raw === null) return agg;
+  const r = raw as Record<string, unknown>;
+
+  rehydrateNumberMap(r['captains'], agg.captains);
+  rehydrateOwnership(agg, r['ownership']);
+  rehydrateScalars(agg, r);
+  rehydrateNumberMap(r['scoreHistogram'], agg.scoreHistogram);
   return agg;
 }
 
@@ -174,11 +187,10 @@ function serialiseAggregate(agg: PartialAggregate): string {
 
 async function writeAggregate(
   env: FetchTierEnv,
-  gw: number,
-  tier: CohortTier,
+  key: TierKey,
   agg: PartialAggregate
 ): Promise<void> {
-  await env.FPL_CACHE.put(aggregateKey(gw, tier), serialiseAggregate(agg), {
+  await env.FPL_CACHE.put(aggregateKey(key.gw, key.tier), serialiseAggregate(agg), {
     expirationTtl: 60 * 60 * 24 * 7,
   });
 }
@@ -204,6 +216,75 @@ async function pauseFetcher(env: FetchTierEnv, seconds: number): Promise<void> {
   await env.FPL_CACHE.put(pauseKey(), '1', { expirationTtl: seconds });
 }
 
+interface FetchProgress {
+  page: number;
+  entryIndexInPage: number;
+  fetched: number;
+}
+
+interface TierRun {
+  env: FetchTierEnv;
+  gw: number;
+  tier: TierConfig;
+  agg: PartialAggregate;
+}
+
+type StandingResult = FplLeague['standings']['results'][number];
+
+async function fetchOneEntry(
+  run: TierRun,
+  standing: StandingResult | undefined,
+  progress: FetchProgress
+): Promise<boolean> {
+  if (!standing) {
+    progress.entryIndexInPage += 1;
+    return true;
+  }
+  const picks = await fetchEntryPicks(standing.entry, run.gw);
+  progress.fetched += 1;
+  if (picks) {
+    mergePicks(run.agg, standing.entry, picks);
+    addTransfers(run.agg, null, null);
+  } else {
+    await pauseFetcher(run.env, 300);
+    return false;
+  }
+  progress.entryIndexInPage += 1;
+  await sleep(REQUEST_GAP_MS);
+  return true;
+}
+
+async function fetchPageEntries(
+  run: TierRun,
+  results: StandingResult[],
+  progress: FetchProgress
+): Promise<void> {
+  while (progress.entryIndexInPage < results.length && progress.fetched < run.tier.budgetPerTick) {
+    const shouldContinue = await fetchOneEntry(run, results[progress.entryIndexInPage], progress);
+    if (!shouldContinue) break;
+  }
+}
+
+async function fetchTierPages(run: TierRun, progress: FetchProgress): Promise<void> {
+  while (progress.fetched < run.tier.budgetPerTick && progress.page <= run.tier.pagesToFetch) {
+    const standings = await fetchStandings(GLOBAL_LEAGUE_ID, progress.page);
+    progress.fetched += 1;
+    if (!standings) {
+      await pauseFetcher(run.env, 300);
+      break;
+    }
+    await sleep(REQUEST_GAP_MS);
+
+    const results = standings.standings.results;
+    await fetchPageEntries(run, results, progress);
+
+    if (progress.entryIndexInPage >= results.length) {
+      progress.page += 1;
+      progress.entryIndexInPage = 0;
+    }
+  }
+}
+
 export async function resumeCohortFetch(
   env: FetchTierEnv,
   gw: number,
@@ -216,52 +297,20 @@ export async function resumeCohortFetch(
     return { done: false, fetched: 0, paused: false };
   }
 
-  let fetched = 0;
   try {
     const cursor = await readCursor(env, gw, tier.slug);
     const agg = await readAggregate(env, gw, tier.slug);
 
-    let { page, entryIndexInPage } = cursor;
-    while (fetched < tier.budgetPerTick && page <= tier.pagesToFetch) {
-      const standings = await fetchStandings(GLOBAL_LEAGUE_ID, page);
-      fetched += 1;
-      if (!standings) {
-        await pauseFetcher(env, 300);
-        break;
-      }
-      await sleep(REQUEST_GAP_MS);
+    const progress: FetchProgress = { ...cursor, fetched: 0 };
+    await fetchTierPages({ env, gw, tier, agg }, progress);
+    const { page, entryIndexInPage, fetched } = progress;
 
-      const results = standings.standings.results;
-      while (entryIndexInPage < results.length && fetched < tier.budgetPerTick) {
-        const standing = results[entryIndexInPage];
-        if (!standing) {
-          entryIndexInPage += 1;
-          continue;
-        }
-        const picks = await fetchEntryPicks(standing.entry, gw);
-        fetched += 1;
-        if (picks) {
-          mergePicks(agg, standing.entry, picks);
-          addTransfers(agg, null, null);
-        } else {
-          await pauseFetcher(env, 300);
-          break;
-        }
-        entryIndexInPage += 1;
-        await sleep(REQUEST_GAP_MS);
-      }
+    const key = { gw, tier: tier.slug };
+    await writeAggregate(env, key, agg);
+    await writeCursor(env, key, { page, entryIndexInPage });
 
-      if (entryIndexInPage >= results.length) {
-        page += 1;
-        entryIndexInPage = 0;
-      }
-    }
-
-    await writeAggregate(env, gw, tier.slug, agg);
-    await writeCursor(env, gw, tier.slug, { page, entryIndexInPage });
-
-    const done = page > tier.pagesToFetch;
-    return { done, fetched, paused: false };
+    const isDone = page > tier.pagesToFetch;
+    return { done: isDone, fetched, paused: false };
   } finally {
     await releaseLock(env, gw, tier.slug);
   }

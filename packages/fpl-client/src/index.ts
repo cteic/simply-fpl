@@ -20,8 +20,10 @@ export type {
   CurveEstimateInput,
   EstimateLiveRankSmartOptions,
   LiveRankEstimate,
+  LiveRankInput,
   NextDeadline,
   RankDetails,
+  RankDetailsInput,
   RankEstimateSource,
 } from './live-rank';
 export { formatPrice, predictPriceChanges } from './price-changes';
@@ -63,7 +65,11 @@ export {
   loadDistribution,
   scoreToPercentile,
 } from './estimate-rank';
-export type { DistributionRankEstimate, LoadDistributionOptions } from './estimate-rank';
+export type {
+  DistributionRankEstimate,
+  DistributionRankInput,
+  LoadDistributionOptions,
+} from './estimate-rank';
 export { DISTRIBUTION_GAMEWEEKS } from './score-distributions/distributions.generated';
 export { describeLeaguePosition, getGameweekPhase, getPlanningGameweek } from './league-position';
 export { diffLiveSquadEvents } from './live-events';
@@ -93,7 +99,7 @@ export type {
   PressTeamRef,
 } from './league-press';
 export { simulateWhatIf } from './what-if-simulator';
-export type { WhatIfResult, WhatIfSwap, WhatIfSwapType } from './what-if-simulator';
+export type { WhatIfInput, WhatIfResult, WhatIfSwap, WhatIfSwapType } from './what-if-simulator';
 export {
   buildSamples,
   buildSamplesForEntry,

@@ -18,22 +18,24 @@ export interface RivalRow {
   benchPointsWasted: number;
 }
 
-export function computeRivalsBoard(
-  _userEntryId: number,
-  _leagueStandings: FplLeagueStanding[],
+export interface ComputeRivalsBoardArgs {
+  userEntryId: number;
+  leagueStandings: FplLeagueStanding[];
   rivalsData: {
     entryId: number;
     entryName: string;
     playerName: string;
     picks: FplEntryGameweekPicks;
-  }[],
-  liveGw: FplLiveGameweek,
-  bootstrap: FplBootstrapStatic
-): RivalRow[] {
+  }[];
+  liveGw: FplLiveGameweek;
+  bootstrap: FplBootstrapStatic;
+}
+
+export function computeRivalsBoard({ rivalsData, liveGw }: ComputeRivalsBoardArgs): RivalRow[] {
   const liveMap = new Map(liveGw.elements.map((e) => [e.id, e]));
 
   const rows = rivalsData.map((rival) => {
-    const livePoints = calculateLivePoints(rival.picks, liveGw, bootstrap);
+    const livePoints = calculateLivePoints(rival.picks, liveGw);
 
     const captainPick = rival.picks.picks.find((p) => p.is_captain) ?? null;
     const captainElement = captainPick?.element ?? null;

@@ -40,17 +40,12 @@ function roundTo(value: number, places: number): number {
 export function scorePoolFrame(
   distribution: ManagerDistribution,
   frameIndex: number,
-  rows: RecordingRow[],
-  bootstrap: FplBootstrapStatic
+  rows: RecordingRow[]
 ): number[] {
   const row = rows[frameIndex];
   if (!row) return [];
   return distribution.managers.map((manager) =>
-    calculateLivePoints(
-      expandManager(manager, distribution.squad, distribution.gw),
-      row.data,
-      bootstrap
-    )
+    calculateLivePoints(expandManager(manager, distribution.squad, distribution.gw), row.data)
   );
 }
 
@@ -66,7 +61,6 @@ export function buildExpectedCurve({
   rows,
   testTeam,
   distribution,
-  bootstrap,
   preGwRank,
   totalManagers,
 }: BuildExpectedCurveArgs): ExpectedCurve {
@@ -75,8 +69,8 @@ export function buildExpectedCurve({
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
     if (!row) continue;
-    const myPoints = calculateLivePoints(testTeam, row.data, bootstrap);
-    const avgScore = roundTo(meanScore(scorePoolFrame(distribution, i, rows, bootstrap)), 2);
+    const myPoints = calculateLivePoints(testTeam, row.data);
+    const avgScore = roundTo(meanScore(scorePoolFrame(distribution, i, rows)), 2);
     const estimate = estimateLiveRank(preGwRank, myPoints, avgScore);
     frames.push({
       rowIndex: i,

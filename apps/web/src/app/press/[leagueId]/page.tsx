@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 import { PressView } from '@/components/views/press-view';
-import { FEATURE_SCOUT } from '@/lib/feature-flags';
+import { IS_SCOUT_ENABLED } from '@/lib/feature-flags';
 
 const TITLE = 'League Press';
 const DESCRIPTION =
   'Your mini-league, written up like the back pages — weekly headlines, rivalry watch and awards, ready to share with the group chat.';
 
 export default function PressPage() {
-  if (!FEATURE_SCOUT) redirect('/');
+  if (!IS_SCOUT_ENABLED) redirect('/');
   return <PressView />;
 }
 

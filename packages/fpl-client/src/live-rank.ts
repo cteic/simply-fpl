@@ -25,7 +25,6 @@ import { curveMatchesGameweek, rankForPoints } from './rank-curve';
 export function calculateLivePoints(
   picks: FplEntryGameweekPicks,
   liveData: FplLiveGameweek,
-  _bootstrap: FplBootstrapStatic,
   bonusMap?: Map<number, BonusPrediction>
 ): number {
   const liveMap = new Map(liveData.elements.map((e) => [e.id, e]));
@@ -70,13 +69,13 @@ export function buildLiveLeagueTable(
     picks: FplEntryGameweekPicks;
   }[],
   liveData: FplLiveGameweek,
-  bootstrap: FplBootstrapStatic
+  _bootstrap: FplBootstrapStatic
 ): LiveRankEntry[] {
   const withPoints = entries.map((entry) => ({
     entryId: entry.entryId,
     entryName: entry.entryName,
     playerName: entry.playerName,
-    livePoints: calculateLivePoints(entry.picks, liveData, bootstrap),
+    livePoints: calculateLivePoints(entry.picks, liveData),
     previousRank: entry.previousRank,
     picks: entry.picks.picks,
   }));
@@ -257,6 +256,46 @@ export interface EstimateLiveRankSmartOptions {
   useDistributionModel?: boolean;
 }
 
+export interface LiveRankInput {
+  gw: number;
+  preGwRank: number;
+  livePoints: number;
+  avgEntryScore: number;
+}
+
+function estimateFromCapturedDistribution(
+  input: LiveRankInput,
+  bootstrap: FplBootstrapStatic | undefined,
+  totalEntries: number
+): LiveRankEstimate {
+  const { gw, preGwRank, livePoints, avgEntryScore } = input;
+  const distribution = loadDistribution(gw, 'overall');
+  const currentSeasonYear = bootstrap ? getCurrentSeasonYear(bootstrap) : null;
+  const isSameSeason = currentSeasonYear === null || distribution.season === currentSeasonYear;
+
+  if (isSameSeason) {
+    const { liveRank, movement, direction } = estimateLiveRankFromDistribution({
+      preGwRank,
+      livePoints,
+      distribution,
+      totalEntries,
+    });
+    return { liveRank, movement, direction, source: 'captured-same-season' };
+  }
+
+  const scaledScore =
+    distribution.mean > 0
+      ? (livePoints * distribution.mean) / Math.max(1, avgEntryScore)
+      : livePoints;
+  const { liveRank, movement, direction } = estimateLiveRankFromDistribution({
+    preGwRank,
+    livePoints: scaledScore,
+    distribution,
+    totalEntries,
+  });
+  return { liveRank, movement, direction, source: 'captured-prior-season-scaled' };
+}
+
 /**
  * Live-rank estimator with a confidence chain, best source first.
  *
@@ -278,12 +317,10 @@ export interface EstimateLiveRankSmartOptions {
  * display a confidence hint.
  */
 export function estimateLiveRankSmart(
-  gw: number,
-  preGwRank: number,
-  livePoints: number,
-  avgEntryScore: number,
+  input: LiveRankInput,
   opts: EstimateLiveRankSmartOptions = {}
 ): LiveRankEstimate {
+  const { gw, preGwRank, livePoints, avgEntryScore } = input;
   const { liveAggregate, bootstrap, curve, preGwTotal } = opts;
   const totalEntries = opts.totalEntries ?? getRankedEntryCount(bootstrap);
 
@@ -302,12 +339,12 @@ export function estimateLiveRankSmart(
   }
 
   if (liveAggregate) {
-    const { liveRank, movement, direction } = estimateLiveRankFromDistribution(
+    const { liveRank, movement, direction } = estimateLiveRankFromDistribution({
       preGwRank,
       livePoints,
-      liveAggregate,
-      totalEntries
-    );
+      distribution: liveAggregate,
+      totalEntries,
+    });
     return { liveRank, movement, direction, source: 'live-cohort' };
   }
 
@@ -315,31 +352,7 @@ export function estimateLiveRankSmart(
     return estimateLiveRank(preGwRank, livePoints, avgEntryScore);
   }
 
-  const distribution = loadDistribution(gw, 'overall');
-  const currentSeasonYear = bootstrap ? getCurrentSeasonYear(bootstrap) : null;
-  const isSameSeason = currentSeasonYear === null || distribution.season === currentSeasonYear;
-
-  if (isSameSeason) {
-    const { liveRank, movement, direction } = estimateLiveRankFromDistribution(
-      preGwRank,
-      livePoints,
-      distribution,
-      totalEntries
-    );
-    return { liveRank, movement, direction, source: 'captured-same-season' };
-  }
-
-  const scaledScore =
-    distribution.mean > 0
-      ? (livePoints * distribution.mean) / Math.max(1, avgEntryScore)
-      : livePoints;
-  const { liveRank, movement, direction } = estimateLiveRankFromDistribution(
-    preGwRank,
-    scaledScore,
-    distribution,
-    totalEntries
-  );
-  return { liveRank, movement, direction, source: 'captured-prior-season-scaled' };
+  return estimateFromCapturedDistribution(input, bootstrap, totalEntries);
 }
 
 export interface RankDetails {
@@ -349,23 +362,26 @@ export interface RankDetails {
   changePct: number;
 }
 
+export interface RankDetailsInput {
+  preGwRank: number;
+  livePoints: number;
+  postSubsPoints: number;
+  avgEntryScore: number;
+  gw?: number | undefined;
+}
+
 export function computeRankDetails(
-  preGwRank: number,
-  livePoints: number,
-  postSubsPoints: number,
-  avgEntryScore: number,
-  gw?: number,
+  input: RankDetailsInput,
   opts: EstimateLiveRankSmartOptions = {}
 ): RankDetails | null {
+  const { preGwRank, livePoints, postSubsPoints, avgEntryScore, gw } = input;
   if (preGwRank <= 0) return null;
-  const preSubs =
+  const estimate = (points: number): LiveRankEstimate =>
     gw !== undefined
-      ? estimateLiveRankSmart(gw, preGwRank, livePoints, avgEntryScore, opts)
-      : estimateLiveRank(preGwRank, livePoints, avgEntryScore);
-  const postSubs =
-    gw !== undefined
-      ? estimateLiveRankSmart(gw, preGwRank, postSubsPoints, avgEntryScore, opts)
-      : estimateLiveRank(preGwRank, postSubsPoints, avgEntryScore);
+      ? estimateLiveRankSmart({ gw, preGwRank, livePoints: points, avgEntryScore }, opts)
+      : estimateLiveRank(preGwRank, points, avgEntryScore);
+  const preSubs = estimate(livePoints);
+  const postSubs = estimate(postSubsPoints);
   return {
     oldRank: preGwRank,
     preSubsRank: preSubs.liveRank,

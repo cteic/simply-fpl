@@ -12,7 +12,7 @@ function readPreference(): boolean {
 }
 
 export function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(readPreference);
+  const [isReduced, setReduced] = useState(readPreference);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -35,5 +35,5 @@ export function useReducedMotion(): boolean {
     };
   }, []);
 
-  return reduced;
+  return isReduced;
 }

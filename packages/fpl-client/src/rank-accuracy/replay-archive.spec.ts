@@ -202,8 +202,8 @@ describeFeature(feature, ({ Scenario }) => {
       });
 
       When('I replay it against the distribution estimator in net mode', () => {
-        smart = replayArchive(entries, bootstrap, 'net', 'smart');
-        flat = replayArchive(entries, bootstrap, 'net', 'flat');
+        smart = replayArchive({ entries, bootstrap }, 'net', 'smart');
+        flat = replayArchive({ entries, bootstrap }, 'net', 'flat');
         expect(smart.count).toBeGreaterThan(0);
       });
 
@@ -238,7 +238,7 @@ describeFeature(feature, ({ Scenario }) => {
         expect(entries.length).toBeGreaterThan(0);
       });
       When('I replay it against the shipping estimator in net mode', () => {
-        result = replayArchive(entries, bootstrap, 'net');
+        result = replayArchive({ entries, bootstrap }, 'net');
         expect(result.count).toBeGreaterThan(0);
       });
       Then('the overall median absolute percent error is at or below the recorded baseline', () => {

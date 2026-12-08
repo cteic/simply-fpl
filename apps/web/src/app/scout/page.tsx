@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 import { ScoutView } from '@/components/views/scout-view';
-import { FEATURE_SCOUT } from '@/lib/feature-flags';
+import { IS_SCOUT_ENABLED } from '@/lib/feature-flags';
 
 const TITLE = 'Scout';
 const DESCRIPTION =
@@ -17,6 +17,6 @@ export const metadata: Metadata = {
 };
 
 export default function ScoutPage() {
-  if (!FEATURE_SCOUT) redirect('/');
+  if (!IS_SCOUT_ENABLED) redirect('/');
   return <ScoutView />;
 }

@@ -146,7 +146,7 @@ export async function handlePrices(env: PricesEnv, ctx: ExecutionContext): Promi
   return { status: 200, body: slim, cache: 'MISS' };
 }
 
-export async function warmPricesCache(env: PricesEnv, ctx: ExecutionContext): Promise<void> {
+async function warmBootstrap(env: PricesEnv): Promise<FplBootstrapStatic | null> {
   const bootstrapRes = await fetch(`${env.FPL_BASE_URL}/bootstrap-static/`, {
     headers: { 'User-Agent': 'SimplyFPL/1.0 (warm)', Accept: 'application/json' },
   }).catch(() => null);
@@ -157,21 +157,29 @@ export async function warmPricesCache(env: PricesEnv, ctx: ExecutionContext): Pr
     await env.FPL_CACHE.put(BOOTSTRAP_CACHE_KEY, text, {
       expirationTtl: BOOTSTRAP_TTL_SECONDS,
     }).catch(() => undefined);
-    try {
-      const parsed = JSON.parse(text) as unknown;
-      if (
-        parsed &&
-        typeof parsed === 'object' &&
-        Array.isArray((parsed as FplBootstrapStatic).elements) &&
-        Array.isArray((parsed as FplBootstrapStatic).teams)
-      ) {
-        bootstrap = parsed as FplBootstrapStatic;
-      }
-    } catch {
-      bootstrap = null;
-    }
+    bootstrap = parseWarmBootstrap(text);
   }
+  return bootstrap;
+}
 
+function parseWarmBootstrap(text: string): FplBootstrapStatic | null {
+  try {
+    const parsed = JSON.parse(text) as unknown;
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      Array.isArray((parsed as FplBootstrapStatic).elements) &&
+      Array.isArray((parsed as FplBootstrapStatic).teams)
+    ) {
+      return parsed as FplBootstrapStatic;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function warmFixtures(env: PricesEnv, ctx: ExecutionContext): Promise<void> {
   const fixturesRes = await fetch(`${env.FPL_BASE_URL}/fixtures/`, {
     headers: { 'User-Agent': 'SimplyFPL/1.0 (warm)', Accept: 'application/json' },
   }).catch(() => null);
@@ -191,6 +199,12 @@ export async function warmPricesCache(env: PricesEnv, ctx: ExecutionContext): Pr
       // fall through and recompute
     }
   }
+}
+
+export async function warmPricesCache(env: PricesEnv, ctx: ExecutionContext): Promise<void> {
+  const bootstrap = await warmBootstrap(env);
+
+  await warmFixtures(env, ctx);
 
   if (!bootstrap) return;
 

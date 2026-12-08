@@ -63,7 +63,7 @@ let mockSupabaseUpdate: AnyMock;
 let mockSupabaseSelect: AnyMock;
 let processedEventIds: Set<string>;
 let mockUpdateError: { message: string } | null;
-let mockInsertTransientError: boolean;
+let hasInsertTransientError: boolean;
 
 vi.mock('@/lib/stripe', () => ({
   getStripe: () => ({
@@ -98,7 +98,7 @@ vi.mock('@/lib/supabase-admin', () => ({
             if (processedEventIds.has(id)) {
               return Promise.resolve({ error: { code: '23505' } });
             }
-            if (mockInsertTransientError) {
+            if (hasInsertTransientError) {
               return Promise.resolve({ error: { code: '08006', message: 'connection failure' } });
             }
             processedEventIds.add(id);
@@ -141,7 +141,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
   BeforeEachScenario(() => {
     processedEventIds = new Set();
     mockUpdateError = null;
-    mockInsertTransientError = false;
+    hasInsertTransientError = false;
     mockStripeConstructEventAsync = vi.fn();
     mockStripeChargesRetrieve = vi.fn().mockResolvedValue(makeCharge());
     mockSupabaseInsert = vi.fn().mockResolvedValue({ error: null });
@@ -439,7 +439,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
       });
 
       And('the stripe_events insert will fail with a transient error', () => {
-        mockInsertTransientError = true;
+        hasInsertTransientError = true;
       });
 
       When('the webhook handler processes the event', async () => {

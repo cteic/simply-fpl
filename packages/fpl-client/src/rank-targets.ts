@@ -87,6 +87,35 @@ function buildTarget(input: RankTargetsInput, rank: number, maxReachable: number
   };
 }
 
+function canPlaceOnCurve(input: RankTargetsInput): boolean {
+  if (!Array.isArray(input.curve.points) || input.curve.points.length === 0) return false;
+  if (!Number.isFinite(input.preGwTotal) || input.preGwTotal <= 0) return false;
+  if (!Number.isFinite(input.livePoints)) return false;
+  if (!Number.isFinite(input.fieldLiveAverage)) return false;
+  if (!Number.isFinite(input.preGwRank) || input.preGwRank <= 0) return false;
+  return curveMatchesGameweek(input.curve, input.gw);
+}
+
+function candidateRanks(input: RankTargetsInput): number[] {
+  const { rankedCount } = input.curve;
+  return (input.ranks ?? DEFAULT_TARGET_RANKS)
+    .filter((rank) => Number.isFinite(rank) && rank >= 1 && rank <= rankedCount)
+    .slice()
+    .sort((a, b) => a - b);
+}
+
+function findNextTarget(targets: RankTarget[], liveRank: number): RankTarget | null {
+  // The nearest milestone still ahead of them: the largest rank number smaller
+  // than where they stand, which is the smallest step up. Unreachable rungs are
+  // skipped, so a manager deep in the field is shown nothing rather than a
+  // score no one has ever posted.
+  let nextTarget: RankTarget | null = null;
+  for (const target of targets) {
+    if (target.rank < liveRank && target.reachable) nextTarget = target;
+  }
+  return nextTarget;
+}
+
 /**
  * What a manager needs to score to reach a given rank, and what keeps them
  * where they are.
@@ -98,18 +127,9 @@ function buildTarget(input: RankTargetsInput, rank: number, maxReachable: number
  * unreachable.
  */
 export function computeRankTargets(input: RankTargetsInput): RankTargets | null {
-  if (!Array.isArray(input.curve.points) || input.curve.points.length === 0) return null;
-  if (!Number.isFinite(input.preGwTotal) || input.preGwTotal <= 0) return null;
-  if (!Number.isFinite(input.livePoints)) return null;
-  if (!Number.isFinite(input.fieldLiveAverage)) return null;
-  if (!Number.isFinite(input.preGwRank) || input.preGwRank <= 0) return null;
-  if (!curveMatchesGameweek(input.curve, input.gw)) return null;
+  if (!canPlaceOnCurve(input)) return null;
 
-  const { rankedCount } = input.curve;
-  const candidates = (input.ranks ?? DEFAULT_TARGET_RANKS)
-    .filter((rank) => Number.isFinite(rank) && rank >= 1 && rank <= rankedCount)
-    .slice()
-    .sort((a, b) => a - b);
+  const candidates = candidateRanks(input);
 
   const maxReachable = input.maxReachableGwPoints ?? REACHABLE_GW_POINTS;
   const targets = candidates.map((rank) => buildTarget(input, rank, maxReachable));
@@ -130,14 +150,7 @@ export function computeRankTargets(input: RankTargetsInput): RankTargets | null 
     input.preGwTotal + input.livePoints - input.fieldLiveAverage
   );
 
-  // The nearest milestone still ahead of them: the largest rank number smaller
-  // than where they stand, which is the smallest step up. Unreachable rungs are
-  // skipped, so a manager deep in the field is shown nothing rather than a
-  // score no one has ever posted.
-  let nextTarget: RankTarget | null = null;
-  for (const target of targets) {
-    if (target.rank < liveRank && target.reachable) nextTarget = target;
-  }
+  const nextTarget = findNextTarget(targets, liveRank);
 
   return { liveRank, holdRank, holdPoints, holdFromHere, targets, nextTarget };
 }
