@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+
 import { describe, expect, it } from 'vitest';
 
 import { buildRootRobots, rootMetadata } from '@/lib/metadata';
@@ -37,22 +39,26 @@ describe('root layout metadata', () => {
   });
 });
 
+function canonicalOf(pageMetadata: Metadata): string {
+  return String(pageMetadata.alternates?.canonical);
+}
+
 describe('per-page canonicals', () => {
   const selfReferencing: [string, string][] = [
-    ['/', String(homeMetadata.alternates?.canonical)],
-    ['/leagues', String(leaguesMetadata.alternates?.canonical)],
-    ['/prices', String(pricesMetadata.alternates?.canonical)],
-    ['/planner', String(plannerMetadata.alternates?.canonical)],
-    ['/frank', String(frankMetadata.alternates?.canonical)],
-    ['/h2h', String(h2hMetadata().alternates?.canonical)],
-    ['/vs-livefpl', String(vsLivefplMetadata.alternates?.canonical)],
-    ['/replay', String(replayMetadata.alternates?.canonical)],
-    ['/login', String(loginMetadata.alternates?.canonical)],
-    ['/settings', String(settingsMetadata.alternates?.canonical)],
-    ['/upgrade', String(upgradeMetadata.alternates?.canonical)],
-    ['/privacy', String(privacyMetadata.alternates?.canonical)],
-    ['/terms', String(termsMetadata.alternates?.canonical)],
-    ['/support', String(supportMetadata.alternates?.canonical)],
+    ['/', canonicalOf(homeMetadata)],
+    ['/leagues', canonicalOf(leaguesMetadata)],
+    ['/prices', canonicalOf(pricesMetadata)],
+    ['/planner', canonicalOf(plannerMetadata)],
+    ['/frank', canonicalOf(frankMetadata)],
+    ['/h2h', canonicalOf(h2hMetadata())],
+    ['/vs-livefpl', canonicalOf(vsLivefplMetadata)],
+    ['/replay', canonicalOf(replayMetadata)],
+    ['/login', canonicalOf(loginMetadata)],
+    ['/settings', canonicalOf(settingsMetadata)],
+    ['/upgrade', canonicalOf(upgradeMetadata)],
+    ['/privacy', canonicalOf(privacyMetadata)],
+    ['/terms', canonicalOf(termsMetadata)],
+    ['/support', canonicalOf(supportMetadata)],
   ];
 
   it.each(selfReferencing)('%s canonicalises to itself', (route, canonical) => {
