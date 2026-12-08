@@ -164,7 +164,7 @@ export function buildReplayLiveRankData(input: BuildReplayInput): ReplayLiveRank
   const fixtures = interpolateFixtures(gwFile.fixtures, progress);
 
   const bonusMap = predictBonusPoints(liveGw, fixtures, bundle.bootstrap);
-  const livePoints = calculateLivePoints(gwFile.picks, liveGw, bundle.bootstrap, bonusMap);
+  const livePoints = calculateLivePoints(gwFile.picks, liveGw, bonusMap);
   const avgEntryScore =
     bundle.bootstrap.events.find((e) => e.id === clock.gw)?.average_entry_score ?? 0;
   const estimate: LiveRankEstimate | null =

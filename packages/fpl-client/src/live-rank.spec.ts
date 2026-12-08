@@ -34,13 +34,12 @@ const EMPTY_BOOTSTRAP: FplBootstrapStatic = {
   element_types: [],
 };
 
-function makePick(
-  element: number,
-  position: number,
-  multiplier: number,
-  isCaptain = false
-): FplEntryPick {
-  return { element, position, multiplier, is_captain: isCaptain, is_vice_captain: false };
+function makePick(element: number, position: number, multiplier: number): FplEntryPick {
+  return { element, position, multiplier, is_captain: false, is_vice_captain: false };
+}
+
+function makeCaptain(element: number, position: number, multiplier: number): FplEntryPick {
+  return { element, position, multiplier, is_captain: true, is_vice_captain: false };
 }
 
 function makePicks(
@@ -68,7 +67,7 @@ function makePicks(
 
 function makeLive(scores: Record<number, number>): FplLiveGameweek {
   return {
-    elements: Object.entries(scores).map(([id, total_points]) => ({
+    elements: Object.entries(scores).map(([id, totalPoints]) => ({
       id: Number(id),
       stats: {
         minutes: 90,
@@ -81,7 +80,7 @@ function makeLive(scores: Record<number, number>): FplLiveGameweek {
         saves: 0,
         bonus: 0,
         bps: 0,
-        total_points,
+        total_points: totalPoints,
         clearances_blocks_interceptions: 0,
         tackles: 0,
       },
@@ -101,13 +100,13 @@ describeFeature(feature, ({ Scenario }) => {
       for (let i = 1; i <= 11; i++) scores[i] = i === 1 ? 10 : 5;
       liveData = makeLive(scores);
       picks = makePicks(null, 0, [
-        makePick(1, 1, 2, true),
+        makeCaptain(1, 1, 2),
         ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
       ]);
     });
 
     When('I calculate live points', () => {
-      result = calculateLivePoints(picks, liveData, EMPTY_BOOTSTRAP);
+      result = calculateLivePoints(picks, liveData);
     });
 
     Then('the total should be 70', () => {
@@ -125,13 +124,13 @@ describeFeature(feature, ({ Scenario }) => {
       for (let i = 1; i <= 11; i++) scores[i] = i === 1 ? 10 : 5;
       liveData = makeLive(scores);
       picks = makePicks('3xc', 0, [
-        makePick(1, 1, 3, true),
+        makeCaptain(1, 1, 3),
         ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
       ]);
     });
 
     When('I calculate live points', () => {
-      result = calculateLivePoints(picks, liveData, EMPTY_BOOTSTRAP);
+      result = calculateLivePoints(picks, liveData);
     });
 
     Then('the total should be 80', () => {
@@ -153,14 +152,14 @@ describeFeature(feature, ({ Scenario }) => {
           for (let i = 1; i <= 11; i++) scores[i] = i === 1 ? 10 : 5;
           liveData = makeLive(scores);
           picks = makePicks(null, 0, [
-            makePick(1, 1, 3, true),
+            makeCaptain(1, 1, 3),
             ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
           ]);
         }
       );
 
       When('I calculate live points', () => {
-        result = calculateLivePoints(picks, liveData, EMPTY_BOOTSTRAP);
+        result = calculateLivePoints(picks, liveData);
       });
 
       Then("the captain's points are tripled and the total is 80", () => {
@@ -179,13 +178,13 @@ describeFeature(feature, ({ Scenario }) => {
       for (let i = 1; i <= 11; i++) scores[i] = i === 1 ? 5 : 4;
       liveData = makeLive(scores);
       picks = makePicks(null, 4, [
-        makePick(1, 1, 2, true),
+        makeCaptain(1, 1, 2),
         ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
       ]);
     });
 
     When('I calculate live points', () => {
-      result = calculateLivePoints(picks, liveData, EMPTY_BOOTSTRAP);
+      result = calculateLivePoints(picks, liveData);
     });
 
     Then('the net total should be 46', () => {
@@ -203,14 +202,14 @@ describeFeature(feature, ({ Scenario }) => {
       for (let i = 1; i <= 15; i++) scores[i] = 5;
       liveData = makeLive(scores);
       picks = makePicks('bboost', 0, [
-        makePick(1, 1, 1, false),
+        makePick(1, 1, 1),
         ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
         ...[12, 13, 14, 15].map((n) => makePick(n, n, 1)),
       ]);
     });
 
     When('I calculate live points', () => {
-      result = calculateLivePoints(picks, liveData, EMPTY_BOOTSTRAP);
+      result = calculateLivePoints(picks, liveData);
     });
 
     Then('the total should be 75', () => {
@@ -240,7 +239,7 @@ describeFeature(feature, ({ Scenario }) => {
           playerName: 'Alice',
           previousRank: 2,
           picks: makePicks(null, 0, [
-            makePick(101, 1, 2, true),
+            makeCaptain(101, 1, 2),
             ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(101 + n, n, 1)),
           ]),
         },
@@ -250,7 +249,7 @@ describeFeature(feature, ({ Scenario }) => {
           playerName: 'Bob',
           previousRank: 1,
           picks: makePicks(null, 0, [
-            makePick(201, 1, 2, true),
+            makeCaptain(201, 1, 2),
             ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(201 + n, n, 1)),
           ]),
         },
@@ -260,7 +259,7 @@ describeFeature(feature, ({ Scenario }) => {
           playerName: 'Carol',
           previousRank: 3,
           picks: makePicks(null, 0, [
-            makePick(301, 1, 2, true),
+            makeCaptain(301, 1, 2),
             ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(301 + n, n, 1)),
           ]),
         },
@@ -575,7 +574,12 @@ describeFeature(feature, ({ Scenario }) => {
       });
 
       When('I compute rank details with 50 live points and 58 post-subs points', () => {
-        details = computeRankDetails(preGwRank, 50, 58, avgScore);
+        details = computeRankDetails({
+          preGwRank,
+          livePoints: 50,
+          postSubsPoints: 58,
+          avgEntryScore: avgScore,
+        });
       });
 
       Then(
@@ -602,7 +606,12 @@ describeFeature(feature, ({ Scenario }) => {
     });
 
     When('I compute rank details with 50 live points and 58 post-subs points', () => {
-      details = computeRankDetails(preGwRank, 50, 58, avgScore);
+      details = computeRankDetails({
+        preGwRank,
+        livePoints: 50,
+        postSubsPoints: 58,
+        avgEntryScore: avgScore,
+      });
     });
 
     Then('there are no rank details', () => {
@@ -665,7 +674,10 @@ describeFeature(feature, ({ Scenario }) => {
       });
 
       When('I call estimateLiveRankSmart with gw 1 and the live aggregate', () => {
-        estimate = estimateLiveRankSmart(1, 5_000_000, 70, 60, { liveAggregate, bootstrap });
+        estimate = estimateLiveRankSmart(
+          { gw: 1, preGwRank: 5_000_000, livePoints: 70, avgEntryScore: 60 },
+          { liveAggregate, bootstrap }
+        );
       });
 
       Then('the estimate source is "live-cohort"', () => {
@@ -704,10 +716,13 @@ describeFeature(feature, ({ Scenario }) => {
     });
 
     When('I call estimateLiveRankSmart with gw 1 and no live aggregate', () => {
-      estimate = estimateLiveRankSmart(1, 5_000_000, 70, 54, {
-        bootstrap,
-        useDistributionModel: true,
-      });
+      estimate = estimateLiveRankSmart(
+        { gw: 1, preGwRank: 5_000_000, livePoints: 70, avgEntryScore: 54 },
+        {
+          bootstrap,
+          useDistributionModel: true,
+        }
+      );
     });
 
     Then('the estimate source is "captured-same-season"', () => {
@@ -747,10 +762,13 @@ describeFeature(feature, ({ Scenario }) => {
       });
 
       When('I call estimateLiveRankSmart with gw 1 and no live aggregate', () => {
-        estimate = estimateLiveRankSmart(1, 5_000_000, 70, 60, {
-          bootstrap,
-          useDistributionModel: true,
-        });
+        estimate = estimateLiveRankSmart(
+          { gw: 1, preGwRank: 5_000_000, livePoints: 70, avgEntryScore: 60 },
+          {
+            bootstrap,
+            useDistributionModel: true,
+          }
+        );
       });
 
       Then('the estimate source is "captured-prior-season-scaled"', () => {
@@ -845,7 +863,12 @@ describeFeature(feature, ({ Scenario }) => {
       });
 
       When('I call estimateLiveRankSmart for gw 999 with no live aggregate', () => {
-        estimate = estimateLiveRankSmart(999, 100_000, 50, 30);
+        estimate = estimateLiveRankSmart({
+          gw: 999,
+          preGwRank: 100_000,
+          livePoints: 50,
+          avgEntryScore: 30,
+        });
       });
 
       Then('the estimate source is "flat-heuristic"', () => {
@@ -858,7 +881,10 @@ describeFeature(feature, ({ Scenario }) => {
 describe('estimateLiveRankSmart', () => {
   it('uses the captured distribution when one exists for the gw', () => {
     const flat = estimateLiveRank(5_000_000, 75, 50);
-    const smart = estimateLiveRankSmart(1, 5_000_000, 75, 50, { useDistributionModel: true });
+    const smart = estimateLiveRankSmart(
+      { gw: 1, preGwRank: 5_000_000, livePoints: 75, avgEntryScore: 50 },
+      { useDistributionModel: true }
+    );
     expect(smart.liveRank).not.toBe(flat.liveRank);
     expect(smart.liveRank).toBeGreaterThanOrEqual(1);
     expect(smart.liveRank).toBeLessThanOrEqual(APPROX_TOTAL_FPL_ENTRIES);
@@ -879,51 +905,79 @@ describe('estimateLiveRankSmart', () => {
         ...(rankedCount === undefined ? {} : { ranked_count: rankedCount }),
       },
     ];
-    const withCount = estimateLiveRankSmart(1, 5_000_000, 75, 50, {
-      bootstrap: { elements: [], teams: [], element_types: [], events: events(5_500_000) },
-      useDistributionModel: true,
-    });
-    const withoutCount = estimateLiveRankSmart(1, 5_000_000, 75, 50, {
-      bootstrap: { elements: [], teams: [], element_types: [], events: events() },
-      useDistributionModel: true,
-    });
+    const withCount = estimateLiveRankSmart(
+      { gw: 1, preGwRank: 5_000_000, livePoints: 75, avgEntryScore: 50 },
+      {
+        bootstrap: { elements: [], teams: [], element_types: [], events: events(5_500_000) },
+        useDistributionModel: true,
+      }
+    );
+    const withoutCount = estimateLiveRankSmart(
+      { gw: 1, preGwRank: 5_000_000, livePoints: 75, avgEntryScore: 50 },
+      {
+        bootstrap: { elements: [], teams: [], element_types: [], events: events() },
+        useDistributionModel: true,
+      }
+    );
     expect(withCount.liveRank).toBeLessThan(withoutCount.liveRank);
     expect(withCount.liveRank).toBeLessThanOrEqual(5_500_000);
   });
 
   it('falls back to flat-700 when no distribution exists for the gw', () => {
     const flat = estimateLiveRank(100_000, 50, 30);
-    const smart = estimateLiveRankSmart(999, 100_000, 50, 30);
+    const smart = estimateLiveRankSmart({
+      gw: 999,
+      preGwRank: 100_000,
+      livePoints: 50,
+      avgEntryScore: 30,
+    });
     expect(smart).toEqual(flat);
   });
 
   it('a higher score yields a better (smaller) rank for the same pre-gw rank', () => {
-    const lowScore = estimateLiveRankSmart(1, 5_000_000, 40, 50, {
-      useDistributionModel: true,
-    });
-    const highScore = estimateLiveRankSmart(1, 5_000_000, 90, 50, {
-      useDistributionModel: true,
-    });
+    const lowScore = estimateLiveRankSmart(
+      { gw: 1, preGwRank: 5_000_000, livePoints: 40, avgEntryScore: 50 },
+      {
+        useDistributionModel: true,
+      }
+    );
+    const highScore = estimateLiveRankSmart(
+      { gw: 1, preGwRank: 5_000_000, livePoints: 90, avgEntryScore: 50 },
+      {
+        useDistributionModel: true,
+      }
+    );
     expect(highScore.liveRank).toBeLessThan(lowScore.liveRank);
   });
 
   it('ignores a captured distribution unless the caller opts in', () => {
     const flat = estimateLiveRank(5_000_000, 75, 50);
-    const defaulted = estimateLiveRankSmart(1, 5_000_000, 75, 50);
+    const defaulted = estimateLiveRankSmart({
+      gw: 1,
+      preGwRank: 5_000_000,
+      livePoints: 75,
+      avgEntryScore: 50,
+    });
     expect(hasDistribution(1, 'overall')).toBe(true);
     expect(defaulted).toEqual(flat);
     expect(defaulted.source).toBe('flat-heuristic' satisfies RankEstimateSource);
   });
 
   it('respects a totalEntries override', () => {
-    const small = estimateLiveRankSmart(1, 50_000, 70, 50, {
-      totalEntries: 100_000,
-      useDistributionModel: true,
-    });
-    const large = estimateLiveRankSmart(1, 5_000_000, 70, 50, {
-      totalEntries: 10_000_000,
-      useDistributionModel: true,
-    });
+    const small = estimateLiveRankSmart(
+      { gw: 1, preGwRank: 50_000, livePoints: 70, avgEntryScore: 50 },
+      {
+        totalEntries: 100_000,
+        useDistributionModel: true,
+      }
+    );
+    const large = estimateLiveRankSmart(
+      { gw: 1, preGwRank: 5_000_000, livePoints: 70, avgEntryScore: 50 },
+      {
+        totalEntries: 10_000_000,
+        useDistributionModel: true,
+      }
+    );
     expect(small.liveRank).toBeLessThanOrEqual(100_000);
     expect(large.liveRank).toBeLessThanOrEqual(10_000_000);
     expect(large.liveRank).toBeGreaterThan(small.liveRank);
@@ -932,10 +986,18 @@ describe('estimateLiveRankSmart', () => {
 
 describe('computeRankDetails with gw arg', () => {
   it('uses the smart estimator when gw points at a captured distribution', () => {
-    const flat = computeRankDetails(2_000_000, 75, 80, 50);
-    const smart = computeRankDetails(2_000_000, 75, 80, 50, 1, {
-      useDistributionModel: true,
+    const flat = computeRankDetails({
+      preGwRank: 2_000_000,
+      livePoints: 75,
+      postSubsPoints: 80,
+      avgEntryScore: 50,
     });
+    const smart = computeRankDetails(
+      { preGwRank: 2_000_000, livePoints: 75, postSubsPoints: 80, avgEntryScore: 50, gw: 1 },
+      {
+        useDistributionModel: true,
+      }
+    );
     expect(smart).not.toBeNull();
     expect(flat).not.toBeNull();
     if (smart && flat) {
@@ -944,7 +1006,12 @@ describe('computeRankDetails with gw arg', () => {
   });
 
   it('omitting gw keeps the original flat-700 behavior', () => {
-    const result = computeRankDetails(100_000, 50, 58, 30);
+    const result = computeRankDetails({
+      preGwRank: 100_000,
+      livePoints: 50,
+      postSubsPoints: 58,
+      avgEntryScore: 30,
+    });
     expect(result?.preSubsRank).toBe(86_000);
     expect(result?.postSubsRank).toBe(80_400);
   });

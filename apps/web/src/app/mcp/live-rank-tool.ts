@@ -118,14 +118,17 @@ export async function computeLiveRank(
     throw new Error(`Live gameweek data unavailable for gameweek ${gw}`);
   }
 
-  const livePoints = calculateLivePoints(picks, liveBody, bootstrap);
+  const livePoints = calculateLivePoints(picks, liveBody);
   const postSubsPicks = applyAutosubs(picks, liveBody, bootstrap);
-  const postSubsPoints = calculateLivePoints(postSubsPicks, liveBody, bootstrap);
+  const postSubsPoints = calculateLivePoints(postSubsPicks, liveBody);
   const averageScore = bootstrap.events.find((event) => event.id === gw)?.average_entry_score ?? 0;
   const preGwRank = entry.summary_overall_rank;
-  const estimate = estimateLiveRankSmart(gw, preGwRank, postSubsPoints, averageScore, {
-    bootstrap,
-  });
+  const estimate = estimateLiveRankSmart(
+    { gw, preGwRank, livePoints: postSubsPoints, avgEntryScore: averageScore },
+    {
+      bootstrap,
+    }
+  );
 
   return {
     entryId,

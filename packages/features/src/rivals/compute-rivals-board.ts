@@ -33,7 +33,7 @@ export function computeRivalsBoard(
   const liveMap = new Map(liveGw.elements.map((e) => [e.id, e]));
 
   const rows = rivalsData.map((rival) => {
-    const livePoints = calculateLivePoints(rival.picks, liveGw, bootstrap);
+    const livePoints = calculateLivePoints(rival.picks, liveGw);
 
     const captainPick = rival.picks.picks.find((p) => p.is_captain) ?? null;
     const captainElement = captainPick?.element ?? null;
