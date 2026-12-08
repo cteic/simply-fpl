@@ -381,9 +381,9 @@ describe('finished_provisional bonus transition monotonicity', () => {
     const bonusMap2 = predictBonusPoints(tick2Live, tick2Fixture, EMPTY_BOOTSTRAP);
     const bonusMap3 = predictBonusPoints(tick3Live, tick3Fixture, EMPTY_BOOTSTRAP);
 
-    const points1 = calculateLivePoints(picks, tick1Live, EMPTY_BOOTSTRAP, bonusMap1);
-    const points2 = calculateLivePoints(picks, tick2Live, EMPTY_BOOTSTRAP, bonusMap2);
-    const points3 = calculateLivePoints(picks, tick3Live, EMPTY_BOOTSTRAP, bonusMap3);
+    const points1 = calculateLivePoints(picks, tick1Live, bonusMap1);
+    const points2 = calculateLivePoints(picks, tick2Live, bonusMap2);
+    const points3 = calculateLivePoints(picks, tick3Live, bonusMap3);
 
     expect(points2).toBeGreaterThanOrEqual(points1);
     expect(points3).toBeGreaterThanOrEqual(points2);

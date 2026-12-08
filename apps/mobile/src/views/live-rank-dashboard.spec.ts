@@ -410,7 +410,7 @@ describeFeature(sharedFeature, ({ Scenario }) => {
         ]);
         const scores: Record<number, number> = { 1: 6 };
         for (let i = 2; i <= 11; i++) scores[i] = 5;
-        result = calculateLivePoints(picks, makeLive(scores), EMPTY_BOOTSTRAP);
+        result = calculateLivePoints(picks, makeLive(scores));
       });
 
       Then("the total should include the captain's doubled contribution", () => {
@@ -431,7 +431,7 @@ describeFeature(sharedFeature, ({ Scenario }) => {
       ]);
       const scores: Record<number, number> = {};
       for (let i = 1; i <= 11; i++) scores[i] = i === 1 ? 8 : 2;
-      result = calculateLivePoints(picks, makeLive(scores), EMPTY_BOOTSTRAP);
+      result = calculateLivePoints(picks, makeLive(scores));
     });
 
     Then('the captain contributes 16 points to the total', () => {
@@ -456,7 +456,7 @@ describeFeature(sharedFeature, ({ Scenario }) => {
       );
       const scores: Record<number, number> = {};
       for (let i = 1; i <= 11; i++) scores[i] = 10;
-      result = calculateLivePoints(picks, makeLive(scores), EMPTY_BOOTSTRAP);
+      result = calculateLivePoints(picks, makeLive(scores));
     });
 
     Then('the captain contributes 30 points', () => {
@@ -481,7 +481,7 @@ describeFeature(sharedFeature, ({ Scenario }) => {
       );
       const scores: Record<number, number> = {};
       for (let i = 1; i <= 11; i++) scores[i] = 5;
-      result = calculateLivePoints(picks, makeLive(scores), EMPTY_BOOTSTRAP);
+      result = calculateLivePoints(picks, makeLive(scores));
     });
 
     Then('the total is reduced by 4', () => {
@@ -499,7 +499,13 @@ describeFeature(sharedFeature, ({ Scenario }) => {
       And('the manager is currently scoring 80 live points', () => {});
 
       When('rank details are computed', () => {
-        const details = computeRankDetails(1_000_000, 80, 80, 50, 1);
+        const details = computeRankDetails({
+          preGwRank: 1_000_000,
+          livePoints: 80,
+          postSubsPoints: 80,
+          avgEntryScore: 50,
+          gw: 1,
+        });
         if (details) estimatedRank = details.postSubsRank;
       });
 
