@@ -32,13 +32,12 @@ function makePlayer(id: number, elementType: number): FplPlayer {
   };
 }
 
-function makePick(
-  element: number,
-  position: number,
-  multiplier: number,
-  isCaptain = false
-): FplEntryPick {
-  return { element, position, multiplier, is_captain: isCaptain, is_vice_captain: false };
+function makePick(element: number, position: number, multiplier: number): FplEntryPick {
+  return { element, position, multiplier, is_captain: false, is_vice_captain: false };
+}
+
+function makeCaptain(element: number, position: number, multiplier: number): FplEntryPick {
+  return { element, position, multiplier, is_captain: true, is_vice_captain: false };
 }
 
 function makePicks(chip: string | null, picksList: FplEntryPick[]): FplEntryGameweekPicks {
@@ -97,7 +96,7 @@ function standardSquad(): FplEntryPick[] {
     makePick(7, 7, 1),
     makePick(8, 8, 1),
     makePick(9, 9, 1),
-    makePick(10, 10, 2, true), // FWD captain
+    makeCaptain(10, 10, 2), // FWD captain
     makePick(11, 11, 1),
     makePick(12, 12, 0), // bench GK
     makePick(13, 13, 0), // bench DEF
@@ -251,7 +250,7 @@ describeFeature(feature, ({ Scenario }) => {
         makePick(7, 7, 1),
         makePick(8, 8, 1),
         makePick(9, 9, 1),
-        makePick(10, 10, 2, true),
+        makeCaptain(10, 10, 2),
         makePick(11, 11, 1),
         makePick(12, 12, 0),
         makePick(13, 13, 0),

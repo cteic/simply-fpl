@@ -20,12 +20,12 @@ interface HomeSearchParamsWatcherProps {
  */
 export function HomeSearchParamsWatcher({ onChange }: HomeSearchParamsWatcherProps) {
   const searchParams = useSearchParams();
-  const forceForm = searchParams?.get('change') === '1';
-  const clear = searchParams?.get('clear') === '1';
+  const shouldForceForm = searchParams?.get('change') === '1';
+  const shouldClear = searchParams?.get('clear') === '1';
 
   useEffect(() => {
-    onChange({ clear, forceForm });
-  }, [clear, forceForm, onChange]);
+    onChange({ clear: shouldClear, forceForm: shouldForceForm });
+  }, [shouldClear, shouldForceForm, onChange]);
 
   return null;
 }

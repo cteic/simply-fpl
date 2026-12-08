@@ -65,20 +65,22 @@ export interface McpTool {
   execute(args: Record<string, unknown>): Promise<ToolResult>;
 }
 
+function hasValidId(value: object): boolean {
+  if (!('id' in value)) return true;
+  const { id } = value;
+  return typeof id === 'string' || typeof id === 'number' || id === null;
+}
+
+function hasValidParams(value: object): boolean {
+  if (!('params' in value) || value.params === undefined) return true;
+  return typeof value.params === 'object' && value.params !== null && !Array.isArray(value.params);
+}
+
 function isJsonRpcRequest(value: unknown): value is JsonRpcRequest {
   if (typeof value !== 'object' || value === null) return false;
   if (!('jsonrpc' in value) || value.jsonrpc !== '2.0') return false;
   if (!('method' in value) || typeof value.method !== 'string') return false;
-  if ('id' in value) {
-    const { id } = value;
-    if (typeof id !== 'string' && typeof id !== 'number' && id !== null) return false;
-  }
-  if ('params' in value && value.params !== undefined) {
-    if (typeof value.params !== 'object' || value.params === null || Array.isArray(value.params)) {
-      return false;
-    }
-  }
-  return true;
+  return hasValidId(value) && hasValidParams(value);
 }
 
 export function jsonRpcError(id: JsonRpcId, code: number, message: string): JsonRpcErrorResponse {
@@ -111,13 +113,66 @@ export interface HandleJsonRpcOptions {
   tools: readonly McpTool[];
 }
 
+async function callTool(
+  id: JsonRpcId,
+  params: Record<string, unknown> | undefined,
+  tools: readonly McpTool[]
+): Promise<JsonRpcResponse> {
+  const parsed = readToolCallParams(params);
+  if (parsed === null) {
+    return jsonRpcError(
+      id,
+      JSON_RPC_ERROR_CODES.invalidParams,
+      'tools/call requires a string `name` and an object `arguments`'
+    );
+  }
+  const tool = tools.find((candidate) => candidate.definition.name === parsed.name);
+  if (!tool) {
+    return jsonRpcError(id, JSON_RPC_ERROR_CODES.invalidParams, `Unknown tool: ${parsed.name}`);
+  }
+  try {
+    const result = await tool.execute(parsed.args);
+    return jsonRpcSuccess(id, { content: result.content, isError: result.isError === true });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'Unknown error';
+    return jsonRpcError(id, JSON_RPC_ERROR_CODES.internalError, `Tool execution failed: ${detail}`);
+  }
+}
+
+async function answerRequest(
+  message: JsonRpcRequest,
+  id: JsonRpcId,
+  { serverName, serverVersion, tools }: HandleJsonRpcOptions
+): Promise<JsonRpcResponse> {
+  switch (message.method) {
+    case 'initialize':
+      return jsonRpcSuccess(id, {
+        protocolVersion: MCP_PROTOCOL_VERSION,
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: serverName, version: serverVersion },
+      });
+    case 'ping':
+      return jsonRpcSuccess(id, {});
+    case 'tools/list':
+      return jsonRpcSuccess(id, { tools: tools.map((tool) => tool.definition) });
+    case 'tools/call':
+      return callTool(id, message.params, tools);
+    default:
+      return jsonRpcError(
+        id,
+        JSON_RPC_ERROR_CODES.methodNotFound,
+        `Method not found: ${message.method}`
+      );
+  }
+}
+
 /**
  * Dispatch a single JSON-RPC 2.0 message. Returns `null` for notifications
  * (messages with no `id`), which per JSON-RPC must not be answered.
  */
 export async function handleJsonRpc(
   message: unknown,
-  { serverName, serverVersion, tools }: HandleJsonRpcOptions
+  options: HandleJsonRpcOptions
 ): Promise<JsonRpcResponse | null> {
   if (!isJsonRpcRequest(message)) {
     return jsonRpcError(
@@ -127,63 +182,10 @@ export async function handleJsonRpc(
     );
   }
 
-  const id = message.id ?? null;
-  const isNotification = message.id === undefined;
-
-  if (message.method === 'initialize') {
-    if (isNotification) return null;
-    return jsonRpcSuccess(id, {
-      protocolVersion: MCP_PROTOCOL_VERSION,
-      capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: serverName, version: serverVersion },
-    });
-  }
-
-  if (message.method === 'ping') {
-    if (isNotification) return null;
-    return jsonRpcSuccess(id, {});
-  }
-
   if (message.method.startsWith('notifications/')) {
     return null;
   }
 
-  if (message.method === 'tools/list') {
-    if (isNotification) return null;
-    return jsonRpcSuccess(id, { tools: tools.map((tool) => tool.definition) });
-  }
-
-  if (message.method === 'tools/call') {
-    if (isNotification) return null;
-    const parsed = readToolCallParams(message.params);
-    if (parsed === null) {
-      return jsonRpcError(
-        id,
-        JSON_RPC_ERROR_CODES.invalidParams,
-        'tools/call requires a string `name` and an object `arguments`'
-      );
-    }
-    const tool = tools.find((candidate) => candidate.definition.name === parsed.name);
-    if (!tool) {
-      return jsonRpcError(id, JSON_RPC_ERROR_CODES.invalidParams, `Unknown tool: ${parsed.name}`);
-    }
-    try {
-      const result = await tool.execute(parsed.args);
-      return jsonRpcSuccess(id, { content: result.content, isError: result.isError === true });
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : 'Unknown error';
-      return jsonRpcError(
-        id,
-        JSON_RPC_ERROR_CODES.internalError,
-        `Tool execution failed: ${detail}`
-      );
-    }
-  }
-
-  if (isNotification) return null;
-  return jsonRpcError(
-    id,
-    JSON_RPC_ERROR_CODES.methodNotFound,
-    `Method not found: ${message.method}`
-  );
+  if (message.id === undefined) return null;
+  return answerRequest(message, message.id, options);
 }
