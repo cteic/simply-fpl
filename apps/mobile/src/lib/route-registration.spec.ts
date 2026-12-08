@@ -2,11 +2,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { STACK_ROUTES, VISIBLE_TABS } from './app-routes';
+import { ROOT_ANCHOR, STACK_ROUTES, VISIBLE_TABS } from './app-routes';
 
 // Expo Router 58 redirects a focused tab whose options are hidden (`href: null`)
 // to the first visible tab. A screen opened by push or deep link, such as the
 // rivals board, must therefore live in the root Stack, never as a hidden tab.
+// These checks keep the route tables in step with the files on disk. The
+// navigation itself is covered on a device by .maestro/rivals-navigation.yaml.
 
 // Vitest runs with the package root as its working directory.
 const APP_DIR = join(process.cwd(), 'src', 'app');
@@ -56,10 +58,8 @@ describe('mobile route registration', () => {
     expect(sorted(VISIBLE_TABS.map((tab) => tab.name))).toEqual(sorted(routes));
   });
 
-  it('mounts the (tabs) group and the Stack routes from the root layout', () => {
-    const source = readFileSync(join(APP_DIR, '_layout.tsx'), 'utf8');
-
-    expect(source).toMatch(/<Stack\.Screen\s+name="\(tabs\)"/);
-    expect(source).toMatch(/STACK_ROUTES\.map/);
+  it('anchors the root Stack on the tabs group, so a cold deep link can go back', () => {
+    expect(join(APP_DIR, ROOT_ANCHOR)).toBe(TABS_DIR);
+    expect(routeFiles(TABS_DIR)).not.toHaveLength(0);
   });
 });

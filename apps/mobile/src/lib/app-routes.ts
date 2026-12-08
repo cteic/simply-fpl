@@ -62,4 +62,10 @@ export const STACK_ROUTES: StackRoute[] = [
   { name: 'rivals/[leagueId]', title: 'Rivals' },
   { name: 'login', title: 'Sign In' },
   { name: 'auth/callback', title: 'Signing In' },
+  { name: '+not-found', title: 'Not Found' },
 ];
+
+// The root Stack's first route. A cold deep link to a Stack route, such as
+// simplyfpl://rivals/1, starts with this anchor underneath it, so the screen
+// still has a back button to the tabs.
+export const ROOT_ANCHOR = '(tabs)';

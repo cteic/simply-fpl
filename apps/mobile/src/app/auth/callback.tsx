@@ -7,6 +7,8 @@ import { Text, YStack } from '@simplyfpl/ui';
 import { Screen } from '@/components/screen';
 import { supabaseClient } from '@/lib/supabase';
 
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/recovery-screen';
+
 export default function AuthCallback() {
   const params = useLocalSearchParams<{
     code?: string;

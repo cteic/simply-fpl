@@ -8,6 +8,8 @@ import { VISIBLE_TABS } from '@/lib/app-routes';
 import type { VisibleTab } from '@/lib/app-routes';
 import { NAV_COLORS } from '@/lib/nav-colors';
 
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/recovery-screen';
+
 function tabIcon(name: TabIconName) {
   return function Icon({ color }: { color: ColorValue }) {
     return <TabIcon name={name} color={color} />;

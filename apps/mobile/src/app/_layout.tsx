@@ -14,13 +14,17 @@ import { auth } from '@simplyfpl/features';
 import { TamaguiProvider } from '@simplyfpl/ui';
 import { config } from '@simplyfpl/ui/tamagui.config';
 
-import { STACK_ROUTES } from '@/lib/app-routes';
+import { ROOT_ANCHOR, STACK_ROUTES } from '@/lib/app-routes';
 import { MobileLocaleProvider } from '@/lib/mobile-locale-provider';
 import { MobileThemeModeProvider, useMobileThemeMode } from '@/lib/mobile-theme-provider';
 import { NAV_COLORS } from '@/lib/nav-colors';
 import { supabaseClient } from '@/lib/supabase';
 
 const { AuthProvider } = auth;
+
+// Expo Router reads this export by its fixed name, `unstable_settings`.
+const ROOT_SETTINGS = { anchor: ROOT_ANCHOR };
+export { ROOT_SETTINGS as unstable_settings };
 
 function AppStack() {
   return (
@@ -32,7 +36,7 @@ function AppStack() {
         headerBackButtonDisplayMode: 'minimal',
       }}
     >
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name={ROOT_ANCHOR} options={{ headerShown: false }} />
       {STACK_ROUTES.map((route) => (
         <Stack.Screen key={route.name} name={route.name} options={{ title: route.title }} />
       ))}
