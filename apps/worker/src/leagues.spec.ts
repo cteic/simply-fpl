@@ -121,7 +121,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
 
     When('a client requests /fpl/leagues/314/summary', async () => {
       const env: LeaguesEnv = { FPL_CACHE: kv.namespace, FPL_BASE_URL: 'https://fpl.test/api' };
-      result = await handleLeagueSummary(env, makeCtx().ctx, 314, 1);
+      result = await handleLeagueSummary(env, makeCtx().ctx, { leagueId: 314, page: 1 });
     });
 
     Then('the worker returns the cached summary', () => {
@@ -148,7 +148,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     When('a client requests /fpl/leagues/314/summary', async () => {
       ctxBundle = makeCtx();
       const env: LeaguesEnv = { FPL_CACHE: kv.namespace, FPL_BASE_URL: 'https://fpl.test/api' };
-      result = await handleLeagueSummary(env, ctxBundle.ctx, 314, 1);
+      result = await handleLeagueSummary(env, ctxBundle.ctx, { leagueId: 314, page: 1 });
     });
 
     Then('the worker fetches the classic-league standings from upstream', () => {
@@ -188,7 +188,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
 
     When('a client requests /fpl/leagues/999/summary', async () => {
       const env: LeaguesEnv = { FPL_CACHE: kv.namespace, FPL_BASE_URL: 'https://fpl.test/api' };
-      result = await handleLeagueSummary(env, makeCtx().ctx, 999, 1);
+      result = await handleLeagueSummary(env, makeCtx().ctx, { leagueId: 999, page: 1 });
     });
 
     Then('the worker returns the upstream error status', () => {

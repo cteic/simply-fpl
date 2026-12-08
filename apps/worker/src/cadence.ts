@@ -47,6 +47,27 @@ function lastFinishedKickoff(fixtures: FplFixture[]): number | null {
   return latest;
 }
 
+function isBonusSettling(nowMs: number, eventFixtures: FplFixture[]): boolean {
+  const isAllFinished = eventFixtures.length > 0 && eventFixtures.every((f) => f.finished);
+  if (!isAllFinished) return false;
+  const lastKickoff = lastFinishedKickoff(eventFixtures);
+  if (lastKickoff === null) return false;
+  const fullTime = lastKickoff + MATCH_DURATION_MS;
+  return nowMs - fullTime <= POST_MATCH_BONUS_WINDOW_MS;
+}
+
+function pickDeadlineCadenceMs(nowMs: number, deadlineMs: number): number {
+  const isDeadlineKnown = !Number.isNaN(deadlineMs);
+
+  if (isDeadlineKnown && nowMs >= deadlineMs) return CADENCE_GW_LIVE_NO_MATCH_MS;
+
+  if (isDeadlineKnown && deadlineMs - nowMs <= DEADLINE_NEAR_WINDOW_MS) {
+    return CADENCE_PRE_MATCH_MS;
+  }
+
+  return CADENCE_IDLE_MS;
+}
+
 export function pickCadenceMs(
   now: Date,
   events: FplEvent[],
@@ -60,29 +81,13 @@ export function pickCadenceMs(
   const nowMs = now.getTime();
   const eventFixtures = fixturesForEvent(currentEvent.id, fixtures);
   const deadlineMs = Date.parse(currentEvent.deadline_time);
-  const deadlineKnown = !Number.isNaN(deadlineMs);
 
   if (eventFixtures.some((f) => isMatchInProgress(nowMs, f))) return CADENCE_MATCH_MS;
   if (eventFixtures.some((f) => isPreMatch(nowMs, f))) return CADENCE_PRE_MATCH_MS;
 
-  const allFinished = eventFixtures.length > 0 && eventFixtures.every((f) => f.finished);
-  if (allFinished) {
-    const lastKickoff = lastFinishedKickoff(eventFixtures);
-    if (lastKickoff !== null) {
-      const fullTime = lastKickoff + MATCH_DURATION_MS;
-      if (nowMs - fullTime <= POST_MATCH_BONUS_WINDOW_MS) {
-        return CADENCE_BONUS_SETTLING_MS;
-      }
-    }
-  }
+  if (isBonusSettling(nowMs, eventFixtures)) return CADENCE_BONUS_SETTLING_MS;
 
-  if (deadlineKnown && nowMs >= deadlineMs) return CADENCE_GW_LIVE_NO_MATCH_MS;
-
-  if (deadlineKnown && deadlineMs - nowMs <= DEADLINE_NEAR_WINDOW_MS) {
-    return CADENCE_PRE_MATCH_MS;
-  }
-
-  return CADENCE_IDLE_MS;
+  return pickDeadlineCadenceMs(nowMs, deadlineMs);
 }
 
 export function isGameweekFinishedAndBonusLocked(
