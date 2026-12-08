@@ -19,13 +19,12 @@ let fetchMock: Mock<typeof fetch>;
 
 const WORKER_URL = 'http://localhost:8787';
 
-function makePick(
-  element: number,
-  position: number,
-  multiplier: number,
-  isCaptain = false
-): FplEntryPick {
-  return { element, position, multiplier, is_captain: isCaptain, is_vice_captain: false };
+function makePick(element: number, position: number, multiplier: number): FplEntryPick {
+  return { element, position, multiplier, is_captain: false, is_vice_captain: false };
+}
+
+function makeCaptain(element: number, position: number, multiplier: number): FplEntryPick {
+  return { element, position, multiplier, is_captain: true, is_vice_captain: false };
 }
 
 function makePicks(
@@ -53,7 +52,7 @@ function makePicks(
 
 function makeLive(scores: Record<number, number>): FplLiveGameweek {
   return {
-    elements: Object.entries(scores).map(([id, total_points]) => ({
+    elements: Object.entries(scores).map(([id, points]) => ({
       id: Number(id),
       stats: {
         minutes: 90,
@@ -66,7 +65,7 @@ function makeLive(scores: Record<number, number>): FplLiveGameweek {
         saves: 0,
         bonus: 0,
         bps: 50,
-        total_points,
+        total_points: points,
         clearances_blocks_interceptions: 0,
         tackles: 0,
       },
@@ -158,7 +157,7 @@ describeFeature(localFeature, ({ Scenario, BeforeEachScenario, AfterEachScenario
         makePick(7, 7, 1),
         makePick(8, 8, 1),
         makePick(9, 9, 1),
-        makePick(10, 10, 2, true),
+        makeCaptain(10, 10, 2),
         makePick(11, 11, 1),
       ];
       const bootstrap: FplBootstrapStatic = {
@@ -355,7 +354,7 @@ describeFeature(localFeature, ({ Scenario, BeforeEachScenario, AfterEachScenario
 
       Given('a squad and every fixture has finished', () => {
         picks = makePicks([
-          makePick(1, 1, 2, true),
+          makeCaptain(1, 1, 2),
           ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
         ]);
         liveGw = makeLive({ 1: 6 });
@@ -405,7 +404,7 @@ describeFeature(sharedFeature, ({ Scenario }) => {
 
       When('live points are calculated', () => {
         const picks = makePicks([
-          makePick(1, 1, 2, true),
+          makeCaptain(1, 1, 2),
           ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
         ]);
         const scores: Record<number, number> = { 1: 6 };
@@ -426,7 +425,7 @@ describeFeature(sharedFeature, ({ Scenario }) => {
 
     When('live points are calculated with no active chip', () => {
       const picks = makePicks([
-        makePick(1, 1, 2, true),
+        makeCaptain(1, 1, 2),
         ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
       ]);
       const scores: Record<number, number> = {};
@@ -448,10 +447,7 @@ describeFeature(sharedFeature, ({ Scenario }) => {
 
     When('live points are calculated', () => {
       const picks = makePicks(
-        [
-          makePick(1, 1, 3, true),
-          ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
-        ],
+        [makeCaptain(1, 1, 3), ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1))],
         '3xc'
       );
       const scores: Record<number, number> = {};
@@ -472,10 +468,7 @@ describeFeature(sharedFeature, ({ Scenario }) => {
 
     When('live points are calculated', () => {
       const picks = makePicks(
-        [
-          makePick(1, 1, 2, true),
-          ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
-        ],
+        [makeCaptain(1, 1, 2), ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1))],
         null,
         4
       );
