@@ -31,11 +31,30 @@ const NO_EVIDENCE_INSTRUCTION =
   'you do not have the data to answer it and suggest what the user could ask instead. You ' +
   'may still give advice from the live context above, as advice rather than as data.';
 
+/**
+ * Say which season the facts are from, and that the archive stops there.
+ *
+ * Without this the model reads a gameweek number as the current season's. The
+ * archive covers a finished season, so "how many points did he get in gameweek
+ * 12" retrieves a real row for the wrong year, and the citation makes the wrong
+ * answer look sourced. Naming the boundary is what turns that into "I have
+ * 2025-26, not this season".
+ */
+function coverageInstruction(season: string): string {
+  return (
+    `Every fact above is from the ${season} season, which is the only season the archive ` +
+    'covers. It does not hold the current season. If the question is about the current ' +
+    'season or any other season, say so plainly and do not answer it from these facts; ' +
+    'offer the ' +
+    `${season} figure only as a clearly labelled comparison.`
+  );
+}
+
 const EVIDENCE_INSTRUCTION =
-  'Answer any question about past season data only from the numbered facts above, which come ' +
-  'from the archived season. List the fact ids you used in the `citations` array, copied ' +
-  'exactly. If the facts do not contain what was asked, say you do not have that data rather ' +
-  'than estimating it. Never state a historical statistic that is not in the facts above.';
+  'Answer any question about past season data only from the numbered facts above. List the ' +
+  'fact ids you used in the `citations` array, copied exactly. If the facts do not contain ' +
+  'what was asked, say you do not have that data rather than estimating it. Never state a ' +
+  'historical statistic that is not in the facts above.';
 
 export function toCitations(chunks: readonly ScoredChunk[]): Citation[] {
   return chunks.map((scored) => ({
@@ -53,12 +72,19 @@ export function toCitations(chunks: readonly ScoredChunk[]): Citation[] {
  * Returns the refusal instruction when nothing was retrieved, so the caller
  * never has to decide what an empty result means.
  */
-export function buildGroundingBlock(result: RetrievalResult): string {
+export function buildGroundingBlock(result: RetrievalResult, season: string): string {
   if (result.chunks.length === 0) {
     return NO_EVIDENCE_INSTRUCTION;
   }
   const facts = result.chunks
     .map((scored, position) => `[${position + 1}] (${scored.chunk.id}) ${scored.chunk.text}`)
     .join('\n');
-  return `Retrieved facts from the archived FPL season data:\n${facts}\n\n${EVIDENCE_INSTRUCTION}`;
+  return [
+    `Retrieved facts from the archived ${season} FPL season:`,
+    facts,
+    '',
+    coverageInstruction(season),
+    '',
+    EVIDENCE_INSTRUCTION,
+  ].join('\n');
 }

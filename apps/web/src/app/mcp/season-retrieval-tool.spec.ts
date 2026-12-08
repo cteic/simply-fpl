@@ -80,6 +80,11 @@ describeFeature(feature, ({ Scenario }) => {
       And('the result tells the agent to cite the ids it uses', () => {
         expect(resultText(result)).toContain('cite the ids you use');
       });
+
+      And('the result names the only season the archive covers', () => {
+        expect(resultText(result)).toContain('from the 2025-26 season');
+        expect(resultText(result)).toContain('does not hold the current season');
+      });
     }
   );
 
