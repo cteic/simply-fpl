@@ -27,10 +27,10 @@ function picksToAggregate(cohortPicks: FplEntryGameweekPicks[]): CohortSnapshotP
     }
   }
   return {
-    captains: [...captainCounts].map(([player_id, count]) => ({ player_id, count })),
-    ownership: [...startingCounts].map(([player_id, starting_count]) => ({
-      player_id,
-      starting_count,
+    captains: [...captainCounts].map(([playerId, count]) => ({ player_id: playerId, count })),
+    ownership: [...startingCounts].map(([playerId, startingCount]) => ({
+      player_id: playerId,
+      starting_count: startingCount,
       bench_count: 0,
     })),
     transfers_in: [],
@@ -41,11 +41,15 @@ function picksToAggregate(cohortPicks: FplEntryGameweekPicks[]): CohortSnapshotP
   };
 }
 
+interface PickRoles {
+  multiplier: number;
+  isCaptain?: boolean;
+}
+
 function makePick(
   element: number,
   position: number,
-  multiplier: number,
-  isCaptain = false
+  { multiplier, isCaptain = false }: PickRoles
 ): FplEntryPick {
   return { element, position, multiplier, is_captain: isCaptain, is_vice_captain: false };
 }
@@ -71,7 +75,7 @@ function makePicks(picks: FplEntryPick[]): FplEntryGameweekPicks {
 
 function makeStandardXi(startId: number): FplEntryPick[] {
   return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((pos) =>
-    makePick(startId + pos - 1, pos, pos === 1 ? 2 : 1, pos === 1)
+    makePick(startId + pos - 1, pos, { multiplier: pos === 1 ? 2 : 1, isCaptain: pos === 1 })
   );
 }
 
@@ -109,7 +113,7 @@ function makeBootstrap(playerIds: number[]): FplBootstrapStatic {
 
 function makeLive(scores: Record<number, number>): FplLiveGameweek {
   return {
-    elements: Object.entries(scores).map(([id, total_points]) => ({
+    elements: Object.entries(scores).map(([id, totalPoints]) => ({
       id: Number(id),
       stats: {
         minutes: 90,
@@ -122,7 +126,7 @@ function makeLive(scores: Record<number, number>): FplLiveGameweek {
         saves: 0,
         bonus: 0,
         bps: 0,
-        total_points,
+        total_points: totalPoints,
         clearances_blocks_interceptions: 0,
         tackles: 0,
       },
@@ -166,12 +170,14 @@ describeFeature(feature, ({ Scenario }) => {
       const yourPicks = makePicks(makeStandardXi(100));
       const cohort: FplEntryGameweekPicks[] = [];
       const popularPicks = [
-        makePick(50, 1, 2, true),
-        ...[60, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n, i) => makePick(n, i + 2, 1)),
+        makePick(50, 1, { multiplier: 2, isCaptain: true }),
+        ...[60, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n, i) => makePick(n, i + 2, { multiplier: 1 })),
       ];
       const lesserPicks = [
-        makePick(50, 1, 2, true),
-        ...[70, 71, 72, 73, 74, 75, 76, 77, 78, 79].map((n, i) => makePick(n, i + 2, 1)),
+        makePick(50, 1, { multiplier: 2, isCaptain: true }),
+        ...[70, 71, 72, 73, 74, 75, 76, 77, 78, 79].map((n, i) =>
+          makePick(n, i + 2, { multiplier: 1 })
+        ),
       ];
       for (let i = 0; i < 8; i++) cohort.push(makePicks(popularPicks));
       for (let i = 0; i < 2; i++) cohort.push(makePicks(lesserPicks));
