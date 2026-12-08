@@ -39,6 +39,102 @@ function tabIcon(name: TabIconName) {
   };
 }
 
+const SCREEN_OPTIONS = {
+  tabBarStyle: {
+    backgroundColor: COLORS.surface,
+    borderTopColor: COLORS.border,
+  },
+  tabBarActiveTintColor: COLORS.brand,
+  tabBarInactiveTintColor: COLORS.inactive,
+  // Eight tabs share a phone's width, so the label has to be
+  // small enough for "Leagues" and "Planner" not to truncate.
+  tabBarLabelStyle: { fontSize: 9.5, fontFamily: 'DMSans-Medium' },
+  headerStyle: { backgroundColor: COLORS.bg },
+  headerTintColor: COLORS.text,
+  headerShadowVisible: false,
+};
+
+interface VisibleTab {
+  name: string;
+  icon: TabIconName;
+  title: string;
+  tabBarLabel: string;
+  isHeaderHidden: boolean;
+}
+
+const VISIBLE_TABS: VisibleTab[] = [
+  { name: 'index', icon: 'home', title: 'Live Rank', tabBarLabel: 'Home', isHeaderHidden: true },
+  {
+    name: 'leagues',
+    icon: 'leagues',
+    title: 'Mini-Leagues',
+    tabBarLabel: 'Leagues',
+    isHeaderHidden: true,
+  },
+  { name: 'h2h', icon: 'h2h', title: 'Head to Head', tabBarLabel: 'H2H', isHeaderHidden: true },
+  {
+    name: 'planner',
+    icon: 'planner',
+    title: 'Transfer Planner',
+    tabBarLabel: 'Planner',
+    isHeaderHidden: true,
+  },
+  {
+    name: 'prices',
+    icon: 'prices',
+    title: 'Price Changes',
+    tabBarLabel: 'Prices',
+    isHeaderHidden: true,
+  },
+  {
+    name: 'threats',
+    icon: 'threats',
+    title: 'Threats',
+    tabBarLabel: 'Threats',
+    isHeaderHidden: true,
+  },
+  { name: 'frank', icon: 'frank', title: 'Frank', tabBarLabel: 'Frank', isHeaderHidden: true },
+  {
+    name: 'profile',
+    icon: 'profile',
+    title: 'Profile',
+    tabBarLabel: 'Profile',
+    isHeaderHidden: false,
+  },
+];
+
+const HIDDEN_ROUTES = [
+  { name: 'rivals/[leagueId]', title: 'Rivals' },
+  { name: 'login', title: 'Sign In' },
+  { name: 'auth/callback', title: 'Signing In' },
+];
+
+function visibleTabOptions(tab: VisibleTab) {
+  const options = {
+    tabBarIcon: tabIcon(tab.icon),
+    title: tab.title,
+    tabBarLabel: tab.tabBarLabel,
+  };
+  return tab.isHeaderHidden ? { ...options, headerShown: false } : options;
+}
+
+function AppTabs() {
+  return (
+    <Tabs screenOptions={SCREEN_OPTIONS}>
+      {VISIBLE_TABS.map((tab) => (
+        <Tabs.Screen key={tab.name} name={tab.name} options={visibleTabOptions(tab)} />
+      ))}
+      {HIDDEN_ROUTES.map((route) => (
+        <Tabs.Screen
+          key={route.name}
+          name={route.name}
+          options={{ title: route.title, href: null }}
+        />
+      ))}
+    </Tabs>
+  );
+}
+
 interface AppContentProps {
   queryClient: QueryClient;
 }
@@ -53,97 +149,7 @@ function AppContent({ queryClient }: AppContentProps) {
           <MobileLocaleProvider>
             <AuthProvider client={supabaseClient}>
               <StatusBar style="dark" />
-              <Tabs
-                screenOptions={{
-                  tabBarStyle: {
-                    backgroundColor: COLORS.surface,
-                    borderTopColor: COLORS.border,
-                  },
-                  tabBarActiveTintColor: COLORS.brand,
-                  tabBarInactiveTintColor: COLORS.inactive,
-                  // Eight tabs share a phone's width, so the label has to be
-                  // small enough for "Leagues" and "Planner" not to truncate.
-                  tabBarLabelStyle: { fontSize: 9.5, fontFamily: 'DMSans-Medium' },
-                  headerStyle: { backgroundColor: COLORS.bg },
-                  headerTintColor: COLORS.text,
-                  headerShadowVisible: false,
-                }}
-              >
-                <Tabs.Screen
-                  name="index"
-                  options={{
-                    tabBarIcon: tabIcon('home'),
-                    title: 'Live Rank',
-                    tabBarLabel: 'Home',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="leagues"
-                  options={{
-                    tabBarIcon: tabIcon('leagues'),
-                    title: 'Mini-Leagues',
-                    tabBarLabel: 'Leagues',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="h2h"
-                  options={{
-                    tabBarIcon: tabIcon('h2h'),
-                    title: 'Head to Head',
-                    tabBarLabel: 'H2H',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="planner"
-                  options={{
-                    tabBarIcon: tabIcon('planner'),
-                    title: 'Transfer Planner',
-                    tabBarLabel: 'Planner',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="prices"
-                  options={{
-                    tabBarIcon: tabIcon('prices'),
-                    title: 'Price Changes',
-                    tabBarLabel: 'Prices',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="threats"
-                  options={{
-                    tabBarIcon: tabIcon('threats'),
-                    title: 'Threats',
-                    tabBarLabel: 'Threats',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="frank"
-                  options={{
-                    tabBarIcon: tabIcon('frank'),
-                    title: 'Frank',
-                    tabBarLabel: 'Frank',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="profile"
-                  options={{
-                    tabBarIcon: tabIcon('profile'),
-                    title: 'Profile',
-                    tabBarLabel: 'Profile',
-                  }}
-                />
-                <Tabs.Screen name="rivals/[leagueId]" options={{ title: 'Rivals', href: null }} />
-                <Tabs.Screen name="login" options={{ title: 'Sign In', href: null }} />
-                <Tabs.Screen name="auth/callback" options={{ title: 'Signing In', href: null }} />
-              </Tabs>
+              <AppTabs />
             </AuthProvider>
           </MobileLocaleProvider>
         </QueryClientProvider>
@@ -169,7 +175,7 @@ export default function RootLayout() {
   // config references (see packages/ui/tamagui.config.ts -> createFont face).
   // DM Sans (static) ships 400/500/700 only — map the config's SemiBold face
   // to Medium so every face name the Tamagui config references resolves.
-  const [fontsLoaded, fontError] = useFonts({
+  const [areFontsLoaded, fontError] = useFonts({
     'DMSans-Regular': DMSans_400Regular,
     'DMSans-Medium': DMSans_500Medium,
     'DMSans-SemiBold': DMSans_500Medium,
@@ -179,7 +185,7 @@ export default function RootLayout() {
     'DMMono-Medium': DMMono_500Medium,
   });
 
-  if (!fontsLoaded && !fontError) {
+  if (!areFontsLoaded && !fontError) {
     return null;
   }
 

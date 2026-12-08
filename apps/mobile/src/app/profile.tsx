@@ -26,102 +26,139 @@ const PRO_FEATURES = [
   'Ad-free experience',
 ];
 
-export default function ProfileScreen() {
-  const { entryId, clear } = useSavedEntryId();
+interface AccountRowProps {
+  label: string;
+  value: string;
+}
+
+function AccountRow({ label, value }: AccountRowProps) {
+  return (
+    <XStack justifyContent="space-between" alignItems="center">
+      <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+        {label}
+      </Text>
+      <Text fontFamily="$body" fontSize={13} color="$color">
+        {value}
+      </Text>
+    </XStack>
+  );
+}
+
+function AccountSection() {
   const { session, user, isPro, isLoading, signOut } = useAuth();
-  const { theme, setTheme } = useMobileThemeMode();
-  const { locale, setLocale } = useLocale();
 
   async function handleSignOut() {
     await signOut();
   }
 
-  function renderAccount() {
-    if (isLoading) {
-      return (
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
-          Loading…
-        </Text>
-      );
-    }
-    if (session) {
-      return (
-        <YStack gap={10}>
-          <XStack justifyContent="space-between" alignItems="center">
-            <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
-              Email
-            </Text>
-            <Text fontFamily="$body" fontSize={13} color="$color">
-              {user?.email ?? '—'}
-            </Text>
-          </XStack>
-          <XStack justifyContent="space-between" alignItems="center">
-            <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
-              Plan
-            </Text>
-            <Text fontFamily="$body" fontSize={13} color="$color">
-              {isPro ? 'Pro' : 'Free'}
-            </Text>
-          </XStack>
-          <XStack marginTop={4}>
-            <Button
-              tone="ghost"
-              size="sm"
-              onPress={() => {
-                void handleSignOut();
-              }}
-            >
-              Sign out
-            </Button>
-          </XStack>
-        </YStack>
-      );
-    }
+  if (isLoading) {
+    return (
+      <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        Loading…
+      </Text>
+    );
+  }
+  if (session) {
     return (
       <YStack gap={10}>
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
-          Sign in to sync your team and unlock Pro features.
-        </Text>
-        <XStack>
+        <AccountRow label="Email" value={user?.email ?? '—'} />
+        <AccountRow label="Plan" value={isPro ? 'Pro' : 'Free'} />
+        <XStack marginTop={4}>
           <Button
-            tone="primary"
-            size="md"
+            tone="ghost"
+            size="sm"
             onPress={() => {
-              router.navigate('/login');
+              void handleSignOut();
             }}
           >
-            Sign in
+            Sign out
           </Button>
         </XStack>
       </YStack>
     );
   }
+  return (
+    <YStack gap={10}>
+      <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        Sign in to sync your team and unlock Pro features.
+      </Text>
+      <XStack>
+        <Button
+          tone="primary"
+          size="md"
+          onPress={() => {
+            router.navigate('/login');
+          }}
+        >
+          Sign in
+        </Button>
+      </XStack>
+    </YStack>
+  );
+}
+
+function YourTeamCard() {
+  const { entryId, clear } = useSavedEntryId();
+  return (
+    <Card paddingHorizontal={20} paddingVertical={18} gap={10}>
+      <SectionHeader title="Your Team" />
+      {entryId === null ? (
+        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+          No team linked yet. Add your FPL team ID on the Home tab.
+        </Text>
+      ) : (
+        <YStack gap={10}>
+          <Text fontFamily="$mono" fontSize={20} color="$color">
+            Team {entryId}
+          </Text>
+          <XStack>
+            <Button tone="ghost" size="sm" onPress={clear}>
+              Forget this team
+            </Button>
+          </XStack>
+        </YStack>
+      )}
+    </Card>
+  );
+}
+
+function ProFeaturesCard() {
+  return (
+    <Card paddingHorizontal={20} paddingVertical={18} gap={10}>
+      <SectionHeader title="SimplyFPL Pro" />
+      <YStack gap={8}>
+        {PRO_FEATURES.map((feature) => (
+          <XStack key={feature} gap={8} alignItems="center">
+            <Text fontFamily="$body" fontWeight="700" color="$positive">
+              ✓
+            </Text>
+            <Text fontFamily="$body" fontSize={14} color="$color" flex={1}>
+              {feature}
+            </Text>
+          </XStack>
+        ))}
+      </YStack>
+      <Text fontFamily="$body" fontSize={15} fontWeight="700" color="$brand">
+        €4 / month · €25 / year
+      </Text>
+      <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        Subscribe via simplyfpl.com
+      </Text>
+    </Card>
+  );
+}
+
+export default function ProfileScreen() {
+  const { theme, setTheme } = useMobileThemeMode();
+  const { locale, setLocale } = useLocale();
 
   return (
     <Screen testID="screen-profile">
-      <Card paddingHorizontal={20} paddingVertical={18} gap={10}>
-        <SectionHeader title="Your Team" />
-        {entryId === null ? (
-          <Text fontFamily="$body" fontSize={13} color="$colorMuted">
-            No team linked yet. Add your FPL team ID on the Home tab.
-          </Text>
-        ) : (
-          <YStack gap={10}>
-            <Text fontFamily="$mono" fontSize={20} color="$color">
-              Team {entryId}
-            </Text>
-            <XStack>
-              <Button tone="ghost" size="sm" onPress={clear}>
-                Forget this team
-              </Button>
-            </XStack>
-          </YStack>
-        )}
-      </Card>
+      <YourTeamCard />
 
       <Card paddingHorizontal={20} paddingVertical={18} gap={10}>
         <SectionHeader title="Account" />
-        {renderAccount()}
+        <AccountSection />
       </Card>
 
       <Card paddingHorizontal={20} paddingVertical={18} gap={10}>
@@ -140,27 +177,7 @@ export default function ProfileScreen() {
         <LocaleSwitcher value={locale} onSelect={setLocale} />
       </Card>
 
-      <Card paddingHorizontal={20} paddingVertical={18} gap={10}>
-        <SectionHeader title="SimplyFPL Pro" />
-        <YStack gap={8}>
-          {PRO_FEATURES.map((feature) => (
-            <XStack key={feature} gap={8} alignItems="center">
-              <Text fontFamily="$body" fontWeight="700" color="$positive">
-                ✓
-              </Text>
-              <Text fontFamily="$body" fontSize={14} color="$color" flex={1}>
-                {feature}
-              </Text>
-            </XStack>
-          ))}
-        </YStack>
-        <Text fontFamily="$body" fontSize={15} fontWeight="700" color="$brand">
-          €4 / month · €25 / year
-        </Text>
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
-          Subscribe via simplyfpl.com
-        </Text>
-      </Card>
+      <ProFeaturesCard />
 
       <Card paddingHorizontal={20} paddingVertical={6}>
         <SectionHeader title="About" />

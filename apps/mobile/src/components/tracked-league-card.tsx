@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 
 import { useRouter } from 'expo-router';
 
 import { describeLeaguePosition, getGameweekPhase } from '@simplyfpl/fpl-client';
-import type { LeaguePosition } from '@simplyfpl/types';
+import type { FplBootstrapStatic, FplLeague, LeaguePosition } from '@simplyfpl/types';
 import { Button, Card, LeagueCard, Text, XStack, YStack } from '@simplyfpl/ui';
 import type { LeagueTableRow } from '@simplyfpl/ui';
 
@@ -45,32 +46,52 @@ interface TrackedLeagueCardProps {
   myEntryId: number;
 }
 
-export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProps) {
-  const { data, isLoading, error } = useClassicLeague(leagueId);
-  const { data: bootstrap } = useBootstrap();
-  const [expanded, setExpanded] = useState(false);
+interface LeagueMessageCardProps {
+  children: ReactNode;
+  fontSize: number;
+  color: string;
+}
+
+function LeagueMessageCard({ children, fontSize, color }: LeagueMessageCardProps) {
+  return (
+    <Card paddingHorizontal={16} paddingVertical={13}>
+      <Text fontFamily="$body" fontSize={fontSize} color={color}>
+        {children}
+      </Text>
+    </Card>
+  );
+}
+
+function toLeagueTableRows(results: FplLeague['standings']['results'], myEntryId: number) {
+  return results.map(
+    (row): LeagueTableRow => ({
+      position: row.rank,
+      managerName: row.player_name,
+      teamName: row.entry_name,
+      entryId: row.entry,
+      isYou: row.entry === myEntryId,
+      gwScore: row.event_total,
+      totalPoints: row.total,
+    })
+  );
+}
+
+interface TrackedLeagueTableProps {
+  data: FplLeague;
+  bootstrap: FplBootstrapStatic | undefined;
+  myEntryId: number;
+  isExpanded: boolean;
+  onToggleExpanded: () => void;
+}
+
+function TrackedLeagueTable({
+  data,
+  bootstrap,
+  myEntryId,
+  isExpanded,
+  onToggleExpanded,
+}: TrackedLeagueTableProps) {
   const router = useRouter();
-
-  if (isLoading) {
-    return (
-      <Card paddingHorizontal={16} paddingVertical={13}>
-        <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
-          Loading league {leagueId}…
-        </Text>
-      </Card>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <Card paddingHorizontal={16} paddingVertical={13}>
-        <Text fontFamily="$body" fontSize={13} color="$danger">
-          Couldn't load league {leagueId}
-        </Text>
-      </Card>
-    );
-  }
-
   const totalRows = data.standings.results.length;
   const position = describeLeaguePosition(data.standings.results, myEntryId, {
     complete: !data.standings.has_next,
@@ -80,20 +101,12 @@ export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProp
   const myIndex = data.standings.results.findIndex((row) => row.entry === myEntryId);
   const collapsedCount = Math.max(10, myIndex + 1);
   const visible =
-    expanded || totalRows <= collapsedCount
+    isExpanded || totalRows <= collapsedCount
       ? data.standings.results
       : data.standings.results.slice(0, collapsedCount);
   const phase = bootstrap ? getGameweekPhase(bootstrap) : null;
 
-  const rows: LeagueTableRow[] = visible.map((row) => ({
-    position: row.rank,
-    managerName: row.player_name,
-    teamName: row.entry_name,
-    entryId: row.entry,
-    isYou: row.entry === myEntryId,
-    gwScore: row.event_total,
-    totalPoints: row.total,
-  }));
+  const rows = toLeagueTableRows(visible, myEntryId);
 
   function onRowClick(theirEntryId: number) {
     router.push({ pathname: '/h2h', params: { you: myEntryId, them: theirEntryId } });
@@ -111,11 +124,43 @@ export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProp
       />
       {totalRows > collapsedCount ? (
         <XStack>
-          <Button tone="ghost" size="sm" onPress={() => setExpanded((v) => !v)}>
-            {expanded ? 'Show fewer' : `Show all ${totalRows}`}
+          <Button tone="ghost" size="sm" onPress={onToggleExpanded}>
+            {isExpanded ? 'Show fewer' : `Show all ${totalRows}`}
           </Button>
         </XStack>
       ) : null}
     </YStack>
+  );
+}
+
+export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProps) {
+  const { data, isLoading, error } = useClassicLeague(leagueId);
+  const { data: bootstrap } = useBootstrap();
+  const [isExpanded, setExpanded] = useState(false);
+
+  if (isLoading) {
+    return (
+      <LeagueMessageCard fontSize={12} color="$colorSubtle">
+        Loading league {leagueId}…
+      </LeagueMessageCard>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <LeagueMessageCard fontSize={13} color="$danger">
+        Couldn't load league {leagueId}
+      </LeagueMessageCard>
+    );
+  }
+
+  return (
+    <TrackedLeagueTable
+      data={data}
+      bootstrap={bootstrap}
+      myEntryId={myEntryId}
+      isExpanded={isExpanded}
+      onToggleExpanded={() => setExpanded((v) => !v)}
+    />
   );
 }
