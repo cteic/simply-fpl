@@ -41,13 +41,18 @@ export function parseEntryIdArgument(args: Record<string, unknown>): number | nu
   return value;
 }
 
-function isFplEntrySnapshot(value: unknown): value is FplEntrySnapshot {
-  if (typeof value !== 'object' || value === null) return false;
-  if (!('gw' in value) || typeof value.gw !== 'number') return false;
+function hasEntryAndBootstrap(value: object): boolean {
   if (!('entry' in value) || typeof value.entry !== 'object' || value.entry === null) return false;
   if (!('bootstrap' in value) || typeof value.bootstrap !== 'object' || value.bootstrap === null) {
     return false;
   }
+  return true;
+}
+
+function isFplEntrySnapshot(value: unknown): value is FplEntrySnapshot {
+  if (typeof value !== 'object' || value === null) return false;
+  if (!('gw' in value) || typeof value.gw !== 'number') return false;
+  if (!hasEntryAndBootstrap(value)) return false;
   if (!('picks' in value)) return false;
   return true;
 }

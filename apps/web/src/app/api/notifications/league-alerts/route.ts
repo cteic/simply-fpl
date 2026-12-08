@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+import { readJsonObject, requireProUser } from '@/lib/notification-route';
 import { getSupabaseAdminClient } from '@/lib/supabase-admin';
 import { getSupabaseServerClient } from '@/lib/supabase-server';
 
@@ -28,46 +29,25 @@ export async function GET() {
   return NextResponse.json(data ?? []);
 }
 
+function positiveIntegerOrNull(value: unknown): number | null {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
+}
+
 export async function POST(request: NextRequest) {
-  const supabase = await getSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await requireProUser();
+  if (user instanceof Response) return user;
 
-  if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const body = await readJsonObject(request);
+  if (body instanceof Response) return body;
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('tier')
-    .eq('id', user.id)
-    .single();
-
-  if (!profile || !['pro', 'ultimate'].includes(profile.tier)) {
-    return NextResponse.json({ error: 'Pro subscription required' }, { status: 403 });
-  }
-
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
-  }
-
-  if (!body || typeof body !== 'object') {
-    return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
-  }
-
-  const { league_id, top_n, swing_n } = body as Record<string, unknown>;
+  const { league_id, top_n, swing_n } = body;
 
   if (typeof league_id !== 'number' || !Number.isInteger(league_id) || league_id <= 0) {
     return NextResponse.json({ error: 'Invalid league_id' }, { status: 400 });
   }
 
-  const safeTopN = typeof top_n === 'number' && Number.isInteger(top_n) && top_n > 0 ? top_n : null;
-  const safeSwingN =
-    typeof swing_n === 'number' && Number.isInteger(swing_n) && swing_n > 0 ? swing_n : null;
+  const safeTopN = positiveIntegerOrNull(top_n);
+  const safeSwingN = positiveIntegerOrNull(swing_n);
 
   if (safeTopN === null && safeSwingN === null) {
     return NextResponse.json(
