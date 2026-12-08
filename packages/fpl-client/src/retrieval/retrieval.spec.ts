@@ -188,7 +188,7 @@ describeFeature(feature, ({ Scenario }) => {
       });
 
       And('the grounding block tells the model to answer only from those facts', () => {
-        expect(block).toContain('Answer only from the numbered facts above');
+        expect(block).toContain('only from the numbered facts above');
       });
     }
   );

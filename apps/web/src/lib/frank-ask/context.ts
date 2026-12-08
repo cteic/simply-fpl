@@ -4,8 +4,13 @@ import { buildEnrichedContext } from '@simplyfpl/features/frank';
 import type { FplEntrySnapshot, FplFixture, FrankWeeklyPayload } from '@simplyfpl/types';
 
 import { API_BASE_URL } from './config';
-import type { FrankJsonResponse, SlimPricesPayload } from './payloads';
-import { isFplEntrySnapshot, isFrankJsonResponse, isSlimPricesPayload } from './payloads';
+import type { FrankJsonResponse, RetrievedFact, SlimPricesPayload } from './payloads';
+import {
+  isFplEntrySnapshot,
+  isFrankJsonResponse,
+  isRetrievalSearchPayload,
+  isSlimPricesPayload,
+} from './payloads';
 
 export async function fetchEntrySnapshot(
   fplEntryId: number | null | undefined
@@ -97,21 +102,48 @@ async function readPriceChanges(
   return null;
 }
 
+interface Grounding {
+  /** Prompt-ready text: the numbered facts, or the instruction to decline. */
+  block: string;
+  facts: RetrievedFact[];
+}
+
+async function readGrounding(result: PromiseSettledResult<Response>): Promise<Grounding> {
+  if (!isOkResult(result)) return { block: '', facts: [] };
+  try {
+    const raw: unknown = await result.value.json();
+    if (isRetrievalSearchPayload(raw)) {
+      return { block: raw.grounding, facts: raw.citations };
+    }
+  } catch {
+    // best-effort: without grounding the prompt still forbids inventing figures
+  }
+  return { block: '', facts: [] };
+}
+
 export interface AskContext {
   weeklyContext: string;
   enrichedContext: string;
+  grounding: string;
+  /** The facts a citation can be checked against once the model answers. */
+  retrievedFacts: RetrievedFact[];
 }
 
-export async function loadAskContext(snapshot: FplEntrySnapshot | null): Promise<AskContext> {
-  const [weeklyRes, fixturesRes, pricesRes] = await Promise.allSettled([
+export async function loadAskContext(
+  snapshot: FplEntrySnapshot | null,
+  question: string
+): Promise<AskContext> {
+  const [weeklyRes, fixturesRes, pricesRes, retrievalRes] = await Promise.allSettled([
     fetch(`${API_BASE_URL}/frank/weekly`),
     fetch(`${API_BASE_URL}/fpl/fixtures-slim`),
     fetch(`${API_BASE_URL}/fpl/prices`),
+    fetch(`${API_BASE_URL}/retrieval/search?q=${encodeURIComponent(question)}`),
   ]);
 
   const weeklyContext = await readWeeklyContext(weeklyRes);
   const fixtures = await readFixtures(fixturesRes);
   const priceChanges = await readPriceChanges(pricesRes);
+  const grounding = await readGrounding(retrievalRes);
 
   const enrichedContext = buildEnrichedContext({
     snapshot,
@@ -120,12 +152,18 @@ export async function loadAskContext(snapshot: FplEntrySnapshot | null): Promise
     currentGw: snapshot?.gw ?? 0,
   });
 
-  return { weeklyContext, enrichedContext };
+  return {
+    weeklyContext,
+    enrichedContext,
+    grounding: grounding.block,
+    retrievedFacts: grounding.facts,
+  };
 }
 
 export function buildSystemParts({
   weeklyContext,
   enrichedContext,
+  grounding,
 }: AskContext): Anthropic.TextBlockParam[] {
   const contextParts: string[] = [];
   if (weeklyContext) contextParts.push(`Weekly FPL context: ${weeklyContext}`);
@@ -135,7 +173,11 @@ export function buildSystemParts({
   const systemParts: Anthropic.TextBlockParam[] = [
     {
       type: 'text',
-      text: 'You are Frank, a concise data-driven FPL coach answering one user question about their team. Output JSON: { advice, supporting_data: { player_id?, gw? }, follow_up_question? }. Stay terse — max 200 words.',
+      text:
+        'You are Frank, a concise data-driven FPL coach answering one user question about ' +
+        'their team. Output JSON: { advice, supporting_data: { player_id?, gw? }, ' +
+        'follow_up_question?, citations? }. `citations` is an array of the fact ids you used, ' +
+        'copied exactly from the retrieved facts. Stay terse — max 200 words.',
     },
   ];
 
@@ -146,5 +188,13 @@ export function buildSystemParts({
       cache_control: { type: 'ephemeral' },
     });
   }
+
+  // After the cached block on purpose. The retrieved facts change with every
+  // question, so caching them would buy nothing and would move the prompt-cache
+  // boundary past the weekly context that does repeat.
+  if (grounding) {
+    systemParts.push({ type: 'text', text: grounding });
+  }
+
   return systemParts;
 }

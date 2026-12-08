@@ -10,8 +10,8 @@ import {
   FRANK_PARSE_ERROR,
 } from './config';
 import { writeCachedAnswer } from './context';
-import type { FrankJsonResponse } from './payloads';
-import { parseFrankJson } from './payloads';
+import type { FrankJsonResponse, RetrievedFact } from './payloads';
+import { parseFrankJson, resolveCitations } from './payloads';
 import type { AdminClient } from './quota';
 
 const enc = new TextEncoder();
@@ -32,6 +32,8 @@ export interface StreamAnswerOptions {
   budgetStore: BudgetStore;
   tokensReserved: number;
   usage: { used: number; softCap: number; hardCap: number };
+  /** What retrieval returned, so a citation the model names can be checked. */
+  retrievedFacts: readonly RetrievedFact[];
 }
 
 async function relayTokens(
@@ -92,8 +94,11 @@ async function answerQuestion(options: StreamAnswerOptions, send: Send) {
     );
   }
   const parsed = parseFrankJson(fullText);
-  const advice = parsed?.advice ?? FRANK_PARSE_ERROR;
-  const responsePayload: FrankJsonResponse = parsed ?? { advice: FRANK_PARSE_ERROR };
+  const advice = parsed?.answer.advice ?? FRANK_PARSE_ERROR;
+  const citations = resolveCitations(parsed?.rawCitations, options.retrievedFacts);
+  const responsePayload: FrankJsonResponse = parsed
+    ? { ...parsed.answer, citations }
+    : { advice: FRANK_PARSE_ERROR };
 
   // Only a well-formed answer is shared through the cache. Caching the parse-error text would
   // serve it to everyone who asks the same question.
@@ -106,7 +111,8 @@ async function answerQuestion(options: StreamAnswerOptions, send: Send) {
   await send(
     sseChunk('done', {
       advice,
-      follow_up_question: parsed?.follow_up_question ?? null,
+      follow_up_question: parsed?.answer.follow_up_question ?? null,
+      citations,
       ...options.usage,
     })
   );
