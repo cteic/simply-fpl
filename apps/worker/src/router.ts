@@ -13,6 +13,7 @@ import { handleNotifyDispatch } from './notify-route';
 import { handlePrices } from './prices';
 import { handleRankCurve } from './rank-curve';
 import { enforceRateLimit, PUBLIC_RATE_LIMIT, STATUS_RATE_LIMIT } from './rate-limit';
+import { handleRetrievalSearch } from './retrieval/serve';
 import { handleEntrySnapshot } from './snapshot';
 import { handleStatus } from './status';
 import {
@@ -205,6 +206,24 @@ function routeFrank({ env, url }: RouteContext): Promise<Response> | null {
   return null;
 }
 
+// Route: /retrieval/search?q=...&limit=N → facts from the archived season,
+// each with the chunk id a citation quotes, plus prompt-ready grounding text.
+// Frank and the MCP tool both read this. Served from the committed index, so
+// there is no upstream call and nothing to cache in KV. A finished season is
+// immutable, hence the long Cache-Control on a successful lookup.
+function routeRetrievalSearch({ url }: RouteContext): Response | null {
+  if (!isPath(url, '/retrieval/search')) return null;
+  const result = handleRetrievalSearch(url.searchParams.get('q'), url.searchParams.get('limit'));
+  return new Response(JSON.stringify(result.body), {
+    status: result.status,
+    headers: {
+      ...CORS_HEADERS,
+      'Content-Type': 'application/json',
+      'Cache-Control': result.status === 200 ? 'public, max-age=3600' : 'no-store',
+    },
+  });
+}
+
 const ROUTES: Route[] = [
   routeCohortAggregates,
   routeFrankAskCachePut,
@@ -221,6 +240,7 @@ const ROUTES: Route[] = [
   routeRankCurve,
   routeBootstrapSlim,
   routeFixturesSlim,
+  routeRetrievalSearch,
   routeLeagueSummary,
   routeFrank,
 ];

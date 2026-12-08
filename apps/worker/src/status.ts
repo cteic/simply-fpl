@@ -1,5 +1,7 @@
 import type { Env } from './env';
 import { CORS_HEADERS } from './http';
+import { retrievalStats } from './retrieval/serve';
+import type { RetrievalStatsBody } from './retrieval/serve';
 
 type StatusValue = 'ok' | 'degraded' | 'down' | `error: ${string}`;
 
@@ -8,6 +10,8 @@ interface StatusResponse {
   kv: StatusValue;
   fpl: StatusValue;
   durable_object: StatusValue;
+  /** Shape of the committed retrieval index, so a stale one is visible here. */
+  retrieval: RetrievalStatsBody;
   version: string;
   timestamp: string;
 }
@@ -71,6 +75,7 @@ export async function handleStatus(env: Env): Promise<Response> {
     kv,
     fpl,
     durable_object: durableObject,
+    retrieval: retrievalStats(),
     version: env.GIT_SHA ?? 'unknown',
     timestamp: new Date().toISOString(),
   };
