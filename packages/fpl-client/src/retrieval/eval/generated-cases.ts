@@ -99,42 +99,40 @@ function template<T extends readonly unknown[]>(items: T, random: () => number):
  * Takes the index rather than the generated artifact so a test can run it over
  * a fixture.
  */
-export function buildGeneratedCases(
-  index: SeasonIndex,
-  options: GeneratedSetOptions = {}
-): EvalCase[] {
-  const random = createRandom(SEED);
-  const cases: EvalCase[] = [];
-  const artifact = index.raw;
+interface Builder {
+  index: SeasonIndex;
+  random: () => number;
+}
 
-  // Player in a gameweek, sampled across the whole performance table.
-  const performances = artifact.performances.map(decodePerformance);
-  const wantedPlayerGameweeks = options.playerGameweekCases ?? 250;
-  const seenPlayerGameweek = new Set<string>();
-  let attempts = 0;
-  while (cases.length < wantedPlayerGameweeks && attempts < wantedPlayerGameweeks * 20) {
-    attempts += 1;
+/** Player-in-a-gameweek cases, sampled across the whole performance table. */
+function playerGameweekCases({ index, random }: Builder, wanted: number): EvalCase[] {
+  const performances = index.raw.performances.map(decodePerformance);
+  const cases: EvalCase[] = [];
+  const seen = new Set<string>();
+  for (let attempt = 0; attempt < wanted * 20 && cases.length < wanted; attempt += 1) {
     const perf = pick(performances, random);
     if (perf === undefined) break;
     const key = `${perf.playerId}:${perf.gameweek}`;
-    if (seenPlayerGameweek.has(key)) continue;
+    if (seen.has(key)) continue;
     const player = index.player(perf.playerId);
-    if (player === null) continue;
-    // Skip names that more than one player answers to: the question is then
+    // Skip names more than one player answers to: the question is then
     // genuinely ambiguous and the gold chunk is not well defined.
-    if (isAmbiguousName(index, player.webName)) continue;
-    seenPlayerGameweek.add(key);
-    const build = template(PLAYER_GAMEWEEK_TEMPLATES, random);
+    if (player === null || isAmbiguousName(index, player.webName)) continue;
+    seen.add(key);
     cases.push({
-      question: build(player.webName, perf.gameweek),
+      question: template(PLAYER_GAMEWEEK_TEMPLATES, random)(player.webName, perf.gameweek),
       goldChunkId: `player-gameweek:${player.id}:${perf.gameweek}`,
       expectedFact: `scored ${perf.points} ${perf.points === 1 ? 'point' : 'points'} in gameweek ${perf.gameweek}`,
       answerable: true,
       category: 'player-gameweek',
     });
   }
+  return cases;
+}
 
-  // Every gameweek's top scorer and published average.
+/** Every gameweek's top scorer and published average. */
+function gameweekCases({ index, random }: Builder): EvalCase[] {
+  const cases: EvalCase[] = [];
   for (const gameweek of index.gameweeks) {
     const top = index.gameweekTopScorersChunk(gameweek);
     if (top !== null) {
@@ -146,56 +144,58 @@ export function buildGeneratedCases(
         category: 'gameweek-top-scorer',
       });
     }
-    const event = artifact.events.find((candidate) => candidate.gameweek === gameweek);
-    if (event !== undefined) {
-      cases.push({
-        question: template(GAMEWEEK_AVERAGE_TEMPLATES, random)(gameweek),
-        goldChunkId: `gameweek-summary:${gameweek}`,
-        expectedFact: `average manager score was ${event.averageScore} points`,
-        answerable: true,
-        category: 'gameweek-average',
-      });
-    }
-  }
-
-  // Every captured cohort and gameweek pair.
-  for (const score of artifact.cohortScores) {
-    const label = COHORT_QUERY_LABELS[score.cohort] ?? score.cohort;
+    const event = index.raw.events.find((candidate) => candidate.gameweek === gameweek);
+    if (event === undefined) continue;
     cases.push({
-      question: template(COHORT_TEMPLATES, random)(label, score.gameweek),
-      goldChunkId: `cohort-gameweek:${score.cohort}:${score.gameweek}`,
-      expectedFact: `averaged ${score.mean} points`,
+      question: template(GAMEWEEK_AVERAGE_TEMPLATES, random)(gameweek),
+      goldChunkId: `gameweek-summary:${gameweek}`,
+      expectedFact: `average manager score was ${event.averageScore} points`,
       answerable: true,
-      category: 'cohort-average',
+      category: 'gameweek-average',
     });
   }
+  return cases;
+}
 
-  // Season totals for the players a question is most likely to be about.
-  const ranked = [...artifact.players]
+/** Every captured cohort and gameweek pair. */
+function cohortCases({ index, random }: Builder): EvalCase[] {
+  return index.raw.cohortScores.map((score) => ({
+    question: template(COHORT_TEMPLATES, random)(
+      COHORT_QUERY_LABELS[score.cohort] ?? score.cohort,
+      score.gameweek
+    ),
+    goldChunkId: `cohort-gameweek:${score.cohort}:${score.gameweek}`,
+    expectedFact: `averaged ${score.mean} points`,
+    answerable: true,
+    category: 'cohort-average',
+  }));
+}
+
+/** Season totals for the players a question is most likely to be about. */
+function playerSeasonCases({ index, random }: Builder, wanted: number): EvalCase[] {
+  return [...index.raw.players]
     .filter((player) => player.seasonPoints > 0 && !isAmbiguousName(index, player.webName))
     .sort((a, b) => b.seasonPoints - a.seasonPoints)
-    .slice(0, options.playerSeasonCases ?? 120);
-  for (const player of ranked) {
-    cases.push({
+    .slice(0, wanted)
+    .map((player) => ({
       question: template(PLAYER_SEASON_TEMPLATES, random)(player.webName),
       goldChunkId: `player-season:${player.id}`,
       expectedFact: `totalled ${player.seasonPoints} points`,
       answerable: true,
       category: 'player-season',
-    });
-  }
+    }));
+}
 
-  // Fixtures, sampled across the season.
-  const fixtureSample = Math.min(options.fixtureCases ?? 100, artifact.fixtures.length);
-  const seenFixtures = new Set<number>();
-  let fixtureAttempts = 0;
-  while (seenFixtures.size < fixtureSample && fixtureAttempts < fixtureSample * 20) {
-    fixtureAttempts += 1;
-    const fixture = pick(artifact.fixtures, random);
+/** Fixtures, sampled across the season. */
+function fixtureCases({ index, random }: Builder, wanted: number): EvalCase[] {
+  const target = Math.min(wanted, index.raw.fixtures.length);
+  const cases: EvalCase[] = [];
+  const seen = new Set<number>();
+  for (let attempt = 0; attempt < target * 20 && seen.size < target; attempt += 1) {
+    const fixture = pick(index.raw.fixtures, random);
     if (fixture === undefined) break;
-    if (seenFixtures.has(fixture.id)) continue;
-    if (fixture.homeScore === null || fixture.awayScore === null) continue;
-    seenFixtures.add(fixture.id);
+    if (seen.has(fixture.id) || fixture.homeScore === null || fixture.awayScore === null) continue;
+    seen.add(fixture.id);
     const home = index.teamName(fixture.homeTeamId);
     const away = index.teamName(fixture.awayTeamId);
     cases.push({
@@ -206,8 +206,28 @@ export function buildGeneratedCases(
       category: 'fixture-result',
     });
   }
-
   return cases;
+}
+
+/**
+ * Build the held-out set.
+ *
+ * Takes the index rather than the generated artifact so a test can run it over
+ * a fixture. The builders share one seeded generator and run in a fixed order,
+ * so the whole set is reproducible.
+ */
+export function buildGeneratedCases(
+  index: SeasonIndex,
+  options: GeneratedSetOptions = {}
+): EvalCase[] {
+  const builder: Builder = { index, random: createRandom(SEED) };
+  return [
+    ...playerGameweekCases(builder, options.playerGameweekCases ?? 250),
+    ...gameweekCases(builder),
+    ...cohortCases(builder),
+    ...playerSeasonCases(builder, options.playerSeasonCases ?? 120),
+    ...fixtureCases(builder, options.fixtureCases ?? 100),
+  ];
 }
 
 const ambiguousCache = new WeakMap<SeasonIndex, Set<string>>();

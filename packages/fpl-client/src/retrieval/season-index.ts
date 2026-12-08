@@ -207,12 +207,11 @@ export class SeasonIndex {
     return this.artifact.fixtures
       .filter((fixture) => gameweek === null || fixture.gameweek === gameweek)
       .map((fixture) =>
-        fixtureChunk(
-          fixture,
-          this.teamName(fixture.homeTeamId),
-          this.teamName(fixture.awayTeamId),
-          this.season
-        )
+        fixtureChunk(fixture, {
+          homeName: this.teamName(fixture.homeTeamId),
+          awayName: this.teamName(fixture.awayTeamId),
+          season: this.season,
+        })
       );
   }
 
@@ -225,7 +224,11 @@ export class SeasonIndex {
           top = { name: player.webName, points: player.seasonPoints };
         }
       }
-      return teamSeasonChunk(team, squad.length, top, this.season);
+      return teamSeasonChunk(team, {
+        squadSize: squad.length,
+        topPlayer: top,
+        season: this.season,
+      });
     });
   }
 

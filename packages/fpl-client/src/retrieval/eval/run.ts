@@ -64,7 +64,7 @@ function evaluateCase(retriever: SeasonRetriever, testCase: EvalCase, limit: num
   const result = retriever.searchSync(testCase.question, limit);
   const ids = result.chunks.map((scored) => scored.chunk.id);
   const goldRank = testCase.goldChunkId === null ? 0 : ids.indexOf(testCase.goldChunkId) + 1;
-  const factPresent =
+  const isFactPresent =
     testCase.expectedFact === null
       ? false
       : result.chunks.some((scored) => scored.chunk.text.includes(testCase.expectedFact ?? ''));
@@ -75,12 +75,30 @@ function evaluateCase(retriever: SeasonRetriever, testCase: EvalCase, limit: num
     answerable: testCase.answerable,
     goldChunkId: testCase.goldChunkId,
     goldRank,
-    factPresent,
+    factPresent: isFactPresent,
     confidence: result.confidence,
     returned: result.chunks.length,
     topChunkId: ids[0] ?? null,
     declined: result.chunks.length === 0,
   };
+}
+
+function categoryMetrics(answerable: readonly CaseOutcome[]): CategoryMetrics[] {
+  const categories = [...new Set(answerable.map((outcome) => outcome.category))].sort();
+  return categories.map((category) => {
+    const rows = answerable.filter((outcome) => outcome.category === category);
+    return {
+      category,
+      cases: rows.length,
+      recallAt1: rate(rows.filter((row) => row.goldRank === 1).length, rows.length),
+      recallAt3: rate(
+        rows.filter((row) => row.goldRank >= 1 && row.goldRank <= 3).length,
+        rows.length
+      ),
+      recallAtK: rate(rows.filter((row) => row.goldRank >= 1).length, rows.length),
+      factPresent: rate(rows.filter((row) => row.factPresent).length, rows.length),
+    };
+  });
 }
 
 export function runEval(
@@ -99,22 +117,6 @@ export function runEval(
     (sum, outcome) => sum + (outcome.goldRank === 0 ? 0 : 1 / outcome.goldRank),
     0
   );
-
-  const categories = [...new Set(answerable.map((outcome) => outcome.category))].sort();
-  const byCategory: CategoryMetrics[] = categories.map((category) => {
-    const rows = answerable.filter((outcome) => outcome.category === category);
-    return {
-      category,
-      cases: rows.length,
-      recallAt1: rate(rows.filter((row) => row.goldRank === 1).length, rows.length),
-      recallAt3: rate(
-        rows.filter((row) => row.goldRank >= 1 && row.goldRank <= 3).length,
-        rows.length
-      ),
-      recallAtK: rate(rows.filter((row) => row.goldRank >= 1).length, rows.length),
-      factPresent: rate(rows.filter((row) => row.factPresent).length, rows.length),
-    };
-  });
 
   return {
     cases: outcomes.length,
@@ -135,7 +137,7 @@ export function runEval(
       unanswerable.length
     ),
     falseDeclines: answerable.filter((outcome) => outcome.declined).length,
-    byCategory,
+    byCategory: categoryMetrics(answerable),
     outcomes,
   };
 }

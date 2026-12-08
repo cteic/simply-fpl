@@ -164,6 +164,11 @@ function FollowUp({
   return <FollowUpChip question={answer.follow_up_question} onSelect={onSelect} />;
 }
 
+function Sources({ answer }: { answer: AskFormResponse | null }) {
+  if (!answer?.citations?.length) return null;
+  return <SourceList facts={answer.citations} />;
+}
+
 function AdviceBox({ answer, streamingAdvice, isStreaming, onSelectFollowUp }: AdviceBoxProps) {
   const isShowingAdvice = answer !== null || streamingAdvice !== null;
   if (!isShowingAdvice) return null;
@@ -185,7 +190,7 @@ function AdviceBox({ answer, streamingAdvice, isStreaming, onSelectFollowUp }: A
         {displayAdvice}
         {isStreaming ? <StreamingCursor /> : null}
       </Text>
-      <SourceList facts={finalAnswer?.citations ?? []} />
+      <Sources answer={finalAnswer} />
       <FollowUp answer={finalAnswer} onSelect={onSelectFollowUp} />
     </YStack>
   );

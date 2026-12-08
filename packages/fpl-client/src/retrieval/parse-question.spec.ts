@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import { nameSimilarity } from './entity-resolvers';
 import {
-  nameSimilarity,
-  normalizeText,
   parseCohorts,
   parseGameweeks,
   parseIntents,
   parseRequestedGameweeks,
 } from './parse-question';
+import { normalizeText } from './tokenize';
 
 /**
  * Unit cover for the slot parser.
