@@ -53,7 +53,15 @@ const TOTAL_NAME = 'All client JS';
 // Raised from 789 on 2026-11-30 for React Compiler: +49.5 kB gzipped across
 // all client JS. Now 826.2 kB locally, plus the same 2%, rounded. Trade-off:
 // cteic/foundry benchmarks/notes/2026-11-27-react-compiler-simply-fpl.md
-const TOTAL_BUDGET = 843 * 1024;
+//
+// Raised from 843 on 2026-12-08 for the @cteic/eslint-config v3 lint rules.
+// Their size and complexity limits split 462 source files into 495, and each
+// extra module boundary costs a little gzipped overhead: +6.5 kB across all
+// client JS. No dependency was added and no feature grew. Both route budgets
+// above still pass, and `/` first load came down by 1016 B, so nothing a
+// single page downloads got heavier. Now 849.5 kB, which local and CI measure
+// identically, plus the same 2%, rounded.
+const TOTAL_BUDGET = 866 * 1024;
 
 const KB = 1024;
 
