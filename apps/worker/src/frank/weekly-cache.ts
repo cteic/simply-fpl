@@ -40,32 +40,41 @@ async function fetchFixturesFromKv(env: FrankEnv): Promise<FplFixture[] | null> 
   }
 }
 
-function buildContextBlock(bootstrap: FplBootstrapStatic, fixtures: FplFixture[] | null): string {
-  const currentGw =
-    bootstrap.events.find((e) => e.is_current) ?? bootstrap.events.find((e) => e.is_next);
-  const gwId = currentGw?.id ?? 0;
-
+function buildFdrMap(fixtures: FplFixture[] | null, gwId: number): Map<number, number[]> {
   const fdrMap = new Map<number, number[]>();
-  if (fixtures) {
-    const nextGws = [gwId + 1, gwId + 2, gwId + 3];
-    for (const gw of nextGws) {
-      for (const f of fixtures.filter((fix) => fix.event === gw)) {
-        const hArr = fdrMap.get(f.team_h) ?? [];
-        hArr.push(f.team_h_difficulty);
-        fdrMap.set(f.team_h, hArr);
-        const aArr = fdrMap.get(f.team_a) ?? [];
-        aArr.push(f.team_a_difficulty);
-        fdrMap.set(f.team_a, aArr);
-      }
+  if (!fixtures) return fdrMap;
+  const nextGws = [gwId + 1, gwId + 2, gwId + 3];
+  for (const gw of nextGws) {
+    for (const f of fixtures.filter((fix) => fix.event === gw)) {
+      const hArr = fdrMap.get(f.team_h) ?? [];
+      hArr.push(f.team_h_difficulty);
+      fdrMap.set(f.team_h, hArr);
+      const aArr = fdrMap.get(f.team_a) ?? [];
+      aArr.push(f.team_a_difficulty);
+      fdrMap.set(f.team_a, aArr);
     }
   }
+  return fdrMap;
+}
 
+function buildPriceDirections(bootstrap: FplBootstrapStatic): Map<number, 'rise' | 'fall'> {
   const priceDir = new Map<number, 'rise' | 'fall'>();
   for (const change of predictPriceChanges(bootstrap)) {
     if (change.direction !== 'none') {
       priceDir.set(change.player.id, change.direction === 'fall' ? 'fall' : 'rise');
     }
   }
+  return priceDir;
+}
+
+function buildContextBlock(bootstrap: FplBootstrapStatic, fixtures: FplFixture[] | null): string {
+  const currentGw =
+    bootstrap.events.find((e) => e.is_current) ?? bootstrap.events.find((e) => e.is_next);
+  const gwId = currentGw?.id ?? 0;
+
+  const fdrMap = buildFdrMap(fixtures, gwId);
+
+  const priceDir = buildPriceDirections(bootstrap);
 
   const topPlayers = bootstrap.elements
     .filter((p) => p.chance_of_playing_next_round !== 0)
