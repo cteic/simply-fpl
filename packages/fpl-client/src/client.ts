@@ -38,7 +38,7 @@ export function createFplClient(config: FplClientConfig = {}) {
   async function getValidated<T>(path: string, guard: (value: unknown) => value is T): Promise<T> {
     const body: unknown = await get<unknown>(path);
     if (!guard(body)) {
-      throw new Error(`FPL API error: unexpected response shape — ${path}`);
+      throw new Error(`FPL API error: unexpected response shape: ${path}`);
     }
     return body;
   }

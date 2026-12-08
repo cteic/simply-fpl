@@ -99,6 +99,13 @@ export type {
   LeaguePressStanding,
   PressTeamRef,
 } from './league-press';
+export {
+  CAPTAIN_LOYALTY_THRESHOLD,
+  buildRivalProfile,
+  currentSquad,
+  predictCaptain,
+} from './rival-profile';
+export type { BuildRivalProfileOptions, CaptainField } from './rival-profile';
 export { simulateWhatIf } from './what-if-simulator';
 export type { WhatIfInput, WhatIfResult, WhatIfSwap, WhatIfSwapType } from './what-if-simulator';
 export {

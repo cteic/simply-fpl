@@ -6,4 +6,5 @@ export * from './news';
 export * from './notifications';
 export * from './prices';
 export * from './rank';
+export * from './rival';
 export * from './scout';
