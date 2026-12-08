@@ -20,6 +20,28 @@ export interface FieldLiveAverage {
  */
 export const OWNERSHIP_WEIGHT_CALIBRATION = 0.82;
 
+function ownershipByElementId(bootstrap: FplBootstrapStatic): Map<number, number> {
+  const ownershipById = new Map<number, number>();
+  for (const player of bootstrap.elements) {
+    const ownership = Number.parseFloat(player.selected_by_percent);
+    if (Number.isFinite(ownership)) ownershipById.set(player.id, ownership);
+  }
+  return ownershipById;
+}
+
+function ownershipWeightedPoints(
+  liveGw: FplLiveGameweek,
+  ownershipById: Map<number, number>
+): number {
+  let weighted = 0;
+  for (const element of liveGw.elements) {
+    const ownership = ownershipById.get(element.id);
+    if (ownership === undefined) continue;
+    weighted += (element.stats.total_points * ownership) / 100;
+  }
+  return weighted;
+}
+
 /**
  * Approximate the field's average gameweek score from live element points
  * weighted by ownership.
@@ -38,19 +60,10 @@ export function estimateFieldAverageFromOwnership(
   if (!Array.isArray(liveGw.elements) || !Array.isArray(bootstrap.elements)) return null;
   if (liveGw.elements.length === 0 || bootstrap.elements.length === 0) return null;
 
-  const ownershipById = new Map<number, number>();
-  for (const player of bootstrap.elements) {
-    const ownership = Number.parseFloat(player.selected_by_percent);
-    if (Number.isFinite(ownership)) ownershipById.set(player.id, ownership);
-  }
+  const ownershipById = ownershipByElementId(bootstrap);
   if (ownershipById.size === 0) return null;
 
-  let weighted = 0;
-  for (const element of liveGw.elements) {
-    const ownership = ownershipById.get(element.id);
-    if (ownership === undefined) continue;
-    weighted += (element.stats.total_points * ownership) / 100;
-  }
+  const weighted = ownershipWeightedPoints(liveGw, ownershipById);
 
   if (weighted <= 0) return null;
   return weighted * OWNERSHIP_WEIGHT_CALIBRATION;
@@ -61,6 +74,15 @@ export interface ResolveFieldLiveAverageInput {
   liveGw?: FplLiveGameweek | undefined;
   bootstrap?: FplBootstrapStatic | undefined;
   liveAggregate?: ScoreDistribution | undefined;
+}
+
+function ownershipWeightedAverage(input: ResolveFieldLiveAverageInput): FieldLiveAverage | null {
+  if (!input.liveGw || !input.bootstrap) return null;
+  const weighted = estimateFieldAverageFromOwnership(input.liveGw, input.bootstrap);
+  if (weighted !== null && weighted > 0) {
+    return { average: weighted, source: 'ownership-weighted' };
+  }
+  return null;
 }
 
 /**
@@ -91,12 +113,5 @@ export function resolveFieldLiveAverage(input: ResolveFieldLiveAverageInput): Fi
     return { average: cohortMean, source: 'live-cohort' };
   }
 
-  if (input.liveGw && input.bootstrap) {
-    const weighted = estimateFieldAverageFromOwnership(input.liveGw, input.bootstrap);
-    if (weighted !== null && weighted > 0) {
-      return { average: weighted, source: 'ownership-weighted' };
-    }
-  }
-
-  return { average: 0, source: 'unknown' };
+  return ownershipWeightedAverage(input) ?? { average: 0, source: 'unknown' };
 }

@@ -2,6 +2,7 @@ import type {
   FplBootstrapStatic,
   FplEntryGameweekPicks,
   FplEntryPick,
+  FplLiveElement,
   FplLiveGameweek,
 } from '@simplyfpl/types';
 
@@ -42,6 +43,78 @@ function isValidFormation(counts: FormationCounts): boolean {
   return counts.gk + counts.def + counts.mid + counts.fwd === 11;
 }
 
+interface AutosubContext {
+  liveMap: Map<number, FplLiveElement>;
+  bootstrap: FplBootstrapStatic;
+  usedBench: Set<number>;
+}
+
+function hasPlayed(elementId: number, liveMap: Map<number, FplLiveElement>): boolean {
+  const live = liveMap.get(elementId);
+  return live !== undefined && live.stats.minutes > 0;
+}
+
+function isEligibleCandidate(
+  candidate: FplEntryPick,
+  starterType: number,
+  ctx: AutosubContext
+): boolean {
+  if (!hasPlayed(candidate.element, ctx.liveMap)) return false;
+
+  const candType = elementTypeOf(candidate.element, ctx.bootstrap);
+  if (candType === null) return false;
+
+  // GK can only be replaced by GK and vice versa.
+  return (starterType === POSITION_GK) === (candType === POSITION_GK);
+}
+
+function findReplacement(
+  workingPicks: FplEntryPick[],
+  starter: FplEntryPick,
+  ctx: AutosubContext
+): FplEntryPick | null {
+  const starterType = elementTypeOf(starter.element, ctx.bootstrap);
+  if (starterType === null) return null;
+
+  const benchCandidates = workingPicks
+    .filter((p) => p.position > 11 && !ctx.usedBench.has(p.element))
+    .sort((a, b) => a.position - b.position);
+
+  for (const candidate of benchCandidates) {
+    if (!isEligibleCandidate(candidate, starterType, ctx)) continue;
+
+    const simulated = workingPicks.map((p) => {
+      if (p.element === starter.element) return { ...p, position: candidate.position };
+      if (p.element === candidate.element) return { ...p, position: starter.position };
+      return p;
+    });
+    if (!isValidFormation(formationFromPicks(simulated, ctx.bootstrap))) continue;
+
+    return candidate;
+  }
+  return null;
+}
+
+function applySwap(
+  workingPicks: FplEntryPick[],
+  starter: FplEntryPick,
+  replacement: FplEntryPick
+): FplEntryPick[] {
+  const swappedStarterPos = replacement.position;
+  const swappedStarterMult = 0;
+  const swappedBenchPos = starter.position;
+  const swappedBenchMult = starter.multiplier;
+  return workingPicks.map((p) => {
+    if (p.element === starter.element) {
+      return { ...p, position: swappedStarterPos, multiplier: swappedStarterMult };
+    }
+    if (p.element === replacement.element) {
+      return { ...p, position: swappedBenchPos, multiplier: swappedBenchMult };
+    }
+    return p;
+  });
+}
+
 /**
  * Apply standard FPL autosub rules to a set of picks.
  *
@@ -67,61 +140,20 @@ export function applyAutosubs(
   const liveMap = new Map(liveData.elements.map((e) => [e.id, e]));
   let workingPicks: FplEntryPick[] = picks.picks.map((p) => ({ ...p }));
   const usedBench = new Set<number>();
+  const ctx: AutosubContext = { liveMap, bootstrap, usedBench };
 
   const starters = [...workingPicks.filter((p) => p.position <= 11)].sort(
     (a, b) => a.position - b.position
   );
 
   for (const starter of starters) {
-    const live = liveMap.get(starter.element);
-    if (live && live.stats.minutes > 0) continue;
+    if (hasPlayed(starter.element, liveMap)) continue;
 
-    const starterType = elementTypeOf(starter.element, bootstrap);
-    if (starterType === null) continue;
-
-    const benchCandidates = workingPicks
-      .filter((p) => p.position > 11 && !usedBench.has(p.element))
-      .sort((a, b) => a.position - b.position);
-
-    let chosen: FplEntryPick | null = null;
-    for (const candidate of benchCandidates) {
-      const candLive = liveMap.get(candidate.element);
-      if (!candLive || candLive.stats.minutes <= 0) continue;
-
-      const candType = elementTypeOf(candidate.element, bootstrap);
-      if (candType === null) continue;
-
-      // GK can only be replaced by GK and vice versa.
-      if ((starterType === POSITION_GK) !== (candType === POSITION_GK)) continue;
-
-      const simulated = workingPicks.map((p) => {
-        if (p.element === starter.element) return { ...p, position: candidate.position };
-        if (p.element === candidate.element) return { ...p, position: starter.position };
-        return p;
-      });
-      if (!isValidFormation(formationFromPicks(simulated, bootstrap))) continue;
-
-      chosen = candidate;
-      break;
-    }
-
+    const chosen = findReplacement(workingPicks, starter, ctx);
     if (!chosen) continue;
 
-    const replacement = chosen;
-    const swappedStarterPos = replacement.position;
-    const swappedStarterMult = 0;
-    const swappedBenchPos = starter.position;
-    const swappedBenchMult = starter.multiplier;
-    workingPicks = workingPicks.map((p) => {
-      if (p.element === starter.element) {
-        return { ...p, position: swappedStarterPos, multiplier: swappedStarterMult };
-      }
-      if (p.element === replacement.element) {
-        return { ...p, position: swappedBenchPos, multiplier: swappedBenchMult };
-      }
-      return p;
-    });
-    usedBench.add(replacement.element);
+    workingPicks = applySwap(workingPicks, starter, chosen);
+    usedBench.add(chosen.element);
   }
 
   return { ...picks, picks: workingPicks };

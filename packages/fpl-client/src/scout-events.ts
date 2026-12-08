@@ -1,5 +1,7 @@
 import type {
   FplBootstrapStatic,
+  FplPlayer,
+  FplTeam,
   PlayerNewsStatus,
   ScoutEvent,
   ScoutEventKind,
@@ -44,21 +46,29 @@ export interface DeriveScoutEventsOptions {
   priceProgressThreshold?: number;
 }
 
-/**
- * Derives Frank's scout inbox from data the app already fetches: availability
- * news and predicted price moves, restricted to the manager's own picks.
- */
-export function deriveScoutEvents(
+interface ScoutLookups {
+  teamById: Map<number, FplTeam>;
+  playerById: Map<number, FplPlayer>;
+}
+
+type ScoutRisk = NonNullable<FplPlayer['scout_risks']>[number];
+
+function scoutPlayer(player: FplPlayer, team: FplTeam): ScoutEvent['player'] {
+  return {
+    id: player.id,
+    webName: player.web_name,
+    teamShortName: team.short_name,
+    elementType: player.element_type,
+    nowCost: player.now_cost,
+  };
+}
+
+function availabilityEvents(
   bootstrap: FplBootstrapStatic,
   pickIds: ReadonlySet<number>,
-  options: DeriveScoutEventsOptions = {}
+  { teamById, playerById }: ScoutLookups
 ): ScoutEvent[] {
-  const threshold = options.priceProgressThreshold ?? DEFAULT_PRICE_PROGRESS_THRESHOLD;
-  const teamById = new Map(bootstrap.teams.map((t) => [t.id, t]));
-  const playerById = new Map(bootstrap.elements.map((p) => [p.id, p]));
-
   const events: ScoutEvent[] = [];
-
   const newsItems = filterNewsForPicks(collateTeamNews(bootstrap), new Set(pickIds));
   for (const item of newsItems) {
     const kind = AVAILABILITY_KIND[item.status];
@@ -70,20 +80,29 @@ export function deriveScoutEvents(
       id: `${kind}-${item.id}`,
       kind,
       severity: SEVERITY[kind],
-      player: {
-        id: player.id,
-        webName: player.web_name,
-        teamShortName: team.short_name,
-        elementType: player.element_type,
-        nowCost: player.now_cost,
-      },
+      player: scoutPlayer(player, team),
       news: item.news === '' ? null : item.news,
       chanceOfPlaying: item.chance_of_playing_next_round,
       probability: null,
       netTransfers: null,
     });
   }
+  return events;
+}
 
+function riskKind(risk: ScoutRisk, nextGw: number | null): ScoutEventKind | null {
+  if (risk.property === 'suspension_risk') return 'suspension_risk';
+  if (risk.property === 'loan_ineligible' && nextGw !== null && risk.gameweek === nextGw)
+    return 'ineligible';
+  return null;
+}
+
+function riskEvents(
+  bootstrap: FplBootstrapStatic,
+  pickIds: ReadonlySet<number>,
+  { teamById, playerById }: ScoutLookups
+): ScoutEvent[] {
+  const events: ScoutEvent[] = [];
   // Risks FPL flags itself. A suspension risk always matters: one booking and
   // the player misses a match. Ineligibility only matters for the gameweek
   // about to be picked for; one eleven gameweeks out is noise today.
@@ -94,22 +113,13 @@ export function deriveScoutEvents(
     const team = teamById.get(player.team);
     if (!team) continue;
     for (const risk of player.scout_risks) {
-      let kind: ScoutEventKind | null = null;
-      if (risk.property === 'suspension_risk') kind = 'suspension_risk';
-      else if (risk.property === 'loan_ineligible' && nextGw !== null && risk.gameweek === nextGw)
-        kind = 'ineligible';
+      const kind = riskKind(risk, nextGw);
       if (kind === null) continue;
       events.push({
         id: `${kind}-${player.id}`,
         kind,
         severity: SEVERITY[kind],
-        player: {
-          id: player.id,
-          webName: player.web_name,
-          teamShortName: team.short_name,
-          elementType: player.element_type,
-          nowCost: player.now_cost,
-        },
+        player: scoutPlayer(player, team),
         news: risk.notes === '' ? null : risk.notes,
         chanceOfPlaying: null,
         probability: null,
@@ -117,7 +127,15 @@ export function deriveScoutEvents(
       });
     }
   }
+  return events;
+}
 
+function priceEvents(
+  bootstrap: FplBootstrapStatic,
+  pickIds: ReadonlySet<number>,
+  threshold: number
+): ScoutEvent[] {
+  const events: ScoutEvent[] = [];
   for (const change of predictPriceChanges(bootstrap)) {
     if (change.direction === 'none') continue;
     if (!pickIds.has(change.player.id)) continue;
@@ -127,13 +145,7 @@ export function deriveScoutEvents(
       id: `${kind}-${change.player.id}`,
       kind,
       severity: SEVERITY[kind],
-      player: {
-        id: change.player.id,
-        webName: change.player.web_name,
-        teamShortName: change.team.short_name,
-        elementType: change.player.element_type,
-        nowCost: change.player.now_cost,
-      },
+      player: scoutPlayer(change.player, change.team),
       news: null,
       chanceOfPlaying: null,
       // How close the move is, not FPL's own confidence: that is the figure a
@@ -142,6 +154,29 @@ export function deriveScoutEvents(
       netTransfers: change.netTransfers,
     });
   }
+  return events;
+}
+
+/**
+ * Derives Frank's scout inbox from data the app already fetches: availability
+ * news and predicted price moves, restricted to the manager's own picks.
+ */
+export function deriveScoutEvents(
+  bootstrap: FplBootstrapStatic,
+  pickIds: ReadonlySet<number>,
+  options: DeriveScoutEventsOptions = {}
+): ScoutEvent[] {
+  const threshold = options.priceProgressThreshold ?? DEFAULT_PRICE_PROGRESS_THRESHOLD;
+  const lookups: ScoutLookups = {
+    teamById: new Map(bootstrap.teams.map((t) => [t.id, t])),
+    playerById: new Map(bootstrap.elements.map((p) => [p.id, p])),
+  };
+
+  const events: ScoutEvent[] = [
+    ...availabilityEvents(bootstrap, pickIds, lookups),
+    ...riskEvents(bootstrap, pickIds, lookups),
+    ...priceEvents(bootstrap, pickIds, threshold),
+  ];
 
   return events.sort((a, b) => {
     const bySeverity = SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity];

@@ -1,6 +1,7 @@
 import type {
   FplBootstrapStatic,
   FplEntryGameweekPicks,
+  FplLiveElement,
   FplLiveGameweek,
   LiveSquadEvent,
   LiveSquadEventKind,
@@ -20,6 +21,22 @@ interface CountedStat {
   kind: LiveSquadEventKind;
   before: number;
   after: number;
+}
+
+function eventKinds(was: FplLiveElement, now: FplLiveElement): LiveSquadEventKind[] {
+  const counted: CountedStat[] = [
+    { kind: 'goal', before: was.stats.goals_scored, after: now.stats.goals_scored },
+    { kind: 'assist', before: was.stats.assists, after: now.stats.assists },
+    { kind: 'red_card', before: was.stats.red_cards, after: now.stats.red_cards },
+    { kind: 'bonus', before: was.stats.bonus, after: now.stats.bonus },
+  ];
+
+  const kinds: LiveSquadEventKind[] = [];
+  for (const stat of counted) {
+    for (let n = stat.before; n < stat.after; n += 1) kinds.push(stat.kind);
+  }
+  if (was.stats.clean_sheets > now.stats.clean_sheets) kinds.push('clean_sheet_lost');
+  return kinds;
 }
 
 /**
@@ -44,7 +61,7 @@ export function diffLiveSquadEvents(input: DiffLiveSquadEventsInput): LiveSquadE
   const before = new Map(previous.elements.map((e) => [e.id, e]));
   const after = new Map(next.elements.map((e) => [e.id, e]));
   const names = new Map(bootstrap.elements.map((p) => [p.id, p.web_name]));
-  const benchBoost = picks.active_chip === 'bboost';
+  const isBenchBoost = picks.active_chip === 'bboost';
   const events: LiveSquadEvent[] = [];
 
   for (const pick of picks.picks) {
@@ -52,25 +69,14 @@ export function diffLiveSquadEvents(input: DiffLiveSquadEventsInput): LiveSquadE
     const now = after.get(pick.element);
     if (!was || !now) continue;
 
-    const onBench = !benchBoost && pick.position > STARTING_XI_MAX_POSITION;
+    const isOnBench = !isBenchBoost && pick.position > STARTING_XI_MAX_POSITION;
     // A benched player scores nothing for the manager unless auto-subbed in,
     // which is not known until the gameweek ends, so their multiplier is 0.
-    const multiplier = onBench ? 0 : pick.multiplier;
+    const multiplier = isOnBench ? 0 : pick.multiplier;
     const pointsDelta = (now.stats.total_points - was.stats.total_points) * multiplier;
     const playerName = names.get(pick.element) ?? `#${pick.element}`;
 
-    const counted: CountedStat[] = [
-      { kind: 'goal', before: was.stats.goals_scored, after: now.stats.goals_scored },
-      { kind: 'assist', before: was.stats.assists, after: now.stats.assists },
-      { kind: 'red_card', before: was.stats.red_cards, after: now.stats.red_cards },
-      { kind: 'bonus', before: was.stats.bonus, after: now.stats.bonus },
-    ];
-
-    const kinds: LiveSquadEventKind[] = [];
-    for (const stat of counted) {
-      for (let n = stat.before; n < stat.after; n += 1) kinds.push(stat.kind);
-    }
-    if (was.stats.clean_sheets > now.stats.clean_sheets) kinds.push('clean_sheet_lost');
+    const kinds = eventKinds(was, now);
 
     kinds.forEach((kind, index) => {
       events.push({
@@ -79,7 +85,7 @@ export function diffLiveSquadEvents(input: DiffLiveSquadEventsInput): LiveSquadE
         elementId: pick.element,
         playerName,
         isCaptain: pick.is_captain,
-        onBench,
+        onBench: isOnBench,
         // The points swing belongs to the player's refresh as a whole, so it
         // rides on their first event and later ones in the same refresh carry
         // zero. Otherwise a goal and its bonus would each claim the full gain.

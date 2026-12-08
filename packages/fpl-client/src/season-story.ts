@@ -1,8 +1,43 @@
-import type { FplEntryHistory, SeasonArrow, SeasonStory, SeasonStoryPoint } from '@simplyfpl/types';
+import type {
+  FplEntryHistory,
+  FplEntryHistoryRow,
+  SeasonArrow,
+  SeasonStory,
+  SeasonStoryPoint,
+} from '@simplyfpl/types';
 
 function arrowFor(previousRank: number | null, rank: number): SeasonArrow {
   if (previousRank === null || previousRank === rank) return 'flat';
   return rank < previousRank ? 'green' : 'red';
+}
+
+function seasonRecords(rows: FplEntryHistoryRow[]): Pick<SeasonStory, 'bestRank' | 'bestGameweek'> {
+  let bestRank: SeasonStory['bestRank'] = null;
+  let bestGameweek: SeasonStory['bestGameweek'] = null;
+  for (const row of rows) {
+    if (bestRank === null || row.overall_rank < bestRank.rank) {
+      bestRank = { gw: row.event, rank: row.overall_rank };
+    }
+    if (bestGameweek === null || row.points > bestGameweek.points) {
+      bestGameweek = { gw: row.event, points: row.points, gwRank: row.rank };
+    }
+  }
+  return { bestRank, bestGameweek };
+}
+
+function currentStreak(trajectory: SeasonStoryPoint[]): SeasonStory['streak'] {
+  // The current run: consecutive arrows of the same colour, counted back from
+  // the latest gameweek. A flat gameweek ends a run.
+  let streakDirection: SeasonStory['streak']['direction'] = 'none';
+  let streakLength = 0;
+  for (let i = trajectory.length - 1; i >= 0; i -= 1) {
+    const point = trajectory[i];
+    if (!point || point.arrow === 'flat') break;
+    if (streakDirection === 'none') streakDirection = point.arrow;
+    if (point.arrow !== streakDirection) break;
+    streakLength += 1;
+  }
+  return { direction: streakDirection, length: streakLength };
 }
 
 /**
@@ -25,8 +60,6 @@ export function buildSeasonStory(history: FplEntryHistory): SeasonStory {
   let redArrows = 0;
   let benchPoints = 0;
   let hitPoints = 0;
-  let bestRank: SeasonStory['bestRank'] = null;
-  let bestGameweek: SeasonStory['bestGameweek'] = null;
 
   for (const row of rows) {
     const arrow = arrowFor(previousRank, row.overall_rank);
@@ -34,27 +67,11 @@ export function buildSeasonStory(history: FplEntryHistory): SeasonStory {
     if (arrow === 'red') redArrows += 1;
     benchPoints += row.points_on_bench;
     hitPoints += row.event_transfers_cost;
-    if (bestRank === null || row.overall_rank < bestRank.rank) {
-      bestRank = { gw: row.event, rank: row.overall_rank };
-    }
-    if (bestGameweek === null || row.points > bestGameweek.points) {
-      bestGameweek = { gw: row.event, points: row.points, gwRank: row.rank };
-    }
     trajectory.push({ gw: row.event, rank: row.overall_rank, points: row.points, arrow });
     previousRank = row.overall_rank;
   }
 
-  // The current run: consecutive arrows of the same colour, counted back from
-  // the latest gameweek. A flat gameweek ends a run.
-  let streakDirection: SeasonStory['streak']['direction'] = 'none';
-  let streakLength = 0;
-  for (let i = trajectory.length - 1; i >= 0; i -= 1) {
-    const point = trajectory[i];
-    if (!point || point.arrow === 'flat') break;
-    if (streakDirection === 'none') streakDirection = point.arrow;
-    if (point.arrow !== streakDirection) break;
-    streakLength += 1;
-  }
+  const { bestRank, bestGameweek } = seasonRecords(rows);
 
   return {
     trajectory,
@@ -62,7 +79,7 @@ export function buildSeasonStory(history: FplEntryHistory): SeasonStory {
     bestGameweek,
     greenArrows,
     redArrows,
-    streak: { direction: streakDirection, length: streakLength },
+    streak: currentStreak(trajectory),
     benchPoints,
     hitPoints,
   };
