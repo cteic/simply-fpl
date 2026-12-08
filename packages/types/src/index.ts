@@ -4,6 +4,7 @@ export * from './fpl';
 export * from './frank';
 export * from './news';
 export * from './notifications';
+export * from './predictions';
 export * from './prices';
 export * from './rank';
 export * from './scout';
