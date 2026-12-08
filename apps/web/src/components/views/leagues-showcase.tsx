@@ -20,7 +20,7 @@ import {
   YStack,
 } from '@simplyfpl/ui';
 
-import { FEATURE_AUTH } from '@/lib/feature-flags';
+import { IS_AUTH_ENABLED } from '@/lib/feature-flags';
 import { useEntry } from '@/queries/fpl';
 
 import { TrackedLeagueCard } from './tracked-league-card';
@@ -33,7 +33,7 @@ const MAX_CLASSIC_LEAGUES = 5;
 export function LeaguesShowcase() {
   const { session, isLoading: isAuthLoading } = useAuth();
   const [entryId, setEntryId] = useState<number | null>(null);
-  const [hydrated, setHydrated] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -41,10 +41,10 @@ export function LeaguesShowcase() {
     if (Number.isInteger(id) && id > 0) {
       setEntryId(id);
     }
-    setHydrated(true);
+    setIsHydrated(true);
   }, []);
 
-  if (isAuthLoading || !hydrated) {
+  if (isAuthLoading || !isHydrated) {
     return (
       <PageShell>
         <PageHeader title={t('leagues.title')} meta={t('common.loading')} />
@@ -89,7 +89,7 @@ function EntryLeaguesView({ entryId, signedIn }: { entryId: number; signedIn: bo
         myEntryId={entryId}
       />
 
-      {FEATURE_AUTH && !signedIn ? (
+      {IS_AUTH_ENABLED && !signedIn ? (
         <Card paddingHorizontal={20} paddingVertical={16} marginTop={20}>
           <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
             {t('leagues.sign_in_note')}
@@ -134,7 +134,7 @@ function NoTeamView({ signedIn }: { signedIn: boolean }) {
             >
               {t('common.cta_enter_team_id')}
             </Button>
-            {FEATURE_AUTH && !signedIn ? (
+            {IS_AUTH_ENABLED && !signedIn ? (
               <Button
                 tone="ghost"
                 size="md"
@@ -157,6 +157,40 @@ function NoTeamView({ signedIn }: { signedIn: boolean }) {
 interface LeagueTab {
   id: number;
   name: string;
+}
+
+interface LeagueTabPickerProps {
+  leagues: LeagueTab[];
+  activeId: number | null;
+  onSelect: (leagueId: number) => void;
+}
+
+function LeagueTabPicker({ leagues, activeId, onSelect }: LeagueTabPickerProps) {
+  return (
+    <XStack
+      gap={6}
+      flexWrap="wrap"
+      alignItems="center"
+      role="group"
+      aria-label={t('leagues.aria_mini_leagues')}
+      backgroundColor="$surface"
+      borderWidth={1}
+      borderColor="$border"
+      borderRadius="$7"
+      paddingHorizontal={6}
+      paddingVertical={6}
+    >
+      {leagues.map((league) => (
+        <FilterButton
+          key={league.id}
+          active={league.id === activeId}
+          onPress={() => onSelect(league.id)}
+        >
+          {league.name}
+        </FilterButton>
+      ))}
+    </XStack>
+  );
 }
 
 interface LeagueTabsBodyProps {
@@ -204,29 +238,7 @@ function LeagueTabsBody({
 
   return (
     <YStack gap={14}>
-      <XStack
-        gap={6}
-        flexWrap="wrap"
-        alignItems="center"
-        role="group"
-        aria-label={t('leagues.aria_mini_leagues')}
-        backgroundColor="$surface"
-        borderWidth={1}
-        borderColor="$border"
-        borderRadius="$7"
-        paddingHorizontal={6}
-        paddingVertical={6}
-      >
-        {leagues.map((league) => (
-          <FilterButton
-            key={league.id}
-            active={league.id === activeId}
-            onPress={() => onSelect(league.id)}
-          >
-            {league.name}
-          </FilterButton>
-        ))}
-      </XStack>
+      <LeagueTabPicker leagues={leagues} activeId={activeId} onSelect={onSelect} />
       {activeId !== null ? (
         <YStack gap={12}>
           <XStack justifyContent="flex-end">
