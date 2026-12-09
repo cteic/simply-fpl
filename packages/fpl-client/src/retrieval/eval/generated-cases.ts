@@ -1,3 +1,4 @@
+import { PlayerNameResolver } from '../entity-resolvers';
 import { decodePerformance } from '../season-index';
 import type { SeasonIndex } from '../season-index';
 import type { EvalCase } from './cases';
@@ -83,10 +84,17 @@ const PLAYER_SEASON_TEMPLATES: readonly ((name: string) => string)[] = [
   (name) => `${name} total points for the season`,
 ];
 
-const FIXTURE_TEMPLATES: readonly ((home: string, away: string, gw: number) => string)[] = [
+type FixtureTemplate = (home: string, away: string, gw: number) => string;
+
+/** Templates naming both clubs, which pin down one fixture in any gameweek. */
+const FIXTURE_BOTH_CLUBS_TEMPLATES: readonly FixtureTemplate[] = [
   (home, away, gw) => `What was the result of ${home} against ${away} in gameweek ${gw}?`,
-  (home, away, gw) => `What was the ${home} result in gameweek ${gw}?`,
   (home, away, gw) => `How did ${home} play ${away} in GW${gw}?`,
+];
+
+const FIXTURE_TEMPLATES: readonly FixtureTemplate[] = [
+  ...FIXTURE_BOTH_CLUBS_TEMPLATES,
+  (home, _away, gw) => `What was the ${home} result in gameweek ${gw}?`,
 ];
 
 function template<T extends readonly unknown[]>(items: T, random: () => number): T[number] {
@@ -198,8 +206,16 @@ function fixtureCases({ index, random }: Builder, wanted: number): EvalCase[] {
     seen.add(fixture.id);
     const home = index.teamName(fixture.homeTeamId);
     const away = index.teamName(fixture.awayTeamId);
+    // A club with two fixtures in the gameweek has two right answers to "the
+    // <club> result", so only a question naming both clubs has one gold chunk.
+    const homeFixtures = index.raw.fixtures.filter(
+      (other) =>
+        other.gameweek === fixture.gameweek &&
+        (other.homeTeamId === fixture.homeTeamId || other.awayTeamId === fixture.homeTeamId)
+    ).length;
+    const templates = homeFixtures > 1 ? FIXTURE_BOTH_CLUBS_TEMPLATES : FIXTURE_TEMPLATES;
     cases.push({
-      question: template(FIXTURE_TEMPLATES, random)(home, away, fixture.gameweek),
+      question: template(templates, random)(home, away, fixture.gameweek),
       goldChunkId: `fixture:${fixture.id}`,
       expectedFact: `${home} ${fixture.homeScore}-${fixture.awayScore} ${away}`,
       answerable: true,
@@ -230,21 +246,19 @@ export function buildGeneratedCases(
   ];
 }
 
-const ambiguousCache = new WeakMap<SeasonIndex, Set<string>>();
+const resolverCache = new WeakMap<SeasonIndex, PlayerNameResolver>();
 
-/** True when more than one player in the archive goes by this display name. */
+/**
+ * True when the retriever's own resolver maps this name to more than one player.
+ *
+ * Display names alone are not enough: "Diarra" is unique as a display name but
+ * is also Adama Traoré Diarra's surname, so the resolver returns both players.
+ */
 function isAmbiguousName(index: SeasonIndex, webName: string): boolean {
-  let ambiguous = ambiguousCache.get(index);
-  if (ambiguous === undefined) {
-    const counts = new Map<string, number>();
-    for (const player of index.players()) {
-      const key = player.webName.toLowerCase();
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-    ambiguous = new Set(
-      [...counts.entries()].filter(([, count]) => count > 1).map(([name]) => name)
-    );
-    ambiguousCache.set(index, ambiguous);
+  let resolver = resolverCache.get(index);
+  if (resolver === undefined) {
+    resolver = new PlayerNameResolver(index);
+    resolverCache.set(index, resolver);
   }
-  return ambiguous.has(webName.toLowerCase());
+  return resolver.resolve(webName).length > 1;
 }

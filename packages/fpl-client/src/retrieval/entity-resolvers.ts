@@ -144,10 +144,14 @@ export class PlayerNameResolver {
   resolve(question: string, skipTokens: ReadonlySet<string> = new Set()): number[] {
     const tokens = tokenize(question);
     const resolved: number[] = [];
+    // Words no exact name claimed, so "Salah and Håland" still tries "haland".
+    const unmatched: string[] = [];
     let cursor = 0;
     while (cursor < tokens.length) {
       const match = this.matchAt(tokens, cursor);
       if (match === null) {
+        const token = tokens[cursor];
+        if (token !== undefined) unmatched.push(token);
         cursor += 1;
         continue;
       }
@@ -156,10 +160,10 @@ export class PlayerNameResolver {
       }
       cursor += match.length;
     }
-    if (resolved.length > 0) return resolved;
 
-    const fuzzy = this.resolveFuzzy(tokens, skipTokens);
-    return fuzzy === null ? [] : [fuzzy];
+    const fuzzy = this.resolveFuzzy(unmatched, skipTokens);
+    if (fuzzy !== null && !resolved.includes(fuzzy)) resolved.push(fuzzy);
+    return resolved;
   }
 
   /** Every indexed name sharing a trigram with this token. */
@@ -183,9 +187,9 @@ export class PlayerNameResolver {
    *
    * "Håland" and "Haaland" are both current transliterations and neither is a
    * typo, so an exact-key lookup misses a question a user would expect to work.
-   * The same path absorbs ordinary misspellings. Only used when nothing matched
-   * exactly, and it returns at most one player, so a bad guess cannot flood the
-   * result set.
+   * The same path absorbs ordinary misspellings. Only tried on words no exact
+   * name claimed, and it returns at most one player, so a bad guess cannot
+   * flood the result set.
    */
   private resolveFuzzy(tokens: readonly string[], skipTokens: ReadonlySet<string>): number | null {
     let bestName: string | null = null;

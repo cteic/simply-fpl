@@ -25,7 +25,7 @@ const COHORT_LABELS: Readonly<Record<string, string>> = {
   top_100k: 'top 100k',
   top_10k: 'top 10k',
   top_1k: 'top 1k',
-  legendary: 'legendary (top 100)',
+  legendary: 'legendary (a 1,000-manager sample that duplicates the top 1k, not the top 100)',
 };
 
 function cohortLabel(cohort: string): string {
@@ -69,14 +69,20 @@ export interface PlayerContext {
   season: string;
 }
 
+/**
+ * One player's gameweek.
+ *
+ * No price or ownership here: the archive only holds those as captured once,
+ * at the end of the season, so attaching them to a gameweek would present the
+ * capture-time figure as that week's.
+ */
 export function playerGameweekChunk(perf: Performance, context: PlayerContext): RetrievalChunk {
   const { player, teamName, positionName, season } = context;
   const points = `${perf.points} ${perf.points === 1 ? 'point' : 'points'}`;
   const text =
     `${player.fullName} (${player.webName}), ${positionName} for ${teamName}, ` +
     `scored ${points} in gameweek ${perf.gameweek} of the ${season} season: ` +
-    `${statPhrases(perf).join(', ')}. ` +
-    `Price ${formatPrice(player.costTenths)}, owned by ${player.ownershipPercent}% of managers.`;
+    `${statPhrases(perf).join(', ')}.`;
   return {
     id: chunkId('player-gameweek', player.id, perf.gameweek),
     text,
@@ -118,7 +124,8 @@ export function playerSeasonChunk(
     `totalled ${player.seasonPoints} points across the ${season} season from ` +
     `${totals.appearances} gameweeks played: ${totals.goals} goals, ${totals.assists} assists, ` +
     `${totals.cleanSheets} clean sheets, ${totals.bonus} bonus, ${totals.minutes} minutes. ` +
-    `Price ${formatPrice(player.costTenths)}, owned by ${player.ownershipPercent}%.${best}`;
+    `Price ${formatPrice(player.costTenths)}, owned by ${player.ownershipPercent}% when the ` +
+    `archive was captured at the end of the season, not in any single gameweek.${best}`;
   return {
     id: chunkId('player-season', player.id),
     text,
@@ -164,6 +171,30 @@ export interface TopScorerEntry {
   points: number;
 }
 
+/** The club a top-scorer ranking is limited to; null ranks the whole league. */
+export interface TopScorerScope {
+  gameweek: number;
+  season: string;
+  club: { teamId: number; teamName: string } | null;
+}
+
+function topScorerLead(top: TopScorerEntry | undefined, scope: TopScorerScope): string {
+  const subject = scope.club === null ? 'player' : `${scope.club.teamName} player`;
+  if (top === undefined) return `No ${subject} scored in gameweek ${scope.gameweek}.`;
+  return (
+    `The highest-scoring ${subject} in gameweek ${scope.gameweek} of the ${scope.season} ` +
+    `season was ${top.playerName} (${top.positionName}, ${top.teamName}) with ${top.points} points.`
+  );
+}
+
+function topScorerLabels({ gameweek, club }: TopScorerScope): {
+  heading: string;
+  idParts: (number | string)[];
+} {
+  if (club === null) return { heading: 'Top scorers', idParts: [gameweek] };
+  return { heading: `Top ${club.teamName} scorers`, idParts: [gameweek, 'team', club.teamId] };
+}
+
 /**
  * A precomputed aggregate.
  *
@@ -172,10 +203,10 @@ export interface TopScorerEntry {
  * build time puts the answer in one retrievable place.
  */
 export function gameweekTopScorersChunk(
-  gameweek: number,
   entries: readonly TopScorerEntry[],
-  season: string
+  scope: TopScorerScope
 ): RetrievalChunk {
+  const { gameweek, season, club } = scope;
   const listed = entries
     .map(
       (entry, position) =>
@@ -183,22 +214,18 @@ export function gameweekTopScorersChunk(
     )
     .join('; ');
   const top = entries[0];
-  const lead =
-    top === undefined
-      ? `No player scored in gameweek ${gameweek}.`
-      : `The highest-scoring player in gameweek ${gameweek} of the ${season} season was ` +
-        `${top.playerName} (${top.positionName}, ${top.teamName}) with ${top.points} points.`;
+  const { heading, idParts } = topScorerLabels(scope);
   return {
-    id: chunkId('gameweek-top-scorers', gameweek),
-    text: `${lead} Top scorers in gameweek ${gameweek}: ${listed}.`,
+    id: chunkId('gameweek-top-scorers', ...idParts),
+    text: `${topScorerLead(top, scope)} ${heading} in gameweek ${gameweek}: ${listed}.`,
     metadata: {
       kind: 'gameweek-top-scorers',
       season,
       gameweek,
       playerId: top?.playerId ?? null,
       playerName: top?.playerName ?? null,
-      teamId: null,
-      teamName: null,
+      teamId: club?.teamId ?? null,
+      teamName: club?.teamName ?? null,
       cohort: null,
     },
   };

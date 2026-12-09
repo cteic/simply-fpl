@@ -107,17 +107,18 @@ function buildPositions(bootstrap) {
 /**
  * One tuple per player-gameweek that actually happened.
  *
- * Rows with no minutes are dropped: 18,386 of the 29,747 rows are a player who
- * did not feature, and "0 points from 0 minutes" is not a fact worth
- * retrieving. Column order must match PerformanceTuple in types.ts.
+ * Empty rows are dropped: most of the 29,747 rows are a player who did not
+ * feature, and "0 points from 0 minutes" is not a fact worth retrieving. A
+ * zero-minute row that still records something, such as a yellow card shown to
+ * an unused substitute, is kept, because its points are real. Column order must
+ * match PerformanceTuple in types.ts.
  */
 function buildPerformances(gameweekPayloads) {
   const rows = [];
   for (const { gw, payload } of gameweekPayloads) {
     for (const element of payload.live?.elements ?? []) {
       const s = element.stats ?? {};
-      if ((s.minutes ?? 0) <= 0) continue;
-      rows.push([
+      const row = [
         element.id,
         gw,
         s.minutes ?? 0,
@@ -131,7 +132,10 @@ function buildPerformances(gameweekPayloads) {
         s.bps ?? 0,
         s.yellow_cards ?? 0,
         s.red_cards ?? 0,
-      ]);
+      ];
+      // Every column after the two keys is a statistic.
+      if (row.slice(2).every((value) => value === 0)) continue;
+      rows.push(row);
     }
   }
   rows.sort((a, b) => a[1] - b[1] || a[0] - b[0]);

@@ -37,10 +37,25 @@ describe('the committed season retrieval index', () => {
     ]);
   });
 
-  it('only keeps performances where the player featured', () => {
+  it('only keeps performances that record something', () => {
     for (const tuple of SEASON_RETRIEVAL_INDEX.performances) {
-      expect(decodePerformance(tuple).minutes).toBeGreaterThan(0);
+      const [, , ...stats] = tuple;
+      expect(stats.some((value) => value !== 0)).toBe(true);
     }
+  });
+
+  it('keeps a zero-minute row that records a booking', () => {
+    // Ashley Barnes (218) was booked on the bench in gameweek 22 for -1 point.
+    const chunk = index.playerGameweekChunk(218, 22);
+    expect(chunk?.text).toContain('scored -1 points in gameweek 22');
+    expect(chunk?.text).toContain('1 yellow card');
+  });
+
+  it('counts only rows with minutes as appearances', () => {
+    const played = SEASON_RETRIEVAL_INDEX.performances
+      .map(decodePerformance)
+      .filter((perf) => perf.playerId === 218 && perf.minutes > 0).length;
+    expect(index.playerSeasonChunk(218)?.text).toContain(`from ${played} gameweeks played`);
   });
 
   it('points every performance at a player the index knows', () => {

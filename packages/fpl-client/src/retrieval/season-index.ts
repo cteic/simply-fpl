@@ -146,7 +146,8 @@ export class SeasonIndex {
     if (player === undefined) return null;
     const rows = this.performancesByPlayer.get(playerId) ?? [];
     const totals: PlayerSeasonTotals = {
-      appearances: rows.length,
+      // A kept zero-minute row (an unused substitute's booking) is not an appearance.
+      appearances: rows.filter((row) => row.minutes > 0).length,
       minutes: 0,
       goals: 0,
       assists: 0,
@@ -175,11 +176,22 @@ export class SeasonIndex {
     return gameweekSummaryChunk(event, this.season);
   }
 
-  gameweekTopScorersChunk(gameweek: number): RetrievalChunk | null {
+  /**
+   * The gameweek's highest scorers, league-wide or for one club.
+   *
+   * A club's ranking filters before truncating: the league-wide top ten rarely
+   * holds a smaller club's best scorer, so filtering that list afterwards would
+   * answer "Burnley's top scorer" with nobody.
+   */
+  gameweekTopScorersChunk(gameweek: number, teamId: number | null = null): RetrievalChunk | null {
     const rows = this.performancesByGameweek.get(gameweek);
     if (rows === undefined) return null;
+    const eligible =
+      teamId === null
+        ? rows
+        : rows.filter((row) => this.playersById.get(row.playerId)?.teamId === teamId);
     // Ties break on the lower player id so a regenerated index ranks the same way.
-    const ranked = [...rows]
+    const ranked = [...eligible]
       .sort((a, b) => b.points - a.points || a.playerId - b.playerId)
       .slice(0, TOP_SCORERS_PER_GAMEWEEK);
     const entries: TopScorerEntry[] = [];
@@ -194,7 +206,8 @@ export class SeasonIndex {
         points: row.points,
       });
     }
-    return gameweekTopScorersChunk(gameweek, entries, this.season);
+    const club = teamId === null ? null : { teamId, teamName: this.teamName(teamId) };
+    return gameweekTopScorersChunk(entries, { gameweek, season: this.season, club });
   }
 
   cohortGameweekChunks(gameweek: number | null): RetrievalChunk[] {
@@ -203,9 +216,23 @@ export class SeasonIndex {
       .map((score) => cohortGameweekChunk(score, this.season));
   }
 
-  fixtureChunks(gameweek: number | null): RetrievalChunk[] {
+  /**
+   * Fixtures in a gameweek, or all of them when `gameweek` is null.
+   *
+   * With `teamIds`, only fixtures where one of those clubs played, home or away.
+   */
+  fixtureChunks(
+    gameweek: number | null,
+    teamIds: readonly number[] | null = null
+  ): RetrievalChunk[] {
     return this.artifact.fixtures
       .filter((fixture) => gameweek === null || fixture.gameweek === gameweek)
+      .filter(
+        (fixture) =>
+          teamIds === null ||
+          teamIds.includes(fixture.homeTeamId) ||
+          teamIds.includes(fixture.awayTeamId)
+      )
       .map((fixture) =>
         fixtureChunk(fixture, {
           homeName: this.teamName(fixture.homeTeamId),

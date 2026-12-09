@@ -12,6 +12,9 @@ import { COHORT_KEYS, type CohortKey, type QuestionIntent, type ResolvedQuery } 
 
 const MAX_GAMEWEEK = 38;
 
+/** "2025 26", "2025 2026" or a lone "2025", after normalisation. */
+const SEASON_OR_YEAR = /\b(?:19|20)\d{2}(?:\s(?:(?:19|20)\d{2}|\d{2})\b)?/g;
+
 function uniqueNumbers(values: number[]): number[] {
   return [...new Set(values)].sort((a, b) => a - b);
 }
@@ -43,11 +46,15 @@ export function parseRequestedGameweeks(question: string): number[] {
     match = marked.exec(normalized);
   }
   if (found.length === 0 && /\b(?:gw|gameweek|game week|week|matchweek|mw)\b/.test(normalized)) {
+    // A season such as "2025-26" normalises to "2025 26". Its trailing "26" is
+    // a year, not a gameweek, so seasons and years are removed before the bare
+    // fallback reads any number.
+    const withoutSeasons = normalized.replace(SEASON_OR_YEAR, ' ');
     const bare = /\b(\d{1,3})\b/g;
-    let loose = bare.exec(normalized);
+    let loose = bare.exec(withoutSeasons);
     while (loose !== null) {
       found.push(Number(loose[1]));
-      loose = bare.exec(normalized);
+      loose = bare.exec(withoutSeasons);
     }
   }
   return uniqueNumbers(found);

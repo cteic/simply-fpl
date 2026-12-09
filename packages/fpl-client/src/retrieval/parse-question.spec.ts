@@ -34,6 +34,13 @@ describe('parseGameweeks', () => {
     expect(parseGameweeks('GW 12')).toEqual([12]);
   });
 
+  it('does not read a season suffix as a gameweek', () => {
+    expect(parseGameweeks('the last gameweek of the 2025-26 season')).toEqual([]);
+    expect(parseGameweeks('the last gameweek of 2025/2026')).toEqual([]);
+    expect(parseGameweeks('gameweek 26 of 2025-26')).toEqual([26]);
+    expect(parseGameweeks('GW26')).toEqual([26]);
+  });
+
   it('reads more than one gameweek', () => {
     expect(parseGameweeks('compare gw3 and gw17')).toEqual([3, 17]);
   });
