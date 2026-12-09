@@ -21,7 +21,7 @@ interface Harness {
   urls: string[];
 }
 
-type WorkerMode = 'facts' | 'empty' | 'failing';
+type WorkerMode = 'facts' | 'empty' | 'unsupported' | 'failing';
 
 function buildHarness(mode: WorkerMode): Harness {
   const urls: string[] = [];
@@ -34,6 +34,7 @@ function buildHarness(mode: WorkerMode): Harness {
       confidence: mode === 'facts' ? 'exact' : 'none',
       citations: mode === 'facts' ? [HAALAND_FACT] : [],
       grounding: 'grounding text',
+      unavailable: mode === 'unsupported' ? ['expected goals (xG)'] : [],
       resolved: { gameweeks: [], playerIds: [], teamIds: [], cohorts: [], intents: [] },
     });
   });
@@ -114,6 +115,38 @@ describeFeature(feature, ({ Scenario }) => {
 
       And('the result tells the agent not to state a figure', () => {
         expect(resultText(result)).toContain('Do not state a figure');
+      });
+    }
+  );
+
+  Scenario(
+    'A statistic the archive does not record is named to the agent',
+    ({ Given, And, When, Then }) => {
+      let harness: Harness;
+      let result: ToolResult;
+
+      Given('the season retrieval tool pointed at the worker', () => {
+        harness = buildHarness('unsupported');
+      });
+
+      And('the worker reports expected goals as unavailable', () => {
+        expect(harness.urls).toHaveLength(0);
+      });
+
+      When('the agent calls it with "What was Haaland\'s xG in gameweek 12?"', async () => {
+        result = await harness.tool.execute({ question: "What was Haaland's xG in gameweek 12?" });
+      });
+
+      Then('the tool result is not an error', () => {
+        expect(result.isError).toBeUndefined();
+      });
+
+      And('the result lists expected goals as unavailable', () => {
+        expect(resultText(result)).toContain('"unavailable": [\n    "expected goals (xG)"');
+      });
+
+      And('the result tells the agent that figure is not available', () => {
+        expect(resultText(result)).toContain('does not record expected goals (xG)');
       });
     }
   );

@@ -78,9 +78,16 @@ Feature: Grounding FPL answers in the archived season data
 
   Scenario: A statistic the archive does not hold is named as unavailable
     Given the season retriever over the archive
-    When I ask "What was Haaland's xG in gameweek 12?"
+    When I ask "How many points and what xG did Haaland get in gameweek 12?"
     Then the grounding block says expected goals are not recorded
     And the grounding block still carries the points fact
+
+  Scenario: A question only about a statistic the archive does not hold gets no facts
+    Given the season retriever over the archive
+    When I ask "What was Haaland's xG in gameweek 12?"
+    Then no facts are returned
+    And the confidence is "none"
+    And the grounding block says expected goals are not recorded
 
   Scenario: A cohort the archive only duplicates is declined
     Given the season retriever over the archive

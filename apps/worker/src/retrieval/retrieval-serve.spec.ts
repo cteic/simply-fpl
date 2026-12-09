@@ -88,6 +88,25 @@ describeFeature(feature, ({ Scenario }) => {
     });
   });
 
+  Scenario(
+    'A statistic the archive does not record is listed as unavailable',
+    ({ When, Then, And }) => {
+      let response: RetrievalResponse;
+
+      When('the worker is asked to retrieve "What was Haaland\'s xG in gameweek 12?"', () => {
+        response = handleRetrievalSearch("What was Haaland's xG in gameweek 12?", null);
+      });
+
+      Then('there are no citations', () => {
+        expect(asSearchBody(response).citations).toHaveLength(0);
+      });
+
+      And('the unavailable figures include "expected goals (xG)"', () => {
+        expect(asSearchBody(response).unavailable).toContain('expected goals (xG)');
+      });
+    }
+  );
+
   Scenario('A missing query is rejected', ({ When, Then }) => {
     let response: RetrievalResponse;
 

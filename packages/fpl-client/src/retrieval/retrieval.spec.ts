@@ -306,9 +306,9 @@ describeFeature(feature, ({ Scenario }) => {
         retriever = getSeasonRetriever();
       });
 
-      When('I ask "What was Haaland\'s xG in gameweek 12?"', () => {
+      When('I ask "How many points and what xG did Haaland get in gameweek 12?"', () => {
         block = buildGroundingBlock(
-          retriever.searchSync("What was Haaland's xG in gameweek 12?"),
+          retriever.searchSync('How many points and what xG did Haaland get in gameweek 12?'),
           retriever.season
         );
       });
@@ -321,6 +321,36 @@ describeFeature(feature, ({ Scenario }) => {
         // A points row is a legitimate source for points, so a mixed question
         // keeps its evidence; only the missing figure is ruled out.
         expect(block).toContain('scored 2 points in gameweek 12');
+      });
+    }
+  );
+
+  Scenario(
+    'A question only about a statistic the archive does not hold gets no facts',
+    ({ Given, When, Then, And }) => {
+      let retriever: SeasonRetriever;
+      let result: RetrievalResult;
+
+      Given('the season retriever over the archive', () => {
+        retriever = getSeasonRetriever();
+      });
+
+      When('I ask "What was Haaland\'s xG in gameweek 12?"', () => {
+        result = retriever.searchSync("What was Haaland's xG in gameweek 12?");
+      });
+
+      Then('no facts are returned', () => {
+        expect(result.chunks).toHaveLength(0);
+      });
+
+      And('the confidence is "none"', () => {
+        expect(result.confidence).toBe('none');
+      });
+
+      And('the grounding block says expected goals are not recorded', () => {
+        expect(buildGroundingBlock(result, retriever.season)).toContain(
+          'does not record expected goals (xG)'
+        );
       });
     }
   );
