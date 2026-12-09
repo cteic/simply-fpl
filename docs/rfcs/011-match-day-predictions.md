@@ -35,7 +35,7 @@ Unverified: no legal review has been done. Adding an entry fee, a prize of any v
 
 ## 4. Questions
 
-Each gameweek the Worker builds one round per league from fixed templates.
+The Worker builds one round per league for the **next** gameweek, before its deadline, from fixed templates.
 
 | Template              | Example                                                              | Settles from     |
 | --------------------- | -------------------------------------------------------------------- | ---------------- |
@@ -46,6 +46,19 @@ Each gameweek the Worker builds one round per league from fixed templates.
 | Clean sheet           | "Arsenal clean sheet: yes or no?"                                    | fixtures         |
 
 Questions use the league's own ownership and standings, so each league gets a different round. Answers lock at the FPL deadline.
+
+**Which data the questions use.** Picks for the next gameweek are not readable before its deadline. Ownership questions therefore use each manager's picks from the most recent finished gameweek, and the question text says so: "owned by 1 of 12 here last week". Standings are the current ones.
+
+**Ties and voids.**
+
+| Case                                            | Settlement                             |
+| ----------------------------------------------- | -------------------------------------- |
+| Head to head ends level                         | Void. Nobody scores it                 |
+| Two or more managers tie as league top scorer   | Every tied manager is a correct answer |
+| Captain finishes exactly on a whole-number line | Cannot happen. Lines end in .5         |
+| Fixture postponed                               | Void                                   |
+
+A void question scores nothing for anyone and does not break a streak.
 
 ## 5. Scoring
 
@@ -59,8 +72,9 @@ Simple on purpose. Version 1 has no odds and no weighting.
 fpl-client  buildPredictionRound(league, picksByEntry, bootstrap, fixtures) -> Round   (pure)
             settleRound(round, liveGw, standings) -> Settlement                        (pure)
 
-Worker      cron after each deadline: build and store rounds for leagues with an active player
-            cron after each gameweek ends: settle
+Worker      cron when a gameweek is marked finished: settle its rounds, then build the next
+              gameweek's rounds for leagues with an active player
+            GET /predictions/round?leagueId: returns the open round, building it on demand if absent
 
 Supabase    prediction_rounds   (league_id, gw, questions jsonb, settled_at)
             prediction_answers  (round_id, user_id, answers jsonb, score, created_at)
@@ -70,6 +84,10 @@ Row Level Security: a user inserts and updates only their own answers, and only 
 
 Rounds are built only for leagues where at least one member has opened the predictions section. This bounds the cron.
 
+**Timing.** The build runs when the previous gameweek is marked finished, which is days before the next deadline. A round built after its own deadline would be useless, because the lock policy would reject every answer.
+
+**A league that becomes active between crons.** The cron skipped it, so no round exists. The round route builds one on demand when a member first opens the section, as long as the next deadline has not passed. `buildPredictionRound` is deterministic, so two members opening at once build the same round, and a unique key on `(league_id, gw)` keeps one row. After the deadline the route returns "next round opens after this gameweek".
+
 ## 7. Tiers
 
 Free for everyone. The game exists to bring managers back daily and to give a League Pass room (RFC 010) something to gather around. Charging for it would work against both.
@@ -78,11 +96,12 @@ Free for everyone. The game exists to bring managers back daily and to give a Le
 
 - `buildPredictionRound` and `settleRound` are pure and get Gherkin scenarios. The settle scenarios replay archive gameweeks, so a real result checks every template.
 - A spec proves the lock: an answer written after the deadline is rejected by the policy.
+- Scenarios cover a level head to head, a tied top scorer, an on-demand build before the deadline, and a refused build after it.
 - Success measure after launch: share of weekly active users who open the app on a day with no deadline.
 
 ## 9. Risks
 
-- **Ties and odd cases.** A postponed fixture voids its question. The scenario list covers it.
+- **Ties and odd cases.** Section 4 defines every tie and void. The scenario list covers each one.
 - **Empty leagues.** A round nobody else plays is dull. The section shows only when 3 or more members have accounts, and otherwise shows an invite prompt.
 - **Clutter.** One collapsed section on the league screen, per the standing rule that new features fold into existing surfaces.
 
@@ -90,7 +109,7 @@ Free for everyone. The game exists to bring managers back daily and to give a Le
 
 1. `feat(fpl-client)`: `buildPredictionRound` and `settleRound`, pure, with archive-replay scenarios.
 2. `feat(web)`: tables and RLS policies, with the lock-time spec.
-3. `feat(worker)`: build and settle crons.
+3. `feat(worker)`: the settle-then-build cron and the on-demand round route.
 4. `feat(features)` and `feat(ui)`: answer sheet and side table on the league screen, behind `NEXT_PUBLIC_FEATURE_PREDICTIONS`.
 5. `feat(worker)`: push "your picks lock in 2 hours" on the existing deadline reminder.
 

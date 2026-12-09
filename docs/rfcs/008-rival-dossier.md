@@ -35,7 +35,7 @@ Unverified: whether `/entry/{id}/transfers/` shows a rival's transfers before th
 - For each rival in the window, show a **tendency profile** built from their season so far.
 - Predict their **captain** for the next gameweek, with a measured accuracy number.
 - Give one **recommendation**: cover a named player, or attack with a named differential.
-- Every number the user sees comes from a pure function. The model writes the sentence, never the number.
+- Every number the user sees comes from a pure function. The model picks a verdict and reasons, and returns no numbers at all.
 - Stay inside the existing rivals screen. No new nav item.
 
 ### Non-goals
@@ -66,12 +66,13 @@ Worker  GET /rival-profile/{entryId}
           finished-GW picks cached without expiry (they never change)
           -> RivalSeasonData
 
-fpl-client  buildRivalProfile(RivalSeasonData, bootstrap) -> RivalProfile   (pure)
+fpl-client  buildRivalProfile(RivalSeasonData, bootstrap, { userHistory }) -> RivalProfile   (pure)
             predictCaptain(RivalProfile, squad, bootstrap) -> CaptainCall   (pure)
 
 features    useRivalDossier(leagueId, rivalEntryId)                          (React Query)
 
-web         POST /api/frank/dossier   server-side model call, Ultimate only
+web         GET  /api/rivals/dossier   auth + league membership check, returns the profile
+            POST /api/frank/dossier    server-side model call, Ultimate only
 ui          RivalDossier component (Tamagui)
 ```
 
@@ -90,6 +91,8 @@ ui          RivalDossier component (Tamagui)
 | `flaggedStarters`         | Starters with an injury or doubt flag in bootstrap                            |
 | `freeTransfersEstimate`   | Derived from `event_transfers` history, labelled as an estimate               |
 
+`hitsWhenBehind` depends on who is looking. Two users can view the same rival and have been ahead of them in different weeks. `buildRivalProfile` therefore takes the viewer's own gameweek history as `userHistory`, and returns `hitsWhenBehind: null` without it. The Worker caches the rival's season data, which is the same for every viewer. The profile is computed per viewer.
+
 ### 5.2 Captain prediction
 
 Version 1 is a rule, not a model. If `captainLoyalty` is at or above 0.6, predict the highest-owned player in the squad who is fit and has a fixture. Otherwise predict last week's captain if still owned and fit, else the squad player with the highest `ep_next`.
@@ -101,15 +104,29 @@ A rule is easy to explain in the UI and easy to beat later. Section 7 says how w
 `POST /api/frank/dossier` mirrors `/api/frank/ask`: Supabase auth, `resolveFrankAccess`, quota reservation, then one call to the model Frank already uses.
 
 - Input: the rival's `RivalProfile`, the `CaptainCall`, both squads with player names, next-gameweek fixtures.
-- Output: structured JSON `{ verdict: 'cover' | 'attack', player, reason, edge }`.
-- The prompt forbids new numbers. The route rejects a response containing a number that is absent from the input.
-- Cached in KV per `(userEntryId, rivalEntryId, gw)` until the deadline. A cache hit costs no quota.
+- Output: structured JSON `{ verdict: 'cover' | 'attack', playerId, reasons: ReasonCode[], edgePlayerId, note }`.
+- A `ReasonCode` is one of a fixed list, and each code maps to one profile field. Example: `RIVAL_OWNS_YOU_DO_NOT`, `RIVAL_CAPTAIN_LIKELY`, `RIVAL_FORCED_TRANSFER`. The UI renders each reason from the profile, so every number on screen is read from its own calculated field.
+- `note` is one optional short sentence. The route rejects a response whose `note` contains any digit, and rejects a player ID that is in neither squad.
+- An earlier draft only checked that each number in the response appeared somewhere in the input. That check passes "2 free transfers" when the input holds 1 free transfer and 2 flagged starters. Returning no numbers removes the problem.
+- Cached in KV per `(userEntryId, rivalEntryId, gw, inputHash)` until the deadline. `inputHash` covers the profile, the captain call, both squads and the next-gameweek fixtures. A changed fixture or a transfer by the user gives a new hash, so a stale plan is never served. A cache hit costs no quota.
 
 ### 5.4 Cost bound
 
 A first build for one rival costs up to 2 calls plus one picks call per finished gameweek. Finished-gameweek picks never change, so they are stored without expiry. After the first build, each new gameweek costs 3 FPL calls per rival.
 
 The window is 4 rivals. Whole-league mode (under 19 managers) builds lazily: a dossier is fetched when its row is opened, not on page load.
+
+### 5.5 Authorisation
+
+The derived profile is only for users who share a league with the rival. The server enforces that, not the client.
+
+- The browser calls `GET /api/rivals/dossier?leagueId&rivalEntryId` on the web app, never the Worker route.
+- The route requires a Supabase session and reads the caller's linked entry ID from their profile.
+- It loads the league's member list (section 4.3 of RFC 010 defines the source, including mid-season joiners) and returns 403 unless both the caller's entry and the rival's entry are in it.
+- `POST /api/frank/dossier` runs the same check before the model call.
+- The Worker route returns raw season data only. That data is already public through the FPL API, so it carries no membership check.
+
+An entry link is a claim, not proof, because FPL has no sign-in to check against. A user who claims an entry in a league can read dossiers for that league. This RFC accepts that limit.
 
 ## 6. Tiers
 
@@ -130,13 +147,23 @@ The archive makes this testable before launch. This follows the RFC 006 rule: me
 | Most-owned | Always predict the field's most-captained player |
 | Repeat     | Predict last week's captain                      |
 
-Ship gate: the rule beats both baselines on top-1 accuracy. The measured number goes in the UI copy ("right 7 times in 10") only if the backtest supports it. Unverified today: no accuracy number exists yet.
+Ship gate: the rule beats both baselines on top-1 accuracy. The measured number goes in the UI copy ("right 7 times in 10") only if the backtest supports it. The first measured numbers are in #563.
 
-**Plan grounding check.** A spec feeds fixed profiles to the route with the model mocked, and asserts the number-rejection guard fires on an invented figure. A separate ops script runs 20 real profiles through the live model and reports how many pass the guard.
+**What the backtest can and cannot reconstruct.** The archive keeps one bootstrap snapshot for the whole season, so it does not hold what was known at each deadline. The backtest in `packages/fpl-client/src/test/rival-archive.ts` rebuilds each deadline from three sources:
+
+| Input        | Source in the backtest                            | Gap against production                                |
+| ------------ | ------------------------------------------------- | ----------------------------------------------------- |
+| Ownership    | The archived field sample for the gameweek before | A sample of the field, not FPL's own ownership figure |
+| `ep_next`    | Mean points over the previous five gameweeks      | A stand-in. FPL's real `ep_next` is not archived      |
+| Injury flags | None. Every player counts as fit                  | The "fit" filter in section 5.2 is not exercised      |
+
+The backtest number therefore measures the rule under stand-in inputs. It does not prove production accuracy. PR 3 also logs each live prediction and the real captain, so production accuracy is measured from the first live gameweek.
+
+**Plan grounding check.** A spec feeds fixed profiles to the route with the model mocked. It asserts the route rejects a `note` containing a digit, an unknown reason code, and a player ID outside both squads. A second spec changes one fixture and asserts the cache key changes. A separate ops script runs 20 real profiles through the live model and reports how many pass the guards.
 
 ## 8. Privacy
 
-FPL publishes every manager's team, history and name through its public API. The dossier derives a behaviour summary from that data and shows it only to a user who shares a league with that manager. Nothing is stored beyond the KV cache.
+FPL publishes every manager's team, history and name through its public API. The dossier derives a behaviour summary from that data and shows it only to a user who shares a league with that manager. Section 5.5 says how the server enforces that. Nothing is stored beyond the KV cache and the prediction log in section 7, which holds entry IDs and player IDs only.
 
 Unverified: whether a derived profile of a named person needs its own line in the privacy policy. That is Pete's call, see section 11.
 
@@ -152,10 +179,10 @@ Each PR branches off `dev`, lands under a day, and carries its own `.feature` sc
 
 1. `feat(fpl-client)`: `getEntryHistory` and `getEntryTransfers` on the client, types in `packages/types`, MSW handlers. Check the pre-deadline transfers question from section 2.
 2. `feat(fpl-client)`: `buildRivalProfile` and `predictCaptain`, pure, with the archive backtest as a spec that prints accuracy against both baselines.
-3. `feat(worker)`: `GET /rival-profile/{entryId}` with permanent caching of finished gameweeks.
+3. `feat(worker)` and `feat(web)`: Worker route for raw season data with permanent caching of finished gameweeks, `GET /api/rivals/dossier` with the membership check from section 5.5, and the live prediction log.
 4. `feat(features)`: `useRivalDossier`, plus tier gating through `resolveTier`.
 5. `feat(ui)` and `feat(web)`: `RivalDossier` panel inside the rival row, behind `NEXT_PUBLIC_FEATURE_RIVAL_DOSSIER`. New i18n keys in every locale.
-6. `feat(web)`: `POST /api/frank/dossier` with the grounding guard and KV cache.
+6. `feat(web)`: `POST /api/frank/dossier` with the membership check, the response guards and the input-hashed KV cache.
 
 PRs 1 and 2 need no decision from section 11 and can start now.
 

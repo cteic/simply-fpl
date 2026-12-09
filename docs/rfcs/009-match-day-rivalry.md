@@ -63,13 +63,17 @@ computeHeadToHead({ yourPicks, theirPicks, bootstrap, liveGw, fixtures, bonusMap
 
 ### 5.1 Gap
 
-Live points for both squads after projected bonus and projected autosubs, using the existing `bonus-points.ts` and `autosubs.ts`. Chips apply: Triple Captain triples, Bench Boost counts the bench.
+Live points for both squads after projected bonus and projected autosubs, using the existing `bonus-points.ts` and `autosubs.ts`. Chips apply: Triple Captain triples, Bench Boost counts the bench. Transfer hits are subtracted.
+
+**Captain who does not play.** `applyAutosubs` swaps multipliers between the starter and the bench replacement, so a blanked captain's multiplier lands on the substitute. That is wrong under FPL rules. The engine corrects it before scoring: the captain's multiplier moves to the vice-captain if the vice-captain played, and to nobody if both blanked. Under Triple Captain the vice-captain gets the triple.
 
 ### 5.2 Swings (deterministic)
 
 Only players with a **net multiplier difference** matter. A player both managers start cancels out. A player one manager captains and the other only starts has a net multiplier of 1.
 
 For each such player who has not finished, emit the points value of one goal, one assist and a clean sheet for their position, times the net multiplier. Mark a swing `decisive` when it alone flips the sign of the gap. Order by kick-off time.
+
+**Indirect effects.** A goal can move the gap through a player who did not score it. Example: both managers start a striker, and only the rival owns a defender on the other team. The striker's goal cancels out directly, but it ends the defender's clean sheet and moves the gap. The engine handles this from the defending side. Each net-multiplier player whose clean sheet is still live also gets a `concede` swing: the points lost when their team concedes, times the net multiplier. A goal by any opponent triggers it, whether or not either manager owns the scorer. The sweat list shows it as "Gabriel: a goal against Arsenal costs Dave 4."
 
 This part has no randomness and ships first.
 
@@ -78,7 +82,7 @@ This part has no randomness and ships first.
 For each net-multiplier player, estimate remaining points:
 
 - Not started: mean is `ep_this`.
-- In play: mean is `ep_this` scaled by the share of 90 minutes left, added to points already scored.
+- In play: the **remaining** mean is `ep_this` times the share of 90 minutes left. Points already scored are fixed and are added once, after the draw. Example: a player on 6 points with `ep_this` of 4 and half the match left has a remaining mean of 2, so an expected final total of 8.
 - Finished: fixed.
 
 Draw each player's remaining points from a distribution with that mean, shaped per position from last season's archive. Run 2,000 draws with the seeded PRNG. Count wins, losses and draws.
@@ -106,9 +110,13 @@ The Worker cannot run this for every pair of managers. Version 1 lets a Pro user
 
 Ship gate: a better Brier score than both baselines, and no reliability bucket off by more than 10 points. Unverified today: no score exists yet.
 
+**The archive does not hold `ep_this` at each deadline.** It keeps one bootstrap snapshot for the whole season. The backtest therefore uses a stand-in mean: each player's mean points over the previous five gameweeks, the same stand-in `packages/fpl-client/src/test/rival-archive.ts` uses for RFC 008. This calibrates the engine and the position distributions. It does not calibrate `ep_this` itself.
+
+To close that gap, PR 2 adds a Worker cron that stores the bootstrap `ep_this` values at each deadline from now on. After eight recorded gameweeks the backtest reruns on real `ep_this`, and the ship gate applies to that run. Until then the win meter ships behind its flag only. Unverified: whether the existing live recordings already hold a bootstrap snapshot per deadline.
+
 Unverified: whether the archive holds in-play snapshots or only final scores. If only final scores, the backtest covers pre-kick-off only, and in-play calibration waits for the R2 recordings.
 
-**Swing correctness.** Gherkin scenarios cover the cases that are easy to get wrong: shared player, captain against non-captain, Triple Captain, a benched differential who comes on through an autosub.
+**Swing correctness.** Gherkin scenarios cover the cases that are easy to get wrong: shared player, captain against non-captain, Triple Captain, a benched differential who comes on through an autosub, a blanked captain whose vice-captain played, a blanked captain and vice-captain, and a shared scorer who ends a differential defender's clean sheet.
 
 ## 8. Risks
 
@@ -119,7 +127,7 @@ Unverified: whether the archive holds in-play snapshots or only final scores. If
 ## 9. Follow-up PRs
 
 1. `feat(fpl-client)`: `computeHeadToHead` with gap and swings, no simulation. Scenarios from section 7.
-2. `feat(fpl-client)`: win probability, position distributions generated from the archive, and the calibration backtest as a spec that prints the Brier score.
+2. `feat(fpl-client)` and `feat(worker)`: win probability, position distributions generated from the archive, the calibration backtest as a spec that prints the Brier score, and the cron that records `ep_this` at each deadline.
 3. `feat(features)` and `feat(ui)`: `useHeadToHead`, win meter in the rival row and on `/h2h`, behind `NEXT_PUBLIC_FEATURE_MATCH_DAY_RIVALRY`.
 4. `feat(ui)` and `feat(web)`: sweat list inside the live battle view, with a field or rival switch.
 5. `feat(worker)`: nemesis setting and the lead-change push.
