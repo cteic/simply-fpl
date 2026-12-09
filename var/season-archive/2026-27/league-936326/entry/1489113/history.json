@@ -1,0 +1,305 @@
+{
+  "current": [
+    {
+      "event": 1,
+      "points": 51,
+      "total_points": 51,
+      "rank": 4087192,
+      "rank_sort": 4135628,
+      "overall_rank": 4087187,
+      "percentile_rank": 50,
+      "overall_rank_percentage": "46",
+      "bank": 0,
+      "value": 1000,
+      "event_transfers": 0,
+      "event_transfers_cost": 0,
+      "points_on_bench": 9
+    },
+    {
+      "event": 2,
+      "points": 96,
+      "total_points": 147,
+      "rank": 2225547,
+      "rank_sort": 2233671,
+      "overall_rank": 2391353,
+      "percentile_rank": 25,
+      "overall_rank_percentage": "24",
+      "bank": 4,
+      "value": 1001,
+      "event_transfers": 1,
+      "event_transfers_cost": 0,
+      "points_on_bench": 9
+    },
+    {
+      "event": 3,
+      "points": 51,
+      "total_points": 198,
+      "rank": 5471861,
+      "rank_sort": 5486309,
+      "overall_rank": 2580351,
+      "percentile_rank": 55,
+      "overall_rank_percentage": "25",
+      "bank": 2,
+      "value": 1002,
+      "event_transfers": 1,
+      "event_transfers_cost": 0,
+      "points_on_bench": 10
+    },
+    {
+      "event": 4,
+      "points": 76,
+      "total_points": 274,
+      "rank": 3494566,
+      "rank_sort": 3506327,
+      "overall_rank": 2451523,
+      "percentile_rank": 35,
+      "overall_rank_percentage": "23",
+      "bank": 5,
+      "value": 1004,
+      "event_transfers": 1,
+      "event_transfers_cost": 0,
+      "points_on_bench": 8
+    },
+    {
+      "event": 5,
+      "points": 43,
+      "total_points": 317,
+      "rank": 6966832,
+      "rank_sort": 6989737,
+      "overall_rank": 2917976,
+      "percentile_rank": 65,
+      "overall_rank_percentage": "27",
+      "bank": 5,
+      "value": 1008,
+      "event_transfers": 0,
+      "event_transfers_cost": 0,
+      "points_on_bench": 12
+    },
+    {
+      "event": 6,
+      "points": 57,
+      "total_points": 374,
+      "rank": 5756448,
+      "rank_sort": 5776471,
+      "overall_rank": 3315631,
+      "percentile_rank": 55,
+      "overall_rank_percentage": "30",
+      "bank": 29,
+      "value": 1005,
+      "event_transfers": 0,
+      "event_transfers_cost": 0,
+      "points_on_bench": 5
+    },
+    {
+      "event": 7,
+      "points": 66,
+      "total_points": 440,
+      "rank": 3717083,
+      "rank_sort": 3726106,
+      "overall_rank": 3115005,
+      "percentile_rank": 35,
+      "overall_rank_percentage": "28",
+      "bank": 0,
+      "value": 1012,
+      "event_transfers": 2,
+      "event_transfers_cost": 0,
+      "points_on_bench": 1
+    },
+    {
+      "event": 8,
+      "points": 40,
+      "total_points": 480,
+      "rank": 7297029,
+      "rank_sort": 7317937,
+      "overall_rank": 3496154,
+      "percentile_rank": 70,
+      "overall_rank_percentage": "32",
+      "bank": 0,
+      "value": 1016,
+      "event_transfers": 0,
+      "event_transfers_cost": 0,
+      "points_on_bench": 0
+    },
+    {
+      "event": 9,
+      "points": 64,
+      "total_points": 544,
+      "rank": 1125317,
+      "rank_sort": 1133627,
+      "overall_rank": 2681124,
+      "percentile_rank": 15,
+      "overall_rank_percentage": "24",
+      "bank": 6,
+      "value": 1018,
+      "event_transfers": 2,
+      "event_transfers_cost": 0,
+      "points_on_bench": 3
+    },
+    {
+      "event": 10,
+      "points": 67,
+      "total_points": 611,
+      "rank": 1827336,
+      "rank_sort": 1842277,
+      "overall_rank": 2294138,
+      "percentile_rank": 20,
+      "overall_rank_percentage": "20",
+      "bank": 6,
+      "value": 1021,
+      "event_transfers": 0,
+      "event_transfers_cost": 0,
+      "points_on_bench": 1
+    },
+    {
+      "event": 11,
+      "points": 26,
+      "total_points": 637,
+      "rank": 9659640,
+      "rank_sort": 9668805,
+      "overall_rank": 2767441,
+      "percentile_rank": 90,
+      "overall_rank_percentage": "25",
+      "bank": 4,
+      "value": 1022,
+      "event_transfers": 1,
+      "event_transfers_cost": 0,
+      "points_on_bench": 5
+    },
+    {
+      "event": 12,
+      "points": 32,
+      "total_points": 665,
+      "rank": 10130124,
+      "rank_sort": 10131641,
+      "overall_rank": 3800996,
+      "percentile_rank": 90,
+      "overall_rank_percentage": "34",
+      "bank": 20,
+      "value": 1023,
+      "event_transfers": 2,
+      "event_transfers_cost": 4,
+      "points_on_bench": 14
+    },
+    {
+      "event": 13,
+      "points": 58,
+      "total_points": 723,
+      "rank": 912529,
+      "rank_sort": 922899,
+      "overall_rank": 3222350,
+      "percentile_rank": 10,
+      "overall_rank_percentage": "28",
+      "bank": 20,
+      "value": 1021,
+      "event_transfers": 0,
+      "event_transfers_cost": 0,
+      "points_on_bench": 3
+    },
+    {
+      "event": 14,
+      "points": 67,
+      "total_points": 790,
+      "rank": 895953,
+      "rank_sort": 897990,
+      "overall_rank": 2383888,
+      "percentile_rank": 10,
+      "overall_rank_percentage": "21",
+      "bank": 5,
+      "value": 1018,
+      "event_transfers": 2,
+      "event_transfers_cost": 0,
+      "points_on_bench": 0
+    }
+  ],
+  "past": [
+    {
+      "season_name": "2014/15",
+      "total_points": 2187,
+      "rank": 11993,
+      "rank_percentage": "0.3"
+    },
+    {
+      "season_name": "2015/16",
+      "total_points": 2124,
+      "rank": 157830,
+      "rank_percentage": "4"
+    },
+    {
+      "season_name": "2016/17",
+      "total_points": 1906,
+      "rank": 1129578,
+      "rank_percentage": "25"
+    },
+    {
+      "season_name": "2017/18",
+      "total_points": 1951,
+      "rank": 1585511,
+      "rank_percentage": "27"
+    },
+    {
+      "season_name": "2018/19",
+      "total_points": 2155,
+      "rank": 470817,
+      "rank_percentage": "8"
+    },
+    {
+      "season_name": "2019/20",
+      "total_points": 2090,
+      "rank": 995663,
+      "rank_percentage": "13"
+    },
+    {
+      "season_name": "2020/21",
+      "total_points": 2153,
+      "rank": 1254751,
+      "rank_percentage": "15"
+    },
+    {
+      "season_name": "2021/22",
+      "total_points": 2059,
+      "rank": 2265007,
+      "rank_percentage": "25"
+    },
+    {
+      "season_name": "2022/23",
+      "total_points": 2346,
+      "rank": 1080090,
+      "rank_percentage": "10"
+    },
+    {
+      "season_name": "2023/24",
+      "total_points": 2322,
+      "rank": 845623,
+      "rank_percentage": "8"
+    },
+    {
+      "season_name": "2024/25",
+      "total_points": 2327,
+      "rank": 1203819,
+      "rank_percentage": "10"
+    },
+    {
+      "season_name": "2025/26",
+      "total_points": 2093,
+      "rank": 2386239,
+      "rank_percentage": "18"
+    }
+  ],
+  "chips": [
+    {
+      "name": "wildcard",
+      "time": "2026-10-04T17:18:18.811200Z",
+      "event": 6
+    },
+    {
+      "name": "freehit",
+      "time": "2026-11-02T20:13:20.158790Z",
+      "event": 10
+    },
+    {
+      "name": "bboost",
+      "time": "2026-12-04T16:35:26.918864Z",
+      "event": 14
+    }
+  ]
+}
