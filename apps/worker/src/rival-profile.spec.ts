@@ -151,6 +151,7 @@ interface World {
   histories: Map<number, FplEntryHistory>;
   failOnce: Set<string>;
   failAlways: Set<string>;
+  malformed: Set<string>;
   fetched: string[];
   result: RivalProfileResult | null;
 }
@@ -163,6 +164,7 @@ function makeWorld(): World {
     histories: new Map(),
     failOnce: new Set(),
     failAlways: new Set(),
+    malformed: new Set(),
     fetched: [],
     result: null,
   };
@@ -188,6 +190,9 @@ function installFetch(world: World): void {
     world.fetched.push(path);
     if (world.failAlways.has(path) || world.failOnce.delete(path)) {
       return Promise.resolve(new Response('upstream down', { status: 503 }));
+    }
+    if (world.malformed.has(path)) {
+      return Promise.resolve(new Response('{"current":"not a list"}', { status: 200 }));
     }
     const body = bodyFor(world, path);
     return Promise.resolve(
@@ -374,6 +379,29 @@ describeFeature(feature, ({ Background, Scenario, AfterEachScenario }) => {
     whenRequested(When, 404);
     Then('the response status is 404', () => {
       expect(world.result?.status).toBe(404);
+    });
+  });
+
+  Scenario(
+    "An FPL outage on a rival's history is not reported as a missing entry",
+    ({ Given, When, Then }) => {
+      Given('FPL fails the history call for entry 77', () => {
+        world.failAlways.add(`/entry/${RIVAL}/history/`);
+      });
+      whenRequested(When);
+      Then('the response status is 502', () => {
+        expect(world.result?.status).toBe(502);
+      });
+    }
+  );
+
+  Scenario('A malformed history body is reported as a bad gateway', ({ Given, When, Then }) => {
+    Given('FPL returns a malformed history for entry 77', () => {
+      world.malformed.add(`/entry/${RIVAL}/history/`);
+    });
+    whenRequested(When);
+    Then('the response status is 502', () => {
+      expect(world.result?.status).toBe(502);
     });
   });
 

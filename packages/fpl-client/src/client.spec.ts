@@ -236,6 +236,72 @@ describeFeature(feature, ({ Scenario }) => {
     });
   });
 
+  Scenario('A rival profile with a malformed list item is rejected', ({ Given, When, Then }) => {
+    const malformedLists: Record<string, unknown[]> = {
+      favouriteCaptains: [null],
+      chipsUsed: [false],
+      chipsLeft: [1],
+      flaggedStarters: ['2'],
+    };
+    const messages: string[] = [];
+
+    Given('the Worker returns rival profiles that each hold one malformed list item', () => {});
+
+    When('I call getRivalProfile for each of them', async () => {
+      for (const [field, list] of Object.entries(malformedLists)) {
+        server.use(
+          http.get(`${BASE}/rival-profile/:entryId`, () =>
+            HttpResponse.json({
+              ...rivalProfileResponse,
+              profile: { ...rivalProfileResponse.profile, [field]: list },
+            })
+          )
+        );
+        try {
+          await client.getRivalProfile(777);
+          messages.push(`${field} was accepted`);
+        } catch (e) {
+          messages.push(e instanceof Error ? e.message : String(e));
+        }
+      }
+    });
+
+    Then('every call throws an error naming the unexpected response shape', () => {
+      expect(messages).toHaveLength(4);
+      for (const message of messages) {
+        expect(message).toMatch('unexpected response shape');
+      }
+    });
+  });
+
+  Scenario('A rival profile with empty lists is accepted', ({ Given, When, Then }) => {
+    let result: RivalProfileResponse;
+
+    Given('the Worker returns a rival profile whose lists are all empty', () => {});
+
+    When('I call getRivalProfile for manager 777', async () => {
+      server.use(
+        http.get(`${BASE}/rival-profile/:entryId`, () =>
+          HttpResponse.json({
+            ...rivalProfileResponse,
+            profile: {
+              ...rivalProfileResponse.profile,
+              favouriteCaptains: [],
+              chipsUsed: [],
+              chipsLeft: [],
+              flaggedStarters: [],
+            },
+          })
+        )
+      );
+      result = await client.getRivalProfile(777);
+    });
+
+    Then('I receive a profile with no favourite captains', () => {
+      expect(result.profile.favouriteCaptains).toEqual([]);
+    });
+  });
+
   Scenario('A malformed rival profile response is rejected', ({ Given, When, Then }) => {
     let caughtError: Error | null = null;
 
