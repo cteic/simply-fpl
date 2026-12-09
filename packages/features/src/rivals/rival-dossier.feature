@@ -77,3 +77,15 @@ Feature: Rival dossier tier gating
     And they have opened the dossier for rival 501 in gameweek 15
     When they open the dossier for rival 502 in gameweek 16
     Then they can see the captain call
+
+  Scenario: Storage that reads but cannot be written still limits a free user to one rival
+    Given a user on the free tier whose browser storage is full
+    And they have opened the dossier for rival 501 in gameweek 15
+    When they open the dossier for rival 502 in gameweek 15
+    Then they cannot see the captain call
+
+  Scenario: Full storage holding last gameweek's slot still limits a free user to one rival
+    Given a user on the free tier whose full browser storage holds rival 400 for gameweek 14
+    And they have opened the dossier for rival 501 in gameweek 15
+    When they open the dossier for rival 502 in gameweek 15
+    Then they cannot see the captain call

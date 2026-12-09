@@ -29,6 +29,16 @@ function makeStorage(): TeaserStorage {
   };
 }
 
+/** Reads work, writes throw: a browser whose storage quota is spent. */
+function makeFullStorage(held: Record<string, string> = {}): TeaserStorage {
+  return {
+    getItem: (key) => held[key] ?? null,
+    setItem: () => {
+      throw new Error('quota exceeded');
+    },
+  };
+}
+
 function makeBlockedStorage(): TeaserStorage {
   return {
     getItem: () => {
@@ -286,4 +296,35 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
     whenOpened(When, 502, 16);
     canSeeCall(Then, true);
   });
+
+  Scenario(
+    'Storage that reads but cannot be written still limits a free user to one rival',
+    ({ Given, And, When, Then }) => {
+      Given('a user on the free tier whose browser storage is full', () => {
+        tier = 'free';
+        storage = makeFullStorage();
+      });
+      andOpened501(And);
+      whenOpened(When, 502, 15);
+      canSeeCall(Then, false);
+    }
+  );
+
+  Scenario(
+    "Full storage holding last gameweek's slot still limits a free user to one rival",
+    ({ Given, And, When, Then }) => {
+      Given(
+        'a user on the free tier whose full browser storage holds rival 400 for gameweek 14',
+        () => {
+          tier = 'free';
+          storage = makeFullStorage({
+            [`simplyfpl:rivalDossierTeaser:${USER}`]: JSON.stringify({ gw: 14, entryId: 400 }),
+          });
+        }
+      );
+      andOpened501(And);
+      whenOpened(When, 502, 15);
+      canSeeCall(Then, false);
+    }
+  );
 });
