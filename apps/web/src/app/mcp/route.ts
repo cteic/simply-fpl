@@ -1,18 +1,15 @@
 import { SITE_NAME } from '@/lib/site-url';
 
-import { createLiveRankTool, createTimeoutFetchJson, UPSTREAM_TIMEOUT_MS } from './live-rank-tool';
 import {
   handleJsonRpc,
   JSON_RPC_ERROR_CODES,
   jsonRpcError,
   MCP_PROTOCOL_VERSION,
-  type McpTool,
 } from './protocol';
-import { createSeasonRetrievalTool } from './season-retrieval-tool';
+import { buildTools } from './tools';
 
 const MAX_BODY_BYTES = 16 * 1024;
 const SERVER_VERSION = '1.0.0';
-const API_BASE_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:8787';
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json',
@@ -21,14 +18,6 @@ const JSON_HEADERS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, MCP-Protocol-Version',
 } as const;
-
-function buildTools(): McpTool[] {
-  const fetchJson = createTimeoutFetchJson(UPSTREAM_TIMEOUT_MS);
-  return [
-    createLiveRankTool({ apiBaseUrl: API_BASE_URL, fetchJson }),
-    createSeasonRetrievalTool({ apiBaseUrl: API_BASE_URL, fetchJson }),
-  ];
-}
 
 export function OPTIONS(): Response {
   return new Response(null, { status: 204, headers: JSON_HEADERS });

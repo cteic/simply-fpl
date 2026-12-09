@@ -2,7 +2,9 @@ import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { expect, vi } from 'vitest';
 
 import type { McpTool, ToolResult } from './protocol';
+import { handleJsonRpc } from './protocol';
 import { createSeasonRetrievalTool } from './season-retrieval-tool';
+import { buildTools } from './tools';
 
 const feature = await loadFeature('./season-retrieval-tool.feature');
 
@@ -236,20 +238,16 @@ describeFeature(feature, ({ Scenario }) => {
       });
 
       When('the agent lists the available tools', async () => {
-        // Through the production route, not a hand-built tool list: the
-        // registration in route.ts is what is under test, and passing the tool
-        // straight to the protocol handler would keep passing without it.
-        const { POST } = await import('./route');
-        const response = await POST(
-          new Request('https://simplyfpl.test/mcp', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
-          })
+        // Through the production registration in ./tools, which the route
+        // itself uses, so dropping a tool there fails this scenario. Imported
+        // statically rather than through the route: importing the route pulls
+        // in the whole Next handler graph, which under a parallel test run
+        // took longer than vitest's 5 s budget and made this spec flake.
+        const response = await handleJsonRpc(
+          { jsonrpc: '2.0', id: 1, method: 'tools/list' },
+          { serverName: 'test', serverVersion: '1.0.0', tools: buildTools() }
         );
-        const body: unknown = await response.json();
-        const result: unknown =
-          typeof body === 'object' && body !== null ? Reflect.get(body, 'result') : null;
+        const result: unknown = response !== null && 'result' in response ? response.result : null;
         const tools: unknown =
           typeof result === 'object' && result !== null ? Reflect.get(result, 'tools') : null;
         if (!Array.isArray(tools)) throw new Error('tools/list did not return an array');
