@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { PlayerNameResolver } from '../entity-resolvers';
 import { SeasonIndex } from '../season-index';
 import { getSeasonRetriever, SEASON_RETRIEVAL_INDEX } from '../season-retriever-singleton';
 import { EVAL_CASES } from './cases';
@@ -67,6 +68,24 @@ describe('retrieval eval over the 2025-26 season archive', () => {
   it('never reports no evidence for a question the archive can answer', () => {
     expect(report.falseDeclines).toBe(0);
     expect(heldOut.falseDeclines).toBe(0);
+  });
+
+  it('samples no question whose name resolves to more than one player', () => {
+    // The sampler used to check display names only, so "Diarra" looked unique
+    // while the resolver registers it for two players. Those questions do not
+    // identify a player, so scoring one of them as gold penalised correct
+    // retrieval. Fails if the ambiguity check goes back to comparing names.
+    const resolver = new PlayerNameResolver(new SeasonIndex(SEASON_RETRIEVAL_INDEX));
+    const ambiguous = heldOutCases
+      .filter((testCase) => testCase.category === 'player-gameweek')
+      .map((testCase) => {
+        const name = /(?:did|was|'s|^)?\s*([A-Z][^,?]*?)(?:'s)?\s+(?:gameweek|GW|score|total)/.exec(
+          testCase.question
+        );
+        return { question: testCase.question, name: name?.[1]?.trim() ?? '' };
+      })
+      .filter((entry) => entry.name.length > 0 && resolver.resolve(entry.name).length > 1);
+    expect(ambiguous).toEqual([]);
   });
 
   it('holds up on questions it was not tuned against', () => {
