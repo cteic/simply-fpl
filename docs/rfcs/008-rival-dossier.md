@@ -104,9 +104,10 @@ A rule is easy to explain in the UI and easy to beat later. Section 7 says how w
 `POST /api/frank/dossier` mirrors `/api/frank/ask`: Supabase auth, `resolveFrankAccess`, quota reservation, then one call to the model Frank already uses.
 
 - Input: the rival's `RivalProfile`, the `CaptainCall`, both squads with player names, next-gameweek fixtures.
-- Output: structured JSON `{ verdict: 'cover' | 'attack', playerId, reasons: ReasonCode[], edgePlayerId, note }`.
+- Output: structured JSON `{ verdict: 'cover' | 'attack', playerId, reasons: ReasonCode[], edgePlayerId }`. The response has no free-text field.
 - A `ReasonCode` is one of a fixed list, and each code maps to one profile field. Example: `RIVAL_OWNS_YOU_DO_NOT`, `RIVAL_CAPTAIN_LIKELY`, `RIVAL_FORCED_TRANSFER`. The UI renders each reason from the profile, so every number on screen is read from its own calculated field.
-- `note` is one optional short sentence. The route rejects a response whose `note` contains any digit, and rejects a player ID that is in neither squad.
+- The route validates the response against that schema. It rejects an unknown reason code, a player ID that is in neither squad, and any extra field.
+- A free-text note was considered and dropped. A digit check would still pass "two free transfers", which puts a number on the wrong field in words. With no free text, the model has nowhere to state a number.
 - An earlier draft only checked that each number in the response appeared somewhere in the input. That check passes "2 free transfers" when the input holds 1 free transfer and 2 flagged starters. Returning no numbers removes the problem.
 - Cached in KV per `(userEntryId, rivalEntryId, gw, inputHash)` until the deadline. `inputHash` covers the profile, the captain call, both squads and the next-gameweek fixtures. A changed fixture or a transfer by the user gives a new hash, so a stale plan is never served. A cache hit costs no quota.
 
@@ -159,7 +160,7 @@ Ship gate: the rule beats both baselines on top-1 accuracy. The measured number 
 
 The backtest number therefore measures the rule under stand-in inputs. It does not prove production accuracy. PR 3 also logs each live prediction and the real captain, so production accuracy is measured from the first live gameweek.
 
-**Plan grounding check.** A spec feeds fixed profiles to the route with the model mocked. It asserts the route rejects a `note` containing a digit, an unknown reason code, and a player ID outside both squads. A second spec changes one fixture and asserts the cache key changes. A separate ops script runs 20 real profiles through the live model and reports how many pass the guards.
+**Plan grounding check.** A spec feeds fixed profiles to the route with the model mocked. It asserts the route rejects an unknown reason code, a player ID outside both squads, and a response with an extra free-text field. A second spec changes one fixture and asserts the cache key changes. A separate ops script runs 20 real profiles through the live model and reports how many pass the guards.
 
 ## 8. Privacy
 
