@@ -17,7 +17,7 @@ Feature: Rival profile endpoint
   Scenario: Settled gameweek picks are kept with no expiry
     When I request the rival profile for entry 77
     Then the picks for GW1 to GW3 are stored with no expiry
-    And the picks for GW4 are stored for 120 seconds
+    And the picks for GW4 are stored for 60 seconds
 
   Scenario: A second request does not fetch settled picks again
     Given the rival profile for entry 77 has been requested once

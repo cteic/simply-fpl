@@ -175,7 +175,7 @@ export async function handleEntrySnapshot(
     getCachedJson<FplEntryGameweekPicks>(env, ctx, {
       cacheKey: `fpl:/entry/${entryId}/event/${gw}/picks/`,
       upstreamUrl: `${env.FPL_BASE_URL}/entry/${entryId}/event/${gw}/picks/`,
-      ttl: 120,
+      ttl: 60,
     }),
   ]);
 
