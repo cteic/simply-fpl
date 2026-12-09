@@ -28,7 +28,7 @@ permissions:
 jobs:
   ios:
     # foundry #118 (ci/maestro-workflow). Repin to dev once it lands there.
-    uses: cteic/foundry/.github/workflows/maestro.yml@cd30e461ae9a39ce70d4aa3509f13c77d313e81a
+    uses: cteic/foundry/.github/workflows/maestro.yml@81afa2f32f9bb988db7805a8040a61d3237442c0
     with:
       platform: ios
       app-directory: apps/mobile
@@ -42,7 +42,7 @@ jobs:
 
   android:
     # foundry #118 (ci/maestro-workflow). Repin to dev once it lands there.
-    uses: cteic/foundry/.github/workflows/maestro.yml@cd30e461ae9a39ce70d4aa3509f13c77d313e81a
+    uses: cteic/foundry/.github/workflows/maestro.yml@81afa2f32f9bb988db7805a8040a61d3237442c0
     with:
       platform: android
       app-directory: apps/mobile
