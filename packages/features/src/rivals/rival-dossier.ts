@@ -116,8 +116,9 @@ function isStoredTeaser(value: unknown): value is StoredTeaser {
   return typeof candidate.gw === 'number' && typeof candidate.entryId === 'number';
 }
 
-// Holds the slot when storage is missing or blocked, so every row in this
-// page view still sees the first rival. It does not outlive a reload.
+// Holds the slot when storage is missing, blocked or cannot be written, so
+// every row in this page view still sees the first rival. It does not outlive
+// a reload.
 const memoryTeasers = new Map<string, StoredTeaser>();
 
 /** Forget slots held in memory. For tests. */
@@ -125,26 +126,29 @@ export function resetTeaserMemory(): void {
   memoryTeasers.clear();
 }
 
-function readStoredTeaser(storageKey: string, storage: TeaserStorage | null): StoredTeaser | null {
-  const inMemory = memoryTeasers.get(storageKey) ?? null;
-  if (storage === null) return inMemory;
+function readFromStorage(storageKey: string, storage: TeaserStorage | null): StoredTeaser | null {
   try {
-    const raw = storage.getItem(storageKey);
+    const raw = storage?.getItem(storageKey) ?? null;
     if (raw === null) return null;
     const parsed: unknown = JSON.parse(raw);
     return isStoredTeaser(parsed) ? parsed : null;
   } catch {
-    return inMemory;
+    return null;
   }
 }
 
-/** The rival a free user has already opened in `gw`, or null. */
+/**
+ * The rival a free user has already opened in `gw`, or null. Storage is read
+ * first. The in-memory slot answers when storage has no slot for `gw`, which
+ * covers a write that failed after a read that worked.
+ */
 export function readTeaserRival(
   { userId, gw }: TeaserKey,
   storage: TeaserStorage | null = getTeaserStorage()
 ): number | null {
-  const stored = readStoredTeaser(teaserStorageKey(userId), storage);
-  return stored?.gw === gw ? stored.entryId : null;
+  const storageKey = teaserStorageKey(userId);
+  const candidates = [readFromStorage(storageKey, storage), memoryTeasers.get(storageKey)];
+  return candidates.find((teaser) => teaser?.gw === gw)?.entryId ?? null;
 }
 
 /**
