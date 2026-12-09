@@ -1,6 +1,12 @@
-import type { PlayerNameResolver, TeamNameResolver } from './entity-resolvers';
-import { contentTerms, normalizeText } from './tokenize';
-import { COHORT_KEYS, type CohortKey, type QuestionIntent, type ResolvedQuery } from './types';
+import type { PlayerMention, PlayerNameResolver, TeamNameResolver } from './entity-resolvers';
+import { contentTerms, normalizeText, tokenize } from './tokenize';
+import {
+  COHORT_KEYS,
+  type CohortKey,
+  type PlayerGameweekPair,
+  type QuestionIntent,
+  type ResolvedQuery,
+} from './types';
 
 /**
  * Turns a question into the slots the index is keyed on.
@@ -26,38 +32,70 @@ export function parseGameweeks(question: string): number[] {
   return parseRequestedGameweeks(question).filter((value) => value >= 1 && value <= MAX_GAMEWEEK);
 }
 
-/**
- * Every gameweek number the question names, including ones out of range.
- *
- * "Gameweek 45" has to stay visible to the retriever: dropping it here would
- * leave a question about a gameweek that does not exist looking the same as a
- * question that named no gameweek at all.
- */
-export function parseRequestedGameweeks(question: string): number[] {
-  const normalized = normalizeText(question);
-  const found: number[] = [];
-  const marked = /\b(?:gw|gameweek|game week|week|matchweek|mw)\s*(\d{1,3})\b/g;
-  let match = marked.exec(normalized);
-  while (match !== null) {
-    found.push(Number(match[1]));
-    match = marked.exec(normalized);
-  }
-  if (found.length > 0) return uniqueNumbers(found);
+/** A gameweek the question names, with the token it was found at. */
+export interface GameweekMention {
+  gameweek: number;
+  tokenIndex: number;
+}
 
-  // A gameweek word with no number attached. A bare number elsewhere in the
-  // sentence is usually not the gameweek: "the last gameweek of the 2025-26
-  // season" normalises to "2025 26", and reading the 26 returned gameweek 26 as
-  // an exact answer. Only a number that leads the sentence or follows the
-  // gameweek word counts, so "gameweek 12" and "12th gameweek" still resolve.
-  if (!/\b(?:gw|gameweek|game week|week|matchweek|mw)\b/.test(normalized)) {
-    return [];
-  }
-  const nearMarker =
-    /\b(\d{1,3})\s*(?:st|nd|rd|th)?\s+(?:gw|gameweek|game week|week|matchweek|mw)\b/.exec(
-      normalized
-    );
-  if (nearMarker?.[1] !== undefined) found.push(Number(nearMarker[1]));
-  return uniqueNumbers(found);
+const MARKER_WORDS = new Set(['gw', 'gameweek', 'week', 'matchweek', 'mw']);
+/** "gw12" and "mw12" arrive as one token. */
+const ATTACHED_MARKER = /^(?:gw|mw)(\d{1,3})$/;
+/** "12" or "12th", as it appears before a marker word. */
+const ORDINAL_NUMBER = /^(\d{1,3})(?:st|nd|rd|th)?$/;
+
+function readNumber(token: string | undefined): number | null {
+  if (token === undefined) return null;
+  const match = ORDINAL_NUMBER.exec(token);
+  return match?.[1] === undefined ? null : Number(match[1]);
+}
+
+/**
+ * Every gameweek the question names, with where it was said.
+ *
+ * Scans tokens rather than the whole string so each mention keeps its
+ * position, which is what lets "Salah in GW11 with Haaland in GW12" pair each
+ * player with their own week.
+ *
+ * A number only counts when it is attached to a gameweek word. A bare number
+ * elsewhere is usually not a gameweek: "the last gameweek of the 2025-26
+ * season" tokenises to "2025" and "26", and reading the 26 returned a real
+ * gameweek 26 row as an exact answer to a question about the season.
+ */
+export function parseGameweekMentions(question: string): GameweekMention[] {
+  const tokens = tokenize(question);
+  const mentions: GameweekMention[] = [];
+  const seen = new Set<number>();
+
+  const add = (gameweek: number, tokenIndex: number): void => {
+    if (seen.has(gameweek)) return;
+    seen.add(gameweek);
+    mentions.push({ gameweek, tokenIndex });
+  };
+
+  tokens.forEach((token, index) => {
+    const attached = ATTACHED_MARKER.exec(token);
+    if (attached?.[1] !== undefined) {
+      add(Number(attached[1]), index);
+      return;
+    }
+    if (!MARKER_WORDS.has(token)) return;
+    // "gameweek 12"
+    const following = readNumber(tokens[index + 1]);
+    if (following !== null) {
+      add(following, index);
+      return;
+    }
+    // "12th gameweek"
+    const preceding = readNumber(tokens[index - 1]);
+    if (preceding !== null) add(preceding, index - 1);
+  });
+
+  return mentions.sort((a, b) => a.tokenIndex - b.tokenIndex);
+}
+
+export function parseRequestedGameweeks(question: string): number[] {
+  return uniqueNumbers(parseGameweekMentions(question).map((mention) => mention.gameweek));
 }
 
 export function parseCohorts(question: string): CohortKey[] {
@@ -175,16 +213,68 @@ export function parseUnsupportedStats(question: string): string[] {
   return UNSUPPORTED_STATS.filter((stat) => stat.test.test(normalized)).map((stat) => stat.label);
 }
 
+/**
+ * Pair each named player with the gameweek the question gave them.
+ *
+ * The pairing is positional: a gameweek belongs to the nearest player named
+ * before it. One gameweek for several players is the shared case ("Salah and
+ * Haaland in GW12"), so it applies to all of them. A player the question gives
+ * no gameweek of their own falls back to every gameweek named, which is the
+ * best that can be done without inventing a pairing.
+ */
+export function pairPlayersToGameweeks(
+  mentions: readonly PlayerMention[],
+  gameweeks: readonly GameweekMention[],
+  available: readonly number[]
+): PlayerGameweekPair[] {
+  const inRange = gameweeks.filter((mention) => available.includes(mention.gameweek));
+  if (mentions.length === 0 || inRange.length === 0) return [];
+
+  const pairs: PlayerGameweekPair[] = [];
+  const push = (playerId: number, gameweek: number): void => {
+    if (!pairs.some((pair) => pair.playerId === playerId && pair.gameweek === gameweek)) {
+      pairs.push({ playerId, gameweek });
+    }
+  };
+
+  // One gameweek is shared by everyone the question names.
+  if (inRange.length === 1) {
+    const only = inRange[0];
+    if (only === undefined) return [];
+    for (const mention of mentions) {
+      for (const playerId of mention.playerIds) push(playerId, only.gameweek);
+    }
+    return pairs;
+  }
+
+  mentions.forEach((mention, position) => {
+    const nextMention = mentions[position + 1];
+    const upperBound = nextMention?.tokenIndex ?? Number.MAX_SAFE_INTEGER;
+    const own = inRange.filter(
+      (gameweek) => gameweek.tokenIndex > mention.tokenIndex && gameweek.tokenIndex < upperBound
+    );
+    const chosen = own.length > 0 ? own : inRange;
+    for (const playerId of mention.playerIds) {
+      for (const gameweek of chosen) push(playerId, gameweek.gameweek);
+    }
+  });
+  return pairs;
+}
+
 export interface QuestionParsers {
   players: PlayerNameResolver;
   teams: TeamNameResolver;
 }
 
 export function parseQuestion(question: string, parsers: QuestionParsers): ResolvedQuery {
+  const playerMentions = parsers.players.resolveMentions(question, parsers.teams.nameWords);
+  const gameweekMentions = parseGameweekMentions(question);
+  const gameweeks = parseGameweeks(question);
   return {
+    playerGameweekPairs: pairPlayersToGameweeks(playerMentions, gameweekMentions, gameweeks),
     gameweeks: parseGameweeks(question),
     requestedGameweeks: parseRequestedGameweeks(question),
-    playerIds: parsers.players.resolve(question, parsers.teams.nameWords),
+    playerIds: playerMentions.flatMap((mention) => mention.playerIds),
     teamIds: parsers.teams.resolve(question),
     cohorts: parseCohorts(question),
     intents: parseIntents(question),
