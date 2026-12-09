@@ -59,48 +59,37 @@ const feature = await loadFeature('./leagues-view.feature');
 
 ### Maestro E2E flows (device / emulator)
 
-Maestro cannot run in CI — it requires a physical device or simulator with an Expo dev build. The flows live in `.maestro/` at the repo root.
+The flows live in `.maestro/` at the repo root. CI runs them on an iOS simulator and an Android emulator (`.github/workflows/maestro.yml`): on pull requests that touch mobile, worker or shared code, every night on `dev`, and on demand. Pull requests run the flows tagged `pr`. The nightly run runs every flow.
 
-**Setup:**
+No run touches the live FPL API. The app talks to the real worker, and the worker reads FPL data from `scripts/fpl-stub.mjs`. The stub serves the synthetic fixtures in `apps/web/e2e/fixtures/fpl`: team 1 ("FPL Test FC") in leagues 314, 1001 and 200001, at gameweek 37.
 
-1. Install [Maestro](https://maestro.mobile.dev/getting-started/installing-maestro) on your machine.
-2. Start the Expo dev build:
+**Run them locally:**
+
+1. Install [Maestro](https://maestro.mobile.dev/getting-started/installing-maestro).
+2. Start the stub and point the worker at it:
+
    ```sh
-   EXPO_PUBLIC_API_URL=http://localhost:8787 pnpm dev:mobile
+   node scripts/fpl-stub.mjs
+   pnpm --filter @simplyfpl/worker exec wrangler dev --port 8787 --var FPL_BASE_URL:http://localhost:8788
    ```
-3. Start the Worker in mock mode (or run `pnpm dev:worker`):
+
+3. Build and install the app with `EXPO_PUBLIC_API_URL=http://localhost:8787` (`http://10.0.2.2:8787` on an Android emulator). The flows clear app state on launch, so use a release build: `npx expo run:ios --configuration Release`.
+4. Run the flows:
+
    ```sh
-   pnpm dev:worker
+   maestro test .maestro/
+   maestro test .maestro/leagues-rivals.yaml
    ```
-   For Android emulator, replace `localhost` with `10.0.2.2`.
-4. Install the dev build on your device/emulator via EAS or `expo run:ios` / `expo run:android`.
 
-**Run a flow:**
+**Conventions:** foundry's `@cteic/maestro-config` sets them, and CI checks them before the build. Each flow names the `.feature` file it automates, asserts a `screen-*` testID, and carries a `pr`, `nightly` or `release` tag. Shared steps live in `.maestro/subflows/`.
 
-```sh
-# Single flow
-maestro test .maestro/live-rank-dashboard.yaml
-
-# All flows
-maestro test .maestro/
-```
-
-**Flows and their source scenarios:**
-
-| Maestro file                        | Source `.feature` scenario                                             |
-| ----------------------------------- | ---------------------------------------------------------------------- |
-| `.maestro/live-rank-dashboard.yaml` | `live-rank-dashboard.feature` — entry snapshot → live rank display     |
-| `.maestro/leagues-rivals.yaml`      | `leagues-view.feature` + `rivals.feature` — leagues tab → rivals board |
-| `.maestro/head-to-head.yaml`        | `compute-h2h.feature` — H2H scoreboard from two team IDs               |
-| `.maestro/rivals-navigation.yaml`   | Rivals: push, cold deep link, bad links, unknown route                 |
-
-Each Maestro flow is named after and mirrors its source `.feature` scenario. The `.feature` file is the source of truth for observable behaviour; the Maestro YAML automates the UI path through that scenario on a real device.
-
-**Mocking the API in E2E flows:**
-
-The flows set `EXPO_PUBLIC_API_URL` to point at `localhost:8787` (or `10.0.2.2:8787` for Android). Run `pnpm dev:worker` to serve real FPL data via the local Cloudflare Worker proxy, or swap in a stub server that returns fixture data so flows are deterministic.
-
----
+| Maestro file                        | Source `.feature` scenario                                                      |
+| ----------------------------------- | ------------------------------------------------------------------------------- |
+| `.maestro/app-smoke.yaml`           | Smoke: every tab renders its screen                                             |
+| `.maestro/live-rank-dashboard.yaml` | `live-rank-dashboard.feature`: a team ID opens the live rank dashboard          |
+| `.maestro/leagues-rivals.yaml`      | `leagues-view.feature` + `rivals-view.feature`: Leagues tab to the rivals board |
+| `.maestro/rivals-navigation.yaml`   | `rivals-view.feature`: links, and every dead end leads somewhere                |
+| `.maestro/head-to-head.yaml`        | `compute-h2h.feature`: the H2H scoreboard for two teams                         |
 
 ## Release runbook
 

@@ -1,0 +1,11 @@
+# Launches the app as a fresh install. iOS keeps keychain items, where the
+# saved team ID lives, after app data is cleared, so clear the keychain too.
+appId: com.simplyfpl.app
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - clearKeychain
+- launchApp:
+    clearState: true
