@@ -30,8 +30,14 @@ function groupElementsByFixture(liveData: FplLiveGameweek): Map<number, FplLiveE
 
 function addBonus(result: BonusMap, elementId: number, prediction: BonusPrediction): void {
   const existing = result.get(elementId);
-  const total = (existing?.bonus ?? 0) + prediction.bonus;
-  result.set(elementId, { bonus: total, provisional: prediction.provisional });
+  if (!existing || existing.provisional === prediction.provisional) {
+    const total = (existing?.bonus ?? 0) + prediction.bonus;
+    result.set(elementId, { bonus: total, provisional: prediction.provisional });
+    return;
+  }
+  // Double gameweek, one fixture confirmed and one not. Confirmed bonus is already in
+  // `total_points`, so the entry carries only the provisional part still to be added.
+  if (prediction.provisional) result.set(elementId, prediction);
 }
 
 function addFinishedBonus(result: BonusMap, els: FplLiveElement[]): void {
