@@ -8,10 +8,11 @@ import type {
   FplEntryHistory,
   FplEntryTransfer,
   FplLiveGameweek,
+  RivalProfileResponse,
 } from '@simplyfpl/types';
 
 import { createFplClient } from './client';
-import { entryHistory } from './test/fixtures';
+import { entryHistory, rivalProfileResponse } from './test/fixtures';
 import { server } from './test/server';
 
 const feature = await loadFeature('./client.feature');
@@ -202,6 +203,60 @@ describeFeature(feature, ({ Scenario }) => {
     Then('an error naming the unexpected response shape is thrown', () => {
       expect(caughtError?.message).toMatch('unexpected response shape');
       expect(caughtError?.message).toMatch('/fpl/entry/12345/history/');
+    });
+  });
+
+  Scenario("Fetch a rival's profile via the Worker", ({ Given, When, Then, And }) => {
+    let result: RivalProfileResponse;
+    let requestedUser: string | null = null;
+
+    Given('the Worker is returning a rival profile for manager 777', () => {});
+
+    When('I call getRivalProfile for manager 777 as viewer 12345', async () => {
+      server.use(
+        http.get(`${BASE}/rival-profile/:entryId`, ({ request }) => {
+          requestedUser = new URL(request.url).searchParams.get('user');
+          return HttpResponse.json(rivalProfileResponse);
+        })
+      );
+      result = await client.getRivalProfile(777, 12345);
+    });
+
+    Then("I receive the rival's profile and predicted captain", () => {
+      expect(result.profile.captainLoyalty).toBe(0.79);
+      expect(result.captainCall).toEqual({
+        element: 1,
+        reason: 'loyal-most-owned',
+        confidence: 'likely',
+      });
+    });
+
+    And('the request named viewer 12345', () => {
+      expect(requestedUser).toBe('12345');
+    });
+  });
+
+  Scenario('A malformed rival profile response is rejected', ({ Given, When, Then }) => {
+    let caughtError: Error | null = null;
+
+    Given('the Worker returns a rival profile with no captain call', () => {});
+
+    When('I call getRivalProfile and it fails', async () => {
+      server.use(
+        http.get(`${BASE}/rival-profile/:entryId`, () =>
+          HttpResponse.json({ entryId: 777, gw: 15, profile: rivalProfileResponse.profile })
+        )
+      );
+      try {
+        await client.getRivalProfile(777);
+      } catch (e) {
+        caughtError = e instanceof Error ? e : new Error(String(e));
+      }
+    });
+
+    Then('an error naming the unexpected response shape is thrown', () => {
+      expect(caughtError?.message).toMatch('unexpected response shape');
+      expect(caughtError?.message).toMatch('/rival-profile/777');
     });
   });
 
