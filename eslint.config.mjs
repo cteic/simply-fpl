@@ -146,7 +146,7 @@ export default [
   }),
   boundary({
     files: ['packages/features/**'],
-    imports: [...APP_IMPORTS, ...PLATFORM_IMPORTS],
+    imports: [...APP_IMPORTS, ...PLATFORM_IMPORTS, 'react-dom', 'react-dom/*'],
     message:
       'features is cross-platform and must not import a platform SDK. Keep web-only code in apps/web and native-only code in apps/mobile. Browser globals are deliberately still allowed here: several hooks guard on them, and moving those is a refactor, not a boundary. ' +
       APPS_MESSAGE,
