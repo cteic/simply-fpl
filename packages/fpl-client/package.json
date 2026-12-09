@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./retrieval": "./src/retrieval/index.ts"
+    "./retrieval": "./src/retrieval/index.ts",
+    "./retrieval/ground": "./src/retrieval/ground.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
