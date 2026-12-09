@@ -3,6 +3,23 @@ import { boundary, createConfig } from '@cteic/eslint-config';
 const APP_IMPORTS = ['@simplyfpl/web', '@simplyfpl/worker', '@simplyfpl/mobile'];
 const APPS_MESSAGE = 'Packages never depend on apps. Apps are thin shells that compose packages.';
 
+// `expo/*` only matches subpaths of `expo`. Separately named packages such as
+// `expo-secure-store` and `react-native-safe-area-context` need their own
+// family patterns.
+const PLATFORM_IMPORTS = [
+  'react-native',
+  'react-native/*',
+  'react-native-*',
+  '@react-native/*',
+  '@react-native-*/*',
+  'expo',
+  'expo/*',
+  'expo-*',
+  '@expo/*',
+  'next',
+  'next/*',
+];
+
 /**
  * Rules the shared config switches on through typescript-eslint's
  * strict-type-checked and stylistic-type-checked presets that this repo does
@@ -89,12 +106,26 @@ export default [
     imports: APP_IMPORTS,
     message: APPS_MESSAGE,
   }),
-  boundary({
+  // types has no dependencies at all, so rather than list what it may not
+  // import, it rejects every specifier that is not relative. That also covers
+  // the apps, so this rule needs no APP_IMPORTS.
+  {
     files: ['packages/types/**'],
-    imports: [...APP_IMPORTS, 'react', 'react-native', 'next', 'tamagui', '@simplyfpl/*'],
-    message:
-      'types holds shared domain types only, with no logic and no dependencies. ' + APPS_MESSAGE,
-  }),
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: String.raw`^(?!\.{1,2}(?:/|$))`,
+              message:
+                'types holds shared domain types only, with no logic and no dependencies. Import other type files by relative path.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   boundary({
     files: ['packages/fpl-client/**'],
     imports: [
@@ -102,12 +133,7 @@ export default [
       'react',
       'react-dom',
       'react/*',
-      'react-native',
-      'react-native/*',
-      'expo',
-      'expo/*',
-      'next',
-      'next/*',
+      ...PLATFORM_IMPORTS,
       'tamagui',
       '@simplyfpl/ui',
       '@simplyfpl/features',
@@ -120,7 +146,7 @@ export default [
   }),
   boundary({
     files: ['packages/features/**'],
-    imports: [...APP_IMPORTS, 'react-native', 'react-native/*', 'expo', 'expo/*', 'next', 'next/*'],
+    imports: [...APP_IMPORTS, ...PLATFORM_IMPORTS],
     message:
       'features is cross-platform and must not import a platform SDK. Keep web-only code in apps/web and native-only code in apps/mobile. Browser globals are deliberately still allowed here: several hooks guard on them, and moving those is a refactor, not a boundary. ' +
       APPS_MESSAGE,
