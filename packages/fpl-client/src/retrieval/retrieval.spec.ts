@@ -8,8 +8,9 @@ import type { RetrievalResult } from './types';
 
 const feature = await loadFeature('./retrieval.feature');
 
-/** Haaland's element id in the 2025-26 archive. */
+/** Element ids in the 2025-26 archive. */
 const HAALAND = 430;
+const SALAH = 381;
 
 describeFeature(feature, ({ Scenario }) => {
   Scenario(
@@ -377,7 +378,7 @@ describeFeature(feature, ({ Scenario }) => {
   });
 
   Scenario(
-    'Two named players each get a row before either gets a second',
+    'Each named player keeps the gameweek the question gave them',
     ({ Given, When, Then }) => {
       let retriever: SeasonRetriever;
       let result: RetrievalResult;
@@ -390,10 +391,34 @@ describeFeature(feature, ({ Scenario }) => {
         result = retriever.searchSync('Compare Salah in GW11 with Haaland in GW12', 2);
       });
 
-      Then('the facts name two different players', () => {
-        const players = result.chunks.map((scored) => scored.chunk.metadata.playerId);
-        expect(new Set(players).size).toBe(2);
+      Then('the facts are Salah in gameweek 11 and Haaland in gameweek 12', () => {
+        // The pairing lives in word order. Without it the selector produced
+        // all four combinations and returned two Salah rows.
+        expect(result.chunks.map((scored) => scored.chunk.id)).toEqual([
+          `player-gameweek:${SALAH}:11`,
+          `player-gameweek:${HAALAND}:12`,
+        ]);
       });
     }
   );
+
+  Scenario('One gameweek named for two players applies to both', ({ Given, When, Then }) => {
+    let retriever: SeasonRetriever;
+    let result: RetrievalResult;
+
+    Given('the season retriever over the archive', () => {
+      retriever = getSeasonRetriever();
+    });
+
+    When('I ask "Salah and Haaland in GW12" limited to 2 facts', () => {
+      result = retriever.searchSync('Salah and Haaland in GW12', 2);
+    });
+
+    Then('the facts are Salah in gameweek 12 and Haaland in gameweek 12', () => {
+      expect(result.chunks.map((scored) => scored.chunk.id).sort()).toEqual([
+        `player-gameweek:${SALAH}:12`,
+        `player-gameweek:${HAALAND}:12`,
+      ]);
+    });
+  });
 });
