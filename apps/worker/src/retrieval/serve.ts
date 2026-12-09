@@ -1,5 +1,9 @@
-import { buildGroundingBlock, getSeasonRetriever, toCitations } from '@simplyfpl/fpl-client';
-import type { Citation, RetrievalConfidence } from '@simplyfpl/fpl-client';
+import {
+  buildGroundingBlock,
+  getSeasonRetriever,
+  toCitations,
+} from '@simplyfpl/fpl-client/retrieval';
+import type { Citation, RetrievalConfidence } from '@simplyfpl/fpl-client/retrieval';
 
 /**
  * Serves retrieval over the archived season.

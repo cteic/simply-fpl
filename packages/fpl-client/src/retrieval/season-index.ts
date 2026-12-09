@@ -2,15 +2,18 @@ import {
   cohortGameweekChunk,
   fixtureChunk,
   gameweekSummaryChunk,
-  gameweekTopScorersChunk,
   playerGameweekChunk,
   playerSeasonChunk,
   positionName,
   teamSeasonChunk,
   type PlayerContext,
   type PlayerSeasonTotals,
-  type TopScorerEntry,
 } from './chunk-text';
+import {
+  clubGameweekTopScorersChunk,
+  gameweekTopScorersChunk,
+  type TopScorerEntry,
+} from './top-scorer-chunks';
 import type {
   IndexedPlayer,
   Performance,
@@ -146,7 +149,8 @@ export class SeasonIndex {
     if (player === undefined) return null;
     const rows = this.performancesByPlayer.get(playerId) ?? [];
     const totals: PlayerSeasonTotals = {
-      appearances: rows.length,
+      // Rows, not appearances: a booked substitute has a row and no minutes.
+      appearances: rows.filter((row) => row.minutes > 0).length,
       minutes: 0,
       goals: 0,
       assists: 0,
@@ -188,6 +192,7 @@ export class SeasonIndex {
       if (player === undefined) continue;
       entries.push({
         playerId: player.id,
+        teamId: player.teamId,
         playerName: player.webName,
         teamName: this.teamName(player.teamId),
         positionName: positionName(this.artifact, player.positionId),
@@ -195,6 +200,38 @@ export class SeasonIndex {
       });
     }
     return gameweekTopScorersChunk(gameweek, entries, this.season);
+  }
+
+  /**
+   * One club's top scorers in a gameweek.
+   *
+   * Ranks the club's own squad rather than slicing the league table, so the
+   * answer names a player who actually plays for them.
+   */
+  clubGameweekTopScorersChunk(teamId: number, gameweek: number): RetrievalChunk | null {
+    const rows = this.performancesByGameweek.get(gameweek);
+    const team = this.artifact.teams.find((candidate) => candidate.id === teamId);
+    if (rows === undefined || team === undefined) return null;
+    const entries: TopScorerEntry[] = [];
+    for (const row of [...rows].sort((a, b) => b.points - a.points || a.playerId - b.playerId)) {
+      const player = this.playersById.get(row.playerId);
+      if (player?.teamId !== teamId) continue;
+      if (entries.length >= TOP_SCORERS_PER_GAMEWEEK) break;
+      entries.push({
+        playerId: player.id,
+        teamId: player.teamId,
+        playerName: player.webName,
+        teamName: team.name,
+        positionName: positionName(this.artifact, player.positionId),
+        points: row.points,
+      });
+    }
+    return clubGameweekTopScorersChunk({
+      gameweek,
+      clubName: team.name,
+      entries,
+      season: this.season,
+    });
   }
 
   cohortGameweekChunks(gameweek: number | null): RetrievalChunk[] {

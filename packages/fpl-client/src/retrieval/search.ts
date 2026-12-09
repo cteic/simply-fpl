@@ -102,6 +102,13 @@ export class SeasonRetriever implements Retriever {
       return { chunks: [], confidence: 'none', resolved };
     }
 
+    // Same for a cohort the archive does not hold. Answering about the
+    // legendary cohort with the top 10k's mean would be a different figure
+    // presented as the one asked for.
+    if (resolved.unavailableCohorts.length > 0 && resolved.cohorts.length === 0) {
+      return { chunks: [], confidence: 'none', resolved };
+    }
+
     const candidates = new Map<string, Candidate>();
     const hasKeyedHit = selectKeyedChunks(this.index, resolved, (candidate) =>
       pushUnique(candidates, candidate)

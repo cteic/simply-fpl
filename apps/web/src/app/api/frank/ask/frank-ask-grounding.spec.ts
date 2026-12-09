@@ -178,6 +178,51 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
   );
 
   Scenario(
+    'retrieval failing still forbids an unsupported historical figure',
+    ({ Given, And, When, Then }) => {
+      Given('a signed-in Ultimate user with 0 queries this month', () => {
+        seedRows(0);
+      });
+
+      And('the retrieval endpoint is failing', () => {
+        state.retrievalMode = 'failing';
+      });
+
+      When('they ask Frank a question', async () => {
+        await ask();
+      });
+
+      Then('the prompt tells the model it has no facts and must not state a figure', () => {
+        expect(systemText()).toContain('returned no facts for this question');
+        expect(systemText()).toContain('Do not state any historical');
+      });
+    }
+  );
+
+  Scenario('retrieval hanging does not stop Frank answering', ({ Given, And, When, Then }) => {
+    Given('a signed-in Ultimate user with 0 queries this month', () => {
+      seedRows(0);
+    });
+
+    And('the retrieval endpoint never responds', () => {
+      state.retrievalMode = 'hanging';
+    });
+
+    When('they ask Frank a question', async () => {
+      await ask();
+    });
+
+    Then('exactly one AI call is made', () => {
+      expect(state.mockAnthropicStream).toHaveBeenCalledTimes(1);
+    });
+
+    And('the prompt tells the model it has no facts and must not state a figure', () => {
+      expect(systemText()).toContain('returned no facts for this question');
+      expect(systemText()).toContain('Do not state any historical');
+    });
+  });
+
+  Scenario(
     'the retrieved facts are not cached as part of the reusable prompt',
     ({ Given, And, When, Then }) => {
       Given('a signed-in Ultimate user with 0 queries this month', () => {

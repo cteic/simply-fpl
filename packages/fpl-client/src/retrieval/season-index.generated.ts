@@ -12268,17 +12268,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 78
     },
     {
-      "gameweek": 1,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 62.2,
-      "median": 61,
-      "min": 31,
-      "max": 115,
-      "p10": 48,
-      "p90": 78
-    },
-    {
       "gameweek": 2,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -12314,17 +12303,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 2,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 52.6,
-      "median": 51.5,
-      "min": 29,
-      "max": 97,
-      "p10": 40,
-      "p90": 67
-    },
-    {
-      "gameweek": 2,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 52.6,
       "median": 51.5,
@@ -12378,17 +12356,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 70
     },
     {
-      "gameweek": 3,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 57.6,
-      "median": 58,
-      "min": 27,
-      "max": 95,
-      "p10": 45,
-      "p90": 70
-    },
-    {
       "gameweek": 4,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -12424,17 +12391,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 4,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 75.2,
-      "median": 76,
-      "min": 48,
-      "max": 111,
-      "p10": 60,
-      "p90": 88
-    },
-    {
-      "gameweek": 4,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 75.2,
       "median": 76,
@@ -12488,17 +12444,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 66
     },
     {
-      "gameweek": 5,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 53.1,
-      "median": 53,
-      "min": 28,
-      "max": 89,
-      "p10": 41,
-      "p90": 66
-    },
-    {
       "gameweek": 6,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -12534,17 +12479,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 6,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 72.7,
-      "median": 72,
-      "min": 26,
-      "max": 104,
-      "p10": 59,
-      "p90": 86
-    },
-    {
-      "gameweek": 6,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 72.7,
       "median": 72,
@@ -12598,17 +12532,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 89
     },
     {
-      "gameweek": 7,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 76.1,
-      "median": 76,
-      "min": 41,
-      "max": 106,
-      "p10": 64,
-      "p90": 89
-    },
-    {
       "gameweek": 8,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -12644,17 +12567,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 8,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 78.2,
-      "median": 76,
-      "min": 51,
-      "max": 135,
-      "p10": 66,
-      "p90": 95
-    },
-    {
-      "gameweek": 8,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 78.2,
       "median": 76,
@@ -12708,17 +12620,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 65
     },
     {
-      "gameweek": 9,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 49,
-      "median": 45,
-      "min": 27,
-      "max": 98,
-      "p10": 37,
-      "p90": 65
-    },
-    {
       "gameweek": 10,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -12754,17 +12655,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 10,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 81.4,
-      "median": 81,
-      "min": 48,
-      "max": 112,
-      "p10": 71,
-      "p90": 92
-    },
-    {
-      "gameweek": 10,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 81.4,
       "median": 81,
@@ -12818,17 +12708,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 58
     },
     {
-      "gameweek": 11,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 47,
-      "median": 46,
-      "min": 24,
-      "max": 92,
-      "p10": 36,
-      "p90": 58
-    },
-    {
       "gameweek": 12,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -12864,17 +12743,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 12,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 51.1,
-      "median": 50,
-      "min": 25,
-      "max": 84,
-      "p10": 38,
-      "p90": 64
-    },
-    {
-      "gameweek": 12,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 51.1,
       "median": 50,
@@ -12928,17 +12796,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 78
     },
     {
-      "gameweek": 13,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 61.3,
-      "median": 63,
-      "min": 23,
-      "max": 92,
-      "p10": 43,
-      "p90": 78
-    },
-    {
       "gameweek": 14,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -12974,17 +12831,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 14,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 72.4,
-      "median": 72,
-      "min": 46,
-      "max": 105,
-      "p10": 59,
-      "p90": 86
-    },
-    {
-      "gameweek": 14,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 72.4,
       "median": 72,
@@ -13038,17 +12884,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 75
     },
     {
-      "gameweek": 15,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 61.8,
-      "median": 61,
-      "min": 32,
-      "max": 109,
-      "p10": 49,
-      "p90": 75
-    },
-    {
       "gameweek": 16,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -13084,17 +12919,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 16,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 83.2,
-      "median": 82,
-      "min": 54,
-      "max": 119,
-      "p10": 71,
-      "p90": 96
-    },
-    {
-      "gameweek": 16,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 83.2,
       "median": 82,
@@ -13148,17 +12972,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 101
     },
     {
-      "gameweek": 17,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 85.7,
-      "median": 85,
-      "min": 50,
-      "max": 123,
-      "p10": 72,
-      "p90": 101
-    },
-    {
       "gameweek": 18,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -13194,17 +13007,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 18,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 50.1,
-      "median": 48,
-      "min": 24,
-      "max": 89,
-      "p10": 38,
-      "p90": 65
-    },
-    {
-      "gameweek": 18,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 50.1,
       "median": 48,
@@ -13258,17 +13060,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 55
     },
     {
-      "gameweek": 19,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 43.6,
-      "median": 43,
-      "min": 22,
-      "max": 87,
-      "p10": 33,
-      "p90": 55
-    },
-    {
       "gameweek": 20,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -13304,17 +13095,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 20,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 58.4,
-      "median": 58,
-      "min": 24,
-      "max": 94,
-      "p10": 42,
-      "p90": 74
-    },
-    {
-      "gameweek": 20,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 58.4,
       "median": 58,
@@ -13368,17 +13148,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 69
     },
     {
-      "gameweek": 21,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 58.4,
-      "median": 59,
-      "min": 34,
-      "max": 91,
-      "p10": 47,
-      "p90": 69
-    },
-    {
       "gameweek": 22,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -13414,17 +13183,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 22,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 43.6,
-      "median": 43,
-      "min": 21,
-      "max": 77,
-      "p10": 34,
-      "p90": 53
-    },
-    {
-      "gameweek": 22,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 43.6,
       "median": 43,
@@ -13478,17 +13236,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 56
     },
     {
-      "gameweek": 23,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 44.4,
-      "median": 44,
-      "min": 20,
-      "max": 73,
-      "p10": 33.9,
-      "p90": 56
-    },
-    {
       "gameweek": 24,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -13524,17 +13271,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 24,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 70.8,
-      "median": 71,
-      "min": 42,
-      "max": 94,
-      "p10": 60,
-      "p90": 82
-    },
-    {
-      "gameweek": 24,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 70.8,
       "median": 71,
@@ -13588,17 +13324,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 84
     },
     {
-      "gameweek": 25,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 72.4,
-      "median": 71,
-      "min": 46,
-      "max": 118,
-      "p10": 62,
-      "p90": 84
-    },
-    {
       "gameweek": 26,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -13634,17 +13359,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 26,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 72.9,
-      "median": 73,
-      "min": 43,
-      "max": 111,
-      "p10": 59,
-      "p90": 86
-    },
-    {
-      "gameweek": 26,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 72.9,
       "median": 73,
@@ -13698,17 +13412,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 59
     },
     {
-      "gameweek": 27,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 49.3,
-      "median": 49,
-      "min": 31,
-      "max": 81,
-      "p10": 40,
-      "p90": 59
-    },
-    {
       "gameweek": 28,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -13744,17 +13447,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 28,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 80.3,
-      "median": 80,
-      "min": 51,
-      "max": 102,
-      "p10": 69,
-      "p90": 93
-    },
-    {
-      "gameweek": 28,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 80.3,
       "median": 80,
@@ -13808,17 +13500,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 83
     },
     {
-      "gameweek": 29,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 67.3,
-      "median": 67,
-      "min": 36,
-      "max": 105,
-      "p10": 52,
-      "p90": 83
-    },
-    {
       "gameweek": 30,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -13854,17 +13535,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 30,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 61.6,
-      "median": 62,
-      "min": 37,
-      "max": 97,
-      "p10": 50,
-      "p90": 72.1
-    },
-    {
-      "gameweek": 30,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 61.6,
       "median": 62,
@@ -13918,17 +13588,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 72
     },
     {
-      "gameweek": 31,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 63,
-      "median": 63,
-      "min": 38,
-      "max": 95,
-      "p10": 54,
-      "p90": 72
-    },
-    {
       "gameweek": 32,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -13964,17 +13623,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 32,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 60.9,
-      "median": 58,
-      "min": 35,
-      "max": 98,
-      "p10": 52,
-      "p90": 70
-    },
-    {
-      "gameweek": 32,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 60.9,
       "median": 58,
@@ -14028,17 +13676,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 134
     },
     {
-      "gameweek": 33,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 120.8,
-      "median": 124.5,
-      "min": 66,
-      "max": 161,
-      "p10": 98,
-      "p90": 134
-    },
-    {
       "gameweek": 34,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -14074,17 +13711,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 34,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 62,
-      "median": 61,
-      "min": 31,
-      "max": 90,
-      "p10": 53,
-      "p90": 72
-    },
-    {
-      "gameweek": 34,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 62,
       "median": 61,
@@ -14138,17 +13764,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 68
     },
     {
-      "gameweek": 35,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 57.8,
-      "median": 56.5,
-      "min": 35,
-      "max": 100,
-      "p10": 48,
-      "p90": 68
-    },
-    {
       "gameweek": 36,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -14184,17 +13799,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 36,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 84.6,
-      "median": 83,
-      "min": 60,
-      "max": 129,
-      "p10": 72,
-      "p90": 96
-    },
-    {
-      "gameweek": 36,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 84.6,
       "median": 83,
@@ -14248,17 +13852,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
       "p90": 78
     },
     {
-      "gameweek": 37,
-      "cohort": "legendary",
-      "sampleSize": 1000,
-      "mean": 66,
-      "median": 65,
-      "min": 40,
-      "max": 123,
-      "p10": 55,
-      "p90": 78
-    },
-    {
       "gameweek": 38,
       "cohort": "overall",
       "sampleSize": 2500,
@@ -14294,17 +13887,6 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     {
       "gameweek": 38,
       "cohort": "top_1k",
-      "sampleSize": 1000,
-      "mean": 62.6,
-      "median": 63,
-      "min": 34,
-      "max": 93,
-      "p10": 52,
-      "p90": 73
-    },
-    {
-      "gameweek": 38,
-      "cohort": "legendary",
       "sampleSize": 1000,
       "mean": 62.6,
       "median": 63,
@@ -20772,6 +20354,7 @@ export const SEASON_RETRIEVAL_INDEX: SeasonRetrievalIndex = {
     [209, 22, 5, 1, 0, 0, 0, 0, 0, 0, 3, 0, 0],
     [210, 22, 1, 1, 0, 0, 0, 0, 0, 0, 3, 0, 0],
     [217, 22, 16, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0],
+    [218, 22, 0, -1, 0, 0, 0, 0, 0, 0, -3, 1, 0],
     [220, 22, 90, 11, 0, 0, 1, 0, 6, 3, 36, 0, 0],
     [224, 22, 90, 5, 0, 0, 1, 0, 0, 0, 24, 1, 0],
     [225, 22, 84, 7, 0, 0, 1, 0, 0, 1, 31, 0, 0],

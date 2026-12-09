@@ -144,10 +144,13 @@ export class PlayerNameResolver {
   resolve(question: string, skipTokens: ReadonlySet<string> = new Set()): number[] {
     const tokens = tokenize(question);
     const resolved: number[] = [];
+    const unmatched: string[] = [];
     let cursor = 0;
     while (cursor < tokens.length) {
       const match = this.matchAt(tokens, cursor);
       if (match === null) {
+        const token = tokens[cursor];
+        if (token !== undefined) unmatched.push(token);
         cursor += 1;
         continue;
       }
@@ -156,10 +159,14 @@ export class PlayerNameResolver {
       }
       cursor += match.length;
     }
-    if (resolved.length > 0) return resolved;
 
-    const fuzzy = this.resolveFuzzy(tokens, skipTokens);
-    return fuzzy === null ? [] : [fuzzy];
+    // Fuzzy-match the words no name claimed, even when another player matched
+    // exactly. "Compare Salah and Haland in GW12" resolves Salah by key and
+    // would otherwise drop Haaland entirely, and BM25 cannot recover him
+    // because it never indexes player-gameweek rows.
+    const fuzzy = this.resolveFuzzy(unmatched, skipTokens);
+    if (fuzzy !== null && !resolved.includes(fuzzy)) resolved.push(fuzzy);
+    return resolved;
   }
 
   /** Every indexed name sharing a trigram with this token. */

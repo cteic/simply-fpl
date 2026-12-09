@@ -27,7 +27,11 @@ import { fileURLToPath } from 'node:url';
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_SEASON = '2025-26';
 const OUT_FILE = join(REPO_ROOT, 'packages/fpl-client/src/retrieval/season-index.generated.ts');
-const COHORT_KEYS = ['overall', 'top_100k', 'top_10k', 'top_1k', 'legendary'];
+// 'legendary' is deliberately absent. var/cohorts/README.md records it as "a
+// duplicate of the top 1000; ignore for calibration", and the captured numbers
+// are byte-identical to top_1k. Indexing it would answer a question about the
+// top 100 with the top 1000's mean.
+const COHORT_KEYS = ['overall', 'top_100k', 'top_10k', 'top_1k'];
 
 function log(message) {
   process.stdout.write(`[${new Date().toISOString()}] ${message}\n`);
@@ -107,16 +111,38 @@ function buildPositions(bootstrap) {
 /**
  * One tuple per player-gameweek that actually happened.
  *
- * Rows with no minutes are dropped: 18,386 of the 29,747 rows are a player who
- * did not feature, and "0 points from 0 minutes" is not a fact worth
- * retrieving. Column order must match PerformanceTuple in types.ts.
+ * Empty rows are dropped: most of the 29,747 rows are a player who did not
+ * feature, and "0 points from 0 minutes" is not a fact worth retrieving. A
+ * zero-minute row is only empty if it records nothing at all. An unused
+ * substitute can still be booked: player 218 in gameweek 22 has no minutes, a
+ * yellow card and minus one point, which is a real fact about that gameweek.
+ *
+ * Column order must match PerformanceTuple in types.ts.
  */
+/** True when the row records nothing: no minutes, no points, no cards, no events. */
+function isEmptyStatLine(s) {
+  const fields = [
+    'minutes',
+    'total_points',
+    'goals_scored',
+    'assists',
+    'clean_sheets',
+    'goals_conceded',
+    'saves',
+    'bonus',
+    'bps',
+    'yellow_cards',
+    'red_cards',
+  ];
+  return fields.every((field) => (s[field] ?? 0) === 0);
+}
+
 function buildPerformances(gameweekPayloads) {
   const rows = [];
   for (const { gw, payload } of gameweekPayloads) {
     for (const element of payload.live?.elements ?? []) {
       const s = element.stats ?? {};
-      if ((s.minutes ?? 0) <= 0) continue;
+      if (isEmptyStatLine(s)) continue;
       rows.push([
         element.id,
         gw,

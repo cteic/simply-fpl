@@ -9,7 +9,14 @@
  */
 
 /** Cohort keys as captured in `var/cohorts/gw{N}/aggregates.json`. */
-export const COHORT_KEYS = ['overall', 'top_100k', 'top_10k', 'top_1k', 'legendary'] as const;
+/**
+ * Cohort keys the index holds.
+ *
+ * 'legendary' is deliberately absent: var/cohorts/README.md records it as a
+ * duplicate of the top 1000, and the captured numbers are identical to
+ * top_1k, so presenting it as the top 100 would state the wrong population.
+ */
+export const COHORT_KEYS = ['overall', 'top_100k', 'top_10k', 'top_1k'] as const;
 
 export type CohortKey = (typeof COHORT_KEYS)[number];
 
@@ -121,6 +128,7 @@ export type ChunkKind =
   | 'player-season'
   | 'gameweek-summary'
   | 'gameweek-top-scorers'
+  | 'club-gameweek-top-scorers'
   | 'fixture'
   | 'cohort-gameweek'
   | 'team-season';
@@ -138,6 +146,13 @@ interface ChunkMetadata {
   playerName: string | null;
   teamId: number | null;
   teamName: string | null;
+  /**
+   * The away club of a fixture chunk, null on every other kind.
+   *
+   * `teamId` holds the home club, so matching on it alone made a club's away
+   * fixtures unfindable.
+   */
+  awayTeamId: number | null;
   cohort: CohortKey | null;
 }
 
@@ -195,8 +210,21 @@ export interface ResolvedQuery {
   playerIds: readonly number[];
   teamIds: readonly number[];
   cohorts: readonly CohortKey[];
+  /**
+   * Cohorts the question named that the archive does not hold.
+   *
+   * Kept separate so a question about one of them is declined rather than
+   * answered with a different cohort's mean.
+   */
+  unavailableCohorts: readonly string[];
   intents: readonly QuestionIntent[];
   terms: readonly string[];
+  /**
+   * Statistics the question asks for that the index does not hold, such as
+   * expected goals. Named so the grounding block can say the archive does not
+   * record them, rather than leaving a points citation to imply it does.
+   */
+  unsupportedStats: readonly string[];
 }
 
 /** The seam a different backend would implement. */

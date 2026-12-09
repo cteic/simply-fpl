@@ -106,10 +106,12 @@ const NO_FACTS_NOTE =
   'The archive holds no facts for this question. Do not state a figure: say the data is not available.';
 function factsNote(season: string): string {
   return (
-    `Every fact here is from the ${season} season, the only season this archive covers. It ` +
-    'does not hold the current season: if the question was about the current season, say so ' +
-    'rather than answering from these facts. Otherwise answer only from them and cite the ids ' +
-    'you use. Any figure not present here is not available.'
+    `Every fact here is from the ${season} season, the only season this archive covers. The ` +
+    'retrieval does not read a season out of the question, so a question about any other ' +
+    `season, the current one included, still returns ${season} facts. If the question was ` +
+    `not about ${season}, say the data is not available rather than answering from these ` +
+    `facts. For a question about ${season}, answer only from them and cite the ids you use. ` +
+    'Any figure not present here is not available.'
   );
 }
 

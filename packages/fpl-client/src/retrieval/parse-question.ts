@@ -42,14 +42,21 @@ export function parseRequestedGameweeks(question: string): number[] {
     found.push(Number(match[1]));
     match = marked.exec(normalized);
   }
-  if (found.length === 0 && /\b(?:gw|gameweek|game week|week|matchweek|mw)\b/.test(normalized)) {
-    const bare = /\b(\d{1,3})\b/g;
-    let loose = bare.exec(normalized);
-    while (loose !== null) {
-      found.push(Number(loose[1]));
-      loose = bare.exec(normalized);
-    }
+  if (found.length > 0) return uniqueNumbers(found);
+
+  // A gameweek word with no number attached. A bare number elsewhere in the
+  // sentence is usually not the gameweek: "the last gameweek of the 2025-26
+  // season" normalises to "2025 26", and reading the 26 returned gameweek 26 as
+  // an exact answer. Only a number that leads the sentence or follows the
+  // gameweek word counts, so "gameweek 12" and "12th gameweek" still resolve.
+  if (!/\b(?:gw|gameweek|game week|week|matchweek|mw)\b/.test(normalized)) {
+    return [];
   }
+  const nearMarker =
+    /\b(\d{1,3})\s*(?:st|nd|rd|th)?\s+(?:gw|gameweek|game week|week|matchweek|mw)\b/.exec(
+      normalized
+    );
+  if (nearMarker?.[1] !== undefined) found.push(Number(nearMarker[1]));
   return uniqueNumbers(found);
 }
 
@@ -60,7 +67,6 @@ export function parseCohorts(question: string): CohortKey[] {
   if (/\btop\s*(?:100k|100 000|100000)\b/.test(normalized)) found.push('top_100k');
   if (/\btop\s*(?:10k|10 000|10000)\b/.test(normalized)) found.push('top_10k');
   if (/\btop\s*(?:1k|1 000|1000)\b/.test(normalized)) found.push('top_1k');
-  if (/\blegendary\b/.test(normalized)) found.push('legendary');
   // Only explicit cohort words select the overall cohort. "the average manager
   // score" is the gameweek's own published figure, which is a different number
   // from the overall cohort's sampled mean, and the published one is the answer
@@ -123,6 +129,52 @@ export function parseIntents(question: string): QuestionIntent[] {
   return found;
 }
 
+/**
+ * Statistics a question may ask for that the index does not hold.
+ *
+ * The raw capture has the expected-goals family and the defensive-contribution
+ * fields, but the committed index projects them away, so a chunk cannot answer
+ * them. Without this the retriever returns a real points row for "what was his
+ * xG", and the citation makes the model look sourced on a figure that is not
+ * there.
+ */
+const UNSUPPORTED_STATS: readonly { label: string; test: RegExp }[] = [
+  { label: 'expected goals (xG)', test: /\b(?:xg|expected goals)\b/ },
+  { label: 'expected assists (xA)', test: /\b(?:xa|expected assists)\b/ },
+  { label: 'expected goal involvements (xGI)', test: /\b(?:xgi|expected goal involvements)\b/ },
+  { label: 'expected goals conceded (xGC)', test: /\b(?:xgc|expected goals conceded)\b/ },
+  { label: 'the ICT index', test: /\b(?:ict|influence|creativity|threat)\b/ },
+  {
+    label: 'defensive contributions',
+    test: /\b(?:defcon|defensive contributions?|tackles|recoveries|interceptions|clearances)\b/,
+  },
+  { label: 'transfers in or out', test: /\btransfers? (?:in|out)\b/ },
+  { label: 'effective ownership', test: /\beffective ownership\b/ },
+];
+
+/**
+ * Cohorts a question can name that the archive does not hold.
+ *
+ * `legendary` is captured but duplicates the top 1000, so the archive cannot
+ * answer about the top 100 at all. Naming it has to be a decline, not a
+ * silent fallback to whichever cohorts are held.
+ */
+const UNAVAILABLE_COHORTS: readonly { label: string; test: RegExp }[] = [
+  { label: 'the legendary cohort (top 100)', test: /\blegendary\b/ },
+];
+
+export function parseUnavailableCohorts(question: string): string[] {
+  const normalized = normalizeText(question);
+  return UNAVAILABLE_COHORTS.filter((cohort) => cohort.test.test(normalized)).map(
+    (cohort) => cohort.label
+  );
+}
+
+export function parseUnsupportedStats(question: string): string[] {
+  const normalized = normalizeText(question);
+  return UNSUPPORTED_STATS.filter((stat) => stat.test.test(normalized)).map((stat) => stat.label);
+}
+
 export interface QuestionParsers {
   players: PlayerNameResolver;
   teams: TeamNameResolver;
@@ -137,5 +189,7 @@ export function parseQuestion(question: string, parsers: QuestionParsers): Resol
     cohorts: parseCohorts(question),
     intents: parseIntents(question),
     terms: contentTerms(question),
+    unsupportedStats: parseUnsupportedStats(question),
+    unavailableCohorts: parseUnavailableCohorts(question),
   };
 }

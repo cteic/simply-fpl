@@ -149,13 +149,6 @@ export const EVAL_CASES: readonly EvalCase[] = [
     answerable: true,
     category: 'cohort-average',
   },
-  {
-    question: 'How did the legendary cohort score in gameweek 24?',
-    goldChunkId: 'cohort-gameweek:legendary:24',
-    expectedFact: 'legendary',
-    answerable: true,
-    category: 'cohort-average',
-  },
 
   // Season totals, ownership and price.
   {
@@ -252,6 +245,14 @@ export const EVAL_CASES: readonly EvalCase[] = [
     expectedFact: 'scored 5 points in gameweek 5',
     answerable: true,
     category: 'phrasing-variant',
+  },
+
+  {
+    question: 'How did the legendary cohort score in gameweek 24?',
+    goldChunkId: null,
+    expectedFact: null,
+    answerable: false,
+    category: 'unanswerable',
   },
 
   // Nothing in the archive answers these. Retrieval must come back empty.

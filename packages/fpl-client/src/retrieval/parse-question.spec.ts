@@ -6,6 +6,7 @@ import {
   parseGameweeks,
   parseIntents,
   parseRequestedGameweeks,
+  parseUnsupportedStats,
 } from './parse-question';
 import { normalizeText } from './tokenize';
 
@@ -60,8 +61,13 @@ describe('parseCohorts', () => {
   it('reads each cohort label', () => {
     expect(parseCohorts('top 10k')).toEqual(['top_10k']);
     expect(parseCohorts('top 1k')).toEqual(['top_1k']);
-    expect(parseCohorts('the legendary cohort')).toEqual(['legendary']);
     expect(parseCohorts('overall')).toEqual(['overall']);
+  });
+
+  it('does not resolve the legendary cohort, which the archive duplicates', () => {
+    // var/cohorts/README.md records it as a duplicate of the top 1000, so
+    // answering about it would state the top 1000's mean as a top-100 figure.
+    expect(parseCohorts('the legendary cohort')).toEqual([]);
   });
 
   it('does not read "top 100k" as "top 10k"', () => {
@@ -93,6 +99,40 @@ describe('parseIntents', () => {
 
   it('recognises a plain points question', () => {
     expect(parseIntents('how many points did Haaland score')).toContain('player-gameweek-points');
+  });
+});
+
+describe('parseGameweeks on a season suffix', () => {
+  it('does not read the second half of a season name as a gameweek', () => {
+    // "2025-26" normalises to "2025 26". Reading the 26 returned a real
+    // gameweek 26 row as an exact answer to a question about the season.
+    expect(parseGameweeks('how many points did Haaland score in the 2025-26 season')).toEqual([]);
+    expect(parseGameweeks('what was the last gameweek of the 2025-26 season')).toEqual([]);
+  });
+
+  it('still reads a gameweek that precedes the marker', () => {
+    expect(parseGameweeks('the 12th gameweek')).toEqual([12]);
+    expect(parseGameweeks('12 gameweek')).toEqual([12]);
+  });
+
+  it('still reads an explicit gameweek inside a season question', () => {
+    expect(parseGameweeks('gw26 of the 2025-26 season')).toEqual([26]);
+  });
+});
+
+describe('parseUnsupportedStats', () => {
+  it('names the statistics the index does not hold', () => {
+    expect(parseUnsupportedStats("what was Haaland's xG in gameweek 12")).toEqual([
+      'expected goals (xG)',
+    ]);
+    expect(parseUnsupportedStats('expected assists')).toEqual(['expected assists (xA)']);
+    expect(parseUnsupportedStats('defensive contributions')).toEqual(['defensive contributions']);
+    expect(parseUnsupportedStats('his ICT index')).toEqual(['the ICT index']);
+  });
+
+  it('stays quiet for statistics the index does hold', () => {
+    expect(parseUnsupportedStats('how many points did Haaland score in gameweek 12')).toEqual([]);
+    expect(parseUnsupportedStats('how many goals and assists')).toEqual([]);
   });
 });
 

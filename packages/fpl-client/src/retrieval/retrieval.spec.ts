@@ -244,4 +244,126 @@ describeFeature(feature, ({ Scenario }) => {
       expect(block).not.toContain('[1]');
     });
   });
+  Scenario(
+    "A club's top scorer is that club's player, not the league's",
+    ({ Given, When, Then, And }) => {
+      let retriever: SeasonRetriever;
+      let result: RetrievalResult;
+
+      Given('the season retriever over the archive', () => {
+        retriever = getSeasonRetriever();
+      });
+
+      When('I ask "Who was Burnley\'s top scorer in gameweek 12?"', () => {
+        result = retriever.searchSync("Who was Burnley's top scorer in gameweek 12?");
+      });
+
+      Then('the top fact is a club top-scorers chunk for Burnley', () => {
+        expect(result.chunks[0]?.chunk.metadata.kind).toBe('club-gameweek-top-scorers');
+        expect(result.chunks[0]?.chunk.metadata.teamName).toBe('Burnley');
+      });
+
+      And('the fact names only Burnley players', () => {
+        // The league-wide top ten for this gameweek names nobody from Burnley,
+        // so answering from it would name a player at another club.
+        expect(result.chunks[0]?.chunk.text).toContain('Burnley scorers:');
+      });
+    }
+  );
+
+  Scenario(
+    "A club's away result is found as readily as a home one",
+    ({ Given, When, Then, And }) => {
+      let retriever: SeasonRetriever;
+      let result: RetrievalResult;
+
+      Given('the season retriever over the archive', () => {
+        retriever = getSeasonRetriever();
+      });
+
+      When('I ask "What was the Everton result in gameweek 12?"', () => {
+        // Everton played away at Man Utd in gameweek 12.
+        result = retriever.searchSync('What was the Everton result in gameweek 12?');
+      });
+
+      Then('the top fact is a fixture chunk', () => {
+        expect(result.chunks[0]?.chunk.metadata.kind).toBe('fixture');
+      });
+
+      And('the fact text mentions Everton', () => {
+        expect(result.chunks[0]?.chunk.text).toContain('Everton');
+      });
+    }
+  );
+
+  Scenario(
+    'A statistic the archive does not hold is named as unavailable',
+    ({ Given, When, Then, And }) => {
+      let retriever: SeasonRetriever;
+      let block = '';
+
+      Given('the season retriever over the archive', () => {
+        retriever = getSeasonRetriever();
+      });
+
+      When('I ask "What was Haaland\'s xG in gameweek 12?"', () => {
+        block = buildGroundingBlock(
+          retriever.searchSync("What was Haaland's xG in gameweek 12?"),
+          retriever.season
+        );
+      });
+
+      Then('the grounding block says expected goals are not recorded', () => {
+        expect(block).toContain('does not record expected goals (xG)');
+      });
+
+      And('the grounding block still carries the points fact', () => {
+        // A points row is a legitimate source for points, so a mixed question
+        // keeps its evidence; only the missing figure is ruled out.
+        expect(block).toContain('scored 2 points in gameweek 12');
+      });
+    }
+  );
+
+  Scenario('A cohort the archive only duplicates is declined', ({ Given, When, Then, And }) => {
+    let retriever: SeasonRetriever;
+    let result: RetrievalResult;
+
+    Given('the season retriever over the archive', () => {
+      retriever = getSeasonRetriever();
+    });
+
+    When('I ask "How did the legendary cohort score in gameweek 24?"', () => {
+      result = retriever.searchSync('How did the legendary cohort score in gameweek 24?');
+    });
+
+    Then('no facts are returned', () => {
+      expect(result.chunks).toHaveLength(0);
+    });
+
+    And('the confidence is "none"', () => {
+      expect(result.confidence).toBe('none');
+    });
+  });
+
+  Scenario(
+    'Two named players each get a row before either gets a second',
+    ({ Given, When, Then }) => {
+      let retriever: SeasonRetriever;
+      let result: RetrievalResult;
+
+      Given('the season retriever over the archive', () => {
+        retriever = getSeasonRetriever();
+      });
+
+      When('I ask "Compare Salah in GW11 with Haaland in GW12" limited to 2 facts', () => {
+        result = retriever.searchSync('Compare Salah in GW11 with Haaland in GW12', 2);
+      });
+
+      Then('the facts name two different players', () => {
+        const players = result.chunks.map((scored) => scored.chunk.metadata.playerId);
+        expect(new Set(players).size).toBe(2);
+      });
+    }
+  );
 });

@@ -25,7 +25,7 @@ export interface Citation {
  * live weekly context, so a blanket refusal here would break them. What it must
  * never do is state a historical statistic it did not retrieve.
  */
-const NO_EVIDENCE_INSTRUCTION =
+export const NO_EVIDENCE_INSTRUCTION =
   'The season archive returned no facts for this question. Do not state any historical ' +
   'statistic, figure or record from memory. If the question asks for one, say plainly that ' +
   'you do not have the data to answer it and suggest what the user could ask instead. You ' +
@@ -72,19 +72,41 @@ export function toCitations(chunks: readonly ScoredChunk[]): Citation[] {
  * Returns the refusal instruction when nothing was retrieved, so the caller
  * never has to decide what an empty result means.
  */
+/**
+ * Say which statistics the question asked for that the archive cannot supply.
+ *
+ * A points row is a legitimate citation for points, so an xG question that also
+ * asks about points keeps its evidence. What it must not do is let that
+ * citation imply the xG figure came from somewhere.
+ */
+function missingStatsInstruction(stats: readonly string[]): string {
+  const listed = stats.join(', ');
+  return (
+    `The archive does not record ${listed}, so none of the facts above contain ` +
+    'it. Say that figure is not available rather than estimating it or quoting one from ' +
+    'memory, and answer only the parts of the question the facts do cover.'
+  );
+}
+
 export function buildGroundingBlock(result: RetrievalResult, season: string): string {
+  const missing = [...result.resolved.unsupportedStats, ...result.resolved.unavailableCohorts];
   if (result.chunks.length === 0) {
-    return NO_EVIDENCE_INSTRUCTION;
+    return missing.length === 0
+      ? NO_EVIDENCE_INSTRUCTION
+      : `${NO_EVIDENCE_INSTRUCTION}\n\n${missingStatsInstruction(missing)}`;
   }
   const facts = result.chunks
     .map((scored, position) => `[${position + 1}] (${scored.chunk.id}) ${scored.chunk.text}`)
     .join('\n');
-  return [
+  const parts = [
     `Retrieved facts from the archived ${season} FPL season:`,
     facts,
     '',
     coverageInstruction(season),
-    '',
-    EVIDENCE_INSTRUCTION,
-  ].join('\n');
+  ];
+  if (missing.length > 0) {
+    parts.push('', missingStatsInstruction(missing));
+  }
+  parts.push('', EVIDENCE_INSTRUCTION);
+  return parts.join('\n');
 }
