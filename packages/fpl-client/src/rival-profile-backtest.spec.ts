@@ -17,8 +17,8 @@ interface BacktestResult {
   samples: number;
   expectedSamples: number;
   rule: number;
-  mostOwned: number;
-  mostOwnedPreviousWeek: number;
+  mostCaptained: number;
+  mostCaptainedPreviousWeek: number;
   repeat: number;
 }
 
@@ -26,8 +26,8 @@ interface Tally {
   samples: number;
   expectedSamples: number;
   ruleHits: number;
-  mostOwnedHits: number;
-  mostOwnedPreviousHits: number;
+  mostCaptainedHits: number;
+  mostCaptainedPreviousHits: number;
   repeatHits: number;
 }
 
@@ -40,8 +40,8 @@ function runBacktest(archive: RivalArchive): BacktestResult {
     samples: 0,
     expectedSamples: 0,
     ruleHits: 0,
-    mostOwnedHits: 0,
-    mostOwnedPreviousHits: 0,
+    mostCaptainedHits: 0,
+    mostCaptainedPreviousHits: 0,
     repeatHits: 0,
   };
 
@@ -64,8 +64,8 @@ function runBacktest(archive: RivalArchive): BacktestResult {
       const profile = buildRivalProfile(known, bootstrap);
       const call = predictCaptain(profile, squad, { bootstrap, fixtures });
       tally.ruleHits += countHit(call.element === actual);
-      tally.mostOwnedHits += countHit(mostCaptained === actual);
-      tally.mostOwnedPreviousHits += countHit(mostCaptainedPrevious === actual);
+      tally.mostCaptainedHits += countHit(mostCaptained === actual);
+      tally.mostCaptainedPreviousHits += countHit(mostCaptainedPrevious === actual);
       tally.repeatHits += countHit(profile.lastCaptain === actual);
     }
   }
@@ -74,8 +74,8 @@ function runBacktest(archive: RivalArchive): BacktestResult {
     samples: tally.samples,
     expectedSamples: tally.expectedSamples,
     rule: tally.ruleHits / tally.samples,
-    mostOwned: tally.mostOwnedHits / tally.samples,
-    mostOwnedPreviousWeek: tally.mostOwnedPreviousHits / tally.samples,
+    mostCaptained: tally.mostCaptainedHits / tally.samples,
+    mostCaptainedPreviousWeek: tally.mostCaptainedPreviousHits / tally.samples,
     repeat: tally.repeatHits / tally.samples,
   };
 }
@@ -109,19 +109,19 @@ describeFeature(feature, ({ Scenario }) => {
       });
 
       And(
-        'top-1 accuracy is printed for the rule, the most-owned baseline and the repeat baseline',
+        'top-1 accuracy is printed for the rule, the most-captained baseline and the repeat baseline',
         () => {
-          for (const accuracy of [result.rule, result.mostOwned, result.repeat]) {
+          for (const accuracy of [result.rule, result.mostCaptained, result.repeat]) {
             expect(accuracy).toBeGreaterThanOrEqual(0);
             expect(accuracy).toBeLessThanOrEqual(1);
           }
           process.stdout.write(
             [
               `Captain backtest: league 936326, GW${FIRST_GAMEWEEK}-${LAST_GAMEWEEK}, ${result.samples} manager-gameweeks`,
-              `  rule (RFC 008 5.2):   ${percent(result.rule)}`,
-              `  most-owned baseline:  ${percent(result.mostOwned)}`,
-              `  repeat baseline:      ${percent(result.repeat)}`,
-              `  most-owned, previous gameweek's most-captained (no hindsight): ${percent(result.mostOwnedPreviousWeek)}`,
+              `  rule (RFC 008 5.2): ${percent(result.rule)}`,
+              `  most-captained baseline: ${percent(result.mostCaptained)}`,
+              `  repeat baseline: ${percent(result.repeat)}`,
+              `  previous gameweek's most-captained (no hindsight): ${percent(result.mostCaptainedPreviousWeek)}`,
             ].join('\n') + '\n'
           );
         }
