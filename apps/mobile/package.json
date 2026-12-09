@@ -2,7 +2,7 @@
   "name": "@simplyfpl/mobile",
   "version": "0.1.0",
   "private": true,
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "main": "expo-router/entry",
   "scripts": {
     "dev": "expo start",
@@ -45,12 +45,12 @@
   },
   "devDependencies": {
     "@amiceli/vitest-cucumber": "4.7.0",
-    "@babel/core": "^7.29.6",
+    "@babel/core": "7.29.13",
     "@simplyfpl/tsconfig-config": "workspace:*",
-    "@types/react": "^19.0.0",
-    "babel-preset-expo": "~58.0.26",
-    "typescript": "^5.7.0",
-    "vitest": "^4.0.0"
+    "@types/react": "19.3.3",
+    "babel-preset-expo": "58.0.26",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
   },
   "expo": {
     "install": {

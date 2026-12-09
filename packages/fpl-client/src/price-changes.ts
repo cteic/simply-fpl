@@ -34,6 +34,36 @@ function todaysProjection(player: FplPlayer): { projectedPercent: number; likeli
   return { projectedPercent, likelihood };
 }
 
+function officialPriceChange(player: FplPlayer, team: FplTeam): PriceChange | null {
+  const signedPercent = parseSignedPercent(player.price_change_percent);
+  if (signedPercent === null) return null;
+
+  const progressPercent = Math.abs(signedPercent);
+  if (progressPercent < PRICE_CHANGE_FLOOR_PERCENT) return null;
+
+  const { projectedPercent, likelihood } = todaysProjection(player);
+
+  let direction: PriceChange['direction'] = 'none';
+  if (signedPercent > 0) direction = 'rise';
+  else if (signedPercent < 0) direction = 'fall';
+  if (direction === 'none') return null;
+
+  return {
+    player,
+    team,
+    netTransfers: player.transfers_in_event - player.transfers_out_event,
+    direction,
+    probability: Math.min(1, Math.abs(likelihood) / 5),
+    progressPercent,
+    likelihood,
+    projectedPercent,
+    hourlyRate: player.price_change_hourly_rate ?? 0,
+    lockedUntil: player.price_change_locked_until ?? null,
+    calibrating: player.price_change_calibrating ?? false,
+    source: 'fpl-official',
+  };
+}
+
 /**
  * Read FPL's own price-change figures off a bootstrap payload.
  *
@@ -55,33 +85,8 @@ function readOfficialPriceChanges(bootstrap: FplBootstrapStatic): PriceChange[] 
     const team = teamMap.get(player.team);
     if (!team) continue;
 
-    const signedPercent = parseSignedPercent(player.price_change_percent);
-    if (signedPercent === null) continue;
-
-    const progressPercent = Math.abs(signedPercent);
-    if (progressPercent < PRICE_CHANGE_FLOOR_PERCENT) continue;
-
-    const { projectedPercent, likelihood } = todaysProjection(player);
-
-    let direction: PriceChange['direction'] = 'none';
-    if (signedPercent > 0) direction = 'rise';
-    else if (signedPercent < 0) direction = 'fall';
-    if (direction === 'none') continue;
-
-    changes.push({
-      player,
-      team,
-      netTransfers: player.transfers_in_event - player.transfers_out_event,
-      direction,
-      probability: Math.min(1, Math.abs(likelihood) / 5),
-      progressPercent,
-      likelihood,
-      projectedPercent,
-      hourlyRate: player.price_change_hourly_rate ?? 0,
-      lockedUntil: player.price_change_locked_until ?? null,
-      calibrating: player.price_change_calibrating ?? false,
-      source: 'fpl-official',
-    });
+    const change = officialPriceChange(player, team);
+    if (change) changes.push(change);
   }
 
   changes.sort((a, b) => b.progressPercent - a.progressPercent);

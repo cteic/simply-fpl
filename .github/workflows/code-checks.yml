@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # Commitlint diffs base..head; needs full history, not a shallow clone.
           fetch-depth: 0
@@ -37,8 +37,8 @@ jobs:
           max-files: '10'
           dry-run: 'true'
 
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: pnpm
@@ -51,6 +51,8 @@ jobs:
         run: pnpm check:pii
       - name: Supabase RLS check
         run: pnpm check:rls
+      - name: Retrieval index matches its sources
+        run: pnpm check:retrieval-index
       - run: pnpm typecheck
       - run: pnpm test
       - name: Release sync regression test
@@ -79,12 +81,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # Same racily-clean index cost as the job above.
       - name: Refresh the git index
         run: git update-index -q --refresh
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: pnpm

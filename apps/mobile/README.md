@@ -92,6 +92,7 @@ maestro test .maestro/
 | `.maestro/live-rank-dashboard.yaml` | `live-rank-dashboard.feature` — entry snapshot → live rank display     |
 | `.maestro/leagues-rivals.yaml`      | `leagues-view.feature` + `rivals.feature` — leagues tab → rivals board |
 | `.maestro/head-to-head.yaml`        | `compute-h2h.feature` — H2H scoreboard from two team IDs               |
+| `.maestro/rivals-navigation.yaml`   | Rivals: push, cold deep link, bad links, unknown route                 |
 
 Each Maestro flow is named after and mirrors its source `.feature` scenario. The `.feature` file is the source of truth for observable behaviour; the Maestro YAML automates the UI path through that scenario on a real device.
 

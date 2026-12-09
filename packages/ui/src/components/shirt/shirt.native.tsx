@@ -41,15 +41,15 @@ interface ShirtProps {
 }
 
 export function Shirt({ kind, kitUrl, size = 44 }: ShirtProps) {
-  const [failed, setFailed] = useState(false);
+  const [hasFailed, setFailed] = useState(false);
   const fill = FILL[kind];
-  const showImage = kitUrl !== undefined && !failed;
+  const shouldShowImage = kitUrl !== undefined && !hasFailed;
   const imgSize = Math.round(size * 0.82);
   const svgSize = Math.round(size * 0.61);
 
   return (
     <Box kind={kind} width={size} height={size}>
-      {showImage && kitUrl !== undefined ? (
+      {shouldShowImage && kitUrl !== undefined ? (
         <Image
           source={{ uri: kitUrl }}
           style={{ width: imgSize, height: imgSize }}

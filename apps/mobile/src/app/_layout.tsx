@@ -1,9 +1,7 @@
 import { useState } from 'react';
 
-import type { ColorValue } from 'react-native';
-
 import { useFonts } from 'expo-font';
-import { Tabs } from 'expo-router';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { DMMono_300Light, DMMono_400Regular, DMMono_500Medium } from '@expo-google-fonts/dm-mono';
@@ -16,27 +14,34 @@ import { auth } from '@simplyfpl/features';
 import { TamaguiProvider } from '@simplyfpl/ui';
 import { config } from '@simplyfpl/ui/tamagui.config';
 
-import { TabIcon } from '@/components/tab-icon';
-import type { TabIconName } from '@/components/tab-icon';
+import { ROOT_ANCHOR, STACK_ROUTES } from '@/lib/app-routes';
 import { MobileLocaleProvider } from '@/lib/mobile-locale-provider';
 import { MobileThemeModeProvider, useMobileThemeMode } from '@/lib/mobile-theme-provider';
+import { NAV_COLORS } from '@/lib/nav-colors';
 import { supabaseClient } from '@/lib/supabase';
 
 const { AuthProvider } = auth;
 
-const COLORS = {
-  bg: '#F7F7F5',
-  surface: '#FFFFFF',
-  border: '#E9E8E4',
-  brand: '#0F766E',
-  text: '#1A1A18',
-  inactive: '#A8A8A0',
-};
+// Expo Router reads this export by its fixed name, `unstable_settings`.
+const ROOT_SETTINGS = { anchor: ROOT_ANCHOR };
+export { ROOT_SETTINGS as unstable_settings };
 
-function tabIcon(name: TabIconName) {
-  return function Icon({ color }: { color: ColorValue }) {
-    return <TabIcon name={name} color={color} />;
-  };
+function AppStack() {
+  return (
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: NAV_COLORS.bg },
+        headerTintColor: NAV_COLORS.text,
+        headerShadowVisible: false,
+        headerBackButtonDisplayMode: 'minimal',
+      }}
+    >
+      <Stack.Screen name={ROOT_ANCHOR} options={{ headerShown: false }} />
+      {STACK_ROUTES.map((route) => (
+        <Stack.Screen key={route.name} name={route.name} options={{ title: route.title }} />
+      ))}
+    </Stack>
+  );
 }
 
 interface AppContentProps {
@@ -53,97 +58,7 @@ function AppContent({ queryClient }: AppContentProps) {
           <MobileLocaleProvider>
             <AuthProvider client={supabaseClient}>
               <StatusBar style="dark" />
-              <Tabs
-                screenOptions={{
-                  tabBarStyle: {
-                    backgroundColor: COLORS.surface,
-                    borderTopColor: COLORS.border,
-                  },
-                  tabBarActiveTintColor: COLORS.brand,
-                  tabBarInactiveTintColor: COLORS.inactive,
-                  // Eight tabs share a phone's width, so the label has to be
-                  // small enough for "Leagues" and "Planner" not to truncate.
-                  tabBarLabelStyle: { fontSize: 9.5, fontFamily: 'DMSans-Medium' },
-                  headerStyle: { backgroundColor: COLORS.bg },
-                  headerTintColor: COLORS.text,
-                  headerShadowVisible: false,
-                }}
-              >
-                <Tabs.Screen
-                  name="index"
-                  options={{
-                    tabBarIcon: tabIcon('home'),
-                    title: 'Live Rank',
-                    tabBarLabel: 'Home',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="leagues"
-                  options={{
-                    tabBarIcon: tabIcon('leagues'),
-                    title: 'Mini-Leagues',
-                    tabBarLabel: 'Leagues',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="h2h"
-                  options={{
-                    tabBarIcon: tabIcon('h2h'),
-                    title: 'Head to Head',
-                    tabBarLabel: 'H2H',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="planner"
-                  options={{
-                    tabBarIcon: tabIcon('planner'),
-                    title: 'Transfer Planner',
-                    tabBarLabel: 'Planner',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="prices"
-                  options={{
-                    tabBarIcon: tabIcon('prices'),
-                    title: 'Price Changes',
-                    tabBarLabel: 'Prices',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="threats"
-                  options={{
-                    tabBarIcon: tabIcon('threats'),
-                    title: 'Threats',
-                    tabBarLabel: 'Threats',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="frank"
-                  options={{
-                    tabBarIcon: tabIcon('frank'),
-                    title: 'Frank',
-                    tabBarLabel: 'Frank',
-                    headerShown: false,
-                  }}
-                />
-                <Tabs.Screen
-                  name="profile"
-                  options={{
-                    tabBarIcon: tabIcon('profile'),
-                    title: 'Profile',
-                    tabBarLabel: 'Profile',
-                  }}
-                />
-                <Tabs.Screen name="rivals/[leagueId]" options={{ title: 'Rivals', href: null }} />
-                <Tabs.Screen name="login" options={{ title: 'Sign In', href: null }} />
-                <Tabs.Screen name="auth/callback" options={{ title: 'Signing In', href: null }} />
-              </Tabs>
+              <AppStack />
             </AuthProvider>
           </MobileLocaleProvider>
         </QueryClientProvider>
@@ -169,7 +84,7 @@ export default function RootLayout() {
   // config references (see packages/ui/tamagui.config.ts -> createFont face).
   // DM Sans (static) ships 400/500/700 only — map the config's SemiBold face
   // to Medium so every face name the Tamagui config references resolves.
-  const [fontsLoaded, fontError] = useFonts({
+  const [areFontsLoaded, fontError] = useFonts({
     'DMSans-Regular': DMSans_400Regular,
     'DMSans-Medium': DMSans_500Medium,
     'DMSans-SemiBold': DMSans_500Medium,
@@ -179,7 +94,7 @@ export default function RootLayout() {
     'DMMono-Medium': DMMono_500Medium,
   });
 
-  if (!fontsLoaded && !fontError) {
+  if (!areFontsLoaded && !fontError) {
     return null;
   }
 

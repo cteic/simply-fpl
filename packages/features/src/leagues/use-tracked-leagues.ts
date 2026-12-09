@@ -16,8 +16,9 @@ interface UseTrackedLeaguesResult {
   refresh: () => Promise<void>;
 }
 
-export function useTrackedLeagues(): UseTrackedLeaguesResult {
-  const { client, user } = useAuth();
+type AuthState = ReturnType<typeof useAuth>;
+
+function useLeagueList(client: AuthState['client'], user: AuthState['user']) {
   const [leagues, setLeagues] = useState<TrackedLeague[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
@@ -42,6 +43,13 @@ export function useTrackedLeagues(): UseTrackedLeaguesResult {
     setLeagues(data ?? []);
     setIsLoading(false);
   }, [client, user]);
+
+  return { leagues, isLoading, error, fetchLeagues };
+}
+
+export function useTrackedLeagues(): UseTrackedLeaguesResult {
+  const { client, user } = useAuth();
+  const { leagues, isLoading, error, fetchLeagues } = useLeagueList(client, user);
 
   useEffect(() => {
     void fetchLeagues();

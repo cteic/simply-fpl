@@ -139,6 +139,28 @@ interface PriceRowProps {
   defconBar?: DefConMiniBar | undefined;
 }
 
+interface DefConMiniBarTrackProps {
+  defconBar: DefConMiniBar;
+}
+
+function DefConMiniBarTrack({ defconBar }: DefConMiniBarTrackProps) {
+  return (
+    <YStack
+      marginTop={4}
+      aria-label={defconBar.breakdown ?? `${Math.round(defconBar.percentage)}% CBIT/90`}
+    >
+      <Track>
+        <YStack
+          height="100%"
+          borderRadius={2}
+          backgroundColor="$colorSubtle"
+          width={`${Math.max(0, Math.min(100, defconBar.percentage))}%`}
+        />
+      </Track>
+    </YStack>
+  );
+}
+
 export function PriceRow({
   index,
   name,
@@ -163,21 +185,7 @@ export function PriceRow({
           <Name>{name}</Name>
         </XStack>
         <Club>{club}</Club>
-        {defconBar ? (
-          <YStack
-            marginTop={4}
-            aria-label={defconBar.breakdown ?? `${Math.round(defconBar.percentage)}% CBIT/90`}
-          >
-            <Track>
-              <YStack
-                height="100%"
-                borderRadius={2}
-                backgroundColor="$colorSubtle"
-                width={`${Math.max(0, Math.min(100, defconBar.percentage))}%`}
-              />
-            </Track>
-          </YStack>
-        ) : null}
+        {defconBar ? <DefConMiniBarTrack defconBar={defconBar} /> : null}
       </Info>
       <Bar>
         <Track>

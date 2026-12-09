@@ -24,6 +24,21 @@ export function getGameweekPhase(
   return 'live';
 }
 
+function describeNeighbours(
+  ordered: FplLeagueStanding[],
+  index: number,
+  me: FplLeagueStanding
+): Pick<LeaguePosition, 'above' | 'below' | 'gapToLeader'> {
+  const above = index > 0 ? ordered[index - 1] : undefined;
+  const below = index < ordered.length - 1 ? ordered[index + 1] : undefined;
+  const leader = ordered[0];
+  return {
+    above: above ? { name: above.player_name, gap: above.total - me.total } : null,
+    below: below ? { name: below.player_name, gap: me.total - below.total } : null,
+    gapToLeader: leader && leader.entry !== me.entry ? leader.total - me.total : 0,
+  };
+}
+
 /**
  * A manager's standing in one mini-league, in the terms a rival would use:
  * who is directly above and below, by how much, and how this gameweek went
@@ -39,16 +54,12 @@ export function describeLeaguePosition(
   myEntryId: number,
   options: { complete?: boolean } = {}
 ): LeaguePosition | null {
-  const complete = options.complete ?? true;
+  const isComplete = options.complete ?? true;
   const ordered = standings.slice().sort((a, b) => a.rank_sort - b.rank_sort);
   const index = ordered.findIndex((row) => row.entry === myEntryId);
   if (index < 0) return null;
   const me = ordered[index];
   if (!me) return null;
-
-  const above = index > 0 ? ordered[index - 1] : undefined;
-  const below = index < ordered.length - 1 ? ordered[index + 1] : undefined;
-  const leader = ordered[0];
 
   // Rank within the league on this gameweek's score alone. Ties share the
   // better place, as a league table would show them.
@@ -56,12 +67,10 @@ export function describeLeaguePosition(
 
   return {
     rank: me.rank,
-    managers: complete ? ordered.length : null,
+    managers: isComplete ? ordered.length : null,
     movement: me.last_rank > 0 ? me.last_rank - me.rank : 0,
-    above: above ? { name: above.player_name, gap: above.total - me.total } : null,
-    below: below ? { name: below.player_name, gap: me.total - below.total } : null,
-    gapToLeader: leader && leader.entry !== me.entry ? leader.total - me.total : 0,
-    gameweekPlace: complete ? gameweekPlace : null,
+    ...describeNeighbours(ordered, index, me),
+    gameweekPlace: isComplete ? gameweekPlace : null,
   };
 }
 

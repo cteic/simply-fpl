@@ -11,14 +11,14 @@ import { AccessibilityInfo } from 'react-native';
  * AccessibilityInfo, which is both safe and actually wired to the OS setting.
  */
 export function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
+  const [isReduced, setReduced] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
+    let isCancelled = false;
 
     AccessibilityInfo.isReduceMotionEnabled()
       .then((enabled) => {
-        if (!cancelled) setReduced(enabled);
+        if (!isCancelled) setReduced(enabled);
       })
       .catch(() => {
         // ignore — leave motion enabled
@@ -29,10 +29,10 @@ export function useReducedMotion(): boolean {
     });
 
     return () => {
-      cancelled = true;
+      isCancelled = true;
       subscription.remove();
     };
   }, []);
 
-  return reduced;
+  return isReduced;
 }

@@ -1,4 +1,5 @@
 export { createFplClient, fplClient } from './client';
+export { isFplEntryHistory, isFplEntryTransfer, isFplEntryTransfers } from './entry-guards';
 export { computeDefConProgress, computeSeasonDefConRate } from './defcon';
 export type { SeasonDefConRate } from './defcon';
 export {
@@ -20,8 +21,10 @@ export type {
   CurveEstimateInput,
   EstimateLiveRankSmartOptions,
   LiveRankEstimate,
+  LiveRankInput,
   NextDeadline,
   RankDetails,
+  RankDetailsInput,
   RankEstimateSource,
 } from './live-rank';
 export { formatPrice, predictPriceChanges } from './price-changes';
@@ -63,7 +66,11 @@ export {
   loadDistribution,
   scoreToPercentile,
 } from './estimate-rank';
-export type { DistributionRankEstimate, LoadDistributionOptions } from './estimate-rank';
+export type {
+  DistributionRankEstimate,
+  DistributionRankInput,
+  LoadDistributionOptions,
+} from './estimate-rank';
 export { DISTRIBUTION_GAMEWEEKS } from './score-distributions/distributions.generated';
 export { describeLeaguePosition, getGameweekPhase, getPlanningGameweek } from './league-position';
 export { diffLiveSquadEvents } from './live-events';
@@ -80,6 +87,18 @@ export { getClubColor } from './club-colors';
 export { predictBonusPoints } from './bonus-points';
 export type { BonusPrediction } from './bonus-points';
 export { applyAutosubs } from './autosubs';
+export { computeHeadToHead } from './head-to-head';
+export type {
+  ComputeHeadToHeadArgs,
+  HeadToHead,
+  HeadToHeadFixtureStatus,
+  HeadToHeadPosition,
+  HeadToHeadRemaining,
+  HeadToHeadSide,
+  HeadToHeadSwing,
+  HeadToHeadSwingEvent,
+  HeadToHeadSwingEventType,
+} from './head-to-head';
 export { collateTeamNews, filterNewsForPicks, hasPlayerNews } from './news';
 export { deriveScoutEvents } from './scout-events';
 export type { DeriveScoutEventsOptions } from './scout-events';
@@ -92,8 +111,15 @@ export type {
   LeaguePressStanding,
   PressTeamRef,
 } from './league-press';
+export {
+  CAPTAIN_LOYALTY_THRESHOLD,
+  buildRivalProfile,
+  currentSquad,
+  predictCaptain,
+} from './rival-profile';
+export type { BuildRivalProfileOptions, CaptainField } from './rival-profile';
 export { simulateWhatIf } from './what-if-simulator';
-export type { WhatIfResult, WhatIfSwap, WhatIfSwapType } from './what-if-simulator';
+export type { WhatIfInput, WhatIfResult, WhatIfSwap, WhatIfSwapType } from './what-if-simulator';
 export {
   buildSamples,
   buildSamplesForEntry,
