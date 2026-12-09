@@ -1,5 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["eslint.config.mjs", ".prettierrc.js", "knip.ts", "tsconfig.json"],
   "tasks": {
     "build": {
       "outputs": ["dist/**", ".next/**", "build/**", "{ios,android,build}/**"],
