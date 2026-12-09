@@ -41,6 +41,11 @@ Feature: FPL proxy client
     When I call getEntryHistory and it fails
     Then an error naming the unexpected response shape is thrown
 
+  Scenario: A history row with no bench points is rejected
+    Given the Worker proxy returns a history row with no bench points
+    When I call getEntryHistory and it fails
+    Then an error naming the unexpected response shape is thrown
+
   Scenario: Failed request throws a descriptive error
     Given the Worker proxy returns a 500 error
     When I call getBootstrapStatic and it fails

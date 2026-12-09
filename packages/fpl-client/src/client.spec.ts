@@ -11,6 +11,7 @@ import type {
 } from '@simplyfpl/types';
 
 import { createFplClient } from './client';
+import { entryHistory } from './test/fixtures';
 import { server } from './test/server';
 
 const feature = await loadFeature('./client.feature');
@@ -158,6 +159,37 @@ describeFeature(feature, ({ Scenario }) => {
       server.use(
         http.get(`${BASE}/fpl/entry/:entryId/history/`, () =>
           HttpResponse.json({ past: [], chips: [] })
+        )
+      );
+      try {
+        await client.getEntryHistory(12345);
+      } catch (e) {
+        caughtError = e instanceof Error ? e : new Error(String(e));
+      }
+    });
+
+    Then('an error naming the unexpected response shape is thrown', () => {
+      expect(caughtError?.message).toMatch('unexpected response shape');
+      expect(caughtError?.message).toMatch('/fpl/entry/12345/history/');
+    });
+  });
+
+  Scenario('A history row with no bench points is rejected', ({ Given, When, Then }) => {
+    let caughtError: Error | null = null;
+
+    Given('the Worker proxy returns a history row with no bench points', () => {});
+
+    When('I call getEntryHistory and it fails', async () => {
+      const rowsWithoutBench = entryHistory.current.map((row) => ({
+        event: row.event,
+        points: row.points,
+        total_points: row.total_points,
+        event_transfers: row.event_transfers,
+        event_transfers_cost: row.event_transfers_cost,
+      }));
+      server.use(
+        http.get(`${BASE}/fpl/entry/:entryId/history/`, () =>
+          HttpResponse.json({ ...entryHistory, current: rowsWithoutBench })
         )
       );
       try {

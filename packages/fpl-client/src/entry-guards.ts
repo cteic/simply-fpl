@@ -23,7 +23,8 @@ function isHistoryRow(value: unknown): value is FplEntryHistoryRow {
     typeof value['points'] === 'number' &&
     typeof value['total_points'] === 'number' &&
     typeof value['event_transfers'] === 'number' &&
-    typeof value['event_transfers_cost'] === 'number'
+    typeof value['event_transfers_cost'] === 'number' &&
+    typeof value['points_on_bench'] === 'number'
   );
 }
 
