@@ -66,15 +66,22 @@ No run touches the live FPL API. The app talks to the real worker, and the worke
 **Run them locally:**
 
 1. Install [Maestro](https://maestro.mobile.dev/getting-started/installing-maestro).
-2. Start the stub and point the worker at it:
+2. Start the stub in one terminal. It runs in the foreground, and the worker needs it running:
 
    ```sh
    node scripts/fpl-stub.mjs
+   ```
+
+3. Start the worker in a second terminal, pointed at the stub:
+
+   ```sh
    pnpm --filter @simplyfpl/worker exec wrangler dev --port 8787 --var FPL_BASE_URL:http://localhost:8788
    ```
 
-3. Build and install the app with `EXPO_PUBLIC_API_URL=http://localhost:8787` (`http://10.0.2.2:8787` on an Android emulator). The flows clear app state on launch, so use a release build: `npx expo run:ios --configuration Release`.
-4. Run the flows:
+4. Build and install a release build. The flows clear app state on launch, so a dev build loses its Metro connection.
+   - iOS: `EXPO_PUBLIC_API_URL=http://localhost:8787 npx expo run:ios --configuration Release`.
+   - Android: an Android release build refuses plain HTTP, and the worker serves plain HTTP. CI allows it only in the generated build. Do the same locally after `npx expo prebuild --platform android`, by adding `android:usesCleartextTraffic="true"` to the `<application>` tag in `android/app/src/main/AndroidManifest.xml`. Then build with `EXPO_PUBLIC_API_URL=http://10.0.2.2:8787 npx expo run:android --variant release`. Never commit that change: `android/` is generated and ignored.
+5. Run the flows:
 
    ```sh
    maestro test .maestro/

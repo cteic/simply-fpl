@@ -6,7 +6,15 @@ import { handleFplProxy } from './fpl-proxy';
 function memoryKv(): KVNamespace {
   const store = new Map<string, string>();
   const kv = {
-    get: (key: string) => Promise.resolve(store.get(key) ?? null),
+    // Honour the read format, as KV does: the rate limiter reads its record
+    // with get(key, 'json') and rejects a raw string.
+    get: (key: string, type?: string) => {
+      const raw = store.get(key);
+      if (raw === undefined) return Promise.resolve(null);
+      if (type !== 'json') return Promise.resolve(raw);
+      const parsed: unknown = JSON.parse(raw);
+      return Promise.resolve(parsed);
+    },
     put: (key: string, value: string) => {
       store.set(key, value);
       return Promise.resolve();
