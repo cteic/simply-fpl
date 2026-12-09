@@ -56,8 +56,8 @@ importers:
         specifier: 3.0.1
         version: 3.0.1(eslint@10.16.0(jiti@2.6.1)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3)
       '@cteic/prettier-config':
-        specifier: 1.0.1
-        version: 1.0.1(prettier@3.8.3)(supports-color@10.2.2)
+        specifier: 1.1.1
+        version: 1.1.1(prettier@3.8.3)(supports-color@10.2.2)
       '@playwright/test':
         specifier: 1.59.1
         version: 1.59.1
@@ -1296,8 +1296,8 @@ packages:
       eslint-plugin-react-hooks:
         optional: true
 
-  '@cteic/prettier-config@1.0.1':
-    resolution: {integrity: sha512-r/yCMwWABD0kbhOBCZ8cNUh+vTiGKi5/XkD53kcpYhKJAPXBhEdeSDKBn1dojOxW2Wi3WXtvsnI124YZHyMMEQ==}
+  '@cteic/prettier-config@1.1.1':
+    resolution: {integrity: sha512-pY67xbKz06o2svy074YJr5Vz4C54haV446FxfTq1q9B3oEkQrPkdiTqv8jbwh8etxmQBMx6+KU8zhxieYaKuwA==}
     peerDependencies:
       prettier: ^3.0.0
 
@@ -9205,7 +9205,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@cteic/prettier-config@1.0.1(prettier@3.8.3)(supports-color@10.2.2)':
+  '@cteic/prettier-config@1.1.1(prettier@3.8.3)(supports-color@10.2.2)':
     dependencies:
       '@ianvs/prettier-plugin-sort-imports': 4.7.1(prettier@3.8.3)(supports-color@10.2.2)
       prettier: 3.8.3
