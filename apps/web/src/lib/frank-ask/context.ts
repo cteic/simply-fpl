@@ -1,7 +1,7 @@
 import type Anthropic from '@anthropic-ai/sdk';
 
 import { buildEnrichedContext } from '@simplyfpl/features/frank';
-import { NO_EVIDENCE_INSTRUCTION } from '@simplyfpl/fpl-client/retrieval';
+import { NO_EVIDENCE_INSTRUCTION } from '@simplyfpl/fpl-client/retrieval/ground';
 import type { FplEntrySnapshot, FplFixture, FrankWeeklyPayload } from '@simplyfpl/types';
 
 import { API_BASE_URL } from './config';
