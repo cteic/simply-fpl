@@ -3,21 +3,21 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { rivals } from '@simplyfpl/features';
 import { getCurrentGameweek } from '@simplyfpl/fpl-client';
 import type { FplEntryGameweekPicks, FplLeagueStanding } from '@simplyfpl/types';
-import { Button, Card, Text, XStack, YStack } from '@simplyfpl/ui';
 
 import { Screen } from '@/components/screen';
+import { classifyLeagueError } from '@/lib/league-error';
+import { parseLeagueId } from '@/lib/league-id';
 import { useSavedEntryId } from '@/lib/saved-team';
 import { useBootstrap, useClassicLeague, useEntryPicks, useLiveGameweek } from '@/queries/fpl';
 import { Header, RivalsBoardSection } from '@/views/rivals-board';
+import { RivalsMessage } from '@/views/rivals-message';
+import type { MessageAction } from '@/views/rivals-message';
 
 const { selectRivalEntryIds, useRivalPicks } = rivals;
 
-function parseLeagueId(raw: string | string[] | undefined): number | null {
-  const value = Array.isArray(raw) ? raw[0] : raw;
-  if (typeof value !== 'string') return null;
-  const parsed = parseInt(value, 10);
-  if (Number.isNaN(parsed) || parsed <= 0) return null;
-  return parsed;
+function useLeaguesExit(): MessageAction {
+  const router = useRouter();
+  return { label: 'Back to leagues', tone: 'ghost', onPress: () => router.navigate('/leagues') };
 }
 
 export function RivalsView() {
@@ -25,16 +25,16 @@ export function RivalsView() {
   const leagueId = parseLeagueId(params.leagueId);
   const { entryId, hydrated } = useSavedEntryId();
 
+  const leaguesExit = useLeaguesExit();
+
   if (leagueId === null) {
     return (
-      <Screen testID="screen-rivals">
-        <Header title="Rivals" meta="Invalid league ID" />
-        <Card paddingHorizontal={16} paddingVertical={14}>
-          <Text fontFamily="$body" fontSize={13} color="$colorMuted">
-            Open one of your mini-leagues to see your rivals.
-          </Text>
-        </Card>
-      </Screen>
+      <RivalsMessage
+        meta="Invalid league ID"
+        color="$colorMuted"
+        message="That link doesn't point to a league. Open one of your mini-leagues to see your rivals."
+        actions={[leaguesExit]}
+      />
     );
   }
 
@@ -56,21 +56,12 @@ export function RivalsView() {
 function NoTeamView() {
   const router = useRouter();
   return (
-    <Screen testID="screen-rivals">
-      <Header title="Rivals" meta="Tell us your team ID to see your rivals" />
-      <Card paddingHorizontal={20} paddingVertical={20}>
-        <YStack gap={10}>
-          <Text fontFamily="$body" fontSize={13} color="$colorMuted">
-            We pull the closest managers from your mini-league once we know your team ID.
-          </Text>
-          <XStack>
-            <Button tone="primary" size="md" onPress={() => router.push('/')}>
-              Enter team ID
-            </Button>
-          </XStack>
-        </YStack>
-      </Card>
-    </Screen>
+    <RivalsMessage
+      meta="Tell us your team ID to see your rivals"
+      color="$colorMuted"
+      message="We pull the closest managers from your mini-league once we know your team ID."
+      actions={[{ label: 'Enter team ID', tone: 'primary', onPress: () => router.navigate('/') }]}
+    />
   );
 }
 
@@ -79,11 +70,30 @@ interface RivalsInnerProps {
   userEntryId: number;
 }
 
-function useRivalsData(leagueId: number, userEntryId: number) {
-  const { data: league, isLoading, error } = useClassicLeague(leagueId);
-  const { data: bootstrap } = useBootstrap();
+// Bootstrap has no refetch interval, so a failed load would otherwise leave
+// the board on "Loading live data…" for good. Report the failure and let the
+// user retry both requests.
+function useLiveData() {
+  const bootstrapQuery = useBootstrap();
+  const bootstrap = bootstrapQuery.data ?? null;
   const currentGw = bootstrap ? getCurrentGameweek(bootstrap) : null;
-  const { data: liveGw } = useLiveGameweek(currentGw);
+  const liveQuery = useLiveGameweek(currentGw);
+  return {
+    bootstrap,
+    currentGw,
+    liveGw: liveQuery.data ?? null,
+    isLiveDataFailed: bootstrapQuery.isError || liveQuery.isError,
+    retryLiveData: () => {
+      if (bootstrapQuery.isError) void bootstrapQuery.refetch();
+      if (liveQuery.isError) void liveQuery.refetch();
+    },
+  };
+}
+
+function useRivalsData(leagueId: number, userEntryId: number) {
+  const { data: league, isLoading, error, refetch } = useClassicLeague(leagueId);
+  const live = useLiveData();
+  const { currentGw } = live;
 
   const standings: FplLeagueStanding[] = league?.standings.results ?? [];
   const { rivalEntryIds, userStanding, isWholeLeague } = selectRivalEntryIds(
@@ -105,9 +115,11 @@ function useRivalsData(leagueId: number, userEntryId: number) {
     league,
     isLeagueLoading: isLoading,
     leagueError: error,
-    bootstrap: bootstrap ?? null,
-    currentGw,
-    liveGw: liveGw ?? null,
+    retryLeague: () => {
+      void refetch();
+      live.retryLiveData();
+    },
+    ...live,
     standings,
     rivalEntryIds,
     userStanding,
@@ -118,27 +130,37 @@ function useRivalsData(leagueId: number, userEntryId: number) {
   };
 }
 
-interface RivalsMessageProps {
-  meta: string;
-  color: string;
-  message: string;
+interface LeagueErrorViewProps {
+  leagueId: number;
+  error: unknown;
+  onRetry: () => void;
 }
 
-function RivalsMessage({ meta, color, message }: RivalsMessageProps) {
+function LeagueErrorView({ leagueId, error, onRetry }: LeagueErrorViewProps) {
+  const leaguesExit = useLeaguesExit();
+  if (classifyLeagueError(error) === 'not-found') {
+    return (
+      <RivalsMessage
+        meta={`League ${leagueId}`}
+        color="$danger"
+        message="We couldn't find this league. It may have been deleted, or the link is wrong."
+        actions={[leaguesExit]}
+      />
+    );
+  }
   return (
-    <Screen testID="screen-rivals">
-      <Header title="Rivals" meta={meta} />
-      <Card paddingHorizontal={16} paddingVertical={14}>
-        <Text fontFamily="$body" fontSize={13} color={color}>
-          {message}
-        </Text>
-      </Card>
-    </Screen>
+    <RivalsMessage
+      meta={`League ${leagueId}`}
+      color="$danger"
+      message="Couldn't load this league right now. Check your connection and try again."
+      actions={[{ label: 'Try again', tone: 'primary', onPress: onRetry }, leaguesExit]}
+    />
   );
 }
 
 function RivalsInner({ leagueId, userEntryId }: RivalsInnerProps) {
   const data = useRivalsData(leagueId, userEntryId);
+  const leaguesExit = useLeaguesExit();
   const { league, userStanding } = data;
 
   if (data.isLeagueLoading) {
@@ -151,11 +173,7 @@ function RivalsInner({ leagueId, userEntryId }: RivalsInnerProps) {
 
   if (data.leagueError || !league) {
     return (
-      <RivalsMessage
-        meta={`League ${leagueId}`}
-        color="$danger"
-        message="Couldn't load this league. Double-check the league ID."
-      />
+      <LeagueErrorView leagueId={leagueId} error={data.leagueError} onRetry={data.retryLeague} />
     );
   }
 
@@ -165,6 +183,7 @@ function RivalsInner({ leagueId, userEntryId }: RivalsInnerProps) {
         meta={league.league.name}
         color="$colorMuted"
         message={`Team ${userEntryId} isn't in this league. Pick a league you've joined.`}
+        actions={[leaguesExit]}
       />
     );
   }
@@ -184,6 +203,8 @@ function RivalsInner({ leagueId, userEntryId }: RivalsInnerProps) {
       liveGw={data.liveGw}
       bootstrap={data.bootstrap}
       currentGw={data.currentGw}
+      isLiveDataFailed={data.isLiveDataFailed}
+      onRetryLiveData={data.retryLiveData}
     />
   );
 }
