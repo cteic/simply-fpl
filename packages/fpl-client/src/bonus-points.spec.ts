@@ -415,4 +415,36 @@ describe('finished_provisional bonus transition monotonicity', () => {
       expect(calculateLivePoints(makePicks(1, [1]), live, bonusMap)).toBe(26);
     }
   );
+  it.each([
+    ['finished fixture first', [1, 2]],
+    ['provisionally finished fixture first', [2, 1]],
+  ])(
+    'double gameweek: a provisionally finished fixture adds only its own bonus (%s)',
+    (_label, explainOrder) => {
+      // Fixture 1 is finished: 3 confirmed bonus, already inside total_points (10).
+      // Fixture 2 is provisionally finished: 2 more official bonus, not yet in total_points.
+      // stats.bonus is the gameweek total of 5.
+      const confirmed = { identifier: 'bonus', points: 3, value: 3 };
+      const live: FplLiveGameweek = {
+        elements: [
+          {
+            ...makeLiveElement(1, { bps: 40, bonus: 5, total_points: 10 }),
+            explain: explainOrder.map((fixture) => ({
+              fixture,
+              stats: fixture === 1 ? [confirmed] : [],
+            })),
+          },
+        ],
+      };
+      const fixtures: FplFixture[] = [
+        { ...makeFixture({ finished: true, finished_provisional: true }), id: 1 },
+        { ...makeFixture({ finished_provisional: true }), id: 2 },
+      ];
+
+      const bonusMap = predictBonusPoints(live, fixtures, EMPTY_BOOTSTRAP);
+
+      expect(bonusMap.get(1)).toEqual({ bonus: 2, provisional: true });
+      expect(calculateLivePoints(makePicks(1, [1]), live, bonusMap)).toBe(24);
+    }
+  );
 });
