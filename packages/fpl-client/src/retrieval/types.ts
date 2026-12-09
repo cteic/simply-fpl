@@ -196,6 +196,11 @@ export type QuestionIntent =
   | 'player-ownership'
   | 'player-price';
 
+export interface PlayerGameweekPair {
+  playerId: number;
+  gameweek: number;
+}
+
 export interface ResolvedQuery {
   /** Gameweeks the question named that the index actually holds. */
   gameweeks: readonly number[];
@@ -208,6 +213,15 @@ export interface ResolvedQuery {
    */
   requestedGameweeks: readonly number[];
   playerIds: readonly number[];
+  /**
+   * Each named player paired with the gameweek the question gave them.
+   *
+   * "Salah in GW11 with Haaland in GW12" carries its pairing in word order and
+   * nowhere else, so without this the selector produced all four combinations
+   * and a small limit returned two rows for whichever player sorted first.
+   * Empty when the question names no player or no gameweek.
+   */
+  playerGameweekPairs: readonly PlayerGameweekPair[];
   teamIds: readonly number[];
   cohorts: readonly CohortKey[];
   /**

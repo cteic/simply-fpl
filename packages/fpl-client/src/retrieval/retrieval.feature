@@ -95,7 +95,12 @@ Feature: Grounding FPL answers in the archived season data
     Then no facts are returned
     And the confidence is "none"
 
-  Scenario: Two named players each get a row before either gets a second
+  Scenario: Each named player keeps the gameweek the question gave them
     Given the season retriever over the archive
     When I ask "Compare Salah in GW11 with Haaland in GW12" limited to 2 facts
-    Then the facts name two different players
+    Then the facts are Salah in gameweek 11 and Haaland in gameweek 12
+
+  Scenario: One gameweek named for two players applies to both
+    Given the season retriever over the archive
+    When I ask "Salah and Haaland in GW12" limited to 2 facts
+    Then the facts are Salah in gameweek 12 and Haaland in gameweek 12

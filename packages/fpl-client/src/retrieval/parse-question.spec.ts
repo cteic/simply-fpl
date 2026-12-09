@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { nameSimilarity } from './entity-resolvers';
 import {
+  pairPlayersToGameweeks,
   parseCohorts,
+  parseGameweekMentions,
   parseGameweeks,
   parseIntents,
   parseRequestedGameweeks,
@@ -133,6 +135,109 @@ describe('parseUnsupportedStats', () => {
   it('stays quiet for statistics the index does hold', () => {
     expect(parseUnsupportedStats('how many points did Haaland score in gameweek 12')).toEqual([]);
     expect(parseUnsupportedStats('how many goals and assists')).toEqual([]);
+  });
+});
+
+describe('pairPlayersToGameweeks', () => {
+  const available = [11, 12];
+
+  it('gives each player the gameweek named after their own name', () => {
+    // "Compare Salah in GW11 with Haaland in GW12"
+    const pairs = pairPlayersToGameweeks(
+      [
+        { playerIds: [381], tokenIndex: 1 },
+        { playerIds: [430], tokenIndex: 5 },
+      ],
+      [
+        { gameweek: 11, tokenIndex: 3 },
+        { gameweek: 12, tokenIndex: 7 },
+      ],
+      available
+    );
+    expect(pairs).toEqual([
+      { playerId: 381, gameweek: 11 },
+      { playerId: 430, gameweek: 12 },
+    ]);
+  });
+
+  it('shares a single gameweek between every named player', () => {
+    // "Salah and Haaland in GW12"
+    const pairs = pairPlayersToGameweeks(
+      [
+        { playerIds: [381], tokenIndex: 0 },
+        { playerIds: [430], tokenIndex: 2 },
+      ],
+      [{ gameweek: 12, tokenIndex: 4 }],
+      available
+    );
+    expect(pairs).toEqual([
+      { playerId: 381, gameweek: 12 },
+      { playerId: 430, gameweek: 12 },
+    ]);
+  });
+
+  it('gives one player every gameweek the question names', () => {
+    // "Compare gw11 and gw12 for Haaland"
+    const pairs = pairPlayersToGameweeks(
+      [{ playerIds: [430], tokenIndex: 5 }],
+      [
+        { gameweek: 11, tokenIndex: 1 },
+        { gameweek: 12, tokenIndex: 3 },
+      ],
+      available
+    );
+    expect(pairs).toEqual([
+      { playerId: 430, gameweek: 11 },
+      { playerId: 430, gameweek: 12 },
+    ]);
+  });
+
+  it('falls back to every gameweek for a player given none of their own', () => {
+    // "Compare Haaland GW12 with Salah": Salah has no week after his name.
+    const pairs = pairPlayersToGameweeks(
+      [
+        { playerIds: [430], tokenIndex: 1 },
+        { playerIds: [381], tokenIndex: 4 },
+      ],
+      [
+        { gameweek: 11, tokenIndex: 0 },
+        { gameweek: 12, tokenIndex: 2 },
+      ],
+      available
+    );
+    expect(pairs).toContainEqual({ playerId: 430, gameweek: 12 });
+    expect(pairs.filter((pair) => pair.playerId === 381)).toHaveLength(2);
+  });
+
+  it('ignores a gameweek the archive does not hold', () => {
+    const pairs = pairPlayersToGameweeks(
+      [{ playerIds: [430], tokenIndex: 0 }],
+      [{ gameweek: 45, tokenIndex: 2 }],
+      available
+    );
+    expect(pairs).toEqual([]);
+  });
+
+  it('pairs nothing when the question names no player or no gameweek', () => {
+    expect(pairPlayersToGameweeks([], [{ gameweek: 12, tokenIndex: 0 }], available)).toEqual([]);
+    expect(pairPlayersToGameweeks([{ playerIds: [430], tokenIndex: 0 }], [], available)).toEqual(
+      []
+    );
+  });
+});
+
+describe('parseGameweekMentions', () => {
+  it('records where each gameweek was named', () => {
+    expect(parseGameweekMentions('Compare Salah in GW11 with Haaland in GW12')).toEqual([
+      { gameweek: 11, tokenIndex: 3 },
+      { gameweek: 12, tokenIndex: 7 },
+    ]);
+  });
+
+  it('records a marker followed by its number', () => {
+    expect(parseGameweekMentions('points in gameweek 12')).toEqual([
+      { gameweek: 12, tokenIndex: 2 },
+    ]);
   });
 });
 
