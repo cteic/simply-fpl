@@ -91,12 +91,22 @@ function isUpstreamPayload(value: unknown): value is UpstreamPayload {
   );
 }
 
+/** Older worker builds omit the field, which reads as nothing unavailable. */
+function readUnavailable(value: unknown): string[] {
+  if (typeof value !== 'object' || value === null) return [];
+  const raw: unknown = Reflect.get(value, 'unavailable');
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((item: unknown): item is string => typeof item === 'string');
+}
+
 interface SeasonRetrievalPayload {
   season: string;
   question: string;
   confidence: string;
   factCount: number;
   facts: { id: string; text: string; gameweek: number | null; kind: string }[];
+  /** Figures the question asked for that the archive does not record. */
+  unavailable: string[];
   /** Says in words what an empty result means, so an agent does not read it as zero. */
   note: string;
   source: string;
@@ -115,6 +125,13 @@ function factsNote(season: string): string {
   );
 }
 
+function unavailableNote(unavailable: readonly string[]): string {
+  return (
+    ` The archive does not record ${unavailable.join(', ')}, so none of these facts contain ` +
+    'it. Say that figure is not available rather than estimating it.'
+  );
+}
+
 export interface SeasonRetrievalToolOptions {
   apiBaseUrl: string;
   fetchJson: FetchJson;
@@ -130,6 +147,8 @@ async function searchSeasonData(
   if (!isUpstreamPayload(body)) {
     throw new Error('Season retrieval is unavailable');
   }
+  const unavailable = readUnavailable(body);
+  const baseNote = body.citations.length === 0 ? NO_FACTS_NOTE : factsNote(body.season);
   return {
     season: body.season,
     question,
@@ -141,7 +160,8 @@ async function searchSeasonData(
       gameweek: fact.gameweek,
       kind: fact.kind,
     })),
-    note: body.citations.length === 0 ? NO_FACTS_NOTE : factsNote(body.season),
+    unavailable,
+    note: unavailable.length === 0 ? baseNote : `${baseNote}${unavailableNote(unavailable)}`,
     source: 'https://simplyfpl.com',
   };
 }

@@ -21,6 +21,14 @@ Feature: Season retrieval over MCP
     And the fact count is 0
     And the result tells the agent not to state a figure
 
+  Scenario: A statistic the archive does not record is named to the agent
+    Given the season retrieval tool pointed at the worker
+    And the worker reports expected goals as unavailable
+    When the agent calls it with "What was Haaland's xG in gameweek 12?"
+    Then the tool result is not an error
+    And the result lists expected goals as unavailable
+    And the result tells the agent that figure is not available
+
   Scenario: The requested number of facts is passed upstream and capped
     Given the season retrieval tool pointed at the worker
     When the agent calls it asking for 500 facts

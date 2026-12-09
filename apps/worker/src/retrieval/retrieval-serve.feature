@@ -24,6 +24,11 @@ Feature: Serving retrieval over the archived season
     And the confidence is "none"
     And the grounding block tells the model to say it does not know
 
+  Scenario: A statistic the archive does not record is listed as unavailable
+    When the worker is asked to retrieve "What was Haaland's xG in gameweek 12?"
+    Then there are no citations
+    And the unavailable figures include "expected goals (xG)"
+
   Scenario: A missing query is rejected
     When the worker is asked to retrieve ""
     Then the status is 400

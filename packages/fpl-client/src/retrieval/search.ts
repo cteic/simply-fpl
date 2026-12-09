@@ -109,6 +109,14 @@ export class SeasonRetriever implements Retriever {
       return { chunks: [], confidence: 'none', resolved };
     }
 
+    // A question that asks only for a statistic the index does not hold gets
+    // nothing. A row for the named player and gameweek would come back as an
+    // exact match while holding none of the figure asked for. A question that
+    // also asks for something the index holds, such as points, keeps its rows.
+    if (resolved.unsupportedStats.length > 0 && resolved.intents.length === 0) {
+      return { chunks: [], confidence: 'none', resolved };
+    }
+
     const candidates = new Map<string, Candidate>();
     const hasKeyedHit = selectKeyedChunks(this.index, resolved, (candidate) =>
       pushUnique(candidates, candidate)

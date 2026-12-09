@@ -30,6 +30,8 @@ export interface RetrievalSearchBody {
   citations: Citation[];
   /** Prompt-ready text: the numbered facts, or the refusal instruction. */
   grounding: string;
+  /** Statistics and cohorts the question named that the archive does not hold. */
+  unavailable: readonly string[];
   resolved: {
     gameweeks: readonly number[];
     playerIds: readonly number[];
@@ -75,6 +77,7 @@ export function handleRetrievalSearch(
       confidence: result.confidence,
       citations: toCitations(result.chunks),
       grounding: buildGroundingBlock(result, retriever.season),
+      unavailable: [...result.resolved.unsupportedStats, ...result.resolved.unavailableCohorts],
       resolved: {
         gameweeks: result.resolved.gameweeks,
         playerIds: result.resolved.playerIds,
