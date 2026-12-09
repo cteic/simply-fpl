@@ -59,3 +59,21 @@ Feature: Rival dossier tier gating
     Given a user on the free tier whose browser blocks storage
     When they open the dossier for rival 501 in gameweek 15
     Then they can see the captain call
+
+  Scenario: Blocked storage still limits a free user to one rival
+    Given a user on the free tier whose browser blocks storage
+    And they have opened the dossier for rival 501 in gameweek 15
+    When they open the dossier for rival 502 in gameweek 15
+    Then they cannot see the captain call
+
+  Scenario: Without any storage a free user is still limited to one rival
+    Given a user on the free tier on a device with no storage
+    And they have opened the dossier for rival 501 in gameweek 15
+    When they open the dossier for rival 502 in gameweek 15
+    Then they cannot see the captain call
+
+  Scenario: Without any storage a new gameweek frees the slot
+    Given a user on the free tier on a device with no storage
+    And they have opened the dossier for rival 501 in gameweek 15
+    When they open the dossier for rival 502 in gameweek 16
+    Then they can see the captain call

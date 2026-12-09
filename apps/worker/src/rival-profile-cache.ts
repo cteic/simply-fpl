@@ -38,32 +38,51 @@ export function parseJson(text: string): unknown {
   }
 }
 
-export async function fetchUpstream(deps: Deps, path: string): Promise<string | null> {
+/** Why a read gave no value: FPL has no such resource, or FPL could not be read. */
+export type ReadResult<T> = { kind: 'ok'; value: T } | { kind: 'missing' } | { kind: 'failed' };
+
+async function fetchUpstreamResult(deps: Deps, path: string): Promise<ReadResult<string>> {
   deps.upstream.calls += 1;
   const res = await fetch(`${deps.env.FPL_BASE_URL}${path}`, {
     headers: { 'User-Agent': 'SimplyFPL/1.0', Accept: 'application/json' },
   }).catch(() => null);
-  if (!res?.ok) return null;
-  return res.text().catch(() => null);
+  if (res?.status === 404) return { kind: 'missing' };
+  if (!res?.ok) return { kind: 'failed' };
+  const text = await res.text().catch(() => null);
+  return text === null ? { kind: 'failed' } : { kind: 'ok', value: text };
+}
+
+export async function fetchUpstream(deps: Deps, path: string): Promise<string | null> {
+  const result = await fetchUpstreamResult(deps, path);
+  return result.kind === 'ok' ? result.value : null;
+}
+
+/**
+ * Read through KV, falling back to FPL. A 404 from FPL is `missing`. Any other
+ * failure, a malformed body included, is `failed`.
+ */
+export async function readCachedResult<T>(deps: Deps, source: Source<T>): Promise<ReadResult<T>> {
+  const cached = await deps.env.FPL_CACHE.get(source.cacheKey);
+  if (cached !== null) {
+    const parsed = parseJson(cached);
+    if (source.guard(parsed)) return { kind: 'ok', value: parsed };
+  }
+  const upstream = await fetchUpstreamResult(deps, source.path);
+  if (upstream.kind !== 'ok') return upstream;
+  const parsed = parseJson(upstream.value);
+  if (!source.guard(parsed)) return { kind: 'failed' };
+  deps.ctx.waitUntil(
+    deps.env.FPL_CACHE.put(source.cacheKey, upstream.value, {
+      expirationTtl: source.ttl,
+    }).catch(() => undefined)
+  );
+  return { kind: 'ok', value: parsed };
 }
 
 /** Read through KV, falling back to FPL. Null when neither gives a valid body. */
 export async function readCached<T>(deps: Deps, source: Source<T>): Promise<T | null> {
-  const cached = await deps.env.FPL_CACHE.get(source.cacheKey);
-  if (cached !== null) {
-    const parsed = parseJson(cached);
-    if (source.guard(parsed)) return parsed;
-  }
-  const text = await fetchUpstream(deps, source.path);
-  if (text === null) return null;
-  const parsed = parseJson(text);
-  if (!source.guard(parsed)) return null;
-  deps.ctx.waitUntil(
-    deps.env.FPL_CACHE.put(source.cacheKey, text, { expirationTtl: source.ttl }).catch(
-      () => undefined
-    )
-  );
-  return parsed;
+  const result = await readCachedResult(deps, source);
+  return result.kind === 'ok' ? result.value : null;
 }
 
 export function passthroughSource<T>(

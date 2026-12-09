@@ -7,6 +7,7 @@ import {
   claimTeaserRival,
   gateRivalDossier,
   readTeaserRival,
+  resetTeaserMemory,
   resolveRivalDossierAccess,
   type RivalDossier,
   type RivalDossierAccess,
@@ -73,7 +74,7 @@ interface OpenInput {
 type Step = (name: string, fn: () => void) => void;
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
-  let storage: TeaserStorage;
+  let storage: TeaserStorage | null;
   let tier: Tier;
   let access: RivalDossierAccess;
   let dossier: RivalDossier;
@@ -81,6 +82,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
   BeforeEachScenario(() => {
     storage = makeStorage();
     tier = 'free';
+    resetTeaserMemory();
   });
 
   /** What the hook does when a row opens: free users take or meet the slot. */
@@ -232,12 +234,56 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
     }
   );
 
-  Scenario('Blocked storage still lets a free user open one rival', ({ Given, When, Then }) => {
+  function givenBlockedStorage(Given: Step): void {
     Given('a user on the free tier whose browser blocks storage', () => {
       tier = 'free';
       storage = makeBlockedStorage();
     });
+  }
+
+  function givenNoStorage(Given: Step): void {
+    Given('a user on the free tier on a device with no storage', () => {
+      tier = 'free';
+      storage = null;
+    });
+  }
+
+  function andOpened501(And: Step): void {
+    And('they have opened the dossier for rival 501 in gameweek 15', () => {
+      open({ tier, userId: USER, gw: 15, rivalEntryId: 501 });
+    });
+  }
+
+  Scenario('Blocked storage still lets a free user open one rival', ({ Given, When, Then }) => {
+    givenBlockedStorage(Given);
     whenOpened(When, 501, 15);
+    canSeeCall(Then, true);
+  });
+
+  Scenario(
+    'Blocked storage still limits a free user to one rival',
+    ({ Given, And, When, Then }) => {
+      givenBlockedStorage(Given);
+      andOpened501(And);
+      whenOpened(When, 502, 15);
+      canSeeCall(Then, false);
+    }
+  );
+
+  Scenario(
+    'Without any storage a free user is still limited to one rival',
+    ({ Given, And, When, Then }) => {
+      givenNoStorage(Given);
+      andOpened501(And);
+      whenOpened(When, 502, 15);
+      canSeeCall(Then, false);
+    }
+  );
+
+  Scenario('Without any storage a new gameweek frees the slot', ({ Given, And, When, Then }) => {
+    givenNoStorage(Given);
+    andOpened501(And);
+    whenOpened(When, 502, 16);
     canSeeCall(Then, true);
   });
 });

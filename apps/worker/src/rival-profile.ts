@@ -19,7 +19,9 @@ import {
   isRecord,
   passthroughSource,
   readCached,
+  readCachedResult,
   type Deps,
+  type ReadResult,
   type RivalProfileContext,
   type RivalProfileEnv,
 } from './rival-profile-cache';
@@ -80,13 +82,13 @@ async function readNextFixtures(
 }
 
 interface EntryData {
-  history: FplEntryHistory | null;
+  history: ReadResult<FplEntryHistory>;
   transfers: FplEntryTransfer[];
 }
 
 async function readEntry(deps: Deps, entryId: number): Promise<EntryData> {
   const [history, transfers] = await Promise.all([
-    readCached(
+    readCachedResult(
       deps,
       passthroughSource(`/entry/${entryId}/history/`, ENTRY_TTL_SECONDS, isFplEntryHistory)
     ),
@@ -118,10 +120,15 @@ export async function handleRivalProfile(
     return { status: 502, body: { error: 'bootstrap fetch failed' }, cache: 'MISS' };
   }
 
-  const { history, transfers } = await readEntry(deps, entryId);
-  if (!history) {
+  const entry = await readEntry(deps, entryId);
+  if (entry.history.kind === 'missing') {
     return { status: 404, body: { error: 'entry not found' }, cache: 'MISS' };
   }
+  if (entry.history.kind === 'failed') {
+    return { status: 502, body: { error: 'entry history fetch failed' }, cache: 'MISS' };
+  }
+  const history = entry.history.value;
+  const { transfers } = entry;
 
   const nextGw = bootstrap.events.find((event) => event.is_next)?.id ?? null;
   const [picksByEvent, userHistory, fixtures] = await Promise.all([

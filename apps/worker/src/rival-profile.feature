@@ -56,6 +56,16 @@ Feature: Rival profile endpoint
     When I request the rival profile for entry 404
     Then the response status is 404
 
+  Scenario: An FPL outage on a rival's history is not reported as a missing entry
+    Given FPL fails the history call for entry 77
+    When I request the rival profile for entry 77
+    Then the response status is 502
+
+  Scenario: A malformed history body is reported as a bad gateway
+    Given FPL returns a malformed history for entry 77
+    When I request the rival profile for entry 77
+    Then the response status is 502
+
   Scenario: A bootstrap failure is reported as a bad gateway
     Given FPL fails the bootstrap call
     When I request the rival profile for entry 77
