@@ -87,6 +87,18 @@ export { getClubColor } from './club-colors';
 export { predictBonusPoints } from './bonus-points';
 export type { BonusPrediction } from './bonus-points';
 export { applyAutosubs } from './autosubs';
+export { computeHeadToHead } from './head-to-head';
+export type {
+  ComputeHeadToHeadArgs,
+  HeadToHead,
+  HeadToHeadFixtureStatus,
+  HeadToHeadPosition,
+  HeadToHeadRemaining,
+  HeadToHeadSide,
+  HeadToHeadSwing,
+  HeadToHeadSwingEvent,
+  HeadToHeadSwingEventType,
+} from './head-to-head';
 export { collateTeamNews, filterNewsForPicks, hasPlayerNews } from './news';
 export { deriveScoutEvents } from './scout-events';
 export type { DeriveScoutEventsOptions } from './scout-events';
