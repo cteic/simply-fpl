@@ -3,9 +3,6 @@ import { CORS_HEADERS, jsonResponse } from './http';
 import { buildFplPassthroughTarget, matchFplRoute } from './passthrough';
 import { enforceRateLimit, PUBLIC_RATE_LIMIT } from './rate-limit';
 
-const FPL_HOST = 'https://fantasy.premierleague.com';
-const FPL_ORIGIN = `${FPL_HOST}/api`;
-
 // Route → cache TTL mapping (seconds)
 function getTtl(pathname: string): number {
   if (pathname.includes('bootstrap-static')) return 3600; // 1 hour
@@ -92,7 +89,11 @@ export async function handleFplProxy(
   const rlFpl = await enforceRateLimit(env, clientIp, PUBLIC_RATE_LIMIT);
   if (rlFpl) return rlFpl;
 
-  const { upstreamUrl, cacheKey } = buildFplPassthroughTarget(FPL_ORIGIN, fplPath, url.search);
+  const { upstreamUrl, cacheKey } = buildFplPassthroughTarget(
+    env.FPL_BASE_URL,
+    fplPath,
+    url.search
+  );
   const ttl = getTtl(fplPath);
 
   return fetchWithCache(env, ctx, { cacheKey, upstreamUrl, ttl });
