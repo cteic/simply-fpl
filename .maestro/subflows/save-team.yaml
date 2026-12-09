@@ -17,7 +17,8 @@ appId: com.simplyfpl.app
       - hideKeyboard
 - tapOn:
     id: 'search-button'
+# The first launch on a fresh CI simulator renders slowly, so allow a minute.
 - extendedWaitUntil:
     visible:
       id: 'live-rank-value'
-    timeout: 20000
+    timeout: 60000
