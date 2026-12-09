@@ -7,5 +7,14 @@ appId: com.simplyfpl.app
       platform: iOS
     commands:
       - clearKeychain
-- launchApp:
-    clearState: true
+# Android can kill the new process while it still removes the cleared app's
+# task, which leaves the splash screen up. Launch again when home never shows.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible:
+            id: 'screen-home'
+          timeout: 30000
