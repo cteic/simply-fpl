@@ -8,6 +8,13 @@ appId: com.simplyfpl.app
 - tapOn:
     id: 'team-id-input'
 - inputText: '1'
+# Android's keyboard covers the button below the field, so close it there.
+# iOS keeps the keyboard open, which checks the first tap still lands.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn:
     id: 'search-button'
 - extendedWaitUntil:

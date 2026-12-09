@@ -19,6 +19,13 @@ tags:
 - assertVisible: 'Pick two teams'
 - tapOn: 'Rival team ID'
 - inputText: '2'
+# Android's keyboard covers the button below the field, so close it there.
+# iOS keeps the keyboard open, which checks the first tap still lands.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn: 'Compare'
 - extendedWaitUntil:
     visible: '.*FPL Rival.*'
