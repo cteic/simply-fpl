@@ -173,19 +173,3 @@ export type {
   ExpectedCurve,
   ExpectedCurvePoint,
 } from './simulator/expected-curve';
-
-// Season-archive retrieval. Only the grounding surface the worker reads is
-// exported; the chunking, parsing and ranking internals stay inside
-// ./retrieval and are imported directly by its own tests.
-export { buildGroundingBlock, toCitations } from './retrieval/ground';
-export type { Citation } from './retrieval/ground';
-export { getSeasonRetriever } from './retrieval/season-retriever-singleton';
-export { SeasonRetriever } from './retrieval/search';
-export type {
-  RetrievalChunk,
-  RetrievalConfidence,
-  RetrievalResult,
-  Retriever,
-  ScoredChunk,
-  SeasonRetrievalIndex,
-} from './retrieval/types';

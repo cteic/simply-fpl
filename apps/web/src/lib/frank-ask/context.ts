@@ -1,6 +1,7 @@
 import type Anthropic from '@anthropic-ai/sdk';
 
 import { buildEnrichedContext } from '@simplyfpl/features/frank';
+import { NO_EVIDENCE_INSTRUCTION } from '@simplyfpl/fpl-client/retrieval';
 import type { FplEntrySnapshot, FplFixture, FrankWeeklyPayload } from '@simplyfpl/types';
 
 import { API_BASE_URL } from './config';
@@ -108,17 +109,54 @@ interface Grounding {
   facts: RetrievedFact[];
 }
 
+/**
+ * Retrieval failed, timed out, or sent something unreadable.
+ *
+ * The no-evidence instruction still goes in. Dropping the block entirely left
+ * the prompt with nothing forbidding an unsupported historical figure, which
+ * is the one thing the grounding exists to prevent. Frank can still advise
+ * from the live context, exactly as it does on an empty but successful result.
+ */
+function groundingUnavailable(): Grounding {
+  return { block: NO_EVIDENCE_INSTRUCTION, facts: [] };
+}
+
 async function readGrounding(result: PromiseSettledResult<Response>): Promise<Grounding> {
-  if (!isOkResult(result)) return { block: '', facts: [] };
+  if (!isOkResult(result)) return groundingUnavailable();
   try {
     const raw: unknown = await result.value.json();
     if (isRetrievalSearchPayload(raw)) {
       return { block: raw.grounding, facts: raw.citations };
     }
   } catch {
-    // best-effort: without grounding the prompt still forbids inventing figures
+    // unreadable body: fall through to the no-evidence instruction
   }
-  return { block: '', facts: [] };
+  return groundingUnavailable();
+}
+
+/**
+ * Retrieval is optional context, so it must not hold the answer up.
+ *
+ * `Promise.allSettled` waits for every request, so a retrieval call that never
+ * settles would stop the route starting the model stream at all. The deadline
+ * covers reading the body as well as the response, since a stalled body is the
+ * same outage from the caller's side.
+ */
+const RETRIEVAL_TIMEOUT_MS = 1500;
+
+async function fetchRetrieval(question: string): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), RETRIEVAL_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${API_BASE_URL}/retrieval/search?q=${encodeURIComponent(question)}`, {
+      signal: controller.signal,
+    });
+    // Buffer the body inside the deadline, then hand back a readable copy.
+    const body = await res.text();
+    return new Response(body, { status: res.status, headers: res.headers });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export interface AskContext {
@@ -137,7 +175,7 @@ export async function loadAskContext(
     fetch(`${API_BASE_URL}/frank/weekly`),
     fetch(`${API_BASE_URL}/fpl/fixtures-slim`),
     fetch(`${API_BASE_URL}/fpl/prices`),
-    fetch(`${API_BASE_URL}/retrieval/search?q=${encodeURIComponent(question)}`),
+    fetchRetrieval(question),
   ]);
 
   const weeklyContext = await readWeeklyContext(weeklyRes);

@@ -63,3 +63,32 @@ Feature: Grounding FPL answers in the archived season data
     When I ask "What is the capital of Mongolia?"
     Then the grounding block tells the model to say it does not know
     And the grounding block contains no numbered facts
+
+  Scenario: A club's top scorer is that club's player, not the league's
+    Given the season retriever over the archive
+    When I ask "Who was Burnley's top scorer in gameweek 12?"
+    Then the top fact is a club top-scorers chunk for Burnley
+    And the fact names only Burnley players
+
+  Scenario: A club's away result is found as readily as a home one
+    Given the season retriever over the archive
+    When I ask "What was the Everton result in gameweek 12?"
+    Then the top fact is a fixture chunk
+    And the fact text mentions Everton
+
+  Scenario: A statistic the archive does not hold is named as unavailable
+    Given the season retriever over the archive
+    When I ask "What was Haaland's xG in gameweek 12?"
+    Then the grounding block says expected goals are not recorded
+    And the grounding block still carries the points fact
+
+  Scenario: A cohort the archive only duplicates is declined
+    Given the season retriever over the archive
+    When I ask "How did the legendary cohort score in gameweek 24?"
+    Then no facts are returned
+    And the confidence is "none"
+
+  Scenario: Two named players each get a row before either gets a second
+    Given the season retriever over the archive
+    When I ask "Compare Salah in GW11 with Haaland in GW12" limited to 2 facts
+    Then the facts name two different players

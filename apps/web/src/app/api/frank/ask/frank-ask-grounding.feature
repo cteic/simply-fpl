@@ -40,6 +40,19 @@ Feature: Frank answers from retrieved season facts
     Then exactly one AI call is made
     And the stream contains a done event with Frank's advice
 
+  Scenario: retrieval failing still forbids an unsupported historical figure
+    Given a signed-in Ultimate user with 0 queries this month
+    And the retrieval endpoint is failing
+    When they ask Frank a question
+    Then the prompt tells the model it has no facts and must not state a figure
+
+  Scenario: retrieval hanging does not stop Frank answering
+    Given a signed-in Ultimate user with 0 queries this month
+    And the retrieval endpoint never responds
+    When they ask Frank a question
+    Then exactly one AI call is made
+    And the prompt tells the model it has no facts and must not state a figure
+
   Scenario: the retrieved facts are not cached as part of the reusable prompt
     Given a signed-in Ultimate user with 0 queries this month
     And the archive retrieves a fact about Haaland in gameweek 12

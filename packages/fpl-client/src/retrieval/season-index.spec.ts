@@ -37,9 +37,56 @@ describe('the committed season retrieval index', () => {
     ]);
   });
 
-  it('only keeps performances where the player featured', () => {
+  it('drops rows that record nothing at all', () => {
     for (const tuple of SEASON_RETRIEVAL_INDEX.performances) {
-      expect(decodePerformance(tuple).minutes).toBeGreaterThan(0);
+      const perf = decodePerformance(tuple);
+      const recorded =
+        perf.minutes +
+        Math.abs(perf.points) +
+        perf.goals +
+        perf.assists +
+        perf.cleanSheets +
+        perf.goalsConceded +
+        perf.saves +
+        perf.bonus +
+        Math.abs(perf.bps) +
+        perf.yellowCards +
+        perf.redCards;
+      expect(recorded).toBeGreaterThan(0);
+    }
+  });
+
+  it('keeps a zero-minute row that still carries a card and a deduction', () => {
+    // An unused substitute can be booked. Player 218 in gameweek 22 has no
+    // minutes, a yellow card and minus one point, which is a real fact.
+    const chunk = index.playerGameweekChunk(218, 22);
+    expect(chunk).not.toBeNull();
+    expect(chunk?.text).toContain('scored -1 points in gameweek 22');
+    expect(chunk?.text).toContain('1 yellow card');
+    expect(chunk?.text).toContain('0 minutes');
+  });
+
+  it('counts season appearances from minutes rather than rows', () => {
+    // The booked substitute above has a row but did not appear.
+    const season = index.playerSeasonChunk(218);
+    const perfRows = SEASON_RETRIEVAL_INDEX.performances
+      .map(decodePerformance)
+      .filter((perf) => perf.playerId === 218);
+    const played = perfRows.filter((perf) => perf.minutes > 0).length;
+    expect(perfRows.length).toBeGreaterThan(played);
+    expect(season?.text).toContain(`${played} gameweeks played`);
+  });
+
+  it('holds no cohort rows for the duplicated legendary cohort', () => {
+    const cohorts = new Set(SEASON_RETRIEVAL_INDEX.cohortScores.map((score) => score.cohort));
+    expect([...cohorts].sort()).toEqual(['overall', 'top_100k', 'top_10k', 'top_1k']);
+  });
+
+  it('records both clubs on a fixture so an away result is findable', () => {
+    const fixtures = index.fixtureChunks(12);
+    for (const chunk of fixtures) {
+      expect(chunk.metadata.teamId).not.toBeNull();
+      expect(chunk.metadata.awayTeamId).not.toBeNull();
     }
   });
 

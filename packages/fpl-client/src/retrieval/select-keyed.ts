@@ -29,7 +29,15 @@ export interface Candidate {
 
 export type CandidateSink = (candidate: Candidate) => void;
 
-/** A named player in a named gameweek: the one lookup the archive answers exactly. */
+/**
+ * A named player in a named gameweek: the one lookup the archive answers exactly.
+ *
+ * With more than one player and more than one gameweek named, the question
+ * carries a pairing the parser does not track ("Salah in GW11 with Haaland in
+ * GW12"). Every combination is therefore a candidate, but each player's first
+ * row outranks any player's second, so a small `limit` returns one row per
+ * named player rather than two rows for whichever player sorts first.
+ */
 function selectPlayerGameweeks(
   index: SeasonIndex,
   resolved: ResolvedQuery,
@@ -37,15 +45,17 @@ function selectPlayerGameweeks(
 ): boolean {
   let hasHit = false;
   for (const playerId of resolved.playerIds) {
+    let rank = 0;
     for (const gameweek of resolved.gameweeks) {
       const chunk = index.playerGameweekChunk(playerId, gameweek);
       if (chunk === null) continue;
       hasHit = true;
       push({
         chunk,
-        score: SCORE_EXACT_PLAYER_GAMEWEEK,
+        score: SCORE_EXACT_PLAYER_GAMEWEEK - rank,
         matchedOn: `player ${playerId} + gameweek ${gameweek}`,
       });
+      rank += 1;
     }
   }
   return hasHit;
@@ -75,6 +85,43 @@ function selectPlayerSeasons(
 }
 
 /**
+ * One club's own highest scorers in a gameweek.
+ *
+ * "Burnley's top scorer in GW12" is not answered by the league-wide top ten:
+ * Burnley's best that week was outside it, so the league list names a player
+ * at another club.
+ */
+function selectClubTopScorers(
+  index: SeasonIndex,
+  { teamIds, gameweek }: { teamIds: readonly number[]; gameweek: number },
+  push: CandidateSink
+): boolean {
+  let hasHit = false;
+  for (const teamId of teamIds) {
+    const chunk = index.clubGameweekTopScorersChunk(teamId, gameweek);
+    if (chunk === null) continue;
+    hasHit = true;
+    push({
+      chunk,
+      score: SCORE_TOP_SCORERS,
+      matchedOn: `top scorers for team ${teamId} in gameweek ${gameweek}`,
+    });
+  }
+  return hasHit;
+}
+
+function selectLeagueTopScorers(
+  index: SeasonIndex,
+  gameweek: number,
+  push: CandidateSink
+): boolean {
+  const chunk = index.gameweekTopScorersChunk(gameweek);
+  if (chunk === null) return false;
+  push({ chunk, score: SCORE_TOP_SCORERS, matchedOn: `top scorers in gameweek ${gameweek}` });
+  return true;
+}
+
+/**
  * The highest scorer of a named gameweek, or of a named club's season.
  *
  * Only gameweeks the question actually named: falling back to gameweek 1 would
@@ -90,10 +137,11 @@ function selectTopScorers(
 
   let hasHit = false;
   for (const gameweek of resolved.gameweeks) {
-    const chunk = index.gameweekTopScorersChunk(gameweek);
-    if (chunk === null) continue;
-    hasHit = true;
-    push({ chunk, score: SCORE_TOP_SCORERS, matchedOn: `top scorers in gameweek ${gameweek}` });
+    const isClubScoped = resolved.teamIds.length > 0;
+    const hasFound = isClubScoped
+      ? selectClubTopScorers(index, { teamIds: resolved.teamIds, gameweek }, push)
+      : selectLeagueTopScorers(index, gameweek, push);
+    if (hasFound) hasHit = true;
   }
 
   // "Highest scoring <club> player" is a season question about a squad.
@@ -172,10 +220,13 @@ function selectFixturesBetweenClubs(
   let hasHit = false;
   for (const gameweek of resolved.gameweeks) {
     for (const chunk of index.fixtureChunks(gameweek)) {
-      const named = resolved.teamIds.filter((teamId) =>
-        chunk.text.includes(index.teamName(teamId))
-      );
-      if (named.length < 2) continue;
+      const { teamId, awayTeamId } = chunk.metadata;
+      const isBothNamed =
+        teamId !== null &&
+        awayTeamId !== null &&
+        resolved.teamIds.includes(teamId) &&
+        resolved.teamIds.includes(awayTeamId);
+      if (!isBothNamed) continue;
       hasHit = true;
       push({
         chunk,
@@ -201,8 +252,11 @@ function selectFixturesByClub(
     const fixtures = index
       .fixtureChunks(gameweek)
       .filter((chunk) => {
-        const { teamId } = chunk.metadata;
-        return teamId !== null && resolved.teamIds.includes(teamId);
+        const { teamId, awayTeamId } = chunk.metadata;
+        return (
+          (teamId !== null && resolved.teamIds.includes(teamId)) ||
+          (awayTeamId !== null && resolved.teamIds.includes(awayTeamId))
+        );
       })
       .slice(0, MAX_FIXTURES_PER_QUERY);
     for (const chunk of fixtures) {
