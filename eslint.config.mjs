@@ -1,4 +1,24 @@
-import { createConfig } from '@cteic/eslint-config';
+import { boundary, createConfig } from '@cteic/eslint-config';
+
+const APP_IMPORTS = ['@simplyfpl/web', '@simplyfpl/worker', '@simplyfpl/mobile'];
+const APPS_MESSAGE = 'Packages never depend on apps. Apps are thin shells that compose packages.';
+
+// `expo/*` only matches subpaths of `expo`. Separately named packages such as
+// `expo-secure-store` and `react-native-safe-area-context` need their own
+// family patterns.
+const PLATFORM_IMPORTS = [
+  'react-native',
+  'react-native/*',
+  'react-native-*',
+  '@react-native/*',
+  '@react-native-*/*',
+  'expo',
+  'expo/*',
+  'expo-*',
+  '@expo/*',
+  'next',
+  'next/*',
+];
 
 /**
  * Rules the shared config switches on through typescript-eslint's
@@ -70,4 +90,72 @@ export default [
       '@typescript-eslint/no-dynamic-delete': 'off',
     },
   },
+  // The package boundaries in CLAUDE.md, enforced rather than described. Every
+  // rule below already held on `dev` when this landed, so each one locks in the
+  // current shape instead of asking for a refactor.
+  //
+  // ORDER AND REPETITION BOTH MATTER. boundary() compiles to
+  // `no-restricted-imports`, and flat config OVERRIDES a same-named rule rather
+  // than merging it, so for a file matched by two boundaries only the last one
+  // applies. The broad `packages/**` rule therefore comes first, and every
+  // package-specific rule after it repeats APP_IMPORTS, because it replaces the
+  // broad rule for its own files rather than adding to it. Drop the repetition
+  // and the apps ban silently stops applying to that package.
+  boundary({
+    files: ['packages/**'],
+    imports: APP_IMPORTS,
+    message: APPS_MESSAGE,
+  }),
+  // types has no dependencies at all, so rather than list what it may not
+  // import, it rejects every specifier that is not relative. That also covers
+  // the apps, so this rule needs no APP_IMPORTS.
+  {
+    files: ['packages/types/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: String.raw`^(?!\.{1,2}(?:/|$))`,
+              message:
+                'types holds shared domain types only, with no logic and no dependencies. Import other type files by relative path.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  boundary({
+    files: ['packages/fpl-client/**'],
+    imports: [
+      ...APP_IMPORTS,
+      'react',
+      'react-dom',
+      'react/*',
+      ...PLATFORM_IMPORTS,
+      'tamagui',
+      '@simplyfpl/ui',
+      '@simplyfpl/features',
+      '@simplyfpl/i18n',
+    ],
+    globals: ['window', 'document', 'localStorage', 'navigator'],
+    message:
+      'fpl-client is pure domain logic: it depends on @simplyfpl/types only, with no React, no platform SDK and no browser globals. Put React-aware code in packages/features. ' +
+      APPS_MESSAGE,
+  }),
+  boundary({
+    files: ['packages/features/**'],
+    imports: [...APP_IMPORTS, ...PLATFORM_IMPORTS, 'react-dom', 'react-dom/*'],
+    message:
+      'features is cross-platform and must not import a platform SDK. Keep web-only code in apps/web and native-only code in apps/mobile. Browser globals are deliberately still allowed here: several hooks guard on them, and moving those is a refactor, not a boundary. ' +
+      APPS_MESSAGE,
+  }),
+  boundary({
+    files: ['packages/ui/**'],
+    imports: [...APP_IMPORTS, '@simplyfpl/features', '@simplyfpl/fpl-client'],
+    message:
+      'ui holds cross-platform components built on Tamagui and carries no business logic. Take data in through props. ' +
+      APPS_MESSAGE,
+  }),
 ];
