@@ -39,6 +39,14 @@ Feature: Frank answers from retrieved season facts
     When they ask Frank a question
     Then exactly one AI call is made
     And the stream contains a done event with Frank's advice
+    And the prompt still forbids stating a historical figure
+
+  Scenario: a retrieval call that never answers does not hold up Frank
+    Given a signed-in Ultimate user with 0 queries this month
+    And the retrieval endpoint never responds
+    When they ask Frank a question
+    Then exactly one AI call is made
+    And the prompt still forbids stating a historical figure
 
   Scenario: the retrieved facts are not cached as part of the reusable prompt
     Given a signed-in Ultimate user with 0 queries this month

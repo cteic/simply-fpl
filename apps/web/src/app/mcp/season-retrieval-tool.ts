@@ -11,7 +11,7 @@ import type { McpTool, ToolDefinition, ToolResult } from './protocol';
 const MIN_QUESTION_LENGTH = 2;
 const MAX_QUESTION_LENGTH = 500;
 const DEFAULT_MAX_FACTS = 8;
-export const MAX_MAX_FACTS = 20;
+const MAX_MAX_FACTS = 20;
 
 export const SEASON_RETRIEVAL_TOOL_DEFINITION: ToolDefinition = {
   name: 'search_season_data',
@@ -107,9 +107,10 @@ const NO_FACTS_NOTE =
 function factsNote(season: string): string {
   return (
     `Every fact here is from the ${season} season, the only season this archive covers. It ` +
-    'does not hold the current season: if the question was about the current season, say so ' +
-    'rather than answering from these facts. Otherwise answer only from them and cite the ids ' +
-    'you use. Any figure not present here is not available.'
+    'does not hold the current season or any earlier one: if the question was about any ' +
+    `season other than ${season}, say the archive does not cover it rather than answering ` +
+    `from these facts. For a question about ${season}, answer only from them and cite the ` +
+    'ids you use. Any figure not present here is not available.'
   );
 }
 

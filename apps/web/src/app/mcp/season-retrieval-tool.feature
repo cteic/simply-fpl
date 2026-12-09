@@ -12,6 +12,7 @@ Feature: Season retrieval over MCP
     And the result carries the fact id "player-gameweek:430:12"
     And the result tells the agent to cite the ids it uses
     And the result names the only season the archive covers
+    And the result tells the agent not to answer for any other season
 
   Scenario: An empty archive result is labelled as unavailable, not zero
     Given the season retrieval tool pointed at the worker

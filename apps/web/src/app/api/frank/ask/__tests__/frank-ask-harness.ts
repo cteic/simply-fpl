@@ -26,7 +26,7 @@ export interface FrankAskState {
   isBudgetUnavailable: boolean;
   profileTier: 'free' | 'pro' | 'ultimate';
   /** How the worker's /retrieval/search behaves for the scenario under test. */
-  retrievalMode: 'fact' | 'empty' | 'failing';
+  retrievalMode: 'fact' | 'empty' | 'failing' | 'hanging';
 }
 
 export const state: FrankAskState = {
@@ -184,7 +184,7 @@ export function resetFrankAskState() {
   vi.stubEnv('ANTHROPIC_API_KEY', 'test-key');
   vi.stubGlobal(
     'fetch',
-    vi.fn().mockImplementation((url: string) => {
+    vi.fn().mockImplementation((url: string, init?: RequestInit) => {
       if (url.includes('/frank/ask-cache')) {
         if (state.isCacheHit) {
           return Promise.resolve(
@@ -199,6 +199,14 @@ export function resetFrankAskState() {
       if (url.includes('/retrieval/search')) {
         if (state.retrievalMode === 'failing') {
           return Promise.reject(new Error('retrieval down'));
+        }
+        if (state.retrievalMode === 'hanging') {
+          // Never answers; only the caller's abort signal ends it.
+          return new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => {
+              reject(new Error('retrieval aborted'));
+            });
+          });
         }
         const citations = state.retrievalMode === 'fact' ? [HAALAND_FACT] : [];
         return Promise.resolve(

@@ -108,17 +108,40 @@ interface Grounding {
   facts: RetrievedFact[];
 }
 
+/**
+ * How long Frank waits for the season archive before answering without it.
+ *
+ * Retrieval is an in-memory lookup on the worker, so a healthy call returns in
+ * milliseconds. The cap only matters when the worker hangs: without it the
+ * whole ask would wait on an optional input.
+ */
+const RETRIEVAL_TIMEOUT_MS = 2000;
+
+/**
+ * The prompt line when retrieval failed, timed out or returned garbage.
+ *
+ * Mirrors the worker's own empty-result instruction: still no historical
+ * figures from memory, but advice from the live context stays available.
+ */
+const RETRIEVAL_UNAVAILABLE_INSTRUCTION =
+  'The season archive could not be reached for this question, so no facts were retrieved. ' +
+  'Do not state any historical statistic, figure or record from memory. If the question ' +
+  'asks for one, say plainly that you do not have the data to answer it right now. You may ' +
+  'still give advice from the live context above, as advice rather than as data.';
+
+const NO_GROUNDING: Grounding = { block: RETRIEVAL_UNAVAILABLE_INSTRUCTION, facts: [] };
+
 async function readGrounding(result: PromiseSettledResult<Response>): Promise<Grounding> {
-  if (!isOkResult(result)) return { block: '', facts: [] };
+  if (!isOkResult(result)) return NO_GROUNDING;
   try {
     const raw: unknown = await result.value.json();
     if (isRetrievalSearchPayload(raw)) {
       return { block: raw.grounding, facts: raw.citations };
     }
   } catch {
-    // best-effort: without grounding the prompt still forbids inventing figures
+    // best-effort: a failed or timed-out body read falls back to the no-evidence instruction
   }
-  return { block: '', facts: [] };
+  return NO_GROUNDING;
 }
 
 export interface AskContext {
@@ -137,7 +160,10 @@ export async function loadAskContext(
     fetch(`${API_BASE_URL}/frank/weekly`),
     fetch(`${API_BASE_URL}/fpl/fixtures-slim`),
     fetch(`${API_BASE_URL}/fpl/prices`),
-    fetch(`${API_BASE_URL}/retrieval/search?q=${encodeURIComponent(question)}`),
+    // The signal also aborts reading the body, so a stalled stream is capped too.
+    fetch(`${API_BASE_URL}/retrieval/search?q=${encodeURIComponent(question)}`, {
+      signal: AbortSignal.timeout(RETRIEVAL_TIMEOUT_MS),
+    }),
   ]);
 
   const weeklyContext = await readWeeklyContext(weeklyRes);

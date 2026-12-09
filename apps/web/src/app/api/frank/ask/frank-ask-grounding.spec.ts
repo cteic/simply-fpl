@@ -174,6 +174,35 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
       And("the stream contains a done event with Frank's advice", () => {
         expect(doneEvent(sseText)['advice']).toBe('Captain Salah.');
       });
+
+      And('the prompt still forbids stating a historical figure', () => {
+        expect(systemText()).toContain('Do not state any historical');
+      });
+    }
+  );
+
+  Scenario(
+    'a retrieval call that never answers does not hold up Frank',
+    ({ Given, And, When, Then }) => {
+      Given('a signed-in Ultimate user with 0 queries this month', () => {
+        seedRows(0);
+      });
+
+      And('the retrieval endpoint never responds', () => {
+        state.retrievalMode = 'hanging';
+      });
+
+      When('they ask Frank a question', async () => {
+        await ask();
+      });
+
+      Then('exactly one AI call is made', () => {
+        expect(state.mockAnthropicStream).toHaveBeenCalledTimes(1);
+      });
+
+      And('the prompt still forbids stating a historical figure', () => {
+        expect(systemText()).toContain('Do not state any historical');
+      });
     }
   );
 

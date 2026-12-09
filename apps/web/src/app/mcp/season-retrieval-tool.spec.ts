@@ -1,13 +1,9 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { expect, vi } from 'vitest';
 
-import { handleJsonRpc } from './protocol';
 import type { McpTool, ToolResult } from './protocol';
-import {
-  createSeasonRetrievalTool,
-  MAX_MAX_FACTS,
-  SEASON_RETRIEVAL_TOOL_DEFINITION,
-} from './season-retrieval-tool';
+import { POST } from './route';
+import { createSeasonRetrievalTool } from './season-retrieval-tool';
 
 const feature = await loadFeature('./season-retrieval-tool.feature');
 
@@ -49,6 +45,12 @@ function resultText(result: ToolResult): string {
   return result.content.map((block) => block.text).join('\n');
 }
 
+function toolName(tool: unknown): string | null {
+  const name: unknown =
+    typeof tool === 'object' && tool !== null ? Reflect.get(tool, 'name') : null;
+  return typeof name === 'string' ? name : null;
+}
+
 describeFeature(feature, ({ Scenario }) => {
   Scenario(
     "An agent retrieves a player's gameweek and gets citable facts",
@@ -84,6 +86,10 @@ describeFeature(feature, ({ Scenario }) => {
       And('the result names the only season the archive covers', () => {
         expect(resultText(result)).toContain('from the 2025-26 season');
         expect(resultText(result)).toContain('does not hold the current season');
+      });
+
+      And('the result tells the agent not to answer for any other season', () => {
+        expect(resultText(result)).toContain('any season other than 2025-26');
       });
     }
   );
@@ -134,7 +140,8 @@ describeFeature(feature, ({ Scenario }) => {
       });
 
       Then('the worker is asked for 20 facts', () => {
-        expect(harness.urls[0]).toContain(`limit=${MAX_MAX_FACTS}`);
+        const requested = new URL(harness.urls[0] ?? '').searchParams.get('limit');
+        expect(requested).toBe('20');
       });
     }
   );
@@ -192,33 +199,41 @@ describeFeature(feature, ({ Scenario }) => {
   Scenario(
     'The tool is advertised to agents alongside the live-rank tool',
     ({ Given, When, Then, And }) => {
-      let harness: Harness;
-      let names: string[] = [];
-      let required: string[] = [];
+      let tools: unknown[] = [];
 
       Given('the season retrieval tool pointed at the worker', () => {
-        harness = buildHarness('facts');
+        // The production route builds its own tools; nothing to stub for tools/list.
       });
 
       When('the agent lists the available tools', async () => {
-        const response = await handleJsonRpc(
-          { jsonrpc: '2.0', id: 1, method: 'tools/list' },
-          { serverName: 'test', serverVersion: '1.0.0', tools: [harness.tool] }
+        const response = await POST(
+          new Request('https://simplyfpl.test/mcp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+          })
         );
-        const tools = response !== null && 'result' in response ? response.result['tools'] : null;
-        if (!Array.isArray(tools)) throw new Error('tools/list did not return an array');
-        names = tools.flatMap((tool: unknown) => {
-          const name = typeof tool === 'object' && tool !== null ? Reflect.get(tool, 'name') : null;
-          return typeof name === 'string' ? [name] : [];
-        });
-        required = [...SEASON_RETRIEVAL_TOOL_DEFINITION.inputSchema.required];
+        const body: unknown = await response.json();
+        const result: unknown =
+          typeof body === 'object' && body !== null ? Reflect.get(body, 'result') : null;
+        const listed: unknown =
+          typeof result === 'object' && result !== null ? Reflect.get(result, 'tools') : null;
+        if (!Array.isArray(listed)) throw new Error('tools/list did not return an array');
+        tools = listed;
       });
 
       Then('"search_season_data" is one of them', () => {
+        const names = tools.map(toolName);
         expect(names).toContain('search_season_data');
+        expect(names).toContain('get_live_rank');
       });
 
       And('its schema requires a question', () => {
+        const tool = tools.find((candidate) => toolName(candidate) === 'search_season_data');
+        const schema: unknown =
+          typeof tool === 'object' && tool !== null ? Reflect.get(tool, 'inputSchema') : null;
+        const required: unknown =
+          typeof schema === 'object' && schema !== null ? Reflect.get(schema, 'required') : null;
         expect(required).toEqual(['question']);
       });
     }
