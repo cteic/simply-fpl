@@ -16,7 +16,7 @@ import {
   type Deps,
 } from './rival-profile-cache';
 
-const LIVE_PICKS_TTL_SECONDS = 120;
+const LIVE_PICKS_TTL_SECONDS = 60;
 /** Upstream picks calls to send at once on a first build. */
 const PICKS_BATCH_SIZE = 8;
 

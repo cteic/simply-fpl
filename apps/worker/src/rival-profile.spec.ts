@@ -295,8 +295,8 @@ describeFeature(feature, ({ Background, Scenario, AfterEachScenario }) => {
   Scenario('Settled gameweek picks are kept with no expiry', ({ When, Then, And }) => {
     whenRequested(When);
     thenSettledStored(Then);
-    And('the picks for GW4 are stored for 120 seconds', () => {
-      expect(world.kv.ttls.get(`fpl:${picksPath(4)}`)).toBe(120);
+    And('the picks for GW4 are stored for 60 seconds', () => {
+      expect(world.kv.ttls.get(`fpl:${picksPath(4)}`)).toBe(60);
     });
   });
 
