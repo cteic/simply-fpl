@@ -1,0 +1,92 @@
+# Maestro E2E: reaching and leaving the rivals board
+#
+# Guards two navigation bugs:
+# - Rivals was registered as a hidden tab (`href: null`). Expo Router 58
+#   redirects a focused hidden tab to the first tab, so "View rivals" and
+#   simplyfpl://rivals/<id> both landed on Home.
+# - A cold deep link opened Rivals with no screen under it, so it had no back
+#   button. The root Stack's anchor puts the tabs underneath.
+#
+# It also checks that each error state on the way offers a way out.
+#
+# Preconditions: a dev build with a saved team ID that belongs to league
+# 145092 (team 1234567 does), and the worker up for real league data:
+#   pnpm dev:worker
+#   maestro --device <simulator-udid> test .maestro/rivals-navigation.yaml
+
+appId: com.simplyfpl.app
+---
+# In-app push: Leagues tab -> View rivals -> back to Leagues
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: 'screen-home'
+    timeout: 30000
+- tapOn:
+    text: 'Leagues, tab.*'
+- extendedWaitUntil:
+    visible: 'View rivals →'
+    timeout: 20000
+- tapOn: 'View rivals →'
+- extendedWaitUntil:
+    visible:
+      id: 'screen-rivals'
+    timeout: 20000
+- tapOn:
+    text: 'Back'
+- extendedWaitUntil:
+    visible:
+      id: 'screen-leagues'
+    timeout: 10000
+
+# Cold deep link: Rivals opens, and back reaches the tabs
+- stopApp
+- openLink: 'simplyfpl://rivals/145092'
+- extendedWaitUntil:
+    visible:
+      id: 'screen-rivals'
+    timeout: 30000
+- extendedWaitUntil:
+    visible: '.*Whole league shown.*|.*managers.*'
+    timeout: 20000
+- tapOn:
+    text: 'Back'
+- extendedWaitUntil:
+    visible:
+      id: 'screen-home'
+    timeout: 10000
+
+# Malformed league ID: explains, and leads back to Leagues
+- openLink: 'simplyfpl://rivals/12abc'
+- extendedWaitUntil:
+    visible: 'Invalid league ID'
+    timeout: 10000
+- tapOn: 'Back to leagues'
+- extendedWaitUntil:
+    visible:
+      id: 'screen-leagues'
+    timeout: 10000
+
+# League that does not exist: no retry loop, leads back to Leagues
+- openLink: 'simplyfpl://rivals/999999999'
+- extendedWaitUntil:
+    visible: '.*couldn.t find this league.*'
+    timeout: 15000
+- tapOn: 'Back to leagues'
+- extendedWaitUntil:
+    visible:
+      id: 'screen-leagues'
+    timeout: 10000
+
+# Unknown link: not-found screen leads home
+- openLink: 'simplyfpl://no-such-page'
+- extendedWaitUntil:
+    visible:
+      id: 'screen-not-found'
+    timeout: 10000
+- tapOn: 'Go home'
+- extendedWaitUntil:
+    visible:
+      id: 'screen-home'
+    timeout: 10000
