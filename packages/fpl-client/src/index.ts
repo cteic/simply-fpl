@@ -1,4 +1,5 @@
 export { createFplClient, fplClient } from './client';
+export { isFplEntryHistory, isFplEntryTransfer, isFplEntryTransfers } from './entry-guards';
 export { computeDefConProgress, computeSeasonDefConRate } from './defcon';
 export type { SeasonDefConRate } from './defcon';
 export {
@@ -110,6 +111,13 @@ export type {
   LeaguePressStanding,
   PressTeamRef,
 } from './league-press';
+export {
+  CAPTAIN_LOYALTY_THRESHOLD,
+  buildRivalProfile,
+  currentSquad,
+  predictCaptain,
+} from './rival-profile';
+export type { BuildRivalProfileOptions, CaptainField } from './rival-profile';
 export { simulateWhatIf } from './what-if-simulator';
 export type { WhatIfInput, WhatIfResult, WhatIfSwap, WhatIfSwapType } from './what-if-simulator';
 export {

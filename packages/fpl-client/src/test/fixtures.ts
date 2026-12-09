@@ -2,6 +2,8 @@ import type {
   FplBootstrapStatic,
   FplEntry,
   FplEntryGameweekPicks,
+  FplEntryHistory,
+  FplEntryTransfer,
   FplFixture,
   FplLeague,
   FplLiveGameweek,
@@ -175,6 +177,56 @@ export const entryPicks: FplEntryGameweekPicks = {
     { element: 2, position: 2, multiplier: 1, is_captain: false, is_vice_captain: true },
   ],
 };
+
+export const entryHistory: FplEntryHistory = {
+  current: [
+    {
+      event: 1,
+      points: 60,
+      total_points: 60,
+      rank: 2000000,
+      rank_sort: 2000000,
+      overall_rank: 2000000,
+      event_transfers: 0,
+      event_transfers_cost: 0,
+      points_on_bench: 4,
+    },
+    {
+      event: 2,
+      points: 48,
+      total_points: 104,
+      rank: 5000000,
+      rank_sort: 5000000,
+      overall_rank: 3000000,
+      event_transfers: 2,
+      event_transfers_cost: 4,
+      points_on_bench: 9,
+    },
+  ],
+  past: [{ season_name: '2024/25', total_points: 2100, rank: 800000 }],
+  chips: [{ name: 'wildcard', time: '2025-09-09T19:38:06.096683Z', event: 2 }],
+};
+
+export const entryTransfers: FplEntryTransfer[] = [
+  {
+    element_in: 2,
+    element_in_cost: 130,
+    element_out: 3,
+    element_out_cost: 55,
+    entry: 12345,
+    event: 2,
+    time: '2025-08-21T18:02:11.123456Z',
+  },
+  {
+    element_in: 1,
+    element_in_cost: 150,
+    element_out: 4,
+    element_out_cost: 75,
+    entry: 12345,
+    event: 2,
+    time: '2025-08-20T09:15:00.000000Z',
+  },
+];
 
 export const classicLeague: FplLeague = {
   league: {
