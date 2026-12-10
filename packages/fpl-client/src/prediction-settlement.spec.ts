@@ -237,6 +237,54 @@ describeFeature(feature, ({ Scenario }) => {
     });
   });
 
+  Scenario(
+    'A fixture added after the round was built keeps its player waiting',
+    ({ Given, And, When, Then }) => {
+      let inputs: Inputs;
+      let round: PredictionRound;
+      let settlement: PredictionSettlement;
+      Given(
+        'a league of {number} managers at the gameweek {number} deadline',
+        (_ctx, managers: number) => {
+          inputs = syntheticInputs(managers);
+        }
+      );
+      And('the prediction round is built', () => {
+        round = build(inputs);
+      });
+      And(
+        'unfinished fixture {number} joins the gameweek for teams {string}',
+        (_ctx, fixtureId: number, teams: string) => {
+          const [base] = inputs.fixtures;
+          const [home, away] = numberList(teams);
+          if (!base || home === undefined || away === undefined) {
+            throw new Error('the added fixture needs a template fixture and two teams');
+          }
+          const added = {
+            ...base,
+            id: fixtureId,
+            team_h: home,
+            team_a: away,
+            team_h_score: null,
+            team_a_score: null,
+            finished: false,
+            finished_provisional: false,
+          };
+          inputs = { ...inputs, fixtures: [...inputs.fixtures, added] };
+        }
+      );
+      When('I settle the round', () => {
+        settlement = settle(round, inputs);
+      });
+      Then('the outcomes are {string}', (_ctx, outcomes: string) => {
+        expect(describeOutcomes(settlement)).toBe(outcomes);
+      });
+      And('the settlement is not complete', () => {
+        expect(settlement.complete).toBe(false);
+      });
+    }
+  );
+
   Scenario('A manager who left the league voids their question', ({ Given, And, When, Then }) => {
     let inputs: Inputs;
     let round: PredictionRound;

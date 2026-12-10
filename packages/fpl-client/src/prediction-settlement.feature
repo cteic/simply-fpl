@@ -58,6 +58,14 @@ Feature: Settling match-day predictions
     Then the outcomes are "pending | pending | pending | yes | pending"
     And the settlement is not complete
 
+  Scenario: A fixture added after the round was built keeps its player waiting
+    Given a league of 3 managers at the gameweek 5 deadline
+    And the prediction round is built
+    And unfinished fixture 503 joins the gameweek for teams "3, 1"
+    When I settle the round
+    Then the outcomes are "over | pending | pending | pending | yes"
+    And the settlement is not complete
+
   Scenario: A manager who left the league voids their question
     Given a league of 3 managers at the gameweek 5 deadline
     And the prediction round is built
