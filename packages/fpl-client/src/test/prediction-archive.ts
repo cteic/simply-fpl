@@ -120,7 +120,8 @@ function loadArchiveLeaguePages(): FplLeague[] {
  *
  * The archive keeps only the end-of-season standings, so the table is rebuilt
  * from each manager's archived picks: `total` is their running total after
- * `gw`, `event_total` is their gameweek points less transfer hits, and rank
+ * `gw`, `event_total` is their gameweek points before transfer hits, as the
+ * FPL standings report it, and rank
  * follows `total` (entry id breaks ties). Names come from the final standings.
  */
 export function loadArchiveLeagueAfter(gw: number): FplLeague {
@@ -142,7 +143,7 @@ export function loadArchiveLeagueAfter(gw: number): FplLeague {
       last_rank: 0,
       rank_sort: 0,
       total: history.total_points,
-      event_total: history.points - history.event_transfers_cost,
+      event_total: history.points,
     });
   }
   rows.sort((a, b) => b.total - a.total || a.entry - b.entry);
