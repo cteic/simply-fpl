@@ -48,6 +48,16 @@ function fixtureState(ctx: SettleContext, fixtureIds: number[]): FixtureState {
   return 'final';
 }
 
+/**
+ * A fixture can join the gameweek after the round was built. The player's
+ * gameweek totals are not final until every fixture their team has in it is.
+ */
+function hasUnfinishedTeamFixture(ctx: SettleContext, teamId: number): boolean {
+  return [...ctx.gwFixtures.values()].some(
+    (fixture) => !fixture.finished && (fixture.team_h === teamId || fixture.team_a === teamId)
+  );
+}
+
 /** A goal or an assist, or a clean sheet for a goalkeeper or defender. */
 function hasReturned(player: PredictionPlayerRef, element: FplLiveElement): boolean {
   if (element.stats.goals_scored + element.stats.assists > 0) return true;
@@ -64,6 +74,7 @@ function settlePlayerQuestion(
   const state = fixtureState(ctx, question.fixtureIds);
   if (state === 'postponed') return 'fixture_postponed';
   if (state === 'pending') return 'pending';
+  if (hasUnfinishedTeamFixture(ctx, question.player.teamId)) return 'pending';
   const element = ctx.live.get(question.player.element);
   if (!element) return 'missing_data';
   if (question.template === 'captain_over_under') {
