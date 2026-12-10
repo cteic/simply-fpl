@@ -1,9 +1,7 @@
 import { useState } from 'react';
 
-import type { ColorValue } from 'react-native';
-
 import { useFonts } from 'expo-font';
-import { Tabs } from 'expo-router';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { DMMono_300Light, DMMono_400Regular, DMMono_500Medium } from '@expo-google-fonts/dm-mono';
@@ -16,122 +14,33 @@ import { auth } from '@simplyfpl/features';
 import { TamaguiProvider } from '@simplyfpl/ui';
 import { config } from '@simplyfpl/ui/tamagui.config';
 
-import { TabIcon } from '@/components/tab-icon';
-import type { TabIconName } from '@/components/tab-icon';
+import { ROOT_ANCHOR, STACK_ROUTES } from '@/lib/app-routes';
 import { MobileLocaleProvider } from '@/lib/mobile-locale-provider';
 import { MobileThemeModeProvider, useMobileThemeMode } from '@/lib/mobile-theme-provider';
+import { NAV_COLORS } from '@/lib/nav-colors';
 import { supabaseClient } from '@/lib/supabase';
 
 const { AuthProvider } = auth;
 
-const COLORS = {
-  bg: '#F7F7F5',
-  surface: '#FFFFFF',
-  border: '#E9E8E4',
-  brand: '#0F766E',
-  text: '#1A1A18',
-  inactive: '#A8A8A0',
-};
+// Expo Router reads this export by its fixed name, `unstable_settings`.
+const ROOT_SETTINGS = { anchor: ROOT_ANCHOR };
+export { ROOT_SETTINGS as unstable_settings };
 
-function tabIcon(name: TabIconName) {
-  return function Icon({ color }: { color: ColorValue }) {
-    return <TabIcon name={name} color={color} />;
-  };
-}
-
-const SCREEN_OPTIONS = {
-  tabBarStyle: {
-    backgroundColor: COLORS.surface,
-    borderTopColor: COLORS.border,
-  },
-  tabBarActiveTintColor: COLORS.brand,
-  tabBarInactiveTintColor: COLORS.inactive,
-  // Eight tabs share a phone's width, so the label has to be
-  // small enough for "Leagues" and "Planner" not to truncate.
-  tabBarLabelStyle: { fontSize: 9.5, fontFamily: 'DMSans-Medium' },
-  headerStyle: { backgroundColor: COLORS.bg },
-  headerTintColor: COLORS.text,
-  headerShadowVisible: false,
-};
-
-interface VisibleTab {
-  name: string;
-  icon: TabIconName;
-  title: string;
-  tabBarLabel: string;
-  isHeaderHidden: boolean;
-}
-
-const VISIBLE_TABS: VisibleTab[] = [
-  { name: 'index', icon: 'home', title: 'Live Rank', tabBarLabel: 'Home', isHeaderHidden: true },
-  {
-    name: 'leagues',
-    icon: 'leagues',
-    title: 'Mini-Leagues',
-    tabBarLabel: 'Leagues',
-    isHeaderHidden: true,
-  },
-  { name: 'h2h', icon: 'h2h', title: 'Head to Head', tabBarLabel: 'H2H', isHeaderHidden: true },
-  {
-    name: 'planner',
-    icon: 'planner',
-    title: 'Transfer Planner',
-    tabBarLabel: 'Planner',
-    isHeaderHidden: true,
-  },
-  {
-    name: 'prices',
-    icon: 'prices',
-    title: 'Price Changes',
-    tabBarLabel: 'Prices',
-    isHeaderHidden: true,
-  },
-  {
-    name: 'threats',
-    icon: 'threats',
-    title: 'Threats',
-    tabBarLabel: 'Threats',
-    isHeaderHidden: true,
-  },
-  { name: 'frank', icon: 'frank', title: 'Frank', tabBarLabel: 'Frank', isHeaderHidden: true },
-  {
-    name: 'profile',
-    icon: 'profile',
-    title: 'Profile',
-    tabBarLabel: 'Profile',
-    isHeaderHidden: false,
-  },
-];
-
-const HIDDEN_ROUTES = [
-  { name: 'rivals/[leagueId]', title: 'Rivals' },
-  { name: 'login', title: 'Sign In' },
-  { name: 'auth/callback', title: 'Signing In' },
-];
-
-function visibleTabOptions(tab: VisibleTab) {
-  const options = {
-    tabBarIcon: tabIcon(tab.icon),
-    title: tab.title,
-    tabBarLabel: tab.tabBarLabel,
-  };
-  return tab.isHeaderHidden ? { ...options, headerShown: false } : options;
-}
-
-function AppTabs() {
+function AppStack() {
   return (
-    <Tabs screenOptions={SCREEN_OPTIONS}>
-      {VISIBLE_TABS.map((tab) => (
-        <Tabs.Screen key={tab.name} name={tab.name} options={visibleTabOptions(tab)} />
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: NAV_COLORS.bg },
+        headerTintColor: NAV_COLORS.text,
+        headerShadowVisible: false,
+        headerBackButtonDisplayMode: 'minimal',
+      }}
+    >
+      <Stack.Screen name={ROOT_ANCHOR} options={{ headerShown: false }} />
+      {STACK_ROUTES.map((route) => (
+        <Stack.Screen key={route.name} name={route.name} options={{ title: route.title }} />
       ))}
-      {HIDDEN_ROUTES.map((route) => (
-        <Tabs.Screen
-          key={route.name}
-          name={route.name}
-          options={{ title: route.title, href: null }}
-        />
-      ))}
-    </Tabs>
+    </Stack>
   );
 }
 
@@ -149,7 +58,7 @@ function AppContent({ queryClient }: AppContentProps) {
           <MobileLocaleProvider>
             <AuthProvider client={supabaseClient}>
               <StatusBar style="dark" />
-              <AppTabs />
+              <AppStack />
             </AuthProvider>
           </MobileLocaleProvider>
         </QueryClientProvider>

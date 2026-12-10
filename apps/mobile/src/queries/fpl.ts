@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fplClient } from '@simplyfpl/fpl-client';
 import type { SlimPricesResponse } from '@simplyfpl/types';
 
+import { shouldRetryLeague } from '@/lib/league-error';
+
 const API_BASE_URL = process.env['EXPO_PUBLIC_API_URL'] ?? 'http://localhost:8787';
 
 function isSlimPricesResponse(value: unknown): value is SlimPricesResponse {
@@ -97,6 +99,7 @@ export function useClassicLeague(leagueId: number | null) {
     },
     enabled: leagueId !== null,
     refetchInterval: 90_000,
+    retry: shouldRetryLeague,
   });
 }
 

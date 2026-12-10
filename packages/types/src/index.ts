@@ -7,4 +7,5 @@ export * from './notifications';
 export * from './predictions';
 export * from './prices';
 export * from './rank';
+export * from './rival';
 export * from './scout';

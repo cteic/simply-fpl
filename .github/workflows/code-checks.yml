@@ -51,6 +51,8 @@ jobs:
         run: pnpm check:pii
       - name: Supabase RLS check
         run: pnpm check:rls
+      - name: Retrieval index matches its sources
+        run: pnpm check:retrieval-index
       - run: pnpm typecheck
       - run: pnpm test
       - name: Release sync regression test

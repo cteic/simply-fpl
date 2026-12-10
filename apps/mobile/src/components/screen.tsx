@@ -23,7 +23,12 @@ interface ScreenProps {
 export function Screen({ children, gap = 12, topInset = false, testID }: ScreenProps) {
   const insets = useSafeAreaInsets();
   return (
-    <ScrollView flex={1} backgroundColor="$background" testID={testID}>
+    <ScrollView
+      flex={1}
+      backgroundColor="$background"
+      testID={testID}
+      keyboardShouldPersistTaps="handled"
+    >
       <YStack
         paddingHorizontal={12}
         paddingTop={topInset ? insets.top + 6 : 12}

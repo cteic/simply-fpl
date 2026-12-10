@@ -7,6 +7,8 @@ import { Button, Card, FNote, Input, SectionHeader, Text, YStack } from '@simply
 
 import { Screen } from '@/components/screen';
 
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/recovery-screen';
+
 const { useAuth } = auth;
 
 const REDIRECT_URL = 'simplyfpl://auth/callback';
