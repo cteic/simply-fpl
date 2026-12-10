@@ -421,4 +421,55 @@ describeFeature(feature, ({ Scenario }) => {
       ]);
     });
   });
+
+  Scenario('A player named twice keeps both of their gameweeks', ({ Given, When, Then }) => {
+    let retriever: SeasonRetriever;
+    let result: RetrievalResult;
+    const asked = 'Compare Haaland in GW11 with Salah in GW12 and Haaland in GW13';
+
+    Given('the season retriever over the archive', () => {
+      retriever = getSeasonRetriever();
+    });
+
+    When(`I ask "${asked}" limited to 3 facts`, () => {
+      result = retriever.searchSync(asked, 3);
+    });
+
+    Then('the facts are Haaland in gameweeks 11 and 13 and Salah in gameweek 12', () => {
+      expect(result.chunks.map((scored) => scored.chunk.id).sort()).toEqual(
+        [
+          `player-gameweek:${HAALAND}:11`,
+          `player-gameweek:${HAALAND}:13`,
+          `player-gameweek:${SALAH}:12`,
+        ].sort()
+      );
+    });
+  });
+
+  Scenario(
+    'A gameweek named again for a second player belongs to both',
+    ({ Given, When, Then }) => {
+      let retriever: SeasonRetriever;
+      let result: RetrievalResult;
+      const asked = 'Compare Salah in GW11 and GW12 with Haaland in GW12';
+
+      Given('the season retriever over the archive', () => {
+        retriever = getSeasonRetriever();
+      });
+
+      When(`I ask "${asked}" limited to 3 facts`, () => {
+        result = retriever.searchSync(asked, 3);
+      });
+
+      Then('the facts are Salah in gameweeks 11 and 12 and Haaland in gameweek 12', () => {
+        expect(result.chunks.map((scored) => scored.chunk.id).sort()).toEqual(
+          [
+            `player-gameweek:${SALAH}:11`,
+            `player-gameweek:${SALAH}:12`,
+            `player-gameweek:${HAALAND}:12`,
+          ].sort()
+        );
+      });
+    }
+  );
 });

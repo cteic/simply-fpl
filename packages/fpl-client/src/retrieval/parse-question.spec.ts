@@ -209,6 +209,25 @@ describe('pairPlayersToGameweeks', () => {
     expect(pairs.filter((pair) => pair.playerId === 381)).toHaveLength(2);
   });
 
+  it('treats one gameweek named twice as shared', () => {
+    // "Salah in GW12 and Haaland in GW12"
+    const pairs = pairPlayersToGameweeks(
+      [
+        { playerIds: [381], tokenIndex: 0 },
+        { playerIds: [430], tokenIndex: 4 },
+      ],
+      [
+        { gameweek: 12, tokenIndex: 2 },
+        { gameweek: 12, tokenIndex: 6 },
+      ],
+      available
+    );
+    expect(pairs).toEqual([
+      { playerId: 381, gameweek: 12 },
+      { playerId: 430, gameweek: 12 },
+    ]);
+  });
+
   it('ignores a gameweek the archive does not hold', () => {
     const pairs = pairPlayersToGameweeks(
       [{ playerIds: [430], tokenIndex: 0 }],
@@ -231,6 +250,26 @@ describe('parseGameweekMentions', () => {
     expect(parseGameweekMentions('Compare Salah in GW11 with Haaland in GW12')).toEqual([
       { gameweek: 11, tokenIndex: 3 },
       { gameweek: 12, tokenIndex: 7 },
+    ]);
+  });
+
+  it('keeps every position of a gameweek named twice', () => {
+    expect(parseGameweekMentions('Salah in GW11 and GW12 with Haaland in GW12')).toEqual([
+      { gameweek: 11, tokenIndex: 2 },
+      { gameweek: 12, tokenIndex: 4 },
+      { gameweek: 12, tokenIndex: 8 },
+    ]);
+    expect(parseRequestedGameweeks('Salah in GW11 and GW12 with Haaland in GW12')).toEqual([
+      11, 12,
+    ]);
+  });
+
+  it('reads a number attached to any gameweek word', () => {
+    expect(parseGameweeks('points in gameweek12')).toEqual([12]);
+    expect(parseGameweeks('points in week12')).toEqual([12]);
+    expect(parseGameweeks('points in matchweek12')).toEqual([12]);
+    expect(parseRequestedGameweeks('How many points did Haaland score in gameweek45?')).toEqual([
+      45,
     ]);
   });
 

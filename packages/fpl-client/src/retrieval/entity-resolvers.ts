@@ -59,6 +59,11 @@ export interface PlayerMention {
   tokenIndex: number;
 }
 
+/** Each player once, in the order the question first named them. */
+export function uniquePlayerIds(mentions: readonly PlayerMention[]): number[] {
+  return [...new Set(mentions.flatMap((mention) => mention.playerIds))];
+}
+
 interface PlayerNames {
   /** Every string this player answers to. */
   all: Set<string>;
@@ -167,11 +172,10 @@ export class PlayerNameResolver {
         cursor += 1;
         continue;
       }
-      const fresh = match.ids.filter((id) => !claimed.has(id));
-      if (fresh.length > 0) {
-        for (const id of fresh) claimed.add(id);
-        mentions.push({ playerIds: fresh, tokenIndex: cursor });
-      }
+      // A repeated name keeps its own position: "Haaland in GW11 with Salah in
+      // GW12 and Haaland in GW13" names Haaland twice, with a week each time.
+      for (const id of match.ids) claimed.add(id);
+      mentions.push({ playerIds: match.ids, tokenIndex: cursor });
       cursor += match.length;
     }
 
@@ -180,7 +184,7 @@ export class PlayerNameResolver {
   }
 
   resolve(question: string, skipTokens: ReadonlySet<string> = new Set()): number[] {
-    return this.resolveMentions(question, skipTokens).flatMap((mention) => mention.playerIds);
+    return uniquePlayerIds(this.resolveMentions(question, skipTokens));
   }
 
   /** Every indexed name sharing a trigram with this token. */
