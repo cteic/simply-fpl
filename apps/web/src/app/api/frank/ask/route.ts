@@ -61,6 +61,7 @@ function budgetReachedResponse(asker: CountedAsker, weeklyContext: string) {
       ? `Daily AI budget reached. This week's general advice: ${weeklyContext}`
       : 'Daily AI budget reached. Please try again tomorrow.',
     follow_up_question: null,
+    citations: [],
     ...quotaUsage(asker, asker.used),
   });
 }
@@ -79,6 +80,8 @@ async function cachedAnswerResponse(
   return NextResponse.json({
     advice: hit.advice,
     follow_up_question: hit.follow_up_question ?? null,
+    // Entries cached before grounding shipped carry no citations.
+    citations: hit.citations ?? [],
     ...quotaUsage(asker, asker.used),
   });
 }
@@ -100,7 +103,7 @@ export async function POST(request: NextRequest) {
   const cached = await cachedAnswerResponse(asker, cacheKey);
   if (cached) return cached;
 
-  const askContext = await loadAskContext(snapshot);
+  const askContext = await loadAskContext(snapshot, question);
 
   const apiKey = process.env['ANTHROPIC_API_KEY'];
   if (!apiKey) {
@@ -130,5 +133,6 @@ export async function POST(request: NextRequest) {
     budgetStore,
     tokensReserved: budget === 'reserved' ? FRANK_RESERVE_TOKENS : 0,
     usage: quotaUsage(asker, reservation.usedWithReservation),
+    retrievedFacts: askContext.retrievedFacts,
   });
 }

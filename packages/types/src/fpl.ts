@@ -14,6 +14,8 @@ export interface FplPlayer {
   transfers_out_event: number;
   chance_of_playing_next_round: number | null;
   news: string;
+  /** FPL's own expected points for the next gameweek, as a decimal string. */
+  ep_next?: string | null;
   status?: 'a' | 'd' | 'i' | 's' | 'n' | 'u';
   minutes?: number;
   clearances_blocks_interceptions?: number;
@@ -57,6 +59,15 @@ export interface FplBootstrapStatic {
   events: FplEvent[];
   element_types: FplElementType[];
   total_players?: number;
+  chips?: FplChip[];
+}
+
+/** One chip and the gameweek window it can be played in. */
+export interface FplChip {
+  name: string;
+  number: number;
+  start_event: number;
+  stop_event: number;
 }
 
 export interface FplEvent {
@@ -71,6 +82,7 @@ export interface FplEvent {
   finished: boolean;
   data_checked?: boolean;
   ranked_count?: number;
+  most_captained?: number | null;
 }
 
 export interface FplElementType {
@@ -191,6 +203,17 @@ export interface FplEntryHistory {
   current: FplEntryHistoryRow[];
   past: FplEntryPastSeason[];
   chips: FplEntryChipPlay[];
+}
+
+/** One transfer from `/entry/{id}/transfers/`. Costs are in tenths. */
+export interface FplEntryTransfer {
+  element_in: number;
+  element_in_cost: number;
+  element_out: number;
+  element_out_cost: number;
+  entry: number;
+  event: number;
+  time: string;
 }
 
 export interface FplEntryGameweekPicks {

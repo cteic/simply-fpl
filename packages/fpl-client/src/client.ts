@@ -4,11 +4,14 @@ import type {
   FplEntryGameweekPicks,
   FplEntryHistory,
   FplEntrySnapshot,
+  FplEntryTransfer,
   FplFixture,
   FplLeague,
   FplLiveGameweek,
   RankCurve,
 } from '@simplyfpl/types';
+
+import { isFplEntryHistory, isFplEntryTransfers } from './entry-guards';
 
 // In production this points to your Cloudflare Worker
 // In development it can proxy directly or use a local wrangler dev server
@@ -32,6 +35,14 @@ export function createFplClient(config: FplClientConfig = {}) {
     return res.json() as Promise<T>;
   }
 
+  async function getValidated<T>(path: string, guard: (value: unknown) => value is T): Promise<T> {
+    const body: unknown = await get<unknown>(path);
+    if (!guard(body)) {
+      throw new Error(`FPL API error: unexpected response shape: ${path}`);
+    }
+    return body;
+  }
+
   return {
     getBootstrapStatic(): Promise<FplBootstrapStatic> {
       return get<FplBootstrapStatic>('/fpl/bootstrap-static-slim');
@@ -47,7 +58,12 @@ export function createFplClient(config: FplClientConfig = {}) {
 
     /** Settled gameweek-by-gameweek history, past seasons and chips played. */
     getEntryHistory(entryId: number): Promise<FplEntryHistory> {
-      return get<FplEntryHistory>(`/fpl/entry/${entryId}/history/`);
+      return getValidated(`/fpl/entry/${entryId}/history/`, isFplEntryHistory);
+    },
+
+    /** Every transfer the manager has made this season, newest first. */
+    getEntryTransfers(entryId: number): Promise<FplEntryTransfer[]> {
+      return getValidated(`/fpl/entry/${entryId}/transfers/`, isFplEntryTransfers);
     },
 
     getEntryPicks(entryId: number, eventId: number): Promise<FplEntryGameweekPicks> {

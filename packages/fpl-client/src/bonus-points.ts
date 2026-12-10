@@ -30,20 +30,58 @@ function groupElementsByFixture(liveData: FplLiveGameweek): Map<number, FplLiveE
 
 function addBonus(result: BonusMap, elementId: number, prediction: BonusPrediction): void {
   const existing = result.get(elementId);
-  const total = (existing?.bonus ?? 0) + prediction.bonus;
-  result.set(elementId, { bonus: total, provisional: prediction.provisional });
+  if (!existing || existing.provisional === prediction.provisional) {
+    const total = (existing?.bonus ?? 0) + prediction.bonus;
+    result.set(elementId, { bonus: total, provisional: prediction.provisional });
+    return;
+  }
+  // Double gameweek, one fixture confirmed and one not. Confirmed bonus is already in
+  // `total_points`, so the entry carries only the provisional part still to be added.
+  if (prediction.provisional) result.set(elementId, prediction);
 }
 
-function addFinishedBonus(result: BonusMap, els: FplLiveElement[]): void {
+function explainedBonus(el: FplLiveElement, fixtureId: number): number | null {
+  const stat = el.explain
+    .filter((e) => e.fixture === fixtureId)
+    .flatMap((e) => e.stats)
+    .find((s) => s.identifier === 'bonus');
+  return stat ? stat.points : null;
+}
+
+/**
+ * Official bonus for one fixture. `stats.bonus` is the gameweek total, so in a double
+ * gameweek it cannot be used directly. Prefer the fixture's own `explain` line. Without one,
+ * take the gameweek total less what the player's other fixtures explain.
+ */
+function officialBonusForFixture(el: FplLiveElement, fixtureId: number): number {
+  const explained = explainedBonus(el, fixtureId);
+  if (explained !== null) return explained;
+
+  let elsewhere = 0;
+  const seen = new Set<number>([fixtureId]);
+  for (const explain of el.explain) {
+    if (seen.has(explain.fixture)) continue;
+    seen.add(explain.fixture);
+    elsewhere += explainedBonus(el, explain.fixture) ?? 0;
+  }
+  return Math.max(0, el.stats.bonus - elsewhere);
+}
+
+function addFinishedBonus(result: BonusMap, els: FplLiveElement[], fixtureId: number): void {
   for (const el of els) {
-    addBonus(result, el.id, { bonus: el.stats.bonus, provisional: false });
+    addBonus(result, el.id, { bonus: officialBonusForFixture(el, fixtureId), provisional: false });
   }
 }
 
-function addProvisionalOfficialBonus(result: BonusMap, els: FplLiveElement[]): void {
+function addProvisionalOfficialBonus(
+  result: BonusMap,
+  els: FplLiveElement[],
+  fixtureId: number
+): void {
   for (const el of els) {
-    if (el.stats.bonus <= 0) continue;
-    addBonus(result, el.id, { bonus: el.stats.bonus, provisional: true });
+    const bonus = officialBonusForFixture(el, fixtureId);
+    if (bonus <= 0) continue;
+    addBonus(result, el.id, { bonus, provisional: true });
   }
 }
 
@@ -97,9 +135,9 @@ export function predictBonusPoints(
     if (!fixture) continue;
 
     if (fixture.finished) {
-      addFinishedBonus(result, els);
+      addFinishedBonus(result, els, fixtureId);
     } else if (fixture.finished_provisional === true) {
-      addProvisionalOfficialBonus(result, els);
+      addProvisionalOfficialBonus(result, els, fixtureId);
     } else {
       addPredictedBonus(result, els);
     }

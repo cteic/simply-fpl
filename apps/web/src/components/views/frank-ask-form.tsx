@@ -10,7 +10,7 @@ import { Card, ProgressBar, SectionHeader, Skeleton, Text, XStack, YStack } from
 
 import type { FrankQueryRow } from '@/queries/frank';
 
-import { AiChip, FollowUpChip, ShareButton, TIER_LABELS } from './frank-parts';
+import { AiChip, FollowUpChip, ShareButton, SourceList, TIER_LABELS } from './frank-parts';
 import type { AskFormResponse } from './frank-parts';
 import { useAskFrank } from './use-ask-frank';
 import type { QuotaStatus } from './use-ask-frank';
@@ -164,6 +164,11 @@ function FollowUp({
   return <FollowUpChip question={answer.follow_up_question} onSelect={onSelect} />;
 }
 
+function Sources({ answer }: { answer: AskFormResponse | null }) {
+  if (!answer?.citations?.length) return null;
+  return <SourceList facts={answer.citations} />;
+}
+
 function AdviceBox({ answer, streamingAdvice, isStreaming, onSelectFollowUp }: AdviceBoxProps) {
   const isShowingAdvice = answer !== null || streamingAdvice !== null;
   if (!isShowingAdvice) return null;
@@ -185,6 +190,7 @@ function AdviceBox({ answer, streamingAdvice, isStreaming, onSelectFollowUp }: A
         {displayAdvice}
         {isStreaming ? <StreamingCursor /> : null}
       </Text>
+      <Sources answer={finalAnswer} />
       <FollowUp answer={finalAnswer} onSelect={onSelectFollowUp} />
     </YStack>
   );

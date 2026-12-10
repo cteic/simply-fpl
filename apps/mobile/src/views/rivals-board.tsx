@@ -13,6 +13,7 @@ import type {
 import { Card, FNote, RivalCell, Text, YStack } from '@simplyfpl/ui';
 
 import { Screen } from '@/components/screen';
+import { LiveDataNotice } from '@/views/live-data-notice';
 import { DifferentialsSection } from '@/views/rivals-differentials';
 import type { BoardLookups } from '@/views/rivals-differentials';
 
@@ -50,6 +51,8 @@ export interface RivalsBoardProps {
   liveGw: FplLiveGameweek | null;
   bootstrap: FplBootstrapStatic | null;
   currentGw: number | null;
+  isLiveDataFailed: boolean;
+  onRetryLiveData: () => void;
 }
 
 function useBoardLookups(
@@ -265,11 +268,7 @@ export function RivalsBoardSection(props: RivalsBoardProps) {
       <Header title="Rivals" meta={meta} />
 
       {!isReady ? (
-        <Card paddingHorizontal={16} paddingVertical={14}>
-          <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
-            Loading live data…
-          </Text>
-        </Card>
+        <LiveDataNotice isFailed={props.isLiveDataFailed} onRetry={props.onRetryLiveData} />
       ) : null}
 
       <RivalRows
