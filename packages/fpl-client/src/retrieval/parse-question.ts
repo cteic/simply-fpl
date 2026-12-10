@@ -1,4 +1,9 @@
-import type { PlayerMention, PlayerNameResolver, TeamNameResolver } from './entity-resolvers';
+import {
+  uniquePlayerIds,
+  type PlayerMention,
+  type PlayerNameResolver,
+  type TeamNameResolver,
+} from './entity-resolvers';
 import { contentTerms, normalizeText, tokenize } from './tokenize';
 import {
   COHORT_KEYS,
@@ -39,8 +44,8 @@ export interface GameweekMention {
 }
 
 const MARKER_WORDS = new Set(['gw', 'gameweek', 'week', 'matchweek', 'mw']);
-/** "gw12" and "mw12" arrive as one token. */
-const ATTACHED_MARKER = /^(?:gw|mw)(\d{1,3})$/;
+/** "gw12", "mw12" and "gameweek12" arrive as one token. */
+const ATTACHED_MARKER = /^(?:gw|mw|gameweek|week|matchweek)(\d{1,3})$/;
 /** "12" or "12th", as it appears before a marker word. */
 const ORDINAL_NUMBER = /^(\d{1,3})(?:st|nd|rd|th)?$/;
 
@@ -65,11 +70,10 @@ function readNumber(token: string | undefined): number | null {
 export function parseGameweekMentions(question: string): GameweekMention[] {
   const tokens = tokenize(question);
   const mentions: GameweekMention[] = [];
-  const seen = new Set<number>();
 
+  // A repeated gameweek keeps every position: "Salah in GW11 and GW12 with
+  // Haaland in GW12" gives GW12 to both players.
   const add = (gameweek: number, tokenIndex: number): void => {
-    if (seen.has(gameweek)) return;
-    seen.add(gameweek);
     mentions.push({ gameweek, tokenIndex });
   };
 
@@ -238,7 +242,7 @@ export function pairPlayersToGameweeks(
   };
 
   // One gameweek is shared by everyone the question names.
-  if (inRange.length === 1) {
+  if (new Set(inRange.map((mention) => mention.gameweek)).size === 1) {
     const only = inRange[0];
     if (only === undefined) return [];
     for (const mention of mentions) {
@@ -274,7 +278,7 @@ export function parseQuestion(question: string, parsers: QuestionParsers): Resol
     playerGameweekPairs: pairPlayersToGameweeks(playerMentions, gameweekMentions, gameweeks),
     gameweeks: parseGameweeks(question),
     requestedGameweeks: parseRequestedGameweeks(question),
-    playerIds: playerMentions.flatMap((mention) => mention.playerIds),
+    playerIds: uniquePlayerIds(playerMentions),
     teamIds: parsers.teams.resolve(question),
     cohorts: parseCohorts(question),
     intents: parseIntents(question),
