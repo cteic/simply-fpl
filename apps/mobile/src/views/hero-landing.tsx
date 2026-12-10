@@ -247,6 +247,7 @@ export function HeroLanding({ onSave }: HeroLandingProps) {
         testID="screen-home"
         style={{ flex: 1, backgroundColor: '#0B4F49' }}
         contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
       >
         <StadiumGradient
           flexGrow={1}
