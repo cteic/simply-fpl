@@ -5,6 +5,7 @@ import type { RivalProfileResponse, Tier } from '@simplyfpl/types';
 
 import {
   claimTeaserRival,
+  currentSeasonStartYear,
   gateRivalDossier,
   readTeaserRival,
   resetTeaserMemory,
@@ -318,11 +319,47 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario }) => {
         () => {
           tier = 'free';
           storage = makeFullStorage({
-            [`simplyfpl:rivalDossierTeaser:${USER}`]: JSON.stringify({ gw: 14, entryId: 400 }),
+            [`simplyfpl:rivalDossierTeaser:${USER}`]: JSON.stringify({
+              gw: 14,
+              season: currentSeasonStartYear(),
+              entryId: 400,
+            }),
           });
         }
       );
       andOpened501(And);
+      whenOpened(When, 502, 15);
+      canSeeCall(Then, false);
+    }
+  );
+
+  Scenario(
+    "Last season's slot for the same gameweek does not lock this season's first rival",
+    ({ Given, When, Then }) => {
+      Given(
+        'a user on the free tier whose storage holds rival 400 for gameweek 15 of last season',
+        () => {
+          tier = 'free';
+          storage = makeStorage();
+          storage.setItem(
+            `simplyfpl:rivalDossierTeaser:${USER}`,
+            JSON.stringify({ gw: 15, season: currentSeasonStartYear() - 1, entryId: 400 })
+          );
+        }
+      );
+      whenOpened(When, 501, 15);
+      canSeeCall(Then, true);
+    }
+  );
+
+  Scenario(
+    'A claim made while storage worked still limits the user once storage is blocked',
+    ({ Given, And, When, Then }) => {
+      givenFreeUnopened(Given);
+      andOpened501(And);
+      And('their browser then blocks storage', () => {
+        storage = makeBlockedStorage();
+      });
       whenOpened(When, 502, 15);
       canSeeCall(Then, false);
     }

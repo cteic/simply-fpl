@@ -31,20 +31,26 @@ interface FakeStore {
   store: RivalProfileStore;
   values: Map<string, string>;
   ttls: Map<string, number | undefined>;
+  /** While on, reads of settled picks return nothing, as a stale replica would. */
+  stale: { isOn: boolean };
 }
 
 function makeStore(): FakeStore {
   const values = new Map<string, string>();
   const ttls = new Map<string, number | undefined>();
+  const stale = { isOn: false };
   const store: RivalProfileStore = {
-    get: (key) => Promise.resolve(values.get(key) ?? null),
+    get: (key) =>
+      Promise.resolve(
+        stale.isOn && key.startsWith('rival:picks:') ? null : (values.get(key) ?? null)
+      ),
     put: (key, value, options) => {
       values.set(key, value);
       ttls.set(key, options?.expirationTtl);
       return Promise.resolve();
     },
   };
-  return { store, values, ttls };
+  return { store, values, ttls, stale };
 }
 
 interface PlayerSeed {
@@ -192,7 +198,11 @@ function installFetch(world: World): void {
       return Promise.resolve(new Response('upstream down', { status: 503 }));
     }
     if (world.malformed.has(path)) {
-      return Promise.resolve(new Response('{"current":"not a list"}', { status: 200 }));
+      const malformedBody =
+        path === '/bootstrap-static/'
+          ? '{"events":[null],"elements":[]}'
+          : '{"current":"not a list"}';
+      return Promise.resolve(new Response(malformedBody, { status: 200 }));
     }
     const body = bodyFor(world, path);
     return Promise.resolve(
@@ -226,9 +236,11 @@ function picksPath(event: number): string {
 }
 
 function storedSettledEvents(world: World): string[] {
-  const raw = world.kv.values.get(settledPicksKey(world.bootstrap, RIVAL));
-  const parsed: unknown = raw === undefined ? {} : JSON.parse(raw);
-  return typeof parsed === 'object' && parsed !== null ? Object.keys(parsed).sort() : [];
+  const prefix = settledPicksKey(world.bootstrap, RIVAL, 0).replace(/0$/, '');
+  return [...world.kv.values.keys()]
+    .filter((key) => key.startsWith(prefix))
+    .map((key) => key.slice(prefix.length))
+    .sort();
 }
 
 type Step = (name: string, fn: () => void | Promise<void>) => void;
@@ -271,10 +283,12 @@ describeFeature(feature, ({ Background, Scenario, AfterEachScenario }) => {
 
   function thenSettledStored(step: Step): void {
     step('the picks for GW1 to GW3 are stored with no expiry', () => {
-      const key = settledPicksKey(world.bootstrap, RIVAL);
       expect(storedSettledEvents(world)).toEqual(['1', '2', '3']);
-      expect(world.kv.ttls.has(key)).toBe(true);
-      expect(world.kv.ttls.get(key)).toBeUndefined();
+      for (const event of [1, 2, 3]) {
+        const key = settledPicksKey(world.bootstrap, RIVAL, event);
+        expect(world.kv.ttls.has(key)).toBe(true);
+        expect(world.kv.ttls.get(key)).toBeUndefined();
+      }
     });
   }
 
@@ -398,6 +412,35 @@ describeFeature(feature, ({ Background, Scenario, AfterEachScenario }) => {
   Scenario('A malformed history body is reported as a bad gateway', ({ Given, When, Then }) => {
     Given('FPL returns a malformed history for entry 77', () => {
       world.malformed.add(`/entry/${RIVAL}/history/`);
+    });
+    whenRequested(When);
+    Then('the response status is 502', () => {
+      expect(world.result?.status).toBe(502);
+    });
+  });
+
+  Scenario(
+    'A request that read stale storage does not erase gameweeks stored meanwhile',
+    ({ Given, And, When, Then }) => {
+      Given('FPL fails the GW3 picks call once', () => {
+        world.failOnce.add(picksPath(3));
+      });
+      givenRequestedOnce(And);
+      And('storage returns stale reads of settled picks', () => {
+        world.kv.stale.isOn = true;
+        world.failAlways.add(picksPath(1));
+        world.failAlways.add(picksPath(2));
+      });
+      whenRequested(When);
+      Then('the picks for GW1 to GW3 are stored with no expiry', () => {
+        expect(storedSettledEvents(world)).toEqual(['1', '2', '3']);
+      });
+    }
+  );
+
+  Scenario('A malformed bootstrap item is reported as a bad gateway', ({ Given, When, Then }) => {
+    Given('FPL returns a bootstrap with a null event', () => {
+      world.malformed.add('/bootstrap-static/');
     });
     whenRequested(When);
     Then('the response status is 502', () => {
