@@ -27,10 +27,11 @@ permissions:
 
 jobs:
   ios:
-    # foundry #118 (ci/maestro-workflow). Repin to dev once it lands there.
-    uses: cteic/foundry/.github/workflows/maestro.yml@81afa2f32f9bb988db7805a8040a61d3237442c0
+    uses: cteic/foundry/.github/workflows/maestro.yml@6b943d079f291265296a955860cb91d5ca8d0690
     with:
       platform: ios
+      # The build takes up to 40 minutes and the flows up to 25, plus setup.
+      timeout-minutes: 90
       app-directory: apps/mobile
       app-id: com.simplyfpl.app
       include-tags: ${{ github.event_name == 'pull_request' && 'pr' || '' }}
@@ -41,8 +42,7 @@ jobs:
       services-ready-url: http://localhost:8787/fpl/bootstrap-static-slim
 
   android:
-    # foundry #118 (ci/maestro-workflow). Repin to dev once it lands there.
-    uses: cteic/foundry/.github/workflows/maestro.yml@81afa2f32f9bb988db7805a8040a61d3237442c0
+    uses: cteic/foundry/.github/workflows/maestro.yml@6b943d079f291265296a955860cb91d5ca8d0690
     with:
       platform: android
       app-directory: apps/mobile
