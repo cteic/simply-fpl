@@ -1,6 +1,6 @@
 Feature: CSS gradients stay off native
   React Native draws CSS background images. On Android the skeleton's gradient
-  froze the emulator as soon as the Prices tab showed its loading state.
+  crashed the emulator as soon as the Prices tab showed its loading state.
 
   Scenario: The native skeleton is a plain block
     When the native shimmer style is loaded
