@@ -58,7 +58,9 @@ function isBootstrapPlayer(value: unknown): boolean {
     isRecord(value) &&
     typeof value['id'] === 'number' &&
     typeof value['team'] === 'number' &&
-    typeof value['selected_by_percent'] === 'string'
+    typeof value['selected_by_percent'] === 'string' &&
+    (value['chance_of_playing_next_round'] === null ||
+      typeof value['chance_of_playing_next_round'] === 'number')
   );
 }
 
