@@ -187,8 +187,9 @@ function bodyFor(world: World, path: string): unknown {
     if (!world.isChanceFieldDropped) return world.bootstrap;
     const [first, ...rest] = world.bootstrap.elements;
     if (!first) return world.bootstrap;
-    const { chance_of_playing_next_round: dropped, ...withoutChance } = first;
-    void dropped;
+    const withoutChance = Object.fromEntries(
+      Object.entries(first).filter(([field]) => field !== 'chance_of_playing_next_round')
+    );
     return { ...world.bootstrap, elements: [withoutChance, ...rest] };
   }
   if (path.startsWith('/fixtures/')) return world.fixtures;
