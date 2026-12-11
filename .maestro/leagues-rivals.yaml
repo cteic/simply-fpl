@@ -25,9 +25,10 @@ tags:
     visible:
       id: 'screen-rivals'
     timeout: 20000
+# Counted from the tap above, so this covers the previous wait too.
 - extendedWaitUntil:
     visible: 'Karen K.'
-    timeout: 20000
+    timeout: 40000
 - runFlow: subflows/go-back.yaml
 - extendedWaitUntil:
     visible:
