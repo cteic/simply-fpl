@@ -18,7 +18,7 @@
   "devDependencies": {
     "@amiceli/vitest-cucumber": "4.7.0",
     "@simplyfpl/tsconfig-config": "workspace:*",
-    "@types/react": "^19.0.0",
+    "@types/react": "19.3.3",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   }

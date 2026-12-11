@@ -8,6 +8,7 @@ import {
   MCP_PROTOCOL_VERSION,
   type McpTool,
 } from './protocol';
+import { createSeasonRetrievalTool } from './season-retrieval-tool';
 
 const MAX_BODY_BYTES = 16 * 1024;
 const SERVER_VERSION = '1.0.0';
@@ -22,11 +23,10 @@ const JSON_HEADERS = {
 } as const;
 
 function buildTools(): McpTool[] {
+  const fetchJson = createTimeoutFetchJson(UPSTREAM_TIMEOUT_MS);
   return [
-    createLiveRankTool({
-      apiBaseUrl: API_BASE_URL,
-      fetchJson: createTimeoutFetchJson(UPSTREAM_TIMEOUT_MS),
-    }),
+    createLiveRankTool({ apiBaseUrl: API_BASE_URL, fetchJson }),
+    createSeasonRetrievalTool({ apiBaseUrl: API_BASE_URL, fetchJson }),
   ];
 }
 

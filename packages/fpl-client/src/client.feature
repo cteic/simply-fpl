@@ -15,6 +15,37 @@ Feature: FPL proxy client
     When I call getEntry for manager 12345
     Then I receive the manager name and overall rank
 
+  Scenario: Fetch a manager's season history via Worker proxy
+    Given the Worker proxy is returning season history for manager 12345
+    When I call getEntryHistory for manager 12345
+    Then I receive one row per gameweek played
+    And I receive the chips the manager has played
+
+  Scenario: Fetch a manager's transfers via Worker proxy
+    Given the Worker proxy is returning transfers for manager 12345
+    When I call getEntryTransfers for manager 12345
+    Then I receive each transfer with the players in and out and its time
+
+  Scenario: A manager with no transfers returns an empty list
+    Given the Worker proxy is returning no transfers for manager 12345
+    When I call getEntryTransfers for manager 12345
+    Then I receive an empty list of transfers
+
+  Scenario: A malformed transfers response is rejected
+    Given the Worker proxy returns transfers with a missing player id
+    When I call getEntryTransfers and it fails
+    Then an error naming the unexpected response shape is thrown
+
+  Scenario: A malformed history response is rejected
+    Given the Worker proxy returns a history payload with no gameweek rows
+    When I call getEntryHistory and it fails
+    Then an error naming the unexpected response shape is thrown
+
+  Scenario: A history row with no bench points is rejected
+    Given the Worker proxy returns a history row with no bench points
+    When I call getEntryHistory and it fails
+    Then an error naming the unexpected response shape is thrown
+
   Scenario: Failed request throws a descriptive error
     Given the Worker proxy returns a 500 error
     When I call getBootstrapStatic and it fails

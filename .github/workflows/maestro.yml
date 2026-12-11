@@ -1,0 +1,54 @@
+name: Maestro
+
+# Runs the Maestro flows in .maestro on an iOS simulator and an Android
+# emulator. The app talks to the real worker, and the worker reads FPL data
+# from scripts/fpl-stub.mjs, so no run touches the live FPL API.
+#
+# Pull requests run the flows tagged "pr". The nightly and manual runs run
+# every flow.
+
+on:
+  pull_request:
+    paths:
+      - apps/mobile/**
+      - apps/worker/**
+      - packages/**
+      - .maestro/**
+      - scripts/fpl-stub.mjs
+      - apps/web/e2e/fixtures/fpl/**
+      - pnpm-lock.yaml
+      - .github/workflows/maestro.yml
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    uses: cteic/foundry/.github/workflows/maestro.yml@6b943d079f291265296a955860cb91d5ca8d0690
+    with:
+      platform: ios
+      app-directory: apps/mobile
+      app-id: com.simplyfpl.app
+      include-tags: ${{ github.event_name == 'pull_request' && 'pr' || '' }}
+      node-version: '22'
+      build-env: |
+        EXPO_PUBLIC_API_URL=http://localhost:8787
+      services-command: node scripts/fpl-stub.mjs & pnpm --filter @simplyfpl/worker exec wrangler dev --port 8787 --var FPL_BASE_URL:http://localhost:8788
+      services-ready-url: http://localhost:8787/fpl/bootstrap-static-slim
+
+  android:
+    uses: cteic/foundry/.github/workflows/maestro.yml@6b943d079f291265296a955860cb91d5ca8d0690
+    with:
+      platform: android
+      app-directory: apps/mobile
+      app-id: com.simplyfpl.app
+      include-tags: ${{ github.event_name == 'pull_request' && 'pr' || '' }}
+      node-version: '22'
+      # The emulator reaches the runner's localhost at 10.0.2.2.
+      build-env: |
+        EXPO_PUBLIC_API_URL=http://10.0.2.2:8787
+      services-command: node scripts/fpl-stub.mjs & pnpm --filter @simplyfpl/worker exec wrangler dev --port 8787 --var FPL_BASE_URL:http://localhost:8788
+      services-ready-url: http://localhost:8787/fpl/bootstrap-static-slim
