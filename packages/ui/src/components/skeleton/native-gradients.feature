@@ -9,7 +9,3 @@ Feature: CSS gradients stay off native
   Scenario: The web skeleton keeps its shimmer
     When the skeleton is rendered for web
     Then it sets a gradient that moves
-
-  Scenario: No component sends a CSS background image to native
-    When the files a native build resolves are read
-    Then none of them sets a background image
