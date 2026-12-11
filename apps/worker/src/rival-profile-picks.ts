@@ -46,10 +46,6 @@ function isStoredPicks(value: unknown): value is StoredPicks {
   return (chip === null || typeof chip === 'string') && Array.isArray(picks) && picks.every(isPick);
 }
 
-function isStoredPicksByEvent(value: unknown): value is StoredPicksByEvent {
-  return isRecord(value) && Object.values(value).every(isStoredPicks);
-}
-
 function toStoredPicks(value: StoredPicks): StoredPicks {
   return {
     active_chip: value.active_chip,
@@ -64,12 +60,18 @@ function toStoredPicks(value: StoredPicks): StoredPicks {
 }
 
 /**
- * Finished-gameweek picks never change, so they are stored with no expiry. The
- * key carries the season's start year, so a new season starts from empty.
+ * Finished-gameweek picks never change, so each is stored on its own key with
+ * no expiry. One key per gameweek means two requests that each fill part of the
+ * season cannot overwrite each other. The key carries the season's start year,
+ * so a new season starts from empty.
  */
-export function settledPicksKey(bootstrap: FplBootstrapStatic, entryId: number): string {
+export function settledPicksKey(
+  bootstrap: FplBootstrapStatic,
+  entryId: number,
+  event: number
+): string {
   const season = getCurrentSeasonYear(bootstrap) ?? 0;
-  return `rival:picks:${season}:${entryId}`;
+  return `rival:picks:${season}:${entryId}:${event}`;
 }
 
 function settledEventIds(bootstrap: FplBootstrapStatic): Set<number> {
@@ -80,11 +82,11 @@ function settledEventIds(bootstrap: FplBootstrapStatic): Set<number> {
   );
 }
 
-async function readStoredPicks(deps: Deps, key: string): Promise<StoredPicksByEvent> {
+async function readStoredPicks(deps: Deps, key: string): Promise<StoredPicks | null> {
   const cached = await deps.env.FPL_CACHE.get(key);
-  if (cached === null) return {};
+  if (cached === null) return null;
   const parsed = parseJson(cached);
-  return isStoredPicksByEvent(parsed) ? parsed : {};
+  return isStoredPicks(parsed) ? parsed : null;
 }
 
 interface PicksRequest {
@@ -121,36 +123,38 @@ export interface PicksPlan {
 
 /**
  * Picks for every gameweek the manager has played. Settled gameweeks come from
- * the permanent store and are fetched once. A gameweek that fails to load is
+ * the permanent store, one key each, and are fetched once. A gameweek that fails to load is
  * left out and tried again on the next request.
  */
 export async function loadPicks(deps: Deps, plan: PicksPlan): Promise<StoredPicksByEvent> {
-  const key = settledPicksKey(plan.bootstrap, plan.entryId);
   const settled = settledEventIds(plan.bootstrap);
-  const stored = await readStoredPicks(deps, key);
-  const result: StoredPicksByEvent = { ...stored };
+  const played = plan.history.current.map((row) => row.event);
+  const result: StoredPicksByEvent = {};
 
-  const missing = plan.history.current
-    .map((row) => row.event)
-    .filter((event) => stored[String(event)] === undefined)
-    .map((event) => ({ entryId: plan.entryId, event, isSettled: settled.has(event) }));
+  const stored = await Promise.all(
+    played.map((event) =>
+      settled.has(event)
+        ? readStoredPicks(deps, settledPicksKey(plan.bootstrap, plan.entryId, event))
+        : Promise.resolve(null)
+    )
+  );
+  const missing: PicksRequest[] = [];
+  played.forEach((event, index) => {
+    const hit = stored[index];
+    if (hit) result[String(event)] = hit;
+    else missing.push({ entryId: plan.entryId, event, isSettled: settled.has(event) });
+  });
 
-  let hasNewSettled = false;
   for (let i = 0; i < missing.length; i += PICKS_BATCH_SIZE) {
     const batch = missing.slice(i, i + PICKS_BATCH_SIZE);
     const fetched = await Promise.all(batch.map((request) => fetchPicks(deps, request)));
     for (const { event, isSettled, picks } of fetched) {
       if (picks === null) continue;
       result[String(event)] = picks;
-      if (isSettled) {
-        stored[String(event)] = picks;
-        hasNewSettled = true;
-      }
+      if (!isSettled) continue;
+      const key = settledPicksKey(plan.bootstrap, plan.entryId, event);
+      deps.ctx.waitUntil(deps.env.FPL_CACHE.put(key, JSON.stringify(picks)).catch(() => undefined));
     }
-  }
-
-  if (hasNewSettled) {
-    deps.ctx.waitUntil(deps.env.FPL_CACHE.put(key, JSON.stringify(stored)).catch(() => undefined));
   }
   return result;
 }

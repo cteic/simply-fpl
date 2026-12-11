@@ -2,7 +2,7 @@ Feature: Rival profile endpoint
 
   /rival-profile/{entryId} profiles a rival from their season so far and
   predicts their next captain (RFC 008). Picks for a finished gameweek never
-  change, so they are fetched once and kept with no expiry.
+  change, so they are fetched once and kept with no expiry, one key each.
 
   Background:
     Given a season where GW1 to GW3 are settled, GW4 is in progress and GW5 is next
@@ -63,6 +63,18 @@ Feature: Rival profile endpoint
 
   Scenario: A malformed history body is reported as a bad gateway
     Given FPL returns a malformed history for entry 77
+    When I request the rival profile for entry 77
+    Then the response status is 502
+
+  Scenario: A request that read stale storage does not erase gameweeks stored meanwhile
+    Given FPL fails the GW3 picks call once
+    And the rival profile for entry 77 has been requested once
+    And storage returns stale reads of settled picks
+    When I request the rival profile for entry 77
+    Then the picks for GW1 to GW3 are stored with no expiry
+
+  Scenario: A malformed bootstrap item is reported as a bad gateway
+    Given FPL returns a bootstrap with a null event
     When I request the rival profile for entry 77
     Then the response status is 502
 

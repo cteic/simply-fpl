@@ -88,11 +88,19 @@ export interface TeaserStorage {
 export interface TeaserKey {
   userId: string | null;
   gw: number;
+  /** Season start year. Defaults to the current season. */
+  season?: number;
 }
 
 interface StoredTeaser {
   gw: number;
+  season: number;
   entryId: number;
+}
+
+/** FPL seasons start in August, so January to July belong to the year before. */
+export function currentSeasonStartYear(now: Date = new Date()): number {
+  return now.getUTCMonth() >= 7 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
 }
 
 function teaserStorageKey(userId: string | null): string {
@@ -112,8 +120,12 @@ function getTeaserStorage(): TeaserStorage | null {
 
 function isStoredTeaser(value: unknown): value is StoredTeaser {
   if (typeof value !== 'object' || value === null) return false;
-  const candidate: { gw?: unknown; entryId?: unknown } = value;
-  return typeof candidate.gw === 'number' && typeof candidate.entryId === 'number';
+  const candidate: { gw?: unknown; season?: unknown; entryId?: unknown } = value;
+  return (
+    typeof candidate.gw === 'number' &&
+    typeof candidate.season === 'number' &&
+    typeof candidate.entryId === 'number'
+  );
 }
 
 // Holds the slot when storage is missing, blocked or cannot be written, so
@@ -138,22 +150,32 @@ function readFromStorage(storageKey: string, storage: TeaserStorage | null): Sto
 }
 
 /**
- * The rival a free user has already opened in `gw`, or null. Storage is read
- * first. The in-memory slot answers when storage has no slot for `gw`, which
- * covers a write that failed after a read that worked.
+ * The rival a free user has already opened in `gw` of this season, or null.
+ * Storage is read first. The in-memory slot answers when storage has none for
+ * this gameweek and season, which covers a write that failed after a read that
+ * worked. A slot read from storage is copied to memory, so it still holds if
+ * storage is blocked later in the page view.
  */
 export function readTeaserRival(
-  { userId, gw }: TeaserKey,
+  { userId, gw, season = currentSeasonStartYear() }: TeaserKey,
   storage: TeaserStorage | null = getTeaserStorage()
 ): number | null {
   const storageKey = teaserStorageKey(userId);
-  const candidates = [readFromStorage(storageKey, storage), memoryTeasers.get(storageKey)];
-  return candidates.find((teaser) => teaser?.gw === gw)?.entryId ?? null;
+  const fromStorage = readFromStorage(storageKey, storage);
+  const isCurrent = (teaser: StoredTeaser | null | undefined): teaser is StoredTeaser =>
+    teaser?.gw === gw && teaser.season === season;
+  if (isCurrent(fromStorage)) {
+    memoryTeasers.set(storageKey, fromStorage);
+    return fromStorage.entryId;
+  }
+  const inMemory = memoryTeasers.get(storageKey);
+  return isCurrent(inMemory) ? inMemory.entryId : null;
 }
 
 /**
  * Record `rivalEntryId` as this gameweek's free dossier unless one is already
- * recorded. Returns the rival that holds the slot. A new gameweek frees it.
+ * recorded. Returns the rival that holds the slot. A new gameweek or season
+ * frees it. The claim is kept in memory as well as storage.
  */
 export function claimTeaserRival(
   key: TeaserKey & { rivalEntryId: number },
@@ -162,12 +184,16 @@ export function claimTeaserRival(
   const existing = readTeaserRival(key, storage);
   if (existing !== null) return existing;
   const storageKey = teaserStorageKey(key.userId);
-  const stored: StoredTeaser = { gw: key.gw, entryId: key.rivalEntryId };
+  const stored: StoredTeaser = {
+    gw: key.gw,
+    season: key.season ?? currentSeasonStartYear(),
+    entryId: key.rivalEntryId,
+  };
+  memoryTeasers.set(storageKey, stored);
   try {
-    if (storage === null) throw new Error('no storage');
-    storage.setItem(storageKey, JSON.stringify(stored));
+    storage?.setItem(storageKey, JSON.stringify(stored));
   } catch {
-    memoryTeasers.set(storageKey, stored);
+    // quota or blocked storage: the memory slot above still limits this page view
   }
   return key.rivalEntryId;
 }

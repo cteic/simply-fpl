@@ -43,8 +43,33 @@ const BOOTSTRAP_TTL_SECONDS = 3600;
 const ENTRY_TTL_SECONDS = 300;
 const FIXTURES_TTL_SECONDS = 600;
 
+function isBootstrapEvent(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    typeof value['id'] === 'number' &&
+    typeof value['deadline_time'] === 'string' &&
+    typeof value['is_next'] === 'boolean' &&
+    typeof value['finished'] === 'boolean'
+  );
+}
+
+function isBootstrapPlayer(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    typeof value['id'] === 'number' &&
+    typeof value['team'] === 'number' &&
+    typeof value['selected_by_percent'] === 'string'
+  );
+}
+
 function isBootstrap(value: unknown): value is FplBootstrapStatic {
-  return isRecord(value) && Array.isArray(value['events']) && Array.isArray(value['elements']);
+  return (
+    isRecord(value) &&
+    Array.isArray(value['events']) &&
+    value['events'].every(isBootstrapEvent) &&
+    Array.isArray(value['elements']) &&
+    value['elements'].every(isBootstrapPlayer)
+  );
 }
 
 function isFixture(value: unknown): value is FplFixture {

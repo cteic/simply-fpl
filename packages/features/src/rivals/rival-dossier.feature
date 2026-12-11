@@ -89,3 +89,15 @@ Feature: Rival dossier tier gating
     And they have opened the dossier for rival 501 in gameweek 15
     When they open the dossier for rival 502 in gameweek 15
     Then they cannot see the captain call
+
+  Scenario: Last season's slot for the same gameweek does not lock this season's first rival
+    Given a user on the free tier whose storage holds rival 400 for gameweek 15 of last season
+    When they open the dossier for rival 501 in gameweek 15
+    Then they can see the captain call
+
+  Scenario: A claim made while storage worked still limits the user once storage is blocked
+    Given a user on the free tier who has opened no dossier this gameweek
+    And they have opened the dossier for rival 501 in gameweek 15
+    And their browser then blocks storage
+    When they open the dossier for rival 502 in gameweek 15
+    Then they cannot see the captain call
