@@ -158,6 +158,7 @@ interface World {
   failOnce: Set<string>;
   failAlways: Set<string>;
   malformed: Set<string>;
+  isChanceFieldDropped: boolean;
   fetched: string[];
   result: RivalProfileResult | null;
 }
@@ -171,6 +172,7 @@ function makeWorld(): World {
     failOnce: new Set(),
     failAlways: new Set(),
     malformed: new Set(),
+    isChanceFieldDropped: false,
     fetched: [],
     result: null,
   };
@@ -181,7 +183,14 @@ function entryIdFrom(path: string): number {
 }
 
 function bodyFor(world: World, path: string): unknown {
-  if (path === '/bootstrap-static/') return world.bootstrap;
+  if (path === '/bootstrap-static/') {
+    if (!world.isChanceFieldDropped) return world.bootstrap;
+    const [first, ...rest] = world.bootstrap.elements;
+    if (!first) return world.bootstrap;
+    const { chance_of_playing_next_round: dropped, ...withoutChance } = first;
+    void dropped;
+    return { ...world.bootstrap, elements: [withoutChance, ...rest] };
+  }
   if (path.startsWith('/fixtures/')) return world.fixtures;
   if (path.endsWith('/history/')) return world.histories.get(entryIdFrom(path)) ?? null;
   if (path.endsWith('/transfers/')) return [];
@@ -447,6 +456,19 @@ describeFeature(feature, ({ Background, Scenario, AfterEachScenario }) => {
       expect(world.result?.status).toBe(502);
     });
   });
+
+  Scenario(
+    'A player missing its chance of playing is reported as a bad gateway',
+    ({ Given, When, Then }) => {
+      Given('FPL returns a bootstrap with a player that has no chance of playing', () => {
+        world.isChanceFieldDropped = true;
+      });
+      whenRequested(When);
+      Then('the response status is 502', () => {
+        expect(world.result?.status).toBe(502);
+      });
+    }
+  );
 
   Scenario('A bootstrap failure is reported as a bad gateway', ({ Given, When, Then }) => {
     Given('FPL fails the bootstrap call', () => {

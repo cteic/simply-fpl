@@ -78,6 +78,11 @@ Feature: Rival profile endpoint
     When I request the rival profile for entry 77
     Then the response status is 502
 
+  Scenario: A player missing its chance of playing is reported as a bad gateway
+    Given FPL returns a bootstrap with a player that has no chance of playing
+    When I request the rival profile for entry 77
+    Then the response status is 502
+
   Scenario: A bootstrap failure is reported as a bad gateway
     Given FPL fails the bootstrap call
     When I request the rival profile for entry 77
