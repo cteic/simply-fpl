@@ -279,17 +279,39 @@ describe('slim, league-summary and Frank weekly routes are rate limited at 60/mi
     expect(other.status).not.toBe(429);
   });
 
+  function otherIpRequest(): Request {
+    return new Request('https://worker.example/frank/weekly', {
+      headers: { 'CF-Connecting-IP': '8.8.8.8' },
+    });
+  }
+
   it('counts each IP separately', async () => {
     const env = makeRouteEnv();
 
     for (let i = 0; i < 60; i += 1) {
       await worker.fetch(routeRequestFor('/frank/weekly'), env, makeCtx());
     }
-    const otherIp = new Request('https://worker.example/frank/weekly', {
-      headers: { 'CF-Connecting-IP': '8.8.8.8' },
-    });
-    const res = await worker.fetch(otherIp, env, makeCtx());
+    const firstIpBlocked = await worker.fetch(routeRequestFor('/frank/weekly'), env, makeCtx());
+    expect(firstIpBlocked.status).toBe(429);
 
-    expect(res.status).not.toBe(429);
+    for (let i = 0; i < 60; i += 1) {
+      const allowed = await worker.fetch(otherIpRequest(), env, makeCtx());
+      expect(allowed.status).not.toBe(429);
+    }
+    const otherIpBlocked = await worker.fetch(otherIpRequest(), env, makeCtx());
+
+    expect(otherIpBlocked.status).toBe(429);
+  });
+
+  it.each(ROUTES_AT_60)('%s still answers when the KV counter write fails', async (path) => {
+    const healthy = await worker.fetch(routeRequestFor(path), makeRouteEnv(), makeCtx());
+    const env = makeRouteEnv();
+    vi.spyOn(env.FPL_CACHE, 'put').mockRejectedValue(
+      new Error('KV PUT failed: 429 Too Many Requests')
+    );
+
+    const res = await worker.fetch(routeRequestFor(path), env, makeCtx());
+
+    expect(res.status).toBe(healthy.status);
   });
 });
