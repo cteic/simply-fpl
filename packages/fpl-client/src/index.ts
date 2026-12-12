@@ -1,5 +1,6 @@
 export { createFplClient, fplClient } from './client';
 export { isFplEntryHistory, isFplEntryTransfer, isFplEntryTransfers } from './entry-guards';
+export { isRivalProfileResponse } from './rival-guards';
 export { computeDefConProgress, computeSeasonDefConRate } from './defcon';
 export type { SeasonDefConRate } from './defcon';
 export {
@@ -173,3 +174,17 @@ export type {
   ExpectedCurve,
   ExpectedCurvePoint,
 } from './simulator/expected-curve';
+export {
+  PREDICTION_CAPTAIN_LINE,
+  PREDICTION_DEFENSIVE_ELEMENT_TYPES,
+  PREDICTION_TOP_SCORER_OPTIONS,
+  buildPredictionRound,
+} from './predictions';
+export type { PredictionRoundInput } from './predictions';
+export {
+  PREDICTION_STREAK_MIN_CORRECT,
+  countPredictionStreak,
+  scorePredictionAnswers,
+  settleRound,
+} from './prediction-settlement';
+export type { PredictionResults } from './prediction-settlement';

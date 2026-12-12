@@ -16,9 +16,12 @@
 #   maestro --device <simulator-udid> test .maestro/app-smoke.yaml
 
 appId: com.simplyfpl.app
+tags:
+  - smoke
+  - pr
 ---
-- launchApp:
-    clearState: false
+- runFlow: subflows/fresh-launch.yaml
+- runFlow: subflows/save-team.yaml
 
 # Home renders either the saved-team dashboard or the landing form. Both carry
 # screen-home, so this passes regardless of stored state.
@@ -28,7 +31,7 @@ appId: com.simplyfpl.app
     timeout: 30000
 
 - tapOn:
-    text: 'Leagues, tab.*'
+    text: 'Leagues(, tab.*)?'
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:
@@ -37,7 +40,7 @@ appId: com.simplyfpl.app
     timeout: 20000
 
 - tapOn:
-    text: 'H2H, tab.*'
+    text: 'H2H(, tab.*)?'
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:
@@ -46,7 +49,7 @@ appId: com.simplyfpl.app
     timeout: 20000
 
 - tapOn:
-    text: 'Planner, tab.*'
+    text: 'Planner(, tab.*)?'
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:
@@ -55,7 +58,7 @@ appId: com.simplyfpl.app
     timeout: 20000
 
 - tapOn:
-    text: 'Prices, tab.*'
+    text: 'Prices(, tab.*)?'
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:
@@ -64,7 +67,7 @@ appId: com.simplyfpl.app
     timeout: 20000
 
 - tapOn:
-    text: 'Threats, tab.*'
+    text: 'Threats(, tab.*)?'
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:
@@ -73,7 +76,7 @@ appId: com.simplyfpl.app
     timeout: 20000
 
 - tapOn:
-    text: 'Frank, tab.*'
+    text: 'Frank(, tab.*)?'
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:
@@ -82,7 +85,7 @@ appId: com.simplyfpl.app
     timeout: 20000
 
 - tapOn:
-    text: 'Profile, tab.*'
+    text: 'Profile(, tab.*)?'
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:
@@ -92,7 +95,7 @@ appId: com.simplyfpl.app
 
 # Back to Home, so a repeat run starts where it began.
 - tapOn:
-    text: 'Home, tab.*'
+    text: 'Home(, tab.*)?'
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:

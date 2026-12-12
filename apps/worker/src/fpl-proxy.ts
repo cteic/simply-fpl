@@ -1,17 +1,26 @@
-import type { Env } from './env';
 import { CORS_HEADERS, jsonResponse } from './http';
 import { buildFplPassthroughTarget, matchFplRoute } from './passthrough';
 import { enforceRateLimit, PUBLIC_RATE_LIMIT } from './rate-limit';
+import type { KvStore } from './vs/timed-fetch';
 
-const FPL_HOST = 'https://fantasy.premierleague.com';
-const FPL_ORIGIN = `${FPL_HOST}/api`;
+export interface FplCache extends KvStore {
+  get(key: string, type: 'text'): Promise<string | null>;
+  get(key: string, type: 'json'): Promise<unknown>;
+}
+
+export interface FplProxyEnv {
+  FPL_CACHE: FplCache;
+  FPL_BASE_URL: string;
+}
+
+export type FplProxyContext = Pick<ExecutionContext, 'waitUntil'>;
 
 // Route → cache TTL mapping (seconds)
 function getTtl(pathname: string): number {
   if (pathname.includes('bootstrap-static')) return 3600; // 1 hour
   if (pathname.includes('/live/')) return 60; // 1 minute
   if (pathname.includes('leagues-classic')) return 90; // 90 seconds
-  if (pathname.includes('/entry/') && pathname.includes('/picks/')) return 120;
+  if (pathname.includes('/entry/') && pathname.includes('/picks/')) return 60;
   if (pathname.includes('/entry/')) return 300;
   if (pathname.includes('/fixtures/')) return 600; // 10 minutes
   return 120;
@@ -24,8 +33,8 @@ interface CacheTarget {
 }
 
 async function fetchWithCache(
-  env: Env,
-  ctx: ExecutionContext,
+  env: FplProxyEnv,
+  ctx: FplProxyContext,
   { cacheKey, upstreamUrl, ttl }: CacheTarget
 ): Promise<Response> {
   // Try KV cache first
@@ -74,8 +83,8 @@ async function fetchWithCache(
 }
 
 export async function handleFplProxy(
-  env: Env,
-  ctx: ExecutionContext,
+  env: FplProxyEnv,
+  ctx: FplProxyContext,
   { url, clientIp }: { url: URL; clientIp: string }
 ): Promise<Response> {
   // Route: /fpl/* → proxy to FPL API
@@ -92,7 +101,11 @@ export async function handleFplProxy(
   const rlFpl = await enforceRateLimit(env, clientIp, PUBLIC_RATE_LIMIT);
   if (rlFpl) return rlFpl;
 
-  const { upstreamUrl, cacheKey } = buildFplPassthroughTarget(FPL_ORIGIN, fplPath, url.search);
+  const { upstreamUrl, cacheKey } = buildFplPassthroughTarget(
+    env.FPL_BASE_URL,
+    fplPath,
+    url.search
+  );
   const ttl = getTtl(fplPath);
 
   return fetchWithCache(env, ctx, { cacheKey, upstreamUrl, ttl });
