@@ -18,17 +18,23 @@ const GW = 7;
 interface FakeKv {
   kv: RivalsWarmEnv['FPL_CACHE'];
   store: Map<string, string>;
+  ops: { count: number };
 }
 
 function makeKv(initial: Record<string, string> = {}): FakeKv {
   const store = new Map(Object.entries(initial));
+  const ops = { count: 0 };
   const kv: RivalsWarmEnv['FPL_CACHE'] = {
-    get: async (key) => store.get(key) ?? null,
+    get: async (key) => {
+      ops.count += 1;
+      return store.get(key) ?? null;
+    },
     put: async (key, value) => {
+      ops.count += 1;
       store.set(key, value);
     },
   };
-  return { kv, store };
+  return { kv, store, ops };
 }
 
 function bootstrapJson(): string {
@@ -126,12 +132,12 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
     globalThis.fetch = ORIGINAL_FETCH;
   });
 
-  Scenario('One tick warms at most 500 leagues', ({ Given, When, Then, And }) => {
+  Scenario('One tick warms at most 30 leagues', ({ Given, When, Then, And }) => {
     let upstream: FakeUpstream;
     let kv: FakeKv;
 
-    Given('1200 distinct leagues are tracked', () => {
-      upstream = makeUpstream(leagueRange(1200), 0);
+    Given('75 distinct leagues are tracked', () => {
+      upstream = makeUpstream(leagueRange(75), 0);
       kv = makeKv();
       installFetch(upstream);
     });
@@ -140,14 +146,15 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
       await runRivalsWarm(makeEnv(kv));
     });
 
-    Then('at most 500 leagues are warmed', () => {
+    Then('at most 30 leagues are warmed', () => {
+      expect(LEAGUES_PER_TICK).toBe(30);
       expect(upstream.standingsCalls.length).toBeGreaterThan(0);
       expect(upstream.standingsCalls.length).toBeLessThanOrEqual(LEAGUES_PER_TICK);
     });
 
-    And('the user_leagues request asks for a page of 500 rows', () => {
+    And('the user_leagues request asks for a page of 30 rows', () => {
       const [first] = upstream.userLeagueUrls;
-      expect(first?.searchParams.get('limit')).toBe('500');
+      expect(first?.searchParams.get('limit')).toBe('30');
       expect(first?.searchParams.get('order')).toBe('league_id.asc');
     });
   });
@@ -158,14 +165,14 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
       let upstream: FakeUpstream;
       let kv: FakeKv;
 
-      Given('1200 distinct leagues are tracked', () => {
-        upstream = makeUpstream(leagueRange(1200), 0);
+      Given('75 distinct leagues are tracked', () => {
+        upstream = makeUpstream(leagueRange(75), 0);
         kv = makeKv();
         installFetch(upstream);
       });
 
       When('the rivals warm cron runs 3 times', async () => {
-        const ticks = Math.ceil(1200 / LEAGUES_PER_TICK);
+        const ticks = Math.ceil(75 / LEAGUES_PER_TICK);
         expect(ticks).toBe(3);
         for (let tick = 0; tick < ticks; tick += 1) {
           await runRivalsWarm(makeEnv(kv));
@@ -173,8 +180,8 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
       });
 
       Then('every tracked league is warmed exactly once', () => {
-        expect(upstream.standingsCalls).toHaveLength(1200);
-        expect(new Set(upstream.standingsCalls).size).toBe(1200);
+        expect(upstream.standingsCalls).toHaveLength(75);
+        expect(new Set(upstream.standingsCalls).size).toBe(75);
       });
 
       And('the cursor wraps back to the start', () => {
@@ -228,4 +235,29 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
       expect(upstream.standingsCalls).toHaveLength(0);
     });
   });
+
+  Scenario(
+    'A worst-case tick stays under half the Workers subrequest limit',
+    ({ Given, When, Then }) => {
+      let upstream: FakeUpstream;
+      let kv: FakeKv;
+      let fetchMock: Mock<typeof fetch>;
+
+      Given('75 tracked leagues with 50 entries each and nothing warmed', () => {
+        upstream = makeUpstream(leagueRange(75), 50);
+        kv = makeKv();
+        fetchMock = installFetch(upstream);
+      });
+
+      When('the rivals warm cron runs once', async () => {
+        await runRivalsWarm(makeEnv(kv));
+      });
+
+      Then('the tick makes at most 5000 fetch and KV calls', () => {
+        expect(upstream.standingsCalls).toHaveLength(LEAGUES_PER_TICK);
+        const subrequests = fetchMock.mock.calls.length + kv.ops.count;
+        expect(subrequests).toBeLessThanOrEqual(5000);
+      });
+    }
+  );
 });
