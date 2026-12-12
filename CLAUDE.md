@@ -1,6 +1,6 @@
-# SimplyFPL — Claude Instructions
+# SimplyFPL: Claude Instructions
 
-SimplyFPL is a freemium FPL (Fantasy Premier League) companion app — a faster, cleaner alternative to livefpl.net. Solo dev (Pete) plus non-technical co-marketer. Targeting launch before GW1 in August 2026.
+SimplyFPL is a freemium FPL (Fantasy Premier League) companion app: a faster, cleaner alternative to livefpl.net. Solo dev (Pete) plus non-technical co-marketer. Targeting launch before GW1 in August 2026.
 
 Architecture inspired by [leather-io/mono](https://github.com/leather-io/mono).
 
@@ -10,23 +10,23 @@ This file covers the repo. Packages with their own hard boundaries state them in
 their own `CLAUDE.md`, which applies to everything beneath it and wins over this
 file inside its subtree:
 
-- `apps/web/CLAUDE.md` — app shell, Supabase, Stripe, E2E
-- `apps/worker/CLAUDE.md` — FPL proxy and cache
-- `packages/features/CLAUDE.md` — no platform imports; testing bar
-- `packages/fpl-client/CLAUDE.md` — pure domain logic
-- `packages/ui/CLAUDE.md` — Tamagui and design tokens
+- `apps/web/CLAUDE.md`: app shell, Supabase, Stripe, E2E
+- `apps/worker/CLAUDE.md`: FPL proxy and cache
+- `packages/features/CLAUDE.md`: no platform imports; testing bar
+- `packages/fpl-client/CLAUDE.md`: pure domain logic
+- `packages/ui/CLAUDE.md`: Tamagui and design tokens
 
 `AGENTS.md` is a symlink to `CLAUDE.md` at every level, so tools reading either
-name get the same rules. Never create a second real file — edit the CLAUDE.md.
+name get the same rules. Never create a second real file. Edit the CLAUDE.md.
 
-Standing rules that apply everywhere — attribution, commit authorship,
-confidentiality, secrets, verification before "done" — are global and are
+Standing rules that apply everywhere (attribution, commit authorship,
+confidentiality, secrets, verification before "done") are global and are
 deliberately not repeated here.
 
 ## Stack
 
 - **Frontend:** Next.js 15 (App Router) + Expo (React Native, post-launch)
-- **Styling:** Tamagui (cross-platform compiled CSS-in-JS — only styling library)
+- **Styling:** Tamagui (cross-platform compiled CSS-in-JS, the only styling library)
 - **Backend:** Cloudflare Workers + KV (FPL proxy, caching, price predictor)
 - **Auth + DB:** Supabase (Postgres + Row Level Security)
 - **Payments:** Stripe (€4/mo or €25/yr Pro tier)
@@ -39,9 +39,9 @@ Turborepo monorepo using `pnpm`, following **clean architecture** layers:
 **Presentation**: `apps/web` (Next.js 15 app router), `apps/mobile` (Expo Router), `packages/ui`
 **Application**: React Query hooks in `apps/*/src/queries/`, auth hooks in `apps/*/src/hooks/`, cross-platform business logic in `packages/features`
 **Domain/Logic**: `packages/fpl-client` (FPL API client + live rank + price change logic, no React)
-**Types**: `packages/types` (all shared domain types — no logic here)
+**Types**: `packages/types` (all shared domain types, no logic here)
 **Foundation**: `packages/tsconfig-config`; ESLint comes from `@cteic/eslint-config` and Prettier from `@cteic/prettier-config`
-**Infrastructure**: `apps/worker` (Cloudflare Worker — FPL proxy + KV cache)
+**Infrastructure**: `apps/worker` (Cloudflare Worker: FPL proxy + KV cache)
 
 ```
 .
@@ -66,7 +66,7 @@ When implementing a new feature, decide which package each piece belongs to BEFO
 - **Visual components (buttons, cards, layouts, navigation)** → `packages/ui`
 - **Page composition, routing, env config, app-specific layouts** → `apps/*`
 
-If you find yourself putting business logic inside an app component, stop and move it to `features` (or `fpl-client` if it's pure). If you find yourself building UI inside `apps/web/components/`, ask whether it should be in `packages/ui` instead — most should.
+If you find yourself putting business logic inside an app component, stop and move it to `features` (or `fpl-client` if it's pure). If you find yourself building UI inside `apps/web/components/`, ask whether it should be in `packages/ui` instead. Most should.
 
 ### Package rules
 
@@ -87,7 +87,7 @@ The visual identity comes from a prototype at `apps/web/design/simplyfpl-demo.ht
 
 Key design principles:
 
-- Linear.app-inspired — quiet, dense, information-first
+- Linear.app-inspired: quiet, dense, information-first
 - Warm neutral light theme (`#F7F7F5` bg, not stark white)
 - DM Sans for UI, DM Mono for all numeric / data display
 - Subtle animations only (200ms-1.2s eased)
@@ -102,7 +102,7 @@ pnpm dev:worker     # Wrangler on :8787
 pnpm dev:mobile     # Expo dev server
 ```
 
-## Code style — repo-specific
+## Code style: repo-specific
 
 General TypeScript style is global; these are the rules particular to this repo.
 
@@ -112,7 +112,7 @@ General TypeScript style is global; these are the rules particular to this repo.
 - Conventional commits with scope: `feat(web)`, `fix(worker)`, `refactor(fpl-client)`
 - Branches and PRs target `dev`, not `main`
 - Imports: use the workspace alias `@simplyfpl/<pkg>` rather than relative paths across packages
-- i18n: any new key added to `packages/i18n/src/locales/en.json` MUST be added with a real translation to every other locale file in that directory — the key-parity spec fails the i18n suite otherwise. Non-English locales load lazily via `loadLocale`; never import them statically.
+- i18n: any new key added to `packages/i18n/src/locales/en.json` MUST be added with a real translation to every other locale file in that directory. The key-parity spec fails the i18n suite otherwise. Non-English locales load lazily via `loadLocale`; never import them statically.
 - Lint rules come from `@cteic/eslint-config`. `eslint.config.mjs` holds a `notYetSatisfied` block listing the rules this repo does not pass yet, each with its site count. Turning one back on means fixing its sites in the same PR; never widen the block to make an unrelated change lint clean.
 
 ## Branching + release process (simplified GitFlow)
@@ -120,7 +120,7 @@ General TypeScript style is global; these are the rules particular to this repo.
 - `main` is production. Auto-deploys to Cloudflare Workers (web + the API worker) on every push.
 - `dev` is the integration branch and the **default branch** of the repo. PRs target `dev`.
 - Feature/fix/docs branches (`feat/*`, `fix/*`, `docs/*`, `chore/*`) branch from `dev` and PR back to `dev`.
-- **No stacked PRs.** Every PR branches off `dev` and targets `dev` directly — never branch a PR off another open PR's branch. Stacked PRs have repeatedly stranded work here: a PR gets merged into its parent branch instead of `dev`, the parent is then superseded, and the commits never reach `dev`/`main`. When several pieces of work are genuinely shared or dependent, put them in **one larger PR off `dev` with separate, well-scoped commits** rather than a stack.
+- **No stacked PRs.** Every PR branches off `dev` and targets `dev` directly. Never branch a PR off another open PR's branch. Stacked PRs have repeatedly stranded work here: a PR gets merged into its parent branch instead of `dev`, the parent is then superseded, and the commits never reach `dev`/`main`. When several pieces of work are genuinely shared or dependent, put them in **one larger PR off `dev` with separate, well-scoped commits** rather than a stack.
 - **Check a PR's base before merging it.** `gh pr list` does not show the base, and `gh pr view` reports `MERGEABLE/CLEAN` for a PR that targets another feature branch, because `dev`'s rulesets do not apply to it. Read it explicitly: `gh api repos/cteic/simply-fpl/pulls/<N> --jq .base.ref`. This has gone wrong: a stack tip was merged into its parent while every signal said the work had landed on `dev`, and `dev` was untouched. To recover, branch from `dev`, cherry-pick only the stack tip's own commits (`git log <parent>..<tip>`), and open a fresh PR against `dev`. Do not branch from the merge commit: it also carries any parent changes that never reached `dev`, including superseded ones. If the tip depends on a parent commit, cherry-pick that commit too and name it in the PR body.
 - Releases: merge the open `chore: release x.y.z` PR into `dev`, then PR `dev → main` with a merge commit straight away. release-please tags the version when it reaches `main`. A change that lands on `dev` in between ships too, but is listed under the next version.
 - Hotfix exception: a true production hotfix can branch off `main` and PR to `main`, then cherry-pick back to `dev`. Use sparingly. Run `/hotfix` (see `.claude/commands/hotfix.md`) to automate the flow.
@@ -144,16 +144,16 @@ Rulesets only protect the branches they name. A PR whose base is another feature
 
 ## What NOT to do
 
-- Don't put fetch calls or API clients in `apps/*` — they go in `packages/fpl-client` (or `packages/features` if React-aware)
-- Don't build the same component twice for web and native — use Tamagui primitives once
+- Don't put fetch calls or API clients in `apps/*`. They go in `packages/fpl-client` (or `packages/features` if React-aware)
+- Don't build the same component twice for web and native. Use Tamagui primitives once
 - Don't use `react-native` imports in `packages/features` or `packages/fpl-client`
-- Don't introduce a new styling library — Tamagui is the only one
+- Don't introduce a new styling library. Tamagui is the only one
 - Don't create components outside `packages/ui` unless they're genuinely app-specific (page-level layouts, error boundaries, etc.)
 
 ## Reference repos
 
-- [leather-io/mono](https://github.com/leather-io/mono) — monorepo structure, package boundaries, scripts
-- [Tamagui docs](https://tamagui.dev/docs) — primitives, tokens, themes
+- [leather-io/mono](https://github.com/leather-io/mono): monorepo structure, package boundaries, scripts
+- [Tamagui docs](https://tamagui.dev/docs): primitives, tokens, themes
 
 ## Verification
 
@@ -174,14 +174,14 @@ pnpm --filter @simplyfpl/{package} lint
 
 ### Diff-grep before every code-touching push
 
-Local `pnpm lint` is unreliable on Pete's machine (issue #157 — OOM/hang on prettier-plugin-sort-imports), so violations have slipped past pre-commit and been caught by CI several times. Until #157 is fixed, every push that adds or modifies source code must grep its own diff for the forbidden patterns:
+Local `pnpm lint` is unreliable on Pete's machine (issue #157: OOM/hang on prettier-plugin-sort-imports), so violations have slipped past pre-commit and been caught by CI several times. Until #157 is fixed, every push that adds or modifies source code must grep its own diff for the forbidden patterns:
 
 ```
 git diff origin/<base>..HEAD -- 'apps/' 'packages/' 'tests/' | \
   grep -nE '\!\.[A-Za-z_$]|: any\b|\benum |^\+.* as [A-Z]'
 ```
 
-If anything matches, fix locally before pushing. Nested ternaries don't grep cleanly — scan the diff visually for `? ... ? ... :` shapes. This is on top of the pre-commit/pre-push hooks, not a replacement.
+If anything matches, fix locally before pushing. Nested ternaries don't grep cleanly. Scan the diff visually for `? ... ? ... :` shapes. This is on top of the pre-commit/pre-push hooks, not a replacement.
 
 This applies equally to interactive sessions, scheduled remote agents, and human dev work.
 
@@ -231,7 +231,7 @@ If the PR has already merged, fix the open findings in a follow-up PR off `dev`.
 
 ### Git hooks (pre-commit + pre-push)
 
-- **`.husky/pre-commit`** runs `lint-staged` — prettier --write on staged files only (~1s). lint-staged re-stages the formatted versions automatically. Unstaged files in the working tree are never touched, so `git add -p` partial-staging works as expected.
+- **`.husky/pre-commit`** runs `lint-staged`: prettier --write on staged files only (~1s). lint-staged re-stages the formatted versions automatically. Unstaged files in the working tree are never touched, so `git add -p` partial-staging works as expected.
 - **`.husky/pre-push`** runs `pnpm format:check` (read-only) on the whole repo. This is the safety net for anything that slipped past the pre-commit hook (e.g. cherry-picked commits, partial-staging hunks, scheduled agents). If it fails: run `pnpm format`, commit the fix, and re-push.
 
 Optional extra checks per hook via `.env`:
@@ -251,7 +251,7 @@ BDD tests use Gherkin `.feature` files with step definitions in `*.steps.ts`.
 
 - **Unit/integration**: Vitest + `@amiceli/vitest-cucumber` + MSW. Co-locate `.feature` and `*.spec.ts` next to source.
 - **E2E**: Playwright + `playwright-bdd` in `apps/web/e2e/features/`. Runs on push to `main` only.
-- **MSW**: all FPL API calls in tests go through MSW — never hit real FPL or the Worker in tests.
+- **MSW**: all FPL API calls in tests go through MSW. Never hit real FPL or the Worker in tests.
 
 ### Rule for new features
 
@@ -263,4 +263,4 @@ Every PR that adds a new feature or user-facing flow MUST include:
 
 Bug-fix PRs MUST include a regression test that fails without the fix.
 
-A PR without tests for new behaviour will be rejected at review. The agent opening the PR is responsible for writing the tests — don't defer.
+A PR without tests for new behaviour will be rejected at review. The agent opening the PR is responsible for writing the tests. Don't defer.
