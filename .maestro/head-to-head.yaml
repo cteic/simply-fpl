@@ -27,8 +27,10 @@ tags:
     commands:
       - hideKeyboard
 - tapOn: 'Compare'
+# A busy CI iOS simulator has shown the scoreboard only after a 20-second wait
+# ran out.
 - extendedWaitUntil:
     visible: '.*FPL Rival.*'
-    timeout: 20000
+    timeout: 60000
 - assertVisible:
     id: 'screen-h2h'
