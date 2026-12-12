@@ -146,15 +146,27 @@ describe('GET /snapshot/entry/:id rate limiting', () => {
     vi.restoreAllMocks();
   });
 
-  it('returns 429 once the per-ip window is exhausted', async () => {
+  it('returns 429 on request 31 from the same IP within a minute', async () => {
+    const env = makeEnv(makeKvNamespace());
+
+    for (let i = 0; i < 30; i += 1) {
+      const allowed = await worker.fetch(snapshotRequest(), env, makeCtx());
+      expect(allowed.status).not.toBe(429);
+    }
+    const res = await worker.fetch(snapshotRequest(), env, makeCtx());
+
+    expect(res.status).toBe(429);
+    expect(res.headers.get('Retry-After')).not.toBeNull();
+  });
+
+  it('does not share its window with the /fpl/* passthrough', async () => {
     const kv = makeKvNamespace({
       [`vs:rl:rl:120:${CLIENT_IP}`]: JSON.stringify({ count: 120, windowStart: Date.now() }),
     });
 
     const res = await worker.fetch(snapshotRequest(), makeEnv(kv), makeCtx());
 
-    expect(res.status).toBe(429);
-    expect(res.headers.get('Retry-After')).not.toBeNull();
+    expect(res.status).not.toBe(429);
   });
 
   it('lets requests under the limit through to the snapshot handler', async () => {
@@ -209,5 +221,75 @@ describe('GET /rival-profile/:id routing', () => {
     );
 
     expect(res.status).toBe(404);
+  });
+});
+
+describe('slim, league-summary and Frank weekly routes are rate limited at 60/min per IP', () => {
+  const ROUTES_AT_60 = [
+    '/fpl/prices',
+    '/fpl/bootstrap-static-slim',
+    '/fpl/fixtures-slim',
+    '/fpl/leagues/314/summary',
+    '/frank/weekly',
+  ];
+
+  function routeRequestFor(path: string): Request {
+    return new Request(`https://worker.example${path}`, {
+      headers: { 'CF-Connecting-IP': CLIENT_IP },
+    });
+  }
+
+  function makeRouteEnv(): Env {
+    return { ...makeEnv(makeKvNamespace()), FRANK_WEEKLY_CACHE: makeKvNamespace() };
+  }
+
+  beforeEach(() => {
+    globalThis.fetch = vi.fn(async () => new Response('upstream down', { status: 503 }));
+  });
+
+  afterEach(() => {
+    globalThis.fetch = ORIGINAL_FETCH;
+    vi.restoreAllMocks();
+  });
+
+  it.each(ROUTES_AT_60)('%s allows 60 requests, then returns 429', async (path) => {
+    const env = makeRouteEnv();
+
+    for (let i = 0; i < 60; i += 1) {
+      const allowed = await worker.fetch(routeRequestFor(path), env, makeCtx());
+      expect(allowed.status).not.toBe(429);
+    }
+    const res = await worker.fetch(routeRequestFor(path), env, makeCtx());
+
+    expect(res.status).toBe(429);
+    expect(res.headers.get('Retry-After')).not.toBeNull();
+    expect(await res.json()).toMatchObject({ error: 'rate_limited' });
+  });
+
+  it('keeps a separate window per route', async () => {
+    const env = makeRouteEnv();
+
+    for (let i = 0; i < 60; i += 1) {
+      await worker.fetch(routeRequestFor('/fpl/prices'), env, makeCtx());
+    }
+    const blocked = await worker.fetch(routeRequestFor('/fpl/prices'), env, makeCtx());
+    const other = await worker.fetch(routeRequestFor('/fpl/bootstrap-static-slim'), env, makeCtx());
+
+    expect(blocked.status).toBe(429);
+    expect(other.status).not.toBe(429);
+  });
+
+  it('counts each IP separately', async () => {
+    const env = makeRouteEnv();
+
+    for (let i = 0; i < 60; i += 1) {
+      await worker.fetch(routeRequestFor('/frank/weekly'), env, makeCtx());
+    }
+    const otherIp = new Request('https://worker.example/frank/weekly', {
+      headers: { 'CF-Connecting-IP': '8.8.8.8' },
+    });
+    const res = await worker.fetch(otherIp, env, makeCtx());
+
+    expect(res.status).not.toBe(429);
   });
 });
