@@ -3,15 +3,35 @@ import { checkRateLimit, type KvStore } from './vs/timed-fetch';
 
 export const PUBLIC_RATE_LIMIT = 120;
 export const STATUS_RATE_LIMIT = 10;
+export const SNAPSHOT_RATE_LIMIT = 30;
+export const SLIM_RATE_LIMIT = 60;
+export const FRANK_WEEKLY_RATE_LIMIT = 60;
 const RL_KEY_PREFIX = 'rl:';
+
+/** A limit with its own named window, so the route does not share a counter. */
+export interface BucketedRateLimit {
+  limit: number;
+  bucket: string;
+}
+
+/**
+ * Builds the KV key for one IP's window. A bucketed rule gets its own counter;
+ * a bare number shares one counter with every route using that limit.
+ */
+function rateLimitKey(ip: string, rule: number | BucketedRateLimit): string {
+  return typeof rule === 'number'
+    ? `${RL_KEY_PREFIX}${rule}:${ip}`
+    : `${RL_KEY_PREFIX}${rule.bucket}:${rule.limit}:${ip}`;
+}
 
 export async function enforceRateLimit(
   env: { FPL_CACHE: KvStore },
   ip: string,
-  limit: number
+  rule: number | BucketedRateLimit
 ): Promise<Response | null> {
+  const limit = typeof rule === 'number' ? rule : rule.limit;
   const check = await checkRateLimit(env.FPL_CACHE, {
-    ip: `${RL_KEY_PREFIX}${limit}:${ip}`,
+    ip: rateLimitKey(ip, rule),
     now: Date.now(),
     limit,
   });
