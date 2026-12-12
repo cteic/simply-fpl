@@ -24,6 +24,13 @@ function rateLimitKey(ip: string, rule: number | BucketedRateLimit): string {
     : `${RL_KEY_PREFIX}${rule.bucket}:${rule.limit}:${ip}`;
 }
 
+/**
+ * Workers KV allows one write per key per second and throws past that. A burst
+ * from one IP can hit it, so a counter failure lets the request through rather
+ * than failing a route that would otherwise serve cached data.
+ */
+const RATE_LIMIT_UNAVAILABLE = { allowed: true, retryAfterSeconds: 0 };
+
 export async function enforceRateLimit(
   env: { FPL_CACHE: KvStore },
   ip: string,
@@ -34,7 +41,7 @@ export async function enforceRateLimit(
     ip: rateLimitKey(ip, rule),
     now: Date.now(),
     limit,
-  });
+  }).catch(() => RATE_LIMIT_UNAVAILABLE);
   if (!check.allowed) {
     return new Response(
       JSON.stringify({ error: 'rate_limited', retryAfterSeconds: check.retryAfterSeconds }),
