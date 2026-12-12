@@ -4,10 +4,7 @@ on:
   push:
     branches: [main, dev]
   pull_request:
-    paths-ignore:
-      - 'docs/**'
-      - '**.md'
-      - '.github/ISSUE_TEMPLATE/**'
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -18,40 +15,85 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # Commitlint diffs base..head; needs full history, not a shallow clone.
           fetch-depth: 0
+      # A fresh checkout leaves tracked files "racily clean": same mtime as the
+      # git index, so git re-reads them on every `git status`. Turbo runs it
+      # with GIT_OPTIONAL_LOCKS=0, which never saves the refreshed index, so
+      # every Turbo call pays 1-3.6 s here. One refresh removes the cost. It
+      # stages nothing and exits 0 on a dirty tree.
+      - name: Refresh the git index
+        run: git update-index -q --refresh
       # PR size (advisory): the dotfiles size checker, brought into the
       # repo so it has a call site. Non-blocking by design — a blocking size
       # check gets bypassed; the value is the split conversation on the PR.
       - name: PR size (advisory)
         if: github.event_name == 'pull_request'
-        env:
-          BASE: ${{ github.event.pull_request.base.ref }}
-        run: |
-          git fetch --no-tags --quiet origin "$BASE:refs/remotes/origin/$BASE" || true
-          bash scripts/pr-size-check.sh || true
+        uses: cteic/foundry/packages/pr-size@2d77a5b026b821c0566d0443c8d2e314986111d1
+        with:
+          max-lines: '500'
+          max-files: '10'
+          dry-run: 'true'
 
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Dependency audit (production, high and critical)
+        run: pnpm audit --prod --audit-level high
       - name: Workflow timeouts
         run: node scripts/check-workflow-timeouts.mjs
       - run: pnpm format:check
       - run: pnpm lint
       - name: PostHog PII check
         run: pnpm check:pii
+      - name: Supabase RLS check
+        run: pnpm check:rls
+      - name: Retrieval index matches its sources
+        run: pnpm check:retrieval-index
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Rollout script tests
+        run: node --test scripts/rollout/*.test.mjs
       - run: pnpm build:packages
       - run: pnpm build:web
       - name: Bundle size budget
         run: node scripts/check-bundle-budget.mjs
 
+      # A dev to main release PR only carries commits already linted on their own PRs.
       - name: Commitlint
-        if: github.event_name == 'pull_request'
+        if: >-
+          github.event_name == 'pull_request' &&
+          !(github.event.pull_request.head.ref == 'dev' && github.event.pull_request.base.ref == 'main')
         run: pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
+
+  # Dead-code analysis (advisory). Four findings survive the first sweep by
+  # choice, so knip exits non-zero and a blocking job would be red on dev from
+  # the day it landed. It flips to blocking once both are true:
+  #   1. the eslint migration lands and packages/eslint-config either goes away
+  #      or drops the eslint-plugin-react / -react-hooks it never loads;
+  #   2. expo-system-ui and expo-updates are installed, or Expo's
+  #      recommendation is declined explicitly in apps/mobile/app.json.
+  # Then only the deliberate duplicate export in packages/ui/tamagui.config.ts
+  # remains, a one-line exclusion in knip.ts, and --no-exit-code comes off.
+  knip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # Same racily-clean index cost as the job above.
+      - name: Refresh the git index
+        run: git update-index -q --refresh
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The report lands in the run summary so it is read without opening logs.
+      - name: knip (advisory)
+        run: pnpm exec knip --reporter markdown --no-exit-code >> "$GITHUB_STEP_SUMMARY"

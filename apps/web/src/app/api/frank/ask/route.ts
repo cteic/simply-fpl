@@ -3,139 +3,34 @@ import type { NextRequest } from 'next/server';
 
 import Anthropic from '@anthropic-ai/sdk';
 
+import { computeFrankAskCacheKey } from '@simplyfpl/features/frank';
+import type { FplEntrySnapshot } from '@simplyfpl/types';
+
 import {
-  buildEnrichedContext,
-  computeFrankAskCacheKey,
-  resolveFrankAccess,
-} from '@simplyfpl/features/frank';
-import { resolveTier } from '@simplyfpl/features/subscriptions/entitlement';
-import type { FplEntrySnapshot, FplFixture, FrankWeeklyPayload } from '@simplyfpl/types';
+  buildSystemParts,
+  fetchEntrySnapshot,
+  loadAskContext,
+  lookupCachedAnswer,
+} from '@/lib/frank-ask/context';
+import { isAskBody } from '@/lib/frank-ask/payloads';
+import type { CountedAsker } from '@/lib/frank-ask/quota';
+import {
+  countUsage,
+  createBudgetStore,
+  loadAsker,
+  reserveBudget,
+  reserveQuotaRow,
+} from '@/lib/frank-ask/quota';
+import { streamFrankAnswer } from '@/lib/frank-ask/stream';
+import { FRANK_RESERVE_TOKENS } from '@/lib/frank-budget';
 
-import { getSupabaseAdminClient } from '@/lib/supabase-admin';
-import { getSupabaseServerClient } from '@/lib/supabase-server';
+const IS_FRANK_ONDEMAND_ENABLED = process.env['FEATURE_FRANK_ONDEMAND'] === 'true';
 
-const FEATURE_FRANK_ONDEMAND_SERVER = process.env['FEATURE_FRANK_ONDEMAND'] === 'true';
-const FRANK_MODEL = 'claude-haiku-4-5-20251001';
-const API_BASE_URL = process.env['API_URL'] ?? 'http://localhost:8787';
-const FRANK_CACHE_WRITE_SECRET = process.env['FRANK_CACHE_WRITE_SECRET'];
-const FRANK_DAILY_SPEND_CAP = process.env['FRANK_DAILY_SPEND_CAP_TOKENS']
-  ? Number(process.env['FRANK_DAILY_SPEND_CAP_TOKENS'])
-  : null;
+// Opens on-demand questions to free and Pro users, each with their own quota.
+// Off unless set to the literal string 'true'.
+const IS_FRANK_FREE_TIER_ENABLED = process.env['FEATURE_FRANK_FREE_TIER'] === 'true';
 
-const FRANK_QUOTA_SOFT = 50;
-const FRANK_QUOTA_HARD = 80;
-const FRANK_PARSE_ERROR = 'Frank had trouble formatting that answer — try rephrasing';
-
-interface AskBody {
-  question: string;
-}
-
-function isAskBody(value: unknown): value is AskBody {
-  return (
-    typeof value === 'object' && value !== null && typeof (value as AskBody).question === 'string'
-  );
-}
-
-interface FrankJsonResponse {
-  advice: string;
-  supporting_data?: { player_id?: number; gw?: number };
-  follow_up_question?: string;
-}
-
-function parseFrankJson(raw: string): FrankJsonResponse | null {
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (
-      typeof parsed === 'object' &&
-      parsed !== null &&
-      typeof (parsed as FrankJsonResponse).advice === 'string'
-    ) {
-      return parsed as FrankJsonResponse;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-function isFplEntrySnapshot(value: unknown): value is FplEntrySnapshot {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'gw' in value &&
-    typeof (value as FplEntrySnapshot).gw === 'number'
-  );
-}
-
-interface SlimPricesPayload {
-  changes: Array<{ id: number; web_name: string; direction: 'rise' | 'fall'; probability: number }>;
-}
-
-function isSlimPricesPayload(value: unknown): value is SlimPricesPayload {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    Array.isArray((value as SlimPricesPayload).changes)
-  );
-}
-
-const enc = new TextEncoder();
-
-function sseChunk(event: string, data: unknown): Uint8Array {
-  return enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
-}
-
-export async function POST(request: NextRequest) {
-  if (!FEATURE_FRANK_ONDEMAND_SERVER) {
-    return NextResponse.json({ error: 'Feature not enabled' }, { status: 503 });
-  }
-
-  const supabase = await getSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: 'Unauthenticated' }, { status: 401 });
-  }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('tier, fpl_entry_id')
-    .eq('id', user.id)
-    .maybeSingle();
-
-  const tier = resolveTier({ tier: profile?.tier ?? null });
-  const access = resolveFrankAccess(tier);
-
-  if (!access.canAskOnDemand) {
-    return NextResponse.json(
-      { error: 'Ultimate tier required', tier, upgradeTo: access.upgradeTo },
-      { status: 402 }
-    );
-  }
-
-  const startOfMonth = new Date();
-  startOfMonth.setUTCDate(1);
-  startOfMonth.setUTCHours(0, 0, 0, 0);
-
-  const admin = getSupabaseAdminClient();
-
-  const { count: monthlyCount } = await admin
-    .from('frank_queries')
-    .select('id', { count: 'exact', head: true })
-    .eq('user_id', user.id)
-    .gte('created_at', startOfMonth.toISOString());
-
-  const used = monthlyCount ?? 0;
-
-  if (used >= FRANK_QUOTA_HARD) {
-    return NextResponse.json(
-      { error: 'Monthly quota reached', used, limit: FRANK_QUOTA_HARD },
-      { status: 429 }
-    );
-  }
-
+async function readQuestion(request: NextRequest): Promise<string | Response> {
   let body: unknown;
   try {
     body = await request.json();
@@ -147,128 +42,68 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'question is required' }, { status: 400 });
   }
 
-  const question = body.question.trim().slice(0, 500);
+  return body.question.trim().slice(0, 500);
+}
 
-  let snapshot: FplEntrySnapshot | null = null;
-  if (profile?.fpl_entry_id) {
-    try {
-      const snapshotRes = await fetch(`${API_BASE_URL}/snapshot/entry/${profile.fpl_entry_id}`);
-      if (snapshotRes.ok) {
-        const raw: unknown = await snapshotRes.json();
-        if (isFplEntrySnapshot(raw)) {
-          snapshot = raw;
-        }
-      }
-    } catch {
-      // best-effort
-    }
-  }
+async function loadCountedAsker(): Promise<CountedAsker | Response> {
+  const asker = await loadAsker(IS_FRANK_FREE_TIER_ENABLED);
+  if (asker instanceof Response) return asker;
+  return countUsage(asker);
+}
 
-  const pickIds = snapshot?.picks?.picks.map((p) => p.element) ?? [];
-  const cacheKey = computeFrankAskCacheKey(question, pickIds);
+function quotaUsage(asker: CountedAsker, used: number) {
+  return { used, softCap: asker.quota.soft, hardCap: asker.quota.hard };
+}
 
-  try {
-    const cacheRes = await fetch(
-      `${API_BASE_URL}/frank/ask-cache?key=${encodeURIComponent(cacheKey)}`
-    );
-    if (cacheRes.ok) {
-      const cached: unknown = await cacheRes.json();
-      if (
-        typeof cached === 'object' &&
-        cached !== null &&
-        typeof (cached as FrankJsonResponse).advice === 'string'
-      ) {
-        const hit = cached as FrankJsonResponse;
-        return NextResponse.json({
-          advice: hit.advice,
-          follow_up_question: hit.follow_up_question ?? null,
-          used,
-          softCap: FRANK_QUOTA_SOFT,
-          hardCap: FRANK_QUOTA_HARD,
-        });
-      }
-    }
-  } catch {
-    // best-effort cache lookup
-  }
-
-  let weeklyContext = '';
-  let fixtures: FplFixture[] | null = null;
-  let priceChanges: SlimPricesPayload['changes'] | null = null;
-
-  const [weeklyRes, fixturesRes, pricesRes] = await Promise.allSettled([
-    fetch(`${API_BASE_URL}/frank/weekly`),
-    fetch(`${API_BASE_URL}/fpl/fixtures-slim`),
-    fetch(`${API_BASE_URL}/fpl/prices`),
-  ]);
-
-  if (weeklyRes.status === 'fulfilled' && weeklyRes.value?.ok) {
-    try {
-      const weekly = (await weeklyRes.value.json()) as FrankWeeklyPayload;
-      weeklyContext = JSON.stringify({
-        gameweek: weekly.gameweek,
-        captainCandidates: weekly.captainCandidates,
-        transferTargets: weekly.transferTargets,
-        chipNote: weekly.chipNote,
-      });
-    } catch {
-      // best-effort
-    }
-  }
-
-  if (fixturesRes.status === 'fulfilled' && fixturesRes.value?.ok) {
-    try {
-      const raw: unknown = await fixturesRes.value.json();
-      if (Array.isArray(raw)) {
-        fixtures = raw as FplFixture[];
-      }
-    } catch {
-      // best-effort
-    }
-  }
-
-  if (pricesRes.status === 'fulfilled' && pricesRes.value?.ok) {
-    try {
-      const raw: unknown = await pricesRes.value.json();
-      if (isSlimPricesPayload(raw)) {
-        priceChanges = raw.changes;
-      }
-    } catch {
-      // best-effort
-    }
-  }
-
-  if (FRANK_DAILY_SPEND_CAP !== null) {
-    const startOfDay = new Date();
-    startOfDay.setUTCHours(0, 0, 0, 0);
-    const { data: todayRows } = await admin
-      .from('frank_queries')
-      .select('tokens_in, tokens_out')
-      .gte('created_at', startOfDay.toISOString());
-    const todayTokens = (todayRows ?? []).reduce(
-      (sum: number, row: { tokens_in?: number | null; tokens_out?: number | null }) =>
-        sum + (row.tokens_in ?? 0) + (row.tokens_out ?? 0),
-      0
-    );
-    if (todayTokens >= FRANK_DAILY_SPEND_CAP) {
-      return NextResponse.json({
-        advice: weeklyContext
-          ? `Daily AI budget reached. This week's general advice: ${weeklyContext}`
-          : 'Daily AI budget reached. Please try again tomorrow.',
-        follow_up_question: null,
-        used,
-        softCap: FRANK_QUOTA_SOFT,
-        hardCap: FRANK_QUOTA_HARD,
-      });
-    }
-  }
-
-  const enrichedContext = buildEnrichedContext({
-    snapshot,
-    fixtures,
-    priceChanges,
-    currentGw: snapshot?.gw ?? 0,
+function budgetReachedResponse(asker: CountedAsker, weeklyContext: string) {
+  return NextResponse.json({
+    advice: weeklyContext
+      ? `Daily AI budget reached. This week's general advice: ${weeklyContext}`
+      : 'Daily AI budget reached. Please try again tomorrow.',
+    follow_up_question: null,
+    citations: [],
+    ...quotaUsage(asker, asker.used),
   });
+}
+
+function askCacheKey(question: string, snapshot: FplEntrySnapshot | null): string {
+  const pickIds = snapshot?.picks?.picks.map((p) => p.element) ?? [];
+  return computeFrankAskCacheKey(question, pickIds);
+}
+
+async function cachedAnswerResponse(
+  asker: CountedAsker,
+  cacheKey: string
+): Promise<Response | null> {
+  const hit = await lookupCachedAnswer(cacheKey);
+  if (!hit) return null;
+  return NextResponse.json({
+    advice: hit.advice,
+    follow_up_question: hit.follow_up_question ?? null,
+    // Entries cached before grounding shipped carry no citations.
+    citations: hit.citations ?? [],
+    ...quotaUsage(asker, asker.used),
+  });
+}
+
+export async function POST(request: NextRequest) {
+  if (!IS_FRANK_ONDEMAND_ENABLED) {
+    return NextResponse.json({ error: 'Feature not enabled' }, { status: 503 });
+  }
+
+  const asker = await loadCountedAsker();
+  if (asker instanceof Response) return asker;
+
+  const question = await readQuestion(request);
+  if (question instanceof Response) return question;
+
+  const snapshot = await fetchEntrySnapshot(asker.fplEntryId);
+  const cacheKey = askCacheKey(question, snapshot);
+
+  const cached = await cachedAnswerResponse(asker, cacheKey);
+  if (cached) return cached;
+
+  const askContext = await loadAskContext(snapshot, question);
 
   const apiKey = process.env['ANTHROPIC_API_KEY'];
   if (!apiKey) {
@@ -276,132 +111,28 @@ export async function POST(request: NextRequest) {
   }
 
   const client = new Anthropic({ apiKey });
+  const systemParts = buildSystemParts(askContext);
 
-  const contextParts: string[] = [];
-  if (weeklyContext) contextParts.push(`Weekly FPL context: ${weeklyContext}`);
-  if (enrichedContext) contextParts.push(`User's current team: ${enrichedContext}`);
-  const contextText = contextParts.join('\n\n');
+  const reservation = await reserveQuotaRow(asker, question);
+  if (reservation instanceof Response) return reservation;
 
-  const systemParts: Anthropic.TextBlockParam[] = [
-    {
-      type: 'text',
-      text: 'You are Frank, a concise data-driven FPL coach answering one user question about their team. Output JSON: { advice, supporting_data: { player_id?, gw? }, follow_up_question? }. Stay terse — max 200 words.',
-    },
-  ];
-
-  if (contextText) {
-    systemParts.push({
-      type: 'text',
-      text: contextText,
-      cache_control: { type: 'ephemeral' },
-    });
+  const budgetStore = createBudgetStore(asker.admin);
+  const budget = await reserveBudget(budgetStore, asker.admin);
+  if (budget === 'over-cap') {
+    await asker.admin.from('frank_queries').delete().eq('id', reservation.reservationId);
+    return budgetReachedResponse(asker, askContext.weeklyContext);
   }
 
-  const { data: reservation, error: reservationError } = await admin
-    .from('frank_queries')
-    .insert({ user_id: user.id, question })
-    .select('id')
-    .single();
-
-  if (reservationError || !reservation) {
-    return NextResponse.json({ error: 'Quota reservation failed' }, { status: 500 });
-  }
-
-  const { count: reservedCount } = await admin
-    .from('frank_queries')
-    .select('id', { count: 'exact', head: true })
-    .eq('user_id', user.id)
-    .gte('created_at', startOfMonth.toISOString());
-
-  const usedWithReservation = reservedCount ?? used + 1;
-
-  if (usedWithReservation > FRANK_QUOTA_HARD) {
-    await admin.from('frank_queries').delete().eq('id', reservation.id);
-    return NextResponse.json(
-      { error: 'Monthly quota reached', used: usedWithReservation - 1, limit: FRANK_QUOTA_HARD },
-      { status: 429 }
-    );
-  }
-
-  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
-  const writer = writable.getWriter();
-
-  const reservationId = String(reservation.id);
-
-  void (async () => {
-    try {
-      const anthropicStream = client.messages.stream({
-        model: FRANK_MODEL,
-        max_tokens: 512,
-        system: systemParts,
-        messages: [{ role: 'user', content: question }],
-      });
-
-      let fullText = '';
-      for await (const event of anthropicStream) {
-        if (
-          event.type === 'content_block_delta' &&
-          event.delta.type === 'text_delta' &&
-          event.delta.text
-        ) {
-          fullText += event.delta.text;
-          await writer.write(sseChunk('token', { text: event.delta.text }));
-        }
-      }
-
-      const finalMsg = await anthropicStream.finalMessage();
-      const parsed = parseFrankJson(fullText);
-      const advice = parsed?.advice ?? FRANK_PARSE_ERROR;
-      const responsePayload: FrankJsonResponse = parsed ?? { advice: FRANK_PARSE_ERROR };
-
-      if (FRANK_CACHE_WRITE_SECRET) {
-        fetch(`${API_BASE_URL}/frank/ask-cache?key=${encodeURIComponent(cacheKey)}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Frank-Cache-Secret': FRANK_CACHE_WRITE_SECRET,
-          },
-          body: JSON.stringify(responsePayload),
-        }).catch(() => undefined);
-      }
-
-      try {
-        await admin
-          .from('frank_queries')
-          .update({
-            response: responsePayload,
-            model: FRANK_MODEL,
-            tokens_in: finalMsg.usage.input_tokens,
-            tokens_out: finalMsg.usage.output_tokens,
-          })
-          .eq('id', reservationId);
-      } catch {
-        // best-effort
-      }
-
-      await writer.write(
-        sseChunk('done', {
-          advice,
-          follow_up_question: parsed?.follow_up_question ?? null,
-          used: usedWithReservation,
-          softCap: FRANK_QUOTA_SOFT,
-          hardCap: FRANK_QUOTA_HARD,
-        })
-      );
-    } catch {
-      await admin.from('frank_queries').delete().eq('id', reservationId);
-      await writer.write(sseChunk('error', { error: 'AI service unavailable' }));
-    } finally {
-      writer.close().catch(() => undefined);
-    }
-  })();
-
-  return new Response(readable, {
-    headers: {
-      'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache',
-      Connection: 'keep-alive',
-      'X-Content-Type-Options': 'nosniff',
-    },
+  return streamFrankAnswer({
+    client,
+    systemParts,
+    question,
+    cacheKey,
+    admin: asker.admin,
+    reservationId: reservation.reservationId,
+    budgetStore,
+    tokensReserved: budget === 'reserved' ? FRANK_RESERVE_TOKENS : 0,
+    usage: quotaUsage(asker, reservation.usedWithReservation),
+    retrievedFacts: askContext.retrievedFacts,
   });
 }

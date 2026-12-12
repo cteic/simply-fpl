@@ -1,9 +1,9 @@
 'use client';
 
-import { XStack, YStack, styled } from 'tamagui';
+import { styled, XStack, YStack } from 'tamagui';
 
-import { colors } from '../../theme';
 import { Card } from '../card';
+import { SHIMMER } from './shimmer';
 
 /**
  * Skeleton
@@ -12,15 +12,8 @@ import { Card } from '../card';
  * to show. A single shimmering `Skeleton` block composes into the table / rank
  * / prices skeletons below, so every loading surface reads the same.
  *
- * The shimmer uses the `sfShimmer` keyframe (apps/web/src/app/globals.css);
- * on native it degrades to a static block, which is fine.
+ * The shimmer is web-only: `shimmer.native.ts` leaves a static block.
  */
-
-const SHIMMER = {
-  backgroundImage: `linear-gradient(90deg, ${colors.border} 25%, ${colors.bg} 50%, ${colors.border} 75%)`,
-  backgroundSize: '400% 100%',
-  animation: 'sfShimmer 1.2s ease-in-out infinite',
-} as const;
 
 export const Skeleton = styled(YStack, {
   backgroundColor: '$border',

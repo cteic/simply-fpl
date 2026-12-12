@@ -67,3 +67,17 @@ a {
     transform: translateY(0);
   }
 }
+
+/* Returning visitors: keep the server-rendered hero hidden until the client
+   swaps in their dashboard. See saved-entry-hint.ts. */
+html[data-saved-entry] [data-testid='home-unified-hero'] {
+  visibility: hidden;
+}
+
+/* Head to head: one static page serves the invalid-URL state and the
+   /h2h/<a>/<b> shell, so the server HTML carries both and the hint script
+   picks one before either is parsed. See h2h-path-hint.ts. */
+html:not([data-h2h-pair]) [data-h2h-branch='pair'],
+html[data-h2h-pair] [data-h2h-branch='invalid'] {
+  display: none;
+}

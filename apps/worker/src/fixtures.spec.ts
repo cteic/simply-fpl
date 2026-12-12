@@ -1,12 +1,12 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 import {
   FIXTURES_CACHE_KEY,
   FIXTURES_SLIM_CACHE_KEY,
   FIXTURES_SLIM_TTL_SECONDS,
-  type FixturesEnv,
   handleFixturesSlim,
+  type FixturesEnv,
 } from './fixtures';
 
 const feature = await loadFeature('./fixtures.feature');
@@ -113,12 +113,12 @@ const EXPECTED_FIXTURE_KEYS = [
 ];
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: Mock<typeof fetch>;
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
   BeforeEachScenario(() => {
-    fetchMock = vi.fn();
-    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    fetchMock = vi.fn<typeof fetch>();
+    globalThis.fetch = fetchMock;
   });
 
   AfterEachScenario(() => {

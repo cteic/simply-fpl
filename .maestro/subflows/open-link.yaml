@@ -1,0 +1,12 @@
+# Opens ${LINK}. Some iOS versions first ask "Open in SimplyFPL?", so accept
+# that prompt when it shows and carry on when it does not.
+appId: com.simplyfpl.app
+---
+- openLink: ${LINK}
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: 'Open in .*SimplyFPL.*'
+    commands:
+      - tapOn: 'Open'

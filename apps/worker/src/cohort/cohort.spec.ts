@@ -9,7 +9,7 @@ import type {
 } from '@simplyfpl/types';
 
 import type { CohortSnapshotPayload, CohortTier } from './aggregate';
-import { type CohortEnv, runScheduled } from './cohort';
+import { runScheduled, type CohortEnv } from './cohort';
 import { TIER_CONFIGS } from './fetch-tier';
 
 const feature = await loadFeature('./cohort.feature');
@@ -183,8 +183,8 @@ function installMocks(): CohortEnv {
   const fetchMock = vi.fn(async (input: string, init?: FetchInit) => {
     const url = typeof input === 'string' ? input : String(input);
 
-    const standingsMatch = url.match(/\/leagues-classic\/314\/standings\/\?page_standings=(\d+)/);
-    if (standingsMatch && standingsMatch[1]) {
+    const standingsMatch = /\/leagues-classic\/314\/standings\/\?page_standings=(\d+)/.exec(url);
+    if (standingsMatch?.[1]) {
       return okResponse(makeStandings(Number(standingsMatch[1])));
     }
     if (/\/entry\/\d+\/event\/\d+\/picks\//.test(url)) {

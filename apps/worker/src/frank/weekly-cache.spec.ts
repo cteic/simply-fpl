@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 import {
   FRANK_WEEKLY_CACHE_KEY,
@@ -93,12 +93,12 @@ function validFrankPayloadJson(): string {
 }
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: Mock<typeof fetch>;
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
   BeforeEachScenario(() => {
-    fetchMock = vi.fn();
-    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    fetchMock = vi.fn<typeof fetch>();
+    globalThis.fetch = fetchMock;
   });
 
   AfterEachScenario(() => {
@@ -135,7 +135,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     });
 
     And('the response body contains gameweek 10', async () => {
-      const body = (await response.json()) as { gameweek: number };
+      const body = await response.json<{ gameweek: number }>();
       expect(body.gameweek).toBe(10);
     });
 
@@ -187,7 +187,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
             type: 'message',
             role: 'assistant',
             content: [{ type: 'text', text: validFrankPayloadJson() }],
-            model: 'claude-haiku-4-5-20251001',
+            model: 'claude-haiku-5-5',
             stop_reason: 'end_turn',
             usage: { input_tokens: 100, output_tokens: 80 },
           }),
@@ -280,7 +280,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
               type: 'message',
               role: 'assistant',
               content: [{ type: 'text', text: validFrankPayloadJson() }],
-              model: 'claude-haiku-4-5-20251001',
+              model: 'claude-haiku-5-5',
               stop_reason: 'end_turn',
               usage: { input_tokens: 100, output_tokens: 80 },
             }),
@@ -350,7 +350,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
               type: 'message',
               role: 'assistant',
               content: [{ type: 'text', text: validFrankPayloadJson() }],
-              model: 'claude-haiku-4-5-20251001',
+              model: 'claude-haiku-5-5',
               stop_reason: 'end_turn',
               usage: { input_tokens: 100, output_tokens: 80 },
             }),

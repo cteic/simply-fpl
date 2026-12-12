@@ -1,6 +1,7 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
+import { isGetRequest, respondFromRoutes, type FetchRoute } from '../test-support/fetch-routes';
 import { dispatchNotification } from './dispatch';
 
 const feature = await loadFeature('./dispatch.feature');
@@ -36,7 +37,7 @@ const SUB_2 = {
 };
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: Mock<typeof fetch>;
 let deletedSubIds: string[] = [];
 let logInsertCount = 0;
 
@@ -58,7 +59,7 @@ function makeEnv(overrides?: MockEnvOverrides): Parameters<typeof dispatchNotifi
 
 type SubRow = typeof SUB_1;
 
-function makePrefsResponse(prefs: Array<{ user_id: string }>): Response {
+function makePrefsResponse(prefs: { user_id: string }[]): Response {
   return new Response(JSON.stringify(prefs), {
     status: 200,
     headers: { 'Content-Type': 'application/json' },
@@ -72,25 +73,34 @@ function makeSubsResponse(subs: SubRow[]): Response {
   });
 }
 
-function setupFetchMock(prefs: Array<{ user_id: string }>, subs: SubRow[]) {
-  fetchMock = vi.fn((url: string, init?: RequestInit) => {
-    const urlStr = String(url);
-    if (urlStr.includes('/notification_prefs')) return Promise.resolve(makePrefsResponse(prefs));
-    if (urlStr.includes('/push_subscriptions') && (!init?.method || init.method === 'GET')) {
-      return Promise.resolve(makeSubsResponse(subs));
-    }
-    if (urlStr.includes('/push_subscriptions') && init?.method === 'DELETE') {
-      const match = urlStr.match(/id=eq\.([^&]+)/);
-      if (match?.[1]) deletedSubIds.push(match[1]);
-      return Promise.resolve(new Response(null, { status: 204 }));
-    }
-    if (urlStr.includes('/notification_log') && init?.method === 'POST') {
-      logInsertCount++;
-      return Promise.resolve(new Response(null, { status: 201 }));
-    }
-    return Promise.resolve(new Response('Not found', { status: 404 }));
-  });
-  globalThis.fetch = fetchMock as unknown as typeof fetch;
+function setupFetchMock(prefs: { user_id: string }[], subs: SubRow[]) {
+  const routes: FetchRoute[] = [
+    {
+      matches: (url) => url.includes('/notification_prefs'),
+      respond: () => makePrefsResponse(prefs),
+    },
+    {
+      matches: (url, init) => url.includes('/push_subscriptions') && isGetRequest(init),
+      respond: () => makeSubsResponse(subs),
+    },
+    {
+      matches: (url, init) => url.includes('/push_subscriptions') && init?.method === 'DELETE',
+      respond: (url) => {
+        const match = /id=eq\.([^&]+)/.exec(url);
+        if (match?.[1]) deletedSubIds.push(match[1]);
+        return new Response(null, { status: 204 });
+      },
+    },
+    {
+      matches: (url, init) => url.includes('/notification_log') && init?.method === 'POST',
+      respond: () => {
+        logInsertCount++;
+        return new Response(null, { status: 201 });
+      },
+    },
+  ];
+  fetchMock = vi.fn<typeof fetch>((input, init) => respondFromRoutes(routes, input, init));
+  globalThis.fetch = fetchMock;
 }
 
 const DEADLINE_PAYLOAD = {

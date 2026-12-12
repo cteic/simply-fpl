@@ -4,8 +4,6 @@ import fallbackData from '../data/speed-comparison/fallback.json';
 
 const API_BASE_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:8787';
 
-export { API_BASE_URL as VS_API_BASE_URL };
-
 const STALE_THRESHOLD_MS = 14 * 24 * 60 * 60 * 1000;
 
 function isComparisonSnapshot(value: unknown): value is ComparisonSnapshot {

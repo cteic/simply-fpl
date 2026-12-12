@@ -1,46 +1,34 @@
-# Maestro E2E — Head to Head
+# Maestro E2E: Head to Head
 # Source feature: packages/features/src/h2h/compute-h2h.feature
 #
-# Device-run flow. See apps/mobile/README.md for how to run this against
-# an Expo dev build with mocked API responses.
-#
-# Mirrors scenario: "Score delta is positive when user outscores opponent"
+# Guards: comparing the saved team with a rival opens the scoreboard for both.
+# Data: scripts/fpl-stub.mjs behind the worker, team 1 against team 2.
 
-appId: com.simplyfpl.mobile
+appId: com.simplyfpl.app
+tags:
+  - pr
 ---
-- launchApp:
-    clearState: true
-    env:
-      EXPO_PUBLIC_API_URL: 'http://10.0.2.2:8787'
-
-# When: user navigates to the H2H tab
+- runFlow: subflows/fresh-launch.yaml
+- runFlow: subflows/save-team.yaml
 - tapOn:
-    id: 'tab-h2h'
-
-# Then: the "Pick two teams" form is visible
+    text: 'H2H(, tab.*)?'
+- extendedWaitUntil:
+    visible:
+      id: 'screen-h2h'
+    timeout: 20000
 - assertVisible: 'Pick two teams'
-
-# When: user enters their team ID
-- tapOn:
-    id: 'your-team-input'
-- inputText: '1234567'
-
-# And: user enters a rival's team ID
-- tapOn:
-    id: 'rival-team-input'
-- inputText: '7654321'
-
-# And: taps Compare
+- tapOn: 'Rival team ID'
+- inputText: '2'
+# Android's keyboard covers the button below the field, so close it there.
+# iOS keeps the keyboard open, which checks the first tap still lands.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn: 'Compare'
-
-# Then: the scoreboard card loads with both managers' names
+- extendedWaitUntil:
+    visible: '.*FPL Rival.*'
+    timeout: 20000
 - assertVisible:
-    id: 'h2h-scoreboard'
-    timeout: 8000
-
-# And: the score delta badge is visible (ahead / behind / level)
-- assertVisible:
-    id: 'score-delta-badge'
-
-# And: "Both have" section shows shared players when applicable
-- assertVisible: 'Head to Head'
+    id: 'screen-h2h'

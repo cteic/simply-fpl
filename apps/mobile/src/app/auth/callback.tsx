@@ -7,6 +7,8 @@ import { Text, YStack } from '@simplyfpl/ui';
 import { Screen } from '@/components/screen';
 import { supabaseClient } from '@/lib/supabase';
 
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/recovery-screen';
+
 export default function AuthCallback() {
   const params = useLocalSearchParams<{
     code?: string;
@@ -32,13 +34,13 @@ export default function AuthCallback() {
       });
   }, [params.code]);
 
-  const failed = params.error !== undefined;
+  const isFailed = params.error !== undefined;
 
   return (
     <Screen>
       <YStack flex={1} alignItems="center" justifyContent="center" paddingVertical={60}>
-        <Text fontFamily="$body" fontSize={13} color={failed ? '$danger' : '$colorMuted'}>
-          {failed ? 'Sign in failed. Please try again.' : 'Finishing sign in…'}
+        <Text fontFamily="$body" fontSize={13} color={isFailed ? '$danger' : '$colorMuted'}>
+          {isFailed ? 'Sign in failed. Please try again.' : 'Finishing sign in…'}
         </Text>
       </YStack>
     </Screen>

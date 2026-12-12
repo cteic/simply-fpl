@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { ArchiveBootstrap, ArchiveEntry, ArchiveGwHistory } from './replay-archive';
@@ -24,7 +24,7 @@ function readJson(path: string): unknown {
  * bootstrap-static.json. Reads raw JSON and narrows with runtime guards so the
  * loader does not depend on the full domain type surface.
  */
-export function loadBootstrap(archiveRoot: string, season: string): ArchiveBootstrap {
+function loadBootstrap(archiveRoot: string, season: string): ArchiveBootstrap {
   const raw = readJson(join(archiveRoot, season, 'bootstrap-static.json'));
   if (!isRecord(raw)) {
     throw new Error('bootstrap-static.json is not an object');
@@ -69,7 +69,7 @@ function parseHistoryRow(raw: unknown): ArchiveGwHistory | undefined {
  * `current[]` ground-truth rows the harness needs (`overall_rank`, `points`,
  * `event_transfers_cost`).
  */
-export function loadEntries(archiveRoot: string, season: string, leagueId: number): ArchiveEntry[] {
+function loadEntries(archiveRoot: string, season: string, leagueId: number): ArchiveEntry[] {
   const entryRoot = join(archiveRoot, season, `league-${leagueId}`, 'entry');
   const entryIds = readdirSync(entryRoot, { withFileTypes: true })
     .filter((dirent) => dirent.isDirectory())

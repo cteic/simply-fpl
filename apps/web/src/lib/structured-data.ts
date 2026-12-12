@@ -1,8 +1,8 @@
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from './site-url';
 
-export type JsonLdValue = string | number | boolean | null | JsonLdNode | readonly JsonLdValue[];
+type JsonLdValue = string | number | boolean | null | JsonLdNode | readonly JsonLdValue[];
 
-export interface JsonLdNode {
+interface JsonLdNode {
   readonly [key: string]: JsonLdValue | undefined;
 }
 
@@ -15,7 +15,7 @@ function absoluteUrl(path: string): string {
   return path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`;
 }
 
-export const SOCIAL_PROFILE_URLS: readonly string[] = ['https://x.com/simplyfpl'];
+const SOCIAL_PROFILE_URLS: readonly string[] = ['https://x.com/simplyfpl'];
 
 export function buildOrganizationSchema(): StructuredDataNode {
   return {
@@ -42,13 +42,13 @@ export function buildWebSiteSchema(): StructuredDataNode {
   };
 }
 
-export interface OfferInput {
+interface OfferInput {
   name: string;
   price: string;
   billingDuration: string;
 }
 
-export const PRICING_OFFERS: readonly OfferInput[] = [
+const PRICING_OFFERS: readonly OfferInput[] = [
   { name: 'Free', price: '0', billingDuration: 'P1M' },
   { name: 'Pro monthly', price: '4', billingDuration: 'P1M' },
   { name: 'Pro yearly', price: '25', billingDuration: 'P1Y' },
@@ -103,12 +103,12 @@ export function buildBreadcrumbSchema(crumbs: readonly BreadcrumbCrumb[]): Struc
   };
 }
 
-export interface DatasetDistribution {
+interface DatasetDistribution {
   contentUrl: string;
   encodingFormat: string;
 }
 
-export interface DatasetInput {
+interface DatasetInput {
   name: string;
   description: string;
   path: string;
@@ -117,7 +117,7 @@ export interface DatasetInput {
   distributions: readonly DatasetDistribution[];
 }
 
-export function buildDatasetSchema(input: DatasetInput): StructuredDataNode {
+function buildDatasetSchema(input: DatasetInput): StructuredDataNode {
   return {
     '@context': 'https://schema.org',
     '@type': 'Dataset',

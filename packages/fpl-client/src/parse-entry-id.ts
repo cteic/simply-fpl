@@ -12,7 +12,7 @@ export function parseEntryId(input: string): number | null {
   const direct = Number(trimmed);
   if (Number.isInteger(direct) && direct > 0) return direct;
 
-  const fromUrl = trimmed.match(/entry\/(\d+)/i)?.[1];
+  const fromUrl = /entry\/(\d+)/i.exec(trimmed)?.[1];
   if (fromUrl) {
     const parsed = Number(fromUrl);
     if (Number.isInteger(parsed) && parsed > 0) return parsed;

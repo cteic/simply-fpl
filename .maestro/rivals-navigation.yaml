@@ -1,0 +1,85 @@
+# Maestro E2E: opening the rivals board from a link, and its dead ends
+# Source feature: apps/mobile/src/views/rivals-view.feature
+#
+# Guards two navigation bugs:
+# - Rivals was registered as a hidden tab (`href: null`). Expo Router 58
+#   redirects a focused hidden tab to the first tab, so simplyfpl://rivals/<id>
+#   landed on Home.
+# - A cold deep link opened Rivals with no screen under it, so it had no back
+#   button. The root Stack's anchor puts the tabs underneath.
+#
+# It also checks that each error state on the way offers a way out.
+# Data: scripts/fpl-stub.mjs behind the worker, team 1 in league 200001.
+# leagues-rivals.yaml covers opening the board from the Leagues tab.
+
+appId: com.simplyfpl.app
+tags:
+  - pr
+---
+- runFlow: subflows/fresh-launch.yaml
+- runFlow: subflows/save-team.yaml
+
+# Cold deep link: Rivals opens, and back reaches the tabs
+- stopApp
+- runFlow:
+    file: subflows/open-link.yaml
+    env:
+      LINK: 'simplyfpl://rivals/200001'
+# A busy CI simulator has taken 48 seconds to start the app after "Open" is
+# tapped. Maestro counts each wait from the last action, not from the previous
+# wait, so the second timeout has to cover the first.
+- extendedWaitUntil:
+    visible:
+      id: 'screen-rivals'
+    timeout: 90000
+- extendedWaitUntil:
+    visible: '.*The Office Bantz.*'
+    timeout: 110000
+- runFlow: subflows/go-back.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'screen-home'
+    timeout: 10000
+
+# Malformed league ID: explains, and leads back to Leagues
+- runFlow:
+    file: subflows/open-link.yaml
+    env:
+      LINK: 'simplyfpl://rivals/12abc'
+- extendedWaitUntil:
+    visible: 'Invalid league ID'
+    timeout: 10000
+- tapOn: 'Back to leagues'
+- extendedWaitUntil:
+    visible:
+      id: 'screen-leagues'
+    timeout: 10000
+
+# League that does not exist: no retry loop, leads back to Leagues
+- runFlow:
+    file: subflows/open-link.yaml
+    env:
+      LINK: 'simplyfpl://rivals/999999999'
+- extendedWaitUntil:
+    visible: '.*couldn.t find this league.*'
+    timeout: 15000
+- tapOn: 'Back to leagues'
+- extendedWaitUntil:
+    visible:
+      id: 'screen-leagues'
+    timeout: 10000
+
+# Unknown link: not-found screen leads home
+- runFlow:
+    file: subflows/open-link.yaml
+    env:
+      LINK: 'simplyfpl://no-such-page'
+- extendedWaitUntil:
+    visible:
+      id: 'screen-not-found'
+    timeout: 10000
+- tapOn: 'Go home'
+- extendedWaitUntil:
+    visible:
+      id: 'screen-home'
+    timeout: 10000

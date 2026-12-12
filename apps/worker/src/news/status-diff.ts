@@ -11,13 +11,14 @@ export interface PlayerStatusChange {
   chanceOfPlaying: number | null;
 }
 
-export interface PlayerStatusSnapshot {
-  [playerId: string]: {
+export type PlayerStatusSnapshot = Record<
+  string,
+  {
     status: string | undefined;
     news: string;
     chance: number | null;
-  };
-}
+  }
+>;
 
 const UNAVAILABLE_STATUSES = new Set(['i', 's', 'n', 'u']);
 
@@ -46,6 +47,50 @@ export function buildSnapshot(players: FplPlayer[]): PlayerStatusSnapshot {
   return snap;
 }
 
+function buildChange(player: FplPlayer, changeType: StatusChangeType): PlayerStatusChange {
+  return {
+    playerId: player.id,
+    playerName: player.web_name,
+    teamId: player.team,
+    changeType,
+    news: player.news,
+    chanceOfPlaying: player.chance_of_playing_next_round,
+  };
+}
+
+function hasChanceImproved(currChance: number | null, prevChance: number | null): boolean {
+  return currChance !== null && (prevChance === null || currChance > prevChance);
+}
+
+function classifyStatusChange(
+  player: FplPlayer,
+  prevEntry: PlayerStatusSnapshot[string]
+): StatusChangeType | null {
+  const isCurrUnavailable = isUnavailable(player.status, player.chance_of_playing_next_round);
+  const isPrevUnavailable = isUnavailable(prevEntry.status, prevEntry.chance);
+
+  if (isCurrUnavailable) {
+    return isPrevUnavailable ? null : 'ruled_out';
+  }
+
+  const isCurrFlagged = isFlagged(player.status, player.news, player.chance_of_playing_next_round);
+  const isPrevFlagged = isFlagged(prevEntry.status, prevEntry.news, prevEntry.chance);
+
+  if (isCurrFlagged && !isPrevFlagged) {
+    return 'newly_flagged';
+  }
+
+  if (
+    isCurrFlagged &&
+    isPrevFlagged &&
+    !isPrevUnavailable &&
+    hasChanceImproved(player.chance_of_playing_next_round, prevEntry.chance)
+  ) {
+    return 'upgraded';
+  }
+  return null;
+}
+
 export function detectPlayerStatusChanges(
   prev: PlayerStatusSnapshot,
   current: FplPlayer[]
@@ -57,51 +102,9 @@ export function detectPlayerStatusChanges(
 
     if (!prevEntry) continue;
 
-    const currUnavailable = isUnavailable(player.status, player.chance_of_playing_next_round);
-    const prevUnavailable = isUnavailable(prevEntry.status, prevEntry.chance);
-
-    if (currUnavailable) {
-      if (!prevUnavailable) {
-        changes.push({
-          playerId: player.id,
-          playerName: player.web_name,
-          teamId: player.team,
-          changeType: 'ruled_out',
-          news: player.news,
-          chanceOfPlaying: player.chance_of_playing_next_round,
-        });
-      }
-      continue;
-    }
-
-    const currFlagged = isFlagged(player.status, player.news, player.chance_of_playing_next_round);
-    const prevFlagged = isFlagged(prevEntry.status, prevEntry.news, prevEntry.chance);
-
-    if (currFlagged && !prevFlagged) {
-      changes.push({
-        playerId: player.id,
-        playerName: player.web_name,
-        teamId: player.team,
-        changeType: 'newly_flagged',
-        news: player.news,
-        chanceOfPlaying: player.chance_of_playing_next_round,
-      });
-      continue;
-    }
-
-    if (currFlagged && prevFlagged && !prevUnavailable) {
-      const currChance = player.chance_of_playing_next_round;
-      const prevChance = prevEntry.chance;
-      if (currChance !== null && (prevChance === null || currChance > prevChance)) {
-        changes.push({
-          playerId: player.id,
-          playerName: player.web_name,
-          teamId: player.team,
-          changeType: 'upgraded',
-          news: player.news,
-          chanceOfPlaying: currChance,
-        });
-      }
+    const changeType = classifyStatusChange(player, prevEntry);
+    if (changeType) {
+      changes.push(buildChange(player, changeType));
     }
   }
 

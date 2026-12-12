@@ -28,12 +28,16 @@ class UpstreamError extends Error {
   }
 }
 
+interface CachedJsonTarget {
+  cacheKey: string;
+  upstreamUrl: string;
+  ttl: number;
+}
+
 async function getCachedJson<T>(
   env: SnapshotEnv,
   ctx: ExecutionContext,
-  cacheKey: string,
-  upstreamUrl: string,
-  ttl: number
+  { cacheKey, upstreamUrl, ttl }: CachedJsonTarget
 ): Promise<T> {
   const cached = await env.FPL_CACHE.get(cacheKey, 'text');
   if (cached !== null) {
@@ -117,54 +121,15 @@ export function buildBootstrapLite(
   const teams = bootstrap.teams.map(projectTeam);
   const currentEvent = bootstrap.events.find((e) => e.id === gw);
   const events = currentEvent ? [projectEvent(currentEvent)] : [];
-  const element_types = bootstrap.element_types.map(projectElementType);
-  return { elements, teams, events, element_types };
+  const elementTypes = bootstrap.element_types.map(projectElementType);
+  return { elements, teams, events, element_types: elementTypes };
 }
 
-export async function handleEntrySnapshot(
+async function readLiteBootstrap(
   env: SnapshotEnv,
   ctx: ExecutionContext,
-  entryId: number
-): Promise<SnapshotResult> {
-  let bootstrap: FplBootstrapStatic;
-  try {
-    bootstrap = await getCachedJson<FplBootstrapStatic>(
-      env,
-      ctx,
-      'fpl:/bootstrap-static/',
-      `${env.FPL_BASE_URL}/bootstrap-static/`,
-      3600
-    );
-  } catch {
-    return { status: 502, body: { error: 'bootstrap fetch failed' } };
-  }
-  const gw = currentGwFromBootstrap(bootstrap);
-
-  const [entryResult, picksResult] = await Promise.allSettled([
-    getCachedJson<FplEntry>(
-      env,
-      ctx,
-      `fpl:/entry/${entryId}/`,
-      `${env.FPL_BASE_URL}/entry/${entryId}/`,
-      300
-    ),
-    getCachedJson<FplEntryGameweekPicks>(
-      env,
-      ctx,
-      `fpl:/entry/${entryId}/event/${gw}/picks/`,
-      `${env.FPL_BASE_URL}/entry/${entryId}/event/${gw}/picks/`,
-      120
-    ),
-  ]);
-
-  if (entryResult.status === 'rejected') {
-    return { status: 404, body: { error: 'entry not found' } };
-  }
-
-  const picksAvailable = picksResult.status === 'fulfilled';
-  const picks = picksAvailable ? picksResult.value : null;
-  const pickIds = picks ? picks.picks.map((p) => p.element) : [];
-
+  { bootstrap, gw, pickIds }: { bootstrap: FplBootstrapStatic; gw: number; pickIds: number[] }
+): Promise<FplBootstrapStatic> {
   const liteKey = `lite:bootstrap:gw${gw}:${pickIds
     .slice()
     .sort((a, b) => a - b)
@@ -181,13 +146,55 @@ export async function handleEntrySnapshot(
       )
     );
   }
+  return liteBootstrap;
+}
+
+export async function handleEntrySnapshot(
+  env: SnapshotEnv,
+  ctx: ExecutionContext,
+  entryId: number
+): Promise<SnapshotResult> {
+  let bootstrap: FplBootstrapStatic;
+  try {
+    bootstrap = await getCachedJson<FplBootstrapStatic>(env, ctx, {
+      cacheKey: 'fpl:/bootstrap-static/',
+      upstreamUrl: `${env.FPL_BASE_URL}/bootstrap-static/`,
+      ttl: 3600,
+    });
+  } catch {
+    return { status: 502, body: { error: 'bootstrap fetch failed' } };
+  }
+  const gw = currentGwFromBootstrap(bootstrap);
+
+  const [entryResult, picksResult] = await Promise.allSettled([
+    getCachedJson<FplEntry>(env, ctx, {
+      cacheKey: `fpl:/entry/${entryId}/`,
+      upstreamUrl: `${env.FPL_BASE_URL}/entry/${entryId}/`,
+      ttl: 300,
+    }),
+    getCachedJson<FplEntryGameweekPicks>(env, ctx, {
+      cacheKey: `fpl:/entry/${entryId}/event/${gw}/picks/`,
+      upstreamUrl: `${env.FPL_BASE_URL}/entry/${entryId}/event/${gw}/picks/`,
+      ttl: 60,
+    }),
+  ]);
+
+  if (entryResult.status === 'rejected') {
+    return { status: 404, body: { error: 'entry not found' } };
+  }
+
+  const isPicksAvailable = picksResult.status === 'fulfilled';
+  const picks = isPicksAvailable ? picksResult.value : null;
+  const pickIds = picks ? picks.picks.map((p) => p.element) : [];
+
+  const liteBootstrap = await readLiteBootstrap(env, ctx, { bootstrap, gw, pickIds });
 
   const body: FplEntrySnapshot = {
     bootstrap: liteBootstrap,
     entry: entryResult.value,
     picks,
     gw,
-    picksAvailable,
+    picksAvailable: isPicksAvailable,
   };
   return { status: 200, body };
 }

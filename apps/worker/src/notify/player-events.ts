@@ -1,8 +1,19 @@
-import type { FplBootstrapStatic, FplEntryGameweekPicks, FplLiveGameweek } from '@simplyfpl/types';
+import type {
+  FplBootstrapStatic,
+  FplEntryGameweekPicks,
+  FplLiveElement,
+  FplLiveGameweek,
+} from '@simplyfpl/types';
 
 import type { Env } from '../index';
 import { buildDeepLink } from './deep-links';
 import { dispatchNotification } from './dispatch';
+import {
+  buildNotificationTitle,
+  formatPlayerEventsBody,
+  pickPrimaryEvent,
+  type ElementNewEvents,
+} from './player-events-format';
 
 const STATS_DEDUP_TTL_S = 86400 * 2;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -13,17 +24,6 @@ interface StoredElementStats {
   goals: number;
   assists: number;
   red_cards: number;
-}
-
-interface ElementNewEvents {
-  elementId: number;
-  playerName: string;
-  isCaptain: boolean;
-  captainMultiplier: number;
-  newGoals: number;
-  newAssists: number;
-  redCard: boolean;
-  livePoints: number;
 }
 
 interface ProUserWithEntry {
@@ -76,7 +76,7 @@ async function fetchProUsersWithPlayerEventPref(env: Env): Promise<ProUserWithEn
   );
   if (!prefsRes.ok) return [];
 
-  const prefs: Array<{ user_id: string }> = await prefsRes.json();
+  const prefs: { user_id: string }[] = await prefsRes.json();
   if (prefs.length === 0) return [];
 
   const ids = prefs.map((p) => p.user_id).join(',');
@@ -86,7 +86,7 @@ async function fetchProUsersWithPlayerEventPref(env: Env): Promise<ProUserWithEn
   );
   if (!profilesRes.ok) return [];
 
-  const profiles: Array<{ id: string; fpl_entry_id: number | null; tier: string }> =
+  const profiles: { id: string; fpl_entry_id: number | null; tier: string }[] =
     await profilesRes.json();
 
   return profiles
@@ -94,16 +94,15 @@ async function fetchProUsersWithPlayerEventPref(env: Env): Promise<ProUserWithEn
     .map((p) => ({ user_id: p.id, fpl_entry_id: p.fpl_entry_id as number }));
 }
 
-async function fetchUserPrefs(
-  env: Env,
-  userId: string
-): Promise<{
+interface PlayerEventPrefs {
   goal_scored: boolean;
   assist: boolean;
   red_card: boolean;
   quiet_hours_start: number | null;
   quiet_hours_end: number | null;
-} | null> {
+}
+
+async function fetchUserPrefs(env: Env, userId: string): Promise<PlayerEventPrefs | null> {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE) return null;
 
   const headers = {
@@ -117,13 +116,7 @@ async function fetchUserPrefs(
   );
   if (!res.ok) return null;
 
-  const rows: Array<{
-    goal_scored: boolean;
-    assist: boolean;
-    red_card: boolean;
-    quiet_hours_start: number | null;
-    quiet_hours_end: number | null;
-  }> = await res.json();
+  const rows: PlayerEventPrefs[] = await res.json();
 
   return rows[0] ?? null;
 }
@@ -134,51 +127,145 @@ function isInQuietHours(utcHour: number, start: number | null, end: number | nul
   return utcHour >= start || utcHour < end;
 }
 
-function formatPlayerEventsBody(events: ElementNewEvents[]): string {
-  const parts: string[] = [];
-  for (const ev of events) {
-    const prefix = ev.isCaptain ? `${ev.playerName} (C)` : ev.playerName;
-    if (ev.newGoals > 0) {
-      const label = ev.newGoals === 1 ? 'scored' : `scored x${ev.newGoals}`;
-      const pts = ev.livePoints > 0 ? ` — ${ev.livePoints}pts` : '';
-      parts.push(`${prefix} ${label}${pts}`);
-    }
-    if (ev.newAssists > 0) {
-      const label = ev.newAssists === 1 ? 'assist' : `${ev.newAssists} assists`;
-      parts.push(`${prefix} ${label}`);
-    }
-    if (ev.redCard) {
-      parts.push(`${prefix} red card`);
-    }
-  }
-  const body = parts.join(' · ');
-  return body.length > 120 ? `${body.slice(0, 117)}...` : body;
-}
-
-function buildNotificationTitle(events: ElementNewEvents[]): string {
-  if (events.length === 1) {
-    const ev = events[0];
-    if (!ev) return 'Squad update';
-    if (ev.isCaptain && ev.newGoals > 0) return `${ev.playerName} scored (C)`;
-    if (ev.newGoals > 0) return `${ev.playerName} scored`;
-    if (ev.redCard) return `${ev.playerName} red card`;
-    if (ev.newAssists > 0) return `${ev.playerName} assist`;
-  }
-  return 'Squad update';
+interface ElementDiff {
+  newGoals: number;
+  newAssists: number;
+  redCard: boolean;
 }
 
 export function detectElementNewEvents(
   prevStats: StoredElementStats | null,
-  goals: number,
-  assists: number,
-  red_cards: number
-): { newGoals: number; newAssists: number; redCard: boolean } {
+  current: StoredElementStats
+): ElementDiff {
   if (!prevStats) return { newGoals: 0, newAssists: 0, redCard: false };
   return {
-    newGoals: Math.max(0, goals - prevStats.goals),
-    newAssists: Math.max(0, assists - prevStats.assists),
-    redCard: red_cards > prevStats.red_cards,
+    newGoals: Math.max(0, current.goals - prevStats.goals),
+    newAssists: Math.max(0, current.assists - prevStats.assists),
+    redCard: current.red_cards > prevStats.red_cards,
   };
+}
+
+function hasAnyEvent(diff: ElementDiff): boolean {
+  return diff.newGoals > 0 || diff.newAssists > 0 || diff.redCard;
+}
+
+function toStoredStats(el: FplLiveElement): StoredElementStats {
+  return {
+    goals: el.stats.goals_scored,
+    assists: el.stats.assists,
+    red_cards: el.stats.red_cards,
+  };
+}
+
+function findElementsWithNewEvents(
+  liveGw: FplLiveGameweek,
+  prevStatsMap: Record<string, StoredElementStats> | null
+): Map<number, ElementDiff> {
+  const elementsWithNewEvents = new Map<number, ElementDiff>();
+
+  for (const el of liveGw.elements) {
+    const prev = prevStatsMap ? (prevStatsMap[String(el.id)] ?? null) : null;
+    const diff = detectElementNewEvents(prev, toStoredStats(el));
+    if (hasAnyEvent(diff)) {
+      elementsWithNewEvents.set(el.id, diff);
+    }
+  }
+  return elementsWithNewEvents;
+}
+
+interface PlayerEventsRun {
+  bootstrap: FplBootstrapStatic;
+  eventId: number;
+  liveByElement: Map<number, FplLiveElement>;
+  elementsWithNewEvents: Map<number, ElementDiff>;
+  nowUtcHour: number;
+}
+
+type EntryPick = FplEntryGameweekPicks['picks'][number];
+
+function buildUserEvent(
+  pick: EntryPick,
+  prefs: PlayerEventPrefs,
+  run: PlayerEventsRun
+): ElementNewEvents | null {
+  const diff = run.elementsWithNewEvents.get(pick.element);
+  if (!diff) return null;
+
+  const playerEl = run.bootstrap.elements.find((e) => e.id === pick.element);
+  const playerName = playerEl ? playerEl.web_name : `Player ${pick.element}`;
+  const liveEl = run.liveByElement.get(pick.element);
+  const livePoints = liveEl ? liveEl.stats.total_points * pick.multiplier : 0;
+
+  const filteredDiff = {
+    newGoals: prefs.goal_scored ? diff.newGoals : 0,
+    newAssists: prefs.assist ? diff.newAssists : 0,
+    redCard: prefs.red_card ? diff.redCard : false,
+  };
+
+  if (!hasAnyEvent(filteredDiff)) {
+    return null;
+  }
+
+  return {
+    elementId: pick.element,
+    playerName,
+    isCaptain: pick.is_captain,
+    captainMultiplier: pick.multiplier,
+    livePoints,
+    ...filteredDiff,
+  };
+}
+
+function collectUserEvents(
+  picks: FplEntryGameweekPicks,
+  prefs: PlayerEventPrefs,
+  run: PlayerEventsRun
+): ElementNewEvents[] {
+  const startingXi = picks.picks.filter((p) => p.position <= STARTING_XI_MAX_POSITION);
+
+  const userEvents: ElementNewEvents[] = [];
+
+  for (const pick of startingXi) {
+    const userEvent = buildUserEvent(pick, prefs, run);
+    if (userEvent) userEvents.push(userEvent);
+  }
+  return userEvents;
+}
+
+async function notifyUserOfEvents(
+  env: Env,
+  user: ProUserWithEntry,
+  run: PlayerEventsRun
+): Promise<void> {
+  const prefs = await fetchUserPrefs(env, user.user_id);
+  if (!prefs) return;
+
+  if (isInQuietHours(run.nowUtcHour, prefs.quiet_hours_start, prefs.quiet_hours_end)) return;
+
+  const picks = await readKvJson(
+    env.FPL_CACHE,
+    `fpl:/entry/${user.fpl_entry_id}/event/${run.eventId}/picks/`,
+    isEntryPicks
+  );
+  if (!picks) return;
+
+  const userEvents = collectUserEvents(picks, prefs, run);
+
+  if (userEvents.length === 0) return;
+
+  const primaryEvent = pickPrimaryEvent(userEvents);
+
+  await dispatchNotification(env, {
+    event: primaryEvent,
+    userIds: [user.user_id],
+    payload: {
+      type: primaryEvent,
+      title: buildNotificationTitle(userEvents),
+      body: formatPlayerEventsBody(userEvents),
+      url: buildDeepLink('goal_scored', { entryId: String(user.fpl_entry_id) }),
+      tag: `player-events:${user.user_id}:gw${run.eventId}:tick${Date.now()}`,
+    },
+  });
 }
 
 export async function runPlayerEventsCheck(env: Env): Promise<void> {
@@ -198,30 +285,10 @@ export async function runPlayerEventsCheck(env: Env): Promise<void> {
 
   const currentStatsMap: Record<string, StoredElementStats> = {};
   for (const el of liveGw.elements) {
-    currentStatsMap[String(el.id)] = {
-      goals: el.stats.goals_scored,
-      assists: el.stats.assists,
-      red_cards: el.stats.red_cards,
-    };
+    currentStatsMap[String(el.id)] = toStoredStats(el);
   }
 
-  const elementsWithNewEvents = new Map<
-    number,
-    { newGoals: number; newAssists: number; redCard: boolean }
-  >();
-
-  for (const el of liveGw.elements) {
-    const prev = prevStatsMap ? (prevStatsMap[String(el.id)] ?? null) : null;
-    const diff = detectElementNewEvents(
-      prev,
-      el.stats.goals_scored,
-      el.stats.assists,
-      el.stats.red_cards
-    );
-    if (diff.newGoals > 0 || diff.newAssists > 0 || diff.redCard) {
-      elementsWithNewEvents.set(el.id, diff);
-    }
-  }
+  const elementsWithNewEvents = findElementsWithNewEvents(liveGw, prevStatsMap);
 
   await env.FPL_CACHE.put(statsKey, JSON.stringify(currentStatsMap), {
     expirationTtl: STATS_DEDUP_TTL_S,
@@ -236,77 +303,14 @@ export async function runPlayerEventsCheck(env: Env): Promise<void> {
 
   const nowUtcHour = new Date().getUTCHours();
 
+  const run: PlayerEventsRun = {
+    bootstrap,
+    eventId: currentEvent.id,
+    liveByElement,
+    elementsWithNewEvents,
+    nowUtcHour,
+  };
   for (const user of users) {
-    const prefs = await fetchUserPrefs(env, user.user_id);
-    if (!prefs) continue;
-
-    if (isInQuietHours(nowUtcHour, prefs.quiet_hours_start, prefs.quiet_hours_end)) continue;
-
-    const picks = await readKvJson(
-      env.FPL_CACHE,
-      `fpl:/entry/${user.fpl_entry_id}/event/${currentEvent.id}/picks/`,
-      isEntryPicks
-    );
-    if (!picks) continue;
-
-    const startingXi = picks.picks.filter((p) => p.position <= STARTING_XI_MAX_POSITION);
-
-    const userEvents: ElementNewEvents[] = [];
-
-    for (const pick of startingXi) {
-      const diff = elementsWithNewEvents.get(pick.element);
-      if (!diff) continue;
-
-      if (diff.newGoals > 0 && !prefs.goal_scored) continue;
-      if (diff.newAssists > 0 && !prefs.assist && diff.newGoals === 0 && !diff.redCard) continue;
-      if (diff.redCard && !prefs.red_card && diff.newGoals === 0 && diff.newAssists === 0) continue;
-
-      const playerEl = bootstrap.elements.find((e) => e.id === pick.element);
-      const playerName = playerEl ? playerEl.web_name : `Player ${pick.element}`;
-      const liveEl = liveByElement.get(pick.element);
-      const livePoints = liveEl ? liveEl.stats.total_points * pick.multiplier : 0;
-
-      const filteredDiff = {
-        newGoals: prefs.goal_scored ? diff.newGoals : 0,
-        newAssists: prefs.assist ? diff.newAssists : 0,
-        redCard: prefs.red_card ? diff.redCard : false,
-      };
-
-      if (filteredDiff.newGoals === 0 && filteredDiff.newAssists === 0 && !filteredDiff.redCard) {
-        continue;
-      }
-
-      userEvents.push({
-        elementId: pick.element,
-        playerName,
-        isCaptain: pick.is_captain,
-        captainMultiplier: pick.multiplier,
-        livePoints,
-        ...filteredDiff,
-      });
-    }
-
-    if (userEvents.length === 0) continue;
-
-    let primaryEvent: 'goal_scored' | 'assist' | 'red_card';
-    if (userEvents.find((e) => e.newGoals > 0)) {
-      primaryEvent = 'goal_scored';
-    } else if (userEvents.find((e) => e.newAssists > 0)) {
-      primaryEvent = 'assist';
-    } else {
-      primaryEvent = 'red_card';
-    }
-
-    await dispatchNotification(env, {
-      event: primaryEvent,
-      userIds: [user.user_id],
-      payload: {
-        type: primaryEvent,
-        title: buildNotificationTitle(userEvents),
-        body: formatPlayerEventsBody(userEvents),
-        url: buildDeepLink('goal_scored', { entryId: String(user.fpl_entry_id) }),
-        tag: `player-events:${user.user_id}:gw${currentEvent.id}:tick${Date.now()}`,
-      },
-    });
+    await notifyUserOfEvents(env, user, run);
   }
 }

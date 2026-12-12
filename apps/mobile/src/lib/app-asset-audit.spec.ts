@@ -4,8 +4,6 @@ import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 
 import {
-  type ContentExtent,
-  type PngHeader,
   androidSafeZoneRadius,
   auditAdaptiveIcon,
   auditStoreIcon,
@@ -14,6 +12,8 @@ import {
   isPng,
   measureContentExtent,
   readPngHeader,
+  type ContentExtent,
+  type PngHeader,
 } from './app-asset-audit';
 
 // Vitest runs with the package root as its working directory, the same
@@ -110,6 +110,30 @@ function paethPredictor(left: number, above: number, upperLeft: number): number 
   return upperLeft;
 }
 
+interface FilterNeighbours {
+  value: number;
+  left: number;
+  above: number;
+  upperLeft: number;
+}
+
+function restoreFilteredByte(filter: number, neighbours: FilterNeighbours, y: number): number {
+  const { value, left, above, upperLeft } = neighbours;
+  let restored = value;
+  if (filter === 1) {
+    restored = value + left;
+  } else if (filter === 2) {
+    restored = value + above;
+  } else if (filter === 3) {
+    restored = value + Math.floor((left + above) / 2);
+  } else if (filter === 4) {
+    restored = value + paethPredictor(left, above, upperLeft);
+  } else if (filter !== 0) {
+    throw new Error(`Unsupported PNG filter type ${filter} on row ${y}`);
+  }
+  return restored;
+}
+
 /**
  * Minimal decoder for the 8-bit truecolour PNGs the brand pipeline emits. It
  * exists so the audit can walk real pixels without pulling an image library
@@ -135,18 +159,7 @@ function decodePng(bytes: Uint8Array): DecodedPng {
       const above = y > 0 ? byteAt(pixels, (y - 1) * stride + index) : 0;
       const upperLeft =
         y > 0 && index >= channels ? byteAt(pixels, (y - 1) * stride + index - channels) : 0;
-      let restored = value;
-      if (filter === 1) {
-        restored = value + left;
-      } else if (filter === 2) {
-        restored = value + above;
-      } else if (filter === 3) {
-        restored = value + Math.floor((left + above) / 2);
-      } else if (filter === 4) {
-        restored = value + paethPredictor(left, above, upperLeft);
-      } else if (filter !== 0) {
-        throw new Error(`Unsupported PNG filter type ${filter} on row ${y}`);
-      }
+      const restored = restoreFilteredByte(filter, { value, left, above, upperLeft }, y);
       pixels[y * stride + index] = restored & 0xff;
     }
   }

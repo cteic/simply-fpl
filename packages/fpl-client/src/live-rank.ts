@@ -3,6 +3,7 @@ import type {
   FplEntryGameweekPicks,
   FplLiveGameweek,
   LiveRankEntry,
+  RankCurve,
   ScoreDistribution,
 } from '@simplyfpl/types';
 
@@ -12,6 +13,7 @@ import {
   hasDistribution,
   loadDistribution,
 } from './estimate-rank';
+import { curveMatchesGameweek, rankForPoints } from './rank-curve';
 
 /**
  * Calculate live points for a set of picks against live gameweek data.
@@ -23,7 +25,6 @@ import {
 export function calculateLivePoints(
   picks: FplEntryGameweekPicks,
   liveData: FplLiveGameweek,
-  _bootstrap: FplBootstrapStatic,
   bonusMap?: Map<number, BonusPrediction>
 ): number {
   const liveMap = new Map(liveData.elements.map((e) => [e.id, e]));
@@ -40,7 +41,7 @@ export function calculateLivePoints(
 
     let points = live.stats.total_points;
     const bonusInfo = bonusMap?.get(pick.element);
-    if (bonusInfo && bonusInfo.provisional) {
+    if (bonusInfo?.provisional) {
       points += bonusInfo.bonus;
     }
 
@@ -60,21 +61,21 @@ export function calculateLivePoints(
  * Pass an array of [entry history + picks] tuples alongside live data.
  */
 export function buildLiveLeagueTable(
-  entries: Array<{
+  entries: {
     entryId: number;
     entryName: string;
     playerName: string;
     previousRank: number;
     picks: FplEntryGameweekPicks;
-  }>,
+  }[],
   liveData: FplLiveGameweek,
-  bootstrap: FplBootstrapStatic
+  _bootstrap: FplBootstrapStatic
 ): LiveRankEntry[] {
   const withPoints = entries.map((entry) => ({
     entryId: entry.entryId,
     entryName: entry.entryName,
     playerName: entry.playerName,
-    livePoints: calculateLivePoints(entry.picks, liveData, bootstrap),
+    livePoints: calculateLivePoints(entry.picks, liveData),
     previousRank: entry.previousRank,
     picks: entry.picks.picks,
   }));
@@ -139,6 +140,7 @@ export function formatTimeRemaining(ms: number): string {
 }
 
 export type RankEstimateSource =
+  | 'official-curve'
   | 'live-cohort'
   | 'captured-same-season'
   | 'captured-prior-season-scaled'
@@ -167,6 +169,51 @@ export function estimateLiveRank(
   return { liveRank, movement, direction, source: 'flat-heuristic' };
 }
 
+export interface CurveEstimateInput {
+  curve: RankCurve;
+  /** The manager's cumulative total before this gameweek's points. */
+  preGwTotal: number;
+  /** The manager's points so far this gameweek, after any transfer hit. */
+  livePoints: number;
+  /** What the field has averaged so far this gameweek. */
+  fieldLiveAverage: number;
+  /** The manager's settled rank going into the gameweek, for movement only. */
+  preGwRank: number;
+}
+
+/**
+ * Live rank read straight off FPL's own points-to-rank curve.
+ *
+ * The curve maps a cumulative total to an exact rank, captured when the
+ * previous gameweek settled. During a live gameweek every entry's total grows,
+ * so the whole distribution slides right by roughly what the field has scored.
+ * Subtracting the field's live average from this manager's live total puts them
+ * back on the curve's own scale:
+ *
+ *   liveRank = curve(preGwTotal + livePoints - fieldLiveAverage)
+ *
+ * This is the same shape as the flat heuristic, which moves a fixed 700 places
+ * per point above average. The difference is that the slope here is the field's
+ * real local density instead of a constant, which is why it is roughly ten
+ * times more accurate. It also works from the manager's total rather than their
+ * rank, so two managers on the same score but far apart in the table no longer
+ * collapse to the same answer.
+ *
+ * Treating every rival as scoring exactly the average ignores the spread of
+ * gameweek scores, which compresses the estimate slightly toward the middle.
+ * That error is second-order next to getting the slope right.
+ */
+export function estimateLiveRankFromCurve(input: CurveEstimateInput): LiveRankEstimate {
+  const liveTotal = input.preGwTotal + input.livePoints;
+  const shifted = liveTotal - input.fieldLiveAverage;
+  const liveRank = rankForPoints(input.curve, shifted);
+  const movement = input.preGwRank - liveRank;
+  let direction: LiveRankEstimate['direction'] = 'flat';
+  if (movement > 0) direction = 'up';
+  else if (movement < 0) direction = 'down';
+  return { liveRank, movement, direction, source: 'official-curve' };
+}
+
 export function getCurrentSeasonYear(bootstrap: FplBootstrapStatic): number | null {
   const gw1 = bootstrap.events.find((e) => e.id === 1);
   if (!gw1) return null;
@@ -175,68 +222,64 @@ export function getCurrentSeasonYear(bootstrap: FplBootstrapStatic): number | nu
 
 export const APPROX_TOTAL_FPL_ENTRIES = 11_000_000;
 
+export function getRankedEntryCount(bootstrap: FplBootstrapStatic | undefined): number {
+  if (!bootstrap || !Array.isArray(bootstrap.events)) return APPROX_TOTAL_FPL_ENTRIES;
+  const current = bootstrap.events.find((e) => e.is_current);
+  if (current && typeof current.ranked_count === 'number' && current.ranked_count > 0) {
+    return current.ranked_count;
+  }
+  let latest = 0;
+  for (const event of bootstrap.events) {
+    if (typeof event.ranked_count === 'number' && event.ranked_count > latest) {
+      latest = event.ranked_count;
+    }
+  }
+  return latest > 0 ? latest : APPROX_TOTAL_FPL_ENTRIES;
+}
+
 export interface EstimateLiveRankSmartOptions {
   totalEntries?: number;
   liveAggregate?: ScoreDistribution;
   bootstrap?: FplBootstrapStatic;
+  /** FPL's own points-to-rank curve. Used whenever `preGwTotal` is also set. */
+  curve?: RankCurve;
+  /** The manager's cumulative total before this gameweek. Required by `curve`. */
+  preGwTotal?: number;
+  /**
+   * Opt into the captured score-distribution chain.
+   *
+   * Off by default. Replaying the archive put the distribution estimator at a
+   * 148.8% median absolute error against the flat heuristic's 12.6%, because
+   * `estimateRankFromScore` maps one gameweek's score to a rank and discards
+   * the manager's standing. See docs/notes/fpl-live-percentile-2026-11-26.md.
+   */
+  useDistributionModel?: boolean;
 }
 
-/**
- * Distribution-aware live-rank estimator with a four-level confidence chain.
- *
- * Priority (highest to lowest):
- *   1. live-cohort — `opts.liveAggregate` (score distribution from the worker
- *      cohort for the current GW, season-correct by construction).
- *   2. captured-same-season — a captured `overall` distribution whose `season`
- *      matches the current season year derived from `opts.bootstrap`.
- *   3. captured-prior-season-scaled — the captured distribution for the GW from
- *      a previous season, reused with a linear mean-shift: the query score is
- *      multiplied by (prior_mean / current_avg) before lookup so that the
- *      distribution median maps to the current season's known average. This
- *      preserves shape while anchoring to the live average.
- *   4. flat-heuristic — `estimateLiveRank`, the flat 700-places-per-point model.
- *
- * Without `opts.bootstrap` the estimator cannot verify season match, so any
- * captured distribution for `gw` is treated as same-season (backward-compat).
- * Without `opts.liveAggregate` step 1 is skipped.
- *
- * The returned `source` field tells callers which level was used so the UI can
- * display a confidence hint.
- */
-export function estimateLiveRankSmart(
-  gw: number,
-  preGwRank: number,
-  livePoints: number,
-  avgEntryScore: number,
-  opts: EstimateLiveRankSmartOptions = {}
+export interface LiveRankInput {
+  gw: number;
+  preGwRank: number;
+  livePoints: number;
+  avgEntryScore: number;
+}
+
+function estimateFromCapturedDistribution(
+  input: LiveRankInput,
+  bootstrap: FplBootstrapStatic | undefined,
+  totalEntries: number
 ): LiveRankEstimate {
-  const { totalEntries = APPROX_TOTAL_FPL_ENTRIES, liveAggregate, bootstrap } = opts;
-
-  if (liveAggregate) {
-    const { liveRank, movement, direction } = estimateLiveRankFromDistribution(
-      preGwRank,
-      livePoints,
-      liveAggregate,
-      totalEntries
-    );
-    return { liveRank, movement, direction, source: 'live-cohort' };
-  }
-
-  if (!hasDistribution(gw, 'overall')) {
-    return estimateLiveRank(preGwRank, livePoints, avgEntryScore);
-  }
-
+  const { gw, preGwRank, livePoints, avgEntryScore } = input;
   const distribution = loadDistribution(gw, 'overall');
   const currentSeasonYear = bootstrap ? getCurrentSeasonYear(bootstrap) : null;
   const isSameSeason = currentSeasonYear === null || distribution.season === currentSeasonYear;
 
   if (isSameSeason) {
-    const { liveRank, movement, direction } = estimateLiveRankFromDistribution(
+    const { liveRank, movement, direction } = estimateLiveRankFromDistribution({
       preGwRank,
       livePoints,
       distribution,
-      totalEntries
-    );
+      totalEntries,
+    });
     return { liveRank, movement, direction, source: 'captured-same-season' };
   }
 
@@ -244,13 +287,72 @@ export function estimateLiveRankSmart(
     distribution.mean > 0
       ? (livePoints * distribution.mean) / Math.max(1, avgEntryScore)
       : livePoints;
-  const { liveRank, movement, direction } = estimateLiveRankFromDistribution(
+  const { liveRank, movement, direction } = estimateLiveRankFromDistribution({
     preGwRank,
-    scaledScore,
+    livePoints: scaledScore,
     distribution,
-    totalEntries
-  );
+    totalEntries,
+  });
   return { liveRank, movement, direction, source: 'captured-prior-season-scaled' };
+}
+
+/**
+ * Live-rank estimator with a confidence chain, best source first.
+ *
+ * Priority (highest to lowest):
+ *   1. official-curve — `opts.curve` plus `opts.preGwTotal`, when the curve is
+ *      the one from the gameweek before `gw`. FPL's own points-to-rank mapping
+ *      for the whole field.
+ *   2. live-cohort — `opts.liveAggregate`, a score distribution sampled from
+ *      the worker cohort for the current GW.
+ *   3. flat-heuristic — `estimateLiveRank`, the flat 700-places-per-point
+ *      model. 12.6% median absolute error, and the default fallback.
+ *
+ * The captured score-distribution chain sits behind `useDistributionModel`
+ * because it measured 12x worse than the flat model it replaced. With the flag
+ * set, levels 2a and 2b are a same-season captured distribution and a
+ * prior-season one rescaled by (prior_mean / current_avg).
+ *
+ * The returned `source` field tells callers which level was used so the UI can
+ * display a confidence hint.
+ */
+export function estimateLiveRankSmart(
+  input: LiveRankInput,
+  opts: EstimateLiveRankSmartOptions = {}
+): LiveRankEstimate {
+  const { gw, preGwRank, livePoints, avgEntryScore } = input;
+  const { liveAggregate, bootstrap, curve, preGwTotal } = opts;
+  const totalEntries = opts.totalEntries ?? getRankedEntryCount(bootstrap);
+
+  // A curve from the wrong gameweek shifts the whole x-axis by a gameweek's
+  // scoring. Measured, that moved estimates by around 40% while still
+  // reporting the curve as its source, so a mismatch falls through to the next
+  // level instead of being used.
+  if (curve && typeof preGwTotal === 'number' && curveMatchesGameweek(curve, gw)) {
+    return estimateLiveRankFromCurve({
+      curve,
+      preGwTotal,
+      livePoints,
+      fieldLiveAverage: avgEntryScore,
+      preGwRank,
+    });
+  }
+
+  if (liveAggregate) {
+    const { liveRank, movement, direction } = estimateLiveRankFromDistribution({
+      preGwRank,
+      livePoints,
+      distribution: liveAggregate,
+      totalEntries,
+    });
+    return { liveRank, movement, direction, source: 'live-cohort' };
+  }
+
+  if (opts.useDistributionModel !== true || !hasDistribution(gw, 'overall')) {
+    return estimateLiveRank(preGwRank, livePoints, avgEntryScore);
+  }
+
+  return estimateFromCapturedDistribution(input, bootstrap, totalEntries);
 }
 
 export interface RankDetails {
@@ -260,22 +362,26 @@ export interface RankDetails {
   changePct: number;
 }
 
+export interface RankDetailsInput {
+  preGwRank: number;
+  livePoints: number;
+  postSubsPoints: number;
+  avgEntryScore: number;
+  gw?: number | undefined;
+}
+
 export function computeRankDetails(
-  preGwRank: number,
-  livePoints: number,
-  postSubsPoints: number,
-  avgEntryScore: number,
-  gw?: number
+  input: RankDetailsInput,
+  opts: EstimateLiveRankSmartOptions = {}
 ): RankDetails | null {
+  const { preGwRank, livePoints, postSubsPoints, avgEntryScore, gw } = input;
   if (preGwRank <= 0) return null;
-  const preSubs =
+  const estimate = (points: number): LiveRankEstimate =>
     gw !== undefined
-      ? estimateLiveRankSmart(gw, preGwRank, livePoints, avgEntryScore)
-      : estimateLiveRank(preGwRank, livePoints, avgEntryScore);
-  const postSubs =
-    gw !== undefined
-      ? estimateLiveRankSmart(gw, preGwRank, postSubsPoints, avgEntryScore)
-      : estimateLiveRank(preGwRank, postSubsPoints, avgEntryScore);
+      ? estimateLiveRankSmart({ gw, preGwRank, livePoints: points, avgEntryScore }, opts)
+      : estimateLiveRank(preGwRank, points, avgEntryScore);
+  const preSubs = estimate(livePoints);
+  const postSubs = estimate(postSubsPoints);
   return {
     oldRank: preGwRank,
     preSubsRank: preSubs.liveRank,

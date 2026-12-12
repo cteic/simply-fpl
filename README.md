@@ -16,11 +16,8 @@ FPL companion app monorepo. Built with Turborepo + pnpm workspaces.
 | -------------------------- | ----------------------------------------------- |
 | `packages/types`           | Shared FPL domain types                         |
 | `packages/fpl-client`      | FPL API client + live rank / price change logic |
-| `packages/utils`           | Pure utility functions                          |
 | `packages/ui`              | Shared UI components (web + mobile)             |
 | `packages/tsconfig-config` | Shared TypeScript configs                       |
-| `packages/eslint-config`   | Shared ESLint config                            |
-| `packages/prettier-config` | Shared Prettier config                          |
 
 ## Getting started
 
@@ -68,6 +65,4 @@ PRs and branches target `dev`.
 
 ## Licence
 
-Copyright (c) 2026 Pete Watters. Licensed under the GNU Affero General Public License v3.0 only (AGPL-3.0-only). See [LICENSE](./LICENSE).
-
-A commercial licence for use without the AGPL obligations is available from cteic. Contact [Pete Watters](https://github.com/pete-watters).
+Copyright (c) 2026 Pete Watters. Licensed under the MIT License. See [LICENSE](./LICENSE).

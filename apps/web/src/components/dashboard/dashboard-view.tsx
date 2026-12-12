@@ -1,10 +1,10 @@
 'use client';
 
-import { Suspense, lazy } from 'react';
+import { lazy, Suspense } from 'react';
 
 import { SkeletonLeagueTable, TeamNewsCardSkeleton, YStack } from '@simplyfpl/ui';
 
-import { FEATURE_NEWS } from '@/lib/feature-flags';
+import { IS_NEWS_ENABLED } from '@/lib/feature-flags';
 
 import { DashboardContainer, DashboardSection } from './dashboard-container';
 import { LiveRankSection } from './sections/live-rank-section';
@@ -51,14 +51,14 @@ export function DashboardView({ entryId }: DashboardViewProps) {
             <ThreatsSection />
           </Suspense>
         </DashboardSection>
-        {FEATURE_NEWS && (
+        {IS_NEWS_ENABLED && (
           <DashboardSection id="news" index={2}>
             <Suspense fallback={<NewsSectionFallback />}>
               <NewsSection entryId={entryId} />
             </Suspense>
           </DashboardSection>
         )}
-        <DashboardSection id="rivals" index={FEATURE_NEWS ? 3 : 2}>
+        <DashboardSection id="rivals" index={IS_NEWS_ENABLED ? 3 : 2}>
           <Suspense fallback={<SectionFallback />}>
             <RivalsSection entryId={entryId} />
           </Suspense>

@@ -6,7 +6,7 @@ import { LIVE_RANK_TOOL_DEFINITION, MAX_ENTRY_ID, MIN_ENTRY_ID } from '@/app/mcp
 import type { ToolInputSchema } from '@/app/mcp/protocol';
 
 interface WebMcpToolResult {
-  content: Array<{ type: 'text'; text: string }>;
+  content: { type: 'text'; text: string }[];
   isError?: boolean;
 }
 
@@ -38,7 +38,7 @@ function readModelContext(): WebMcpModelContext | null {
   return { registerTool: registerTool.bind(candidate) };
 }
 
-export function toEntryId(value: unknown): number | null {
+function toEntryId(value: unknown): number | null {
   const parsed = typeof value === 'string' ? Number(value) : value;
   if (typeof parsed !== 'number' || !Number.isInteger(parsed)) return null;
   if (parsed < MIN_ENTRY_ID || parsed > MAX_ENTRY_ID) return null;

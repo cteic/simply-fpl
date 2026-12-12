@@ -1,14 +1,14 @@
 import type { FplBootstrapStatic, FplEvent } from '@simplyfpl/types';
 
 import type { CohortTier } from './aggregate';
-import { type FetchTierEnv, TIER_CONFIGS, readAggregate, resumeCohortFetch } from './fetch-tier';
-import { type FlushEnv, flushToSupabase } from './flush';
+import { readAggregate, resumeCohortFetch, TIER_CONFIGS, type FetchTierEnv } from './fetch-tier';
+import { flushToSupabase, type FlushEnv } from './flush';
 
-export type CohortMode = 'live' | 'idle' | 'off';
+type CohortMode = 'live' | 'idle' | 'off';
 
 export interface CohortEnv extends FetchTierEnv, FlushEnv {}
 
-export function pickCronMode(now: Date, events: FplEvent[]): CohortMode {
+function pickCronMode(now: Date, events: FplEvent[]): CohortMode {
   const current = events.find((e) => e.is_current);
   if (!current) return 'off';
   if (current.finished) return 'idle';
@@ -58,7 +58,7 @@ export async function runScheduled(
 
     if (result.fetched > 0) {
       const agg = await readAggregate(env, gw, tierSlug);
-      await flushToSupabase(env, gw, tierSlug, agg, result.done);
+      await flushToSupabase(env, { gw, tier: tierSlug, agg, isComplete: result.done });
     }
   }
 }

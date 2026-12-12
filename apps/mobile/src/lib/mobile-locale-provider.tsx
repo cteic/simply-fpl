@@ -5,9 +5,9 @@ import * as SecureStore from 'expo-secure-store';
 
 import {
   DEFAULT_LOCALE,
+  isSupportedLocale,
   LOCALE_STORAGE_KEY,
   LocaleProvider,
-  isSupportedLocale,
   useLocale,
 } from '@simplyfpl/i18n';
 import type { SupportedLocale } from '@simplyfpl/i18n';
@@ -28,7 +28,7 @@ interface MobileLocaleProviderProps {
 
 export function MobileLocaleProvider({ children }: MobileLocaleProviderProps) {
   const [initialLocale, setInitialLocale] = useState<SupportedLocale>(DEFAULT_LOCALE);
-  const [resolved, setResolved] = useState(false);
+  const [isResolved, setResolved] = useState(false);
 
   useEffect(() => {
     SecureStore.getItemAsync(LOCALE_STORAGE_KEY)
@@ -39,7 +39,7 @@ export function MobileLocaleProvider({ children }: MobileLocaleProviderProps) {
       .finally(() => setResolved(true));
   }, []);
 
-  if (!resolved) return null;
+  if (!isResolved) return null;
 
   return (
     <LocaleProvider initialLocale={initialLocale}>

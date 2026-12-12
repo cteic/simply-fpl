@@ -1,11 +1,11 @@
 import { isoWeekKey } from './iso-week';
-import { type BrowserLauncher, type MeasureEnv, type MeasureResult, measure } from './measure';
+import { measure, type BrowserLauncher, type MeasureEnv, type MeasureResult } from './measure';
 
 export interface VsBucketPutOptions {
   httpMetadata?: { contentType?: string };
 }
 
-export interface VsBucketObject {
+interface VsBucketObject {
   body: ReadableStream;
   text(): Promise<string>;
 }
@@ -26,7 +26,7 @@ export interface SiteTarget {
   selector: string;
 }
 
-export const DEFAULT_TARGETS: SiteTarget[] = [
+const DEFAULT_TARGETS: SiteTarget[] = [
   {
     slug: 'simplyfpl',
     label: 'SimplyFPL',
@@ -41,7 +41,7 @@ export const DEFAULT_TARGETS: SiteTarget[] = [
   },
 ];
 
-export interface ComparisonSiteEntry {
+interface ComparisonSiteEntry {
   slug: string;
   label: string;
   url: string;

@@ -1,4 +1,6 @@
 export { createFplClient, fplClient } from './client';
+export { isFplEntryHistory, isFplEntryTransfer, isFplEntryTransfers } from './entry-guards';
+export { isRivalProfileResponse } from './rival-guards';
 export { computeDefConProgress, computeSeasonDefConRate } from './defcon';
 export type { SeasonDefConRate } from './defcon';
 export {
@@ -7,21 +9,54 @@ export {
   calculateLivePoints,
   computeRankDetails,
   estimateLiveRank,
+  estimateLiveRankFromCurve,
   estimateLiveRankSmart,
   formatTimeRemaining,
   getCurrentGameweek,
   getCurrentSeasonYear,
   getNextDeadline,
   getNextGameweek,
+  getRankedEntryCount,
 } from './live-rank';
 export type {
+  CurveEstimateInput,
   EstimateLiveRankSmartOptions,
   LiveRankEstimate,
+  LiveRankInput,
   NextDeadline,
   RankDetails,
+  RankDetailsInput,
   RankEstimateSource,
 } from './live-rank';
 export { formatPrice, predictPriceChanges } from './price-changes';
+export {
+  GLOBAL_LEAGUE_ID,
+  RANK_CURVE_MIN_SAMPLES,
+  RANK_CURVE_PAGE_SIZE,
+  RANK_CURVE_SAMPLE_PAGES,
+  buildRankCurve,
+  curveMatchesGameweek,
+  formatCompactRank,
+  pointsForRank,
+  rankForPoints,
+} from './rank-curve';
+export {
+  DEFAULT_TARGET_RANKS,
+  REACHABLE_GW_POINTS,
+  computeRankTargets,
+  seasonHighestGwScore,
+} from './rank-targets';
+export type { RankTargetsInput } from './rank-targets';
+export {
+  OWNERSHIP_WEIGHT_CALIBRATION,
+  estimateFieldAverageFromOwnership,
+  resolveFieldLiveAverage,
+} from './field-average';
+export type {
+  FieldAverageSource,
+  FieldLiveAverage,
+  ResolveFieldLiveAverageInput,
+} from './field-average';
 export { computeScoreDistribution } from './score-distribution';
 export type { ScoreDistributionOptions } from './score-distribution';
 export {
@@ -32,8 +67,17 @@ export {
   loadDistribution,
   scoreToPercentile,
 } from './estimate-rank';
-export type { DistributionRankEstimate, LoadDistributionOptions } from './estimate-rank';
+export type {
+  DistributionRankEstimate,
+  DistributionRankInput,
+  LoadDistributionOptions,
+} from './estimate-rank';
 export { DISTRIBUTION_GAMEWEEKS } from './score-distributions/distributions.generated';
+export { describeLeaguePosition, getGameweekPhase, getPlanningGameweek } from './league-position';
+export { diffLiveSquadEvents } from './live-events';
+export type { DiffLiveSquadEventsInput } from './live-events';
+export { buildSeasonStory, seasonSparklinePoints } from './season-story';
+export type { SparklineBox } from './season-story';
 export { buildSlimBootstrap } from './slim-bootstrap';
 export { buildSlimFixtures } from './slim-fixtures';
 export { buildSlimLeague } from './slim-league';
@@ -44,6 +88,18 @@ export { getClubColor } from './club-colors';
 export { predictBonusPoints } from './bonus-points';
 export type { BonusPrediction } from './bonus-points';
 export { applyAutosubs } from './autosubs';
+export { computeHeadToHead } from './head-to-head';
+export type {
+  ComputeHeadToHeadArgs,
+  HeadToHead,
+  HeadToHeadFixtureStatus,
+  HeadToHeadPosition,
+  HeadToHeadRemaining,
+  HeadToHeadSide,
+  HeadToHeadSwing,
+  HeadToHeadSwingEvent,
+  HeadToHeadSwingEventType,
+} from './head-to-head';
 export { collateTeamNews, filterNewsForPicks, hasPlayerNews } from './news';
 export { deriveScoutEvents } from './scout-events';
 export type { DeriveScoutEventsOptions } from './scout-events';
@@ -56,8 +112,15 @@ export type {
   LeaguePressStanding,
   PressTeamRef,
 } from './league-press';
+export {
+  CAPTAIN_LOYALTY_THRESHOLD,
+  buildRivalProfile,
+  currentSquad,
+  predictCaptain,
+} from './rival-profile';
+export type { BuildRivalProfileOptions, CaptainField } from './rival-profile';
 export { simulateWhatIf } from './what-if-simulator';
-export type { WhatIfResult, WhatIfSwap, WhatIfSwapType } from './what-if-simulator';
+export type { WhatIfInput, WhatIfResult, WhatIfSwap, WhatIfSwapType } from './what-if-simulator';
 export {
   buildSamples,
   buildSamplesForEntry,
@@ -111,3 +174,17 @@ export type {
   ExpectedCurve,
   ExpectedCurvePoint,
 } from './simulator/expected-curve';
+export {
+  PREDICTION_CAPTAIN_LINE,
+  PREDICTION_DEFENSIVE_ELEMENT_TYPES,
+  PREDICTION_TOP_SCORER_OPTIONS,
+  buildPredictionRound,
+} from './predictions';
+export type { PredictionRoundInput } from './predictions';
+export {
+  PREDICTION_STREAK_MIN_CORRECT,
+  countPredictionStreak,
+  scorePredictionAnswers,
+  settleRound,
+} from './prediction-settlement';
+export type { PredictionResults } from './prediction-settlement';

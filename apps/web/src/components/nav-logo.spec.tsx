@@ -5,6 +5,10 @@ import { describe, expect, it } from 'vitest';
 
 import { Logo, Nav } from '@simplyfpl/ui';
 
+function isFunctionComponent(type: unknown): type is (props: unknown) => unknown {
+  return typeof type === 'function';
+}
+
 function findElementByType(node: unknown, target: unknown): ReactElement | null {
   if (Array.isArray(node)) {
     for (const child of node) {
@@ -15,6 +19,9 @@ function findElementByType(node: unknown, target: unknown): ReactElement | null 
   }
   if (!isValidElement(node)) return null;
   if (node.type === target) return node;
+  if (isFunctionComponent(node.type)) {
+    return findElementByType(node.type(node.props), target);
+  }
   const props = node.props;
   if (props !== null && typeof props === 'object' && 'children' in props) {
     return findElementByType(props.children, target);

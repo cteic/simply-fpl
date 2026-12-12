@@ -21,23 +21,23 @@ Feature: Scout event derivation
     Then no events are returned
 
   Scenario: Predicted fall on a picked player yields a warn price event
-    Given a bootstrap where a picked player has heavy net transfers out
+    Given a bootstrap where a picked player is close to a fall
     When deriveScoutEvents is called
     Then one event of kind "price_fall" with severity "warn" is returned
     And the event carries a probability and net transfers
 
-  Scenario: Predicted fall below the probability threshold is excluded
-    Given a bootstrap where a picked player has mild net transfers out
+  Scenario: A barely moving player is not reported
+    Given a bootstrap where a picked player is barely moving
     When deriveScoutEvents is called
     Then no events are returned
 
   Scenario: Predicted rise on a picked player yields a good price event
-    Given a bootstrap where a picked player has heavy net transfers in
+    Given a bootstrap where a picked player is close to a rise
     When deriveScoutEvents is called
     Then one event of kind "price_rise" with severity "good" is returned
 
   Scenario: Price prediction for a non-picked player is excluded
-    Given a bootstrap where only a non-picked player has heavy net transfers out
+    Given a bootstrap where only a non-picked player is close to a fall
     When deriveScoutEvents is called
     Then no events are returned
 
@@ -50,3 +50,24 @@ Feature: Scout event derivation
     Given a bootstrap where a picked player is doubtful and falling in price
     When deriveScoutEvents is called
     Then two events are returned for that player
+
+  Scenario: A picked player one booking from a ban is flagged
+    Given a bootstrap where a picked player carries a suspension risk
+    When deriveScoutEvents is called
+    Then one event of kind "suspension_risk" with severity "warn" is returned
+    And the event carries FPL's own note
+
+  Scenario: A loanee who cannot play the coming gameweek is flagged
+    Given a bootstrap where a picked loanee is ineligible for the next gameweek
+    When deriveScoutEvents is called
+    Then one event of kind "ineligible" with severity "bad" is returned
+
+  Scenario: Ineligibility in a later gameweek is not reported yet
+    Given a bootstrap where a picked loanee is ineligible many gameweeks away
+    When deriveScoutEvents is called
+    Then no events are returned
+
+  Scenario: Ineligibility with no known gameweek is not reported
+    Given a bootstrap with no next gameweek and a loanee whose ineligible gameweek is unknown
+    When deriveScoutEvents is called
+    Then no events are returned

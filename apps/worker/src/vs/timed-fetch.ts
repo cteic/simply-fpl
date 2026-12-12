@@ -1,4 +1,4 @@
-export interface TimedFetchResult {
+interface TimedFetchResult {
   target: string;
   url: string;
   durationMs: number;
@@ -16,7 +16,7 @@ export interface TimedFetchEnv {
   FPL_CACHE: KvStore;
 }
 
-export interface TargetFetchResult {
+interface TargetFetchResult {
   status: number;
   body: ArrayBuffer;
 }
@@ -61,16 +61,25 @@ function isRateLimitRecord(value: unknown): value is RateLimitRecord {
   );
 }
 
+export interface RateLimitRequest {
+  ip: string;
+  now: number;
+  limit?: number;
+}
+
 export async function checkRateLimit(
   kv: KvStore,
-  ip: string,
-  now: number,
-  limit: number = RATE_LIMIT
+  { ip, now, limit = RATE_LIMIT }: RateLimitRequest
 ): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
   const key = `${RATE_KEY_PREFIX}${ip}`;
   const existing = await kv.get(key, 'json');
 
-  if (!isRateLimitRecord(existing)) {
+  // A fixed window: once it has run its full length, the next request opens a new one. The KV
+  // expiry alone cannot close it, because every allowed request renews that expiry.
+  const isWindowOpen =
+    isRateLimitRecord(existing) && now - existing.windowStart < RATE_WINDOW_SECS * 1000;
+
+  if (!isWindowOpen) {
     await kv.put(key, JSON.stringify({ count: 1, windowStart: now }), {
       expirationTtl: RATE_WINDOW_SECS,
     });
@@ -91,7 +100,7 @@ export async function checkRateLimit(
   return { allowed: true, retryAfterSeconds: 0 };
 }
 
-export const defaultTargetFetcher: TargetFetcher = {
+const defaultTargetFetcher: TargetFetcher = {
   fetch: async (url: string) => {
     const res = await fetch(url, {
       headers: { 'User-Agent': 'SimplyFPL-SpeedTest/1.0' },
@@ -101,6 +110,41 @@ export const defaultTargetFetcher: TargetFetcher = {
     return { status: res.status, body };
   },
 };
+
+function rateLimitedResponse(retryAfterSeconds: number): Response {
+  return new Response(JSON.stringify({ error: 'rate_limited', retryAfterSeconds }), {
+    status: 429,
+    headers: {
+      ...CORS_HEADERS,
+      'Content-Type': 'application/json',
+      'Retry-After': String(retryAfterSeconds),
+    },
+  });
+}
+
+interface TimedFetch {
+  durationMs: number;
+  statusCode: number;
+  bytesReceived: number;
+}
+
+async function timeTargetFetch(
+  fetcher: TargetFetcher,
+  targetUrl: string
+): Promise<TimedFetch | Response> {
+  const start = Date.now();
+  try {
+    const fetched = await fetcher.fetch(targetUrl);
+    const durationMs = Date.now() - start;
+    return { durationMs, statusCode: fetched.status, bytesReceived: fetched.body.byteLength };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return new Response(JSON.stringify({ error: 'fetch_failed', message }), {
+      status: 502,
+      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+    });
+  }
+}
 
 export async function handleVsTimedFetch(
   env: TimedFetchEnv,
@@ -121,47 +165,19 @@ export async function handleVsTimedFetch(
     request.headers.get('CF-Connecting-IP') ?? request.headers.get('X-Forwarded-For') ?? '0.0.0.0';
   const now = Date.now();
 
-  const rateCheck = await checkRateLimit(env.FPL_CACHE, ip, now);
+  const rateCheck = await checkRateLimit(env.FPL_CACHE, { ip, now });
   if (!rateCheck.allowed) {
-    return new Response(
-      JSON.stringify({ error: 'rate_limited', retryAfterSeconds: rateCheck.retryAfterSeconds }),
-      {
-        status: 429,
-        headers: {
-          ...CORS_HEADERS,
-          'Content-Type': 'application/json',
-          'Retry-After': String(rateCheck.retryAfterSeconds),
-        },
-      }
-    );
+    return rateLimitedResponse(rateCheck.retryAfterSeconds);
   }
 
   const targetUrl = VALID_TARGETS[target];
-  const start = Date.now();
-
-  let statusCode: number;
-  let bytesReceived: number;
-  let durationMs: number;
-
-  try {
-    const fetched = await fetcher.fetch(targetUrl);
-    durationMs = Date.now() - start;
-    statusCode = fetched.status;
-    bytesReceived = fetched.body.byteLength;
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    return new Response(JSON.stringify({ error: 'fetch_failed', message }), {
-      status: 502,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
-    });
-  }
+  const timed = await timeTargetFetch(fetcher, targetUrl);
+  if (timed instanceof Response) return timed;
 
   const result: TimedFetchResult = {
     target,
     url: targetUrl,
-    durationMs,
-    statusCode,
-    bytesReceived,
+    ...timed,
     timedAt: new Date(now).toISOString(),
   };
 

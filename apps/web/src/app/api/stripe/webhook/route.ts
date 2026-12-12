@@ -47,12 +47,16 @@ async function releaseClaim(eventId: string): Promise<void> {
   }
 }
 
+interface ProfileTierUpdate {
+  userId: string;
+  tier: Tier;
+  customerId?: string | undefined;
+  subscriptionId?: string | null;
+}
+
 async function setProfileTier(
   admin: ReturnType<typeof getSupabaseAdminClient>,
-  userId: string,
-  tier: Tier,
-  customerId?: string,
-  subscriptionId?: string | null
+  { userId, tier, customerId, subscriptionId }: ProfileTierUpdate
 ) {
   const update: {
     tier: Tier;
@@ -63,6 +67,22 @@ async function setProfileTier(
   if (subscriptionId !== undefined) update.stripe_subscription_id = subscriptionId;
   const { error } = await admin.from('profiles').update(update).eq('id', userId);
   if (error) throw new Error(`profiles update failed: ${error.message}`);
+}
+
+// Subscription events only apply to the subscription the profile currently holds. An older
+// subscription on the same customer (for example after a lifetime upgrade) must not change the tier.
+async function findProfileForSubscription(
+  admin: ReturnType<typeof getSupabaseAdminClient>,
+  customerId: string,
+  subscriptionId: string
+): Promise<{ id: string } | null> {
+  const { data: profile } = await admin
+    .from('profiles')
+    .select('id, stripe_subscription_id')
+    .eq('stripe_customer_id', customerId)
+    .maybeSingle();
+  if (profile?.stripe_subscription_id !== subscriptionId) return null;
+  return { id: profile.id };
 }
 
 async function revertTierToFree(customerId: string) {
@@ -89,7 +109,12 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
     typeof session.subscription === 'string' ? session.subscription : undefined;
 
   // setProfileTier with subscriptionId=null clears any prior subscription reference (covers lifetime mode).
-  await setProfileTier(admin, userId, targetTier, customerId, subscriptionId ?? null);
+  await setProfileTier(admin, {
+    userId,
+    tier: targetTier,
+    customerId,
+    subscriptionId: subscriptionId ?? null,
+  });
 }
 
 async function handleSubscriptionUpdated(
@@ -115,15 +140,15 @@ async function handleSubscriptionUpdated(
   if (!tier) return;
 
   const admin = getSupabaseAdminClient();
-  const { data: profile } = await admin
-    .from('profiles')
-    .select('id')
-    .eq('stripe_customer_id', customerId)
-    .maybeSingle();
-
+  const profile = await findProfileForSubscription(admin, customerId, subscription.id);
   if (!profile) return;
 
-  await setProfileTier(admin, profile.id, tier, customerId, subscription.id);
+  await setProfileTier(admin, {
+    userId: profile.id,
+    tier,
+    customerId,
+    subscriptionId: subscription.id,
+  });
 }
 
 async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
@@ -131,12 +156,7 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
   if (!customerId) return;
 
   const admin = getSupabaseAdminClient();
-  const { data: profile } = await admin
-    .from('profiles')
-    .select('id')
-    .eq('stripe_customer_id', customerId)
-    .maybeSingle();
-
+  const profile = await findProfileForSubscription(admin, customerId, subscription.id);
   if (!profile) return;
 
   const { error } = await admin
@@ -156,7 +176,7 @@ async function handleChargeRefunded(charge: Stripe.Charge) {
 
 async function handleDisputeCreated(dispute: Stripe.Dispute) {
   // preemptive revoke on dispute — downgrade immediately rather than waiting for outcome
-  let customerId: string | null = null;
+  let customerId: string | null;
   if (typeof dispute.charge === 'string') {
     const charge = await getStripe().charges.retrieve(dispute.charge);
     customerId = typeof charge.customer === 'string' ? charge.customer : null;
@@ -165,6 +185,33 @@ async function handleDisputeCreated(dispute: Stripe.Dispute) {
   }
   if (!customerId) return;
   await revertTierToFree(customerId);
+}
+
+async function dispatchEvent(event: Stripe.Event, env: ReturnType<typeof getStripeEnv>) {
+  switch (event.type) {
+    case 'checkout.session.completed':
+      await handleCheckoutCompleted(event.data.object);
+      break;
+
+    case 'customer.subscription.updated':
+      await handleSubscriptionUpdated(event.data.object, env);
+      break;
+
+    case 'customer.subscription.deleted':
+      await handleSubscriptionDeleted(event.data.object);
+      break;
+
+    case 'charge.refunded':
+      await handleChargeRefunded(event.data.object);
+      break;
+
+    case 'charge.dispute.created':
+      await handleDisputeCreated(event.data.object);
+      break;
+
+    default:
+      break;
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -192,30 +239,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    switch (event.type) {
-      case 'checkout.session.completed':
-        await handleCheckoutCompleted(event.data.object as Stripe.Checkout.Session);
-        break;
-
-      case 'customer.subscription.updated':
-        await handleSubscriptionUpdated(event.data.object as Stripe.Subscription, env);
-        break;
-
-      case 'customer.subscription.deleted':
-        await handleSubscriptionDeleted(event.data.object as Stripe.Subscription);
-        break;
-
-      case 'charge.refunded':
-        await handleChargeRefunded(event.data.object);
-        break;
-
-      case 'charge.dispute.created':
-        await handleDisputeCreated(event.data.object);
-        break;
-
-      default:
-        break;
-    }
+    await dispatchEvent(event, env);
   } catch {
     await releaseClaim(event.id);
     return NextResponse.json({ error: 'Handler error' }, { status: 500 });

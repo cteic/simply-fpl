@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 import { resolveFrankAccess } from '@simplyfpl/features/frank';
 import type { FrankAccess } from '@simplyfpl/features/frank';
@@ -8,7 +8,9 @@ import type { FrankWeeklyPayload, Tier } from '@simplyfpl/types';
 const feature = await loadFeature('./frank-view.feature');
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+type FetchFn = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+
+let fetchMock: Mock<FetchFn>;
 
 function frankPayload(gw = 10): FrankWeeklyPayload {
   return {
@@ -63,8 +65,8 @@ function buildFrankShareUrl(siteUrl: string, advice: string): string {
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
   BeforeEachScenario(() => {
-    fetchMock = vi.fn();
-    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    fetchMock = vi.fn<FetchFn>();
+    globalThis.fetch = fetchMock;
   });
 
   AfterEachScenario(() => {
@@ -88,7 +90,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     });
 
     And('the FEATURE_FRANK_ONDEMAND flag is off', () => {
-      // checked in frank-view.tsx via FEATURE_FRANK_ONDEMAND import
+      // checked in frank-view.tsx via IS_FRANK_ONDEMAND_ENABLED import
     });
 
     When('the user visits the Frank page', async () => {
@@ -105,7 +107,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     });
 
     And('the Ask Frank form is not visible', () => {
-      // FEATURE_FRANK_ONDEMAND defaults to false in test env (env var not set)
+      // IS_FRANK_ONDEMAND_ENABLED defaults to false in test env (env var not set)
       expect(process.env['NEXT_PUBLIC_FEATURE_FRANK_ONDEMAND']).not.toBe('true');
     });
   });
@@ -127,7 +129,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     });
 
     And('the FEATURE_FRANK_ONDEMAND flag is off', () => {
-      // checked in frank-view.tsx via FEATURE_FRANK_ONDEMAND import
+      // checked in frank-view.tsx via IS_FRANK_ONDEMAND_ENABLED import
     });
 
     When('the user visits the Frank page', async () => {

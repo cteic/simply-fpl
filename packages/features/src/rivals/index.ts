@@ -1,5 +1,5 @@
 export { computeRivalsBoard } from './compute-rivals-board';
-export type { RivalRow } from './compute-rivals-board';
+export type { ComputeRivalsBoardArgs, RivalRow } from './compute-rivals-board';
 export { computeDifferentials } from './compute-differentials';
 export type { Differentials } from './compute-differentials';
 export { partitionResults, useRivalPicks } from './use-rival-picks';
@@ -20,3 +20,18 @@ export {
 } from './rivals-window';
 export type { WindowSize } from './rivals-window';
 export { getVisibleLeagues, getPrimaryLeague } from './multi-league';
+export {
+  claimTeaserRival,
+  gateRivalDossier,
+  readTeaserRival,
+  resolveRivalDossierAccess,
+} from './rival-dossier';
+export type {
+  RivalDossier,
+  RivalDossierAccess,
+  RivalDossierAccessInput,
+  TeaserKey,
+  TeaserStorage,
+} from './rival-dossier';
+export { useRivalDossier } from './use-rival-dossier';
+export type { UseRivalDossierOptions, UseRivalDossierResult } from './use-rival-dossier';

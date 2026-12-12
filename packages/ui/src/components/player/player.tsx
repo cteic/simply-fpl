@@ -1,72 +1,20 @@
 'use client';
 
-import { Text, XStack, YStack, styled } from 'tamagui';
+import { Text, XStack } from 'tamagui';
 
 import { DefConBar } from '../defcon-bar';
 import type { DefConBarProps } from '../defcon-bar';
 import { PBadge } from '../pbadge';
 import { Shirt } from '../shirt';
 import type { ShirtKind } from '../shirt';
+import { ClubDot, Detail, Name, Ownership, ShirtWrap, Wrap } from './player-styles';
 
-const Wrap = styled(YStack, {
-  alignItems: 'center',
-  gap: 5,
-  width: 70,
-  cursor: 'pointer',
-});
-
-const ShirtWrap = styled(YStack, {
-  position: 'relative',
-  variants: {
-    bench: {
-      true: { opacity: 0.38 },
-    },
-  } as const,
-});
-
-const Name = styled(Text, {
-  fontFamily: '$body',
-  fontSize: 9.5,
-  fontWeight: '500',
-  textAlign: 'center',
-  letterSpacing: '$6',
-  lineHeight: 11,
-  maxWidth: 68,
-  numberOfLines: 1,
-  variants: {
-    bench: {
-      true: { color: '$colorSubtle' },
-      false: { color: '$color' },
-    },
-  } as const,
-});
-
-const Detail = styled(Text, {
-  fontFamily: '$body',
-  fontSize: 9,
-  color: '$colorSubtle',
-  textAlign: 'center',
-});
-
-const ClubDot = styled(YStack, {
-  width: 6,
-  height: 6,
-  borderRadius: 3,
-  flexShrink: 0,
-});
-
-const Ownership = styled(Text, {
-  fontFamily: '$mono',
-  fontSize: 8.5,
-  color: '$colorSubtle',
-  textAlign: 'center',
-  letterSpacing: 0,
-  variants: {
-    partial: {
-      true: { fontStyle: 'italic', color: '$colorMuted' },
-    },
-  } as const,
-});
+/**
+ * Width of a dense player. Five must fit one pitch row on a 360px phone: the
+ * row is 324px wide there, and five at 62 with four 2px gaps need 318. At 66
+ * the fifth midfielder wrapped onto a second row.
+ */
+const DENSE_PLAYER_WIDTH = 62;
 
 type BadgeTone = 'default' | 'hot' | 'bench' | 'captain' | 'tbp';
 
@@ -78,6 +26,12 @@ interface PlayerProps {
   badgeTone?: BadgeTone;
   bench?: boolean;
   compact?: boolean;
+  /**
+   * Phone density: a smaller shirt and one line of detail under the name, with
+   * club and ownership sharing it. Three lines of text per player meant a full
+   * squad of fifteen needed two screens.
+   */
+  dense?: boolean;
   kitUrl?: string | undefined;
   kitUrl2x?: string | undefined;
   ownershipPercent?: number | undefined;
@@ -88,6 +42,216 @@ interface PlayerProps {
   onWhatIf?: () => void;
 }
 
+interface PlayerColors {
+  nameColor: string | undefined;
+  detailColor: string | undefined;
+  ownershipColor: string | undefined;
+}
+
+function playerColors(onPitch: boolean, bench: boolean): PlayerColors {
+  let nameColor: string | undefined;
+  if (onPitch) {
+    nameColor = bench ? '$inverseSoft' : '$inverse';
+  }
+  const detailColor = onPitch ? '$inverseMuted' : undefined;
+  const ownershipColor = onPitch ? '$inverseSoft' : undefined;
+  return { nameColor, detailColor, ownershipColor };
+}
+
+function ownershipLabelFor(
+  ownershipPercent: number | undefined,
+  ownershipPartial: boolean
+): string | null {
+  const hasOwnership = ownershipPercent !== undefined && Number.isFinite(ownershipPercent);
+  return hasOwnership ? `${ownershipPartial ? '~' : ''}${ownershipPercent.toFixed(0)}%` : null;
+}
+
+interface PlayerShirtProps {
+  shirtKind: ShirtKind;
+  kitUrl: string | undefined;
+  kitUrl2x: string | undefined;
+  size: number;
+  bench: boolean;
+  badge: string | undefined;
+  badgeTone: BadgeTone;
+}
+
+function PlayerShirt({
+  shirtKind,
+  kitUrl,
+  kitUrl2x,
+  size,
+  bench,
+  badge,
+  badgeTone,
+}: PlayerShirtProps) {
+  return (
+    <ShirtWrap bench={bench}>
+      <Shirt kind={shirtKind} kitUrl={kitUrl} kitUrl2x={kitUrl2x} size={size} />
+      {badge ? <PBadge tone={badgeTone}>{badge}</PBadge> : null}
+    </ShirtWrap>
+  );
+}
+
+interface DensePlayerProps {
+  shirt: Omit<PlayerShirtProps, 'size'>;
+  name: string;
+  detail: string | undefined;
+  ownershipPercent: number | undefined;
+  ownershipPartial: boolean;
+  accentColor: string | undefined;
+  colors: PlayerColors;
+}
+
+function DensePlayer({
+  shirt,
+  name,
+  detail,
+  ownershipPercent,
+  ownershipPartial,
+  accentColor,
+  colors,
+}: DensePlayerProps) {
+  const ownershipLabel = ownershipLabelFor(ownershipPercent, ownershipPartial);
+  const meta = [detail, ownershipLabel].filter((part) => Boolean(part)).join(' \u00b7 ');
+  return (
+    <Wrap width={DENSE_PLAYER_WIDTH} gap={2}>
+      <PlayerShirt {...shirt} size={34} />
+      <Name bench={shirt.bench} maxWidth={DENSE_PLAYER_WIDTH - 2} color={colors.nameColor}>
+        {name}
+      </Name>
+      {meta ? (
+        <XStack alignItems="center" justifyContent="center" gap={3}>
+          {accentColor ? <ClubDot backgroundColor={accentColor} /> : null}
+          <Detail color={colors.detailColor} numberOfLines={1}>
+            {meta}
+          </Detail>
+        </XStack>
+      ) : null}
+    </Wrap>
+  );
+}
+
+interface PlayerOwnershipProps {
+  ownershipPercent: number | undefined;
+  ownershipPartial: boolean;
+  color: string | undefined;
+}
+
+function PlayerOwnership({ ownershipPercent, ownershipPartial, color }: PlayerOwnershipProps) {
+  const hasOwnership = ownershipPercent !== undefined && Number.isFinite(ownershipPercent);
+  if (!hasOwnership) return null;
+  return (
+    <Ownership partial={ownershipPartial} color={color}>
+      {ownershipPartial ? '~' : ''}
+      {ownershipPercent.toFixed(1)}%
+    </Ownership>
+  );
+}
+
+interface PlayerDefConProps {
+  defcon: DefConBarProps;
+}
+
+function PlayerDefCon({ defcon }: PlayerDefConProps) {
+  return (
+    <DefConBar
+      current={defcon.current}
+      threshold={defcon.threshold}
+      percentage={defcon.percentage}
+      awarded={defcon.awarded}
+      {...(defcon.breakdown !== undefined ? { breakdown: defcon.breakdown } : {})}
+    />
+  );
+}
+
+interface WhatIfButtonProps {
+  onPitch: boolean;
+  onWhatIf: () => void;
+}
+
+function WhatIfButton({ onPitch, onWhatIf }: WhatIfButtonProps) {
+  return (
+    <Text
+      render="button"
+      role="button"
+      fontFamily="$body"
+      fontSize={8}
+      fontWeight="600"
+      letterSpacing={0.2}
+      color={onPitch ? '$stadiumAccent' : '$brand'}
+      cursor="pointer"
+      textAlign="center"
+      hoverStyle={{ color: onPitch ? '$stadiumAccentStrong' : '$brandHover' }}
+      onPress={onWhatIf}
+    >
+      What if?
+    </Text>
+  );
+}
+
+interface PlayerDetailLineProps {
+  detail: string;
+  accentColor: string | undefined;
+  color: string | undefined;
+}
+
+function PlayerDetailLine({ detail, accentColor, color }: PlayerDetailLineProps) {
+  return (
+    <XStack alignItems="center" justifyContent="center" gap={4}>
+      {accentColor ? <ClubDot backgroundColor={accentColor} /> : null}
+      <Detail color={color}>{detail}</Detail>
+    </XStack>
+  );
+}
+
+interface FullPlayerProps {
+  shirt: Omit<PlayerShirtProps, 'size'>;
+  name: string;
+  detail: string | undefined;
+  compact: boolean;
+  ownershipPercent: number | undefined;
+  ownershipPartial: boolean;
+  accentColor: string | undefined;
+  defcon: DefConBarProps | undefined;
+  onPitch: boolean;
+  onWhatIf: (() => void) | undefined;
+  colors: PlayerColors;
+}
+
+function FullPlayer({
+  shirt,
+  name,
+  detail,
+  compact,
+  ownershipPercent,
+  ownershipPartial,
+  accentColor,
+  defcon,
+  onPitch,
+  onWhatIf,
+  colors,
+}: FullPlayerProps) {
+  return (
+    <Wrap width={compact ? 56 : undefined}>
+      <PlayerShirt {...shirt} size={compact ? 36 : 44} />
+      <Name bench={shirt.bench} maxWidth={compact ? 54 : undefined} color={colors.nameColor}>
+        {name}
+      </Name>
+      {detail ? (
+        <PlayerDetailLine detail={detail} accentColor={accentColor} color={colors.detailColor} />
+      ) : null}
+      <PlayerOwnership
+        ownershipPercent={ownershipPercent}
+        ownershipPartial={ownershipPartial}
+        color={colors.ownershipColor}
+      />
+      {defcon ? <PlayerDefCon defcon={defcon} /> : null}
+      {onWhatIf && !shirt.bench ? <WhatIfButton onPitch={onPitch} onWhatIf={onWhatIf} /> : null}
+    </Wrap>
+  );
+}
+
 export function Player({
   name,
   detail,
@@ -96,6 +260,7 @@ export function Player({
   badgeTone = 'default',
   bench = false,
   compact = false,
+  dense = false,
   kitUrl,
   kitUrl2x,
   ownershipPercent,
@@ -106,59 +271,36 @@ export function Player({
   onWhatIf,
 }: PlayerProps) {
   const shirtKind: ShirtKind = bench ? 'bch' : position;
-  let nameColor: string | undefined;
-  if (onPitch) {
-    nameColor = bench ? '$inverseSoft' : '$inverse';
+  const colors = playerColors(onPitch, bench);
+  const shirt = { shirtKind, kitUrl, kitUrl2x, bench, badge, badgeTone };
+
+  if (dense) {
+    return (
+      <DensePlayer
+        shirt={shirt}
+        name={name}
+        detail={detail}
+        ownershipPercent={ownershipPercent}
+        ownershipPartial={ownershipPartial}
+        accentColor={accentColor}
+        colors={colors}
+      />
+    );
   }
-  const detailColor = onPitch ? '$inverseMuted' : undefined;
-  const ownershipColor = onPitch ? '$inverseSoft' : undefined;
+
   return (
-    <Wrap width={compact ? 56 : undefined}>
-      <ShirtWrap bench={bench}>
-        <Shirt kind={shirtKind} kitUrl={kitUrl} kitUrl2x={kitUrl2x} size={compact ? 36 : 44} />
-        {badge ? <PBadge tone={badgeTone}>{badge}</PBadge> : null}
-      </ShirtWrap>
-      <Name bench={bench} maxWidth={compact ? 54 : undefined} color={nameColor}>
-        {name}
-      </Name>
-      {detail ? (
-        <XStack alignItems="center" justifyContent="center" gap={4}>
-          {accentColor ? <ClubDot backgroundColor={accentColor} /> : null}
-          <Detail color={detailColor}>{detail}</Detail>
-        </XStack>
-      ) : null}
-      {ownershipPercent !== undefined && Number.isFinite(ownershipPercent) ? (
-        <Ownership partial={ownershipPartial} color={ownershipColor}>
-          {ownershipPartial ? '~' : ''}
-          {ownershipPercent.toFixed(1)}%
-        </Ownership>
-      ) : null}
-      {defcon ? (
-        <DefConBar
-          current={defcon.current}
-          threshold={defcon.threshold}
-          percentage={defcon.percentage}
-          awarded={defcon.awarded}
-          {...(defcon.breakdown !== undefined ? { breakdown: defcon.breakdown } : {})}
-        />
-      ) : null}
-      {onWhatIf && !bench ? (
-        <Text
-          render="button"
-          role="button"
-          fontFamily="$body"
-          fontSize={8}
-          fontWeight="600"
-          letterSpacing={0.2}
-          color={onPitch ? '$stadiumAccent' : '$brand'}
-          cursor="pointer"
-          textAlign="center"
-          hoverStyle={{ color: onPitch ? '$stadiumAccentStrong' : '$brandHover' }}
-          onPress={onWhatIf}
-        >
-          What if?
-        </Text>
-      ) : null}
-    </Wrap>
+    <FullPlayer
+      shirt={shirt}
+      name={name}
+      detail={detail}
+      compact={compact}
+      ownershipPercent={ownershipPercent}
+      ownershipPartial={ownershipPartial}
+      accentColor={accentColor}
+      defcon={defcon}
+      onPitch={onPitch}
+      onWhatIf={onWhatIf}
+      colors={colors}
+    />
   );
 }

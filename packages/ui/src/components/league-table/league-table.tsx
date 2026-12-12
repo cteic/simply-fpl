@@ -1,6 +1,6 @@
 'use client';
 
-import { Text, XStack, YStack, styled } from 'tamagui';
+import { styled, Text, XStack, YStack } from 'tamagui';
 
 import { t } from '@simplyfpl/i18n';
 
@@ -114,6 +114,46 @@ interface LeagueTableProps {
   onRowClick?: (entryId: number) => void;
 }
 
+interface LeagueTableBodyRowProps {
+  row: LeagueTableRow;
+  isLast: boolean;
+  onRowClick: ((entryId: number) => void) | undefined;
+}
+
+function LeagueTableBodyRow({ row, isLast, onRowClick }: LeagueTableBodyRowProps) {
+  const canClick = onRowClick !== undefined && row.entryId !== undefined && !row.isYou;
+  return (
+    <Row
+      you={row.isYou}
+      last={isLast}
+      onPress={
+        canClick
+          ? () => {
+              if (row.entryId !== undefined) onRowClick(row.entryId);
+            }
+          : undefined
+      }
+    >
+      <YStack width={28}>
+        <Position>{row.position}</Position>
+      </YStack>
+      <YStack flex={1}>
+        <XStack alignItems="center">
+          <Manager>{row.managerName}</Manager>
+          {row.isYou ? <YouTag>{t('shared.you')}</YouTag> : null}
+        </XStack>
+        {row.teamName ? <TeamName>{row.teamName}</TeamName> : null}
+      </YStack>
+      <YStack width={50} alignItems="flex-end">
+        <MonoCell look="muted">{row.gwScore}</MonoCell>
+      </YStack>
+      <YStack width={70} alignItems="flex-end">
+        <MonoCell look="strong">{row.totalPoints}</MonoCell>
+      </YStack>
+    </Row>
+  );
+}
+
 export function LeagueTable({ rows, onRowClick }: LeagueTableProps) {
   return (
     <TableRoot>
@@ -131,41 +171,14 @@ export function LeagueTable({ rows, onRowClick }: LeagueTableProps) {
           <HeaderCell>{t('shared.pts')}</HeaderCell>
         </YStack>
       </HeaderRow>
-      {rows.map((row, idx) => {
-        const isLast = idx === rows.length - 1;
-        const canClick = onRowClick !== undefined && row.entryId !== undefined && !row.isYou;
-        return (
-          <Row
-            key={`${row.position}-${row.managerName}`}
-            you={row.isYou}
-            last={isLast}
-            onPress={
-              canClick
-                ? () => {
-                    if (row.entryId !== undefined) onRowClick(row.entryId);
-                  }
-                : undefined
-            }
-          >
-            <YStack width={28}>
-              <Position>{row.position}</Position>
-            </YStack>
-            <YStack flex={1}>
-              <XStack alignItems="center">
-                <Manager>{row.managerName}</Manager>
-                {row.isYou ? <YouTag>{t('shared.you')}</YouTag> : null}
-              </XStack>
-              {row.teamName ? <TeamName>{row.teamName}</TeamName> : null}
-            </YStack>
-            <YStack width={50} alignItems="flex-end">
-              <MonoCell look="muted">{row.gwScore}</MonoCell>
-            </YStack>
-            <YStack width={70} alignItems="flex-end">
-              <MonoCell look="strong">{row.totalPoints}</MonoCell>
-            </YStack>
-          </Row>
-        );
-      })}
+      {rows.map((row, idx) => (
+        <LeagueTableBodyRow
+          key={`${row.position}-${row.managerName}`}
+          row={row}
+          isLast={idx === rows.length - 1}
+          onRowClick={onRowClick}
+        />
+      ))}
     </TableRoot>
   );
 }
