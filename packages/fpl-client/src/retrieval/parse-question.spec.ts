@@ -117,6 +117,11 @@ describe('parseGameweeks on a season suffix', () => {
     expect(parseGameweeks('12 gameweek')).toEqual([12]);
   });
 
+  it('reads an ordinal before a two-word game week marker', () => {
+    expect(parseGameweeks('the 12th game week')).toEqual([12]);
+    expect(parseRequestedGameweeks('Haaland in the 45th game week')).toEqual([45]);
+  });
+
   it('still reads an explicit gameweek inside a season question', () => {
     expect(parseGameweeks('gw26 of the 2025-26 season')).toEqual([26]);
   });
@@ -193,20 +198,115 @@ describe('pairPlayersToGameweeks', () => {
   });
 
   it('falls back to every gameweek for a player given none of their own', () => {
-    // "Compare Haaland GW12 with Salah": Salah has no week after his name.
+    // "Compare Haaland in GW11 and GW12 with Salah": Salah has no week at all.
     const pairs = pairPlayersToGameweeks(
       [
         { playerIds: [430], tokenIndex: 1 },
-        { playerIds: [381], tokenIndex: 4 },
+        { playerIds: [381], tokenIndex: 7 },
       ],
       [
-        { gameweek: 11, tokenIndex: 0 },
-        { gameweek: 12, tokenIndex: 2 },
+        { gameweek: 11, tokenIndex: 3 },
+        { gameweek: 12, tokenIndex: 5 },
       ],
       available
     );
-    expect(pairs).toContainEqual({ playerId: 430, gameweek: 12 });
+    expect(pairs.filter((pair) => pair.playerId === 430)).toHaveLength(2);
     expect(pairs.filter((pair) => pair.playerId === 381)).toHaveLength(2);
+  });
+
+  it('does not fall back for a player named again who already has a week', () => {
+    // "Compare Haaland in GW11 with Salah in GW12. Did Haaland score more?"
+    const pairs = pairPlayersToGameweeks(
+      [
+        { playerIds: [430], tokenIndex: 1 },
+        { playerIds: [381], tokenIndex: 5 },
+        { playerIds: [430], tokenIndex: 10 },
+      ],
+      [
+        { gameweek: 11, tokenIndex: 3 },
+        { gameweek: 12, tokenIndex: 7 },
+      ],
+      available
+    );
+    expect(pairs).toEqual([
+      { playerId: 430, gameweek: 11 },
+      { playerId: 381, gameweek: 12 },
+    ]);
+  });
+
+  it('keeps a week shared by a group within that group', () => {
+    // "Compare Salah and Haaland in GW11 with Haaland in GW12"
+    const pairs = pairPlayersToGameweeks(
+      [
+        { playerIds: [381], tokenIndex: 1 },
+        { playerIds: [430], tokenIndex: 3 },
+        { playerIds: [430], tokenIndex: 7 },
+      ],
+      [
+        { gameweek: 11, tokenIndex: 5 },
+        { gameweek: 12, tokenIndex: 9 },
+      ],
+      available
+    );
+    expect(pairs).toEqual([
+      { playerId: 381, gameweek: 11 },
+      { playerId: 430, gameweek: 11 },
+      { playerId: 430, gameweek: 12 },
+    ]);
+  });
+
+  it('gives each week to the next player when every week comes first', () => {
+    // "In GW11, how many points did Haaland score, and in GW12, how many did Salah score?"
+    const pairs = pairPlayersToGameweeks(
+      [
+        { playerIds: [430], tokenIndex: 6 },
+        { playerIds: [381], tokenIndex: 14 },
+      ],
+      [
+        { gameweek: 11, tokenIndex: 1 },
+        { gameweek: 12, tokenIndex: 10 },
+      ],
+      available
+    );
+    expect(pairs).toEqual([
+      { playerId: 430, gameweek: 11 },
+      { playerId: 381, gameweek: 12 },
+    ]);
+  });
+
+  it('gives a week said before the first name to that player', () => {
+    // "In GW11 Haaland scored, and Salah in GW12?"
+    const pairs = pairPlayersToGameweeks(
+      [
+        { playerIds: [430], tokenIndex: 2 },
+        { playerIds: [381], tokenIndex: 5 },
+      ],
+      [
+        { gameweek: 11, tokenIndex: 1 },
+        { gameweek: 12, tokenIndex: 7 },
+      ],
+      available
+    );
+    expect(pairs).toEqual([
+      { playerId: 430, gameweek: 11 },
+      { playerId: 381, gameweek: 12 },
+    ]);
+  });
+
+  it('keeps a repeated gameweek position when pairing', () => {
+    const pairs = pairPlayersToGameweeks(
+      [
+        { playerIds: [381], tokenIndex: 0 },
+        { playerIds: [430], tokenIndex: 6 },
+      ],
+      parseGameweekMentions('Salah in GW11 and GW12 with Haaland in GW12'),
+      available
+    );
+    expect(pairs).toEqual([
+      { playerId: 381, gameweek: 11 },
+      { playerId: 381, gameweek: 12 },
+      { playerId: 430, gameweek: 12 },
+    ]);
   });
 
   it('treats one gameweek named twice as shared', () => {
