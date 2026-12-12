@@ -49,7 +49,7 @@ export default {
       return;
     }
     if (event.cron === RIVALS_WARM_CRON) {
-      ctx.waitUntil(runRivalsWarm(env, ctx).catch(() => undefined));
+      ctx.waitUntil(runRivalsWarm(env).catch(() => undefined));
       return;
     }
     await warmPricesCache(env, ctx).catch(() => undefined);
