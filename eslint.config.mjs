@@ -1,4 +1,6 @@
-import { boundary, createConfig } from '@cteic/eslint-config';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { bannedRules, boundary, createConfig } from '@cteic/eslint-config';
 
 const APP_IMPORTS = ['@simplyfpl/web', '@simplyfpl/worker', '@simplyfpl/mobile'];
 const APPS_MESSAGE = 'Packages never depend on apps. Apps are thin shells that compose packages.';
@@ -19,6 +21,24 @@ const PLATFORM_IMPORTS = [
   'next',
   'next/*',
 ];
+
+const UI_COMPONENTS = 'packages/ui/src/components';
+const NATIVE_FILE = /\.native\.tsx?$/;
+
+// A native build takes `x.native.tsx` over `x.tsx`, so a web file with a native
+// sibling never reaches a device.
+const webOnlyComponents = readdirSync(join(import.meta.dirname, UI_COMPONENTS), {
+  recursive: true,
+  encoding: 'utf8',
+})
+  .filter((file) => NATIVE_FILE.test(file))
+  .flatMap((file) => {
+    const base = file.replace(NATIVE_FILE, '');
+    return [`${UI_COMPONENTS}/${base}.ts`, `${UI_COMPONENTS}/${base}.tsx`];
+  });
+
+const NATIVE_GRADIENT_MESSAGE =
+  'React Native draws CSS background images, and one crashed the Android emulator. Put it in a web file with a .native sibling.';
 
 /**
  * Rules the shared config switches on through typescript-eslint's
@@ -158,4 +178,20 @@ export default [
       'ui holds cross-platform components built on Tamagui and carries no business logic. Take data in through props. ' +
       APPS_MESSAGE,
   }),
+  // This replaces the shared `no-restricted-syntax` for these files, so it
+  // repeats the shared bans.
+  {
+    files: [`${UI_COMPONENTS}/**/*.{ts,tsx}`],
+    ignores: webOnlyComponents,
+    rules: {
+      'no-restricted-syntax': [
+        ...bannedRules['no-restricted-syntax'],
+        {
+          selector:
+            ":matches(Property[key.name='backgroundImage'], Property[key.value='backgroundImage'], JSXAttribute[name.name='backgroundImage'])",
+          message: NATIVE_GRADIENT_MESSAGE,
+        },
+      ],
+    },
+  },
 ];

@@ -25,13 +25,16 @@ tags:
     file: subflows/open-link.yaml
     env:
       LINK: 'simplyfpl://rivals/200001'
+# A busy CI simulator has taken 48 seconds to start the app after "Open" is
+# tapped. Maestro counts each wait from the last action, not from the previous
+# wait, so the second timeout has to cover the first.
 - extendedWaitUntil:
     visible:
       id: 'screen-rivals'
-    timeout: 30000
+    timeout: 90000
 - extendedWaitUntil:
     visible: '.*The Office Bantz.*'
-    timeout: 20000
+    timeout: 110000
 - runFlow: subflows/go-back.yaml
 - extendedWaitUntil:
     visible:

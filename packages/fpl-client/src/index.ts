@@ -1,5 +1,6 @@
 export { createFplClient, fplClient } from './client';
 export { isFplEntryHistory, isFplEntryTransfer, isFplEntryTransfers } from './entry-guards';
+export { isRivalProfileResponse } from './rival-guards';
 export { computeDefConProgress, computeSeasonDefConRate } from './defcon';
 export type { SeasonDefConRate } from './defcon';
 export {
