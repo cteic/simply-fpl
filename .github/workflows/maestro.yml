@@ -30,6 +30,8 @@ jobs:
     uses: cteic/foundry/.github/workflows/maestro.yml@5784d7fef2e93910e5395f3f78c0db2c7234457d
     with:
       platform: ios
+      # The build takes up to 40 minutes and the flows up to 25, plus setup.
+      timeout-minutes: 90
       app-directory: apps/mobile
       app-id: com.simplyfpl.app
       include-tags: ${{ github.event_name == 'pull_request' && 'pr' || '' }}

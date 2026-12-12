@@ -14,6 +14,7 @@ import { handlePrices } from './prices';
 import { handleRankCurve } from './rank-curve';
 import { enforceRateLimit, PUBLIC_RATE_LIMIT, STATUS_RATE_LIMIT } from './rate-limit';
 import { handleRetrievalSearch } from './retrieval/serve';
+import { handleRivalProfile } from './rival-profile';
 import { handleEntrySnapshot } from './snapshot';
 import { handleStatus } from './status';
 import {
@@ -130,6 +131,30 @@ async function routeEntrySnapshot({
   return jsonResponse(result.body, result.status);
 }
 
+// Route: /rival-profile/:id[?user=N] → a rival's habit profile and predicted
+// next captain (RFC 008). ?user is the viewer's own entry, which the
+// hits-when-behind figure is measured against.
+async function routeRivalProfile({
+  env,
+  ctx,
+  url,
+  clientIp,
+}: RouteContext): Promise<Response | null> {
+  const profileMatch = /^\/rival-profile\/(\d+)\/?$/.exec(url.pathname);
+  if (!profileMatch?.[1]) return null;
+  const rlProfile = await enforceRateLimit(env, clientIp, PUBLIC_RATE_LIMIT);
+  if (rlProfile) return rlProfile;
+  const entryId = Number(profileMatch[1]);
+  const userEntryId = parseNumericParam(url, 'user');
+  return cachedResultResponse(
+    await handleRivalProfile(
+      env,
+      ctx,
+      userEntryId === undefined ? { entryId } : { entryId, userEntryId }
+    )
+  );
+}
+
 // Route: /news/teams → collated player injury/suspension news per club
 async function routeNewsTeams({ env, ctx, url }: RouteContext): Promise<Response | null> {
   if (!isPath(url, '/news/teams')) return null;
@@ -234,6 +259,7 @@ const ROUTES: Route[] = [
   routeKits,
   routeVs,
   routeEntrySnapshot,
+  routeRivalProfile,
   routeNewsTeams,
   routeEntryNews,
   routePrices,
