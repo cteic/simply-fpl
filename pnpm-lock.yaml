@@ -54,11 +54,11 @@ importers:
         specifier: 19.8.1
         version: 19.8.1
       '@cteic/eslint-config':
-        specifier: 3.0.1
-        version: 3.0.1(eslint@10.16.0(jiti@2.6.1)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3)
+        specifier: 3.0.2
+        version: 3.0.2(eslint@10.16.0(jiti@2.6.1)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3)
       '@cteic/prettier-config':
-        specifier: 1.1.1
-        version: 1.1.1(prettier@3.8.3)(supports-color@10.2.2)
+        specifier: 1.1.2
+        version: 1.1.2(prettier@3.8.3)(supports-color@10.2.2)
       '@playwright/test':
         specifier: 1.59.1
         version: 1.59.1
@@ -1293,8 +1293,8 @@ packages:
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
 
-  '@cteic/eslint-config@3.0.1':
-    resolution: {integrity: sha512-L6PKVi5c9w+dstJ5AkHPiPmi8KdbLLK0qsExk7df/ZTCibp7uzXfNG5Z/XtT1ez5fMU1hVxHRKvRvIPF4CYhTg==}
+  '@cteic/eslint-config@3.0.2':
+    resolution: {integrity: sha512-gJK5yybsoQt4YRBe8xK53Y+UqqYYBS/NbzfHz5s24Jw+jJhSE0e0/95qLv0W+IqJCsO0nWFrl8xoUYc5QM8oIA==}
     peerDependencies:
       eslint: ^10.0.0
       eslint-plugin-react-hooks: ^7.1.1
@@ -1303,8 +1303,8 @@ packages:
       eslint-plugin-react-hooks:
         optional: true
 
-  '@cteic/prettier-config@1.1.1':
-    resolution: {integrity: sha512-pY67xbKz06o2svy074YJr5Vz4C54haV446FxfTq1q9B3oEkQrPkdiTqv8jbwh8etxmQBMx6+KU8zhxieYaKuwA==}
+  '@cteic/prettier-config@1.1.2':
+    resolution: {integrity: sha512-+y9R5tkB+mm8gb1S4wEdeN/BjFSvwWCXPW2hIOPoyglT5XCqFq6093P9Ozy2CVEn+S0qg2AfXuzna+3RRX49Lw==}
     peerDependencies:
       prettier: ^3.0.0
 
@@ -9202,7 +9202,7 @@ snapshots:
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
 
-  '@cteic/eslint-config@3.0.1(eslint@10.16.0(jiti@2.6.1)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3)':
+  '@cteic/eslint-config@3.0.2(eslint@10.16.0(jiti@2.6.1)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3)':
     dependencies:
       '@eslint/js': 10.0.1(eslint@10.16.0(jiti@2.6.1)(supports-color@10.2.2))
       eslint: 10.16.0(jiti@2.6.1)(supports-color@10.2.2)
@@ -9212,7 +9212,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@cteic/prettier-config@1.1.1(prettier@3.8.3)(supports-color@10.2.2)':
+  '@cteic/prettier-config@1.1.2(prettier@3.8.3)(supports-color@10.2.2)':
     dependencies:
       '@ianvs/prettier-plugin-sort-imports': 4.7.1(prettier@3.8.3)(supports-color@10.2.2)
       prettier: 3.8.3
