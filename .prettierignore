@@ -6,7 +6,7 @@ packages/fpl-client/src/score-distributions/distributions.generated.ts
 
 # Generated bundle of captured data: large, re-emitted by scripts/build-retrieval-index.mjs.
 packages/fpl-client/src/retrieval/season-index.generated.ts
-.claude/worktrees/
+**/.claude/worktrees/
 
 # AGENTS.md is a symlink to CLAUDE.md; prettier cannot format symlinks
 AGENTS.md
@@ -26,3 +26,8 @@ apps/mobile/expo-env.d.ts
 
 # Written by release-please, which uses * bullets that Prettier rewrites.
 CHANGELOG.md
+
+# Agent-tool scaffolding (skills, commands) that tools drop into the checkout
+# and into every nested worktree. Untracked, tool-owned, never formatted by us.
+# Without this the pre-push format check fails on any machine a tool has run on.
+**/.agents/
