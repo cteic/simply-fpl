@@ -21,17 +21,23 @@ tags:
 
 # Cold deep link: Rivals opens, and back reaches the tabs
 - stopApp
-- runFlow:
-    file: subflows/open-link.yaml
-    env:
-      LINK: 'simplyfpl://rivals/200001'
-# A busy CI simulator has taken 48 seconds to start the app after "Open" is
-# tapped. Maestro counts each wait from the last action, not from the previous
-# wait, so the second timeout has to cover the first.
-- extendedWaitUntil:
-    visible:
-      id: 'screen-rivals'
-    timeout: 90000
+# iOS has once taken 96 seconds to start the app after "Open" was tapped, so
+# the wait below ran out with the app still closed. Open the link once more
+# when Rivals never shows.
+- retry:
+    maxRetries: 1
+    commands:
+      - runFlow:
+          file: subflows/open-link.yaml
+          env:
+            LINK: 'simplyfpl://rivals/200001'
+      # A busy CI simulator has taken 48 seconds to start the app after "Open" is
+      # tapped. Maestro counts each wait from the last action, not from the previous
+      # wait, so the second timeout has to cover the first.
+      - extendedWaitUntil:
+          visible:
+            id: 'screen-rivals'
+          timeout: 90000
 - extendedWaitUntil:
     visible: '.*The Office Bantz.*'
     timeout: 110000
