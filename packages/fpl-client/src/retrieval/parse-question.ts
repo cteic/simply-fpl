@@ -90,9 +90,10 @@ export function parseGameweekMentions(question: string): GameweekMention[] {
       add(following, index);
       return;
     }
-    // "12th gameweek"
-    const preceding = readNumber(tokens[index - 1]);
-    if (preceding !== null) add(preceding, index - 1);
+    // "12th gameweek", or "45th game week" across two words
+    const before = token === 'week' && tokens[index - 1] === 'game' ? index - 2 : index - 1;
+    const preceding = readNumber(tokens[before]);
+    if (preceding !== null) add(preceding, before);
   });
 
   return mentions.sort((a, b) => a.tokenIndex - b.tokenIndex);
@@ -218,14 +219,71 @@ export function parseUnsupportedStats(question: string): string[] {
 }
 
 /**
+ * True when the question names each week before its player: "GW11 for Salah
+ * with GW12 for Haaland". A week then belongs to the next player named.
+ */
+function namesWeeksFirst(
+  mentions: readonly PlayerMention[],
+  inRange: readonly GameweekMention[]
+): boolean {
+  const firstWeek = inRange[0];
+  const lastWeek = inRange[inRange.length - 1];
+  const firstPlayer = mentions[0];
+  const lastPlayer = mentions[mentions.length - 1];
+  if (firstWeek === undefined || lastWeek === undefined) return false;
+  if (firstPlayer === undefined || lastPlayer === undefined) return false;
+  return (
+    firstWeek.tokenIndex < firstPlayer.tokenIndex && lastWeek.tokenIndex < lastPlayer.tokenIndex
+  );
+}
+
+/**
+ * The weeks said in each mention's own stretch of the question. Read forwards,
+ * a mention owns the weeks up to the next name, and the first mention also owns
+ * any week said before it. Read weeks-first, the stretch runs back to the
+ * previous name, and the last mention also owns any week said after it.
+ */
+function weeksPerMention(
+  mentions: readonly PlayerMention[],
+  inRange: readonly GameweekMention[],
+  isWeeksFirst: boolean
+): GameweekMention[][] {
+  return mentions.map((mention, position) => {
+    const previous = mentions[position - 1];
+    const next = mentions[position + 1];
+    let from = previous === undefined ? -1 : mention.tokenIndex;
+    let to = next?.tokenIndex ?? Number.MAX_SAFE_INTEGER;
+    if (isWeeksFirst) {
+      from = previous?.tokenIndex ?? -1;
+      to = next === undefined ? Number.MAX_SAFE_INTEGER : mention.tokenIndex;
+    }
+    return inRange.filter((week) => week.tokenIndex > from && week.tokenIndex < to);
+  });
+}
+
+/**
+ * A mention's own weeks, or else the weeks of the group it belongs to: in
+ * "Salah and Haaland in GW11", Salah shares Haaland's week.
+ */
+function groupWeeks(
+  own: readonly GameweekMention[][],
+  position: number,
+  isWeeksFirst: boolean
+): GameweekMention[] | undefined {
+  const candidates = isWeeksFirst ? own.slice(0, position + 1).reverse() : own.slice(position);
+  return candidates.find((weeks) => weeks.length > 0);
+}
+
+/**
  * Pair each named player with the gameweek the question gave them.
  *
- * The pairing is positional: a gameweek belongs to the nearest player named
- * before it. One gameweek for several players is the shared case ("Salah and
- * Haaland in GW12"), so it applies to all of them. A player the question gives
- * no gameweek of their own takes the weeks of the next player who has some.
- * With no such player after them, they fall back to every gameweek named, which
- * is the best that can be done without inventing a pairing.
+ * The pairing is positional. Read forwards, a gameweek belongs to the nearest
+ * player named before it. When every week comes before its player ("GW11 for
+ * Salah with GW12 for Haaland"), it belongs to the next player named instead.
+ * One gameweek for several players is the shared case ("Salah and Haaland in
+ * GW12"), so it applies to all of them. A player the question gives no gameweek
+ * anywhere falls back to every gameweek named, which is the best that can be
+ * done without inventing a pairing.
  */
 export function pairPlayersToGameweeks(
   mentions: readonly PlayerMention[],
@@ -242,32 +300,27 @@ export function pairPlayersToGameweeks(
     }
   };
 
-  // One gameweek is shared by everyone the question names.
-  if (new Set(inRange.map((mention) => mention.gameweek)).size === 1) {
-    const only = inRange[0];
-    if (only === undefined) return [];
-    for (const mention of mentions) {
-      for (const playerId of mention.playerIds) push(playerId, only.gameweek);
-    }
-    return pairs;
-  }
-
-  const ownWeeks = mentions.map((mention, position) => {
-    const upperBound = mentions[position + 1]?.tokenIndex ?? Number.MAX_SAFE_INTEGER;
-    return inRange.filter(
-      (gameweek) => gameweek.tokenIndex > mention.tokenIndex && gameweek.tokenIndex < upperBound
-    );
-  });
-
+  const isWeeksFirst = namesWeeksFirst(mentions, inRange);
+  const own = weeksPerMention(mentions, inRange, isWeeksFirst);
+  const chosen = mentions.map((_, position) => groupWeeks(own, position, isWeeksFirst));
+  const paired = new Set<number>();
   mentions.forEach((mention, position) => {
-    // "Salah and Haaland in GW11": Salah shares the weeks of the next player
-    // who has some, not every week the question names.
-    const groupWeeks = ownWeeks.slice(position).find((weeks) => weeks.length > 0);
-    const chosen = groupWeeks ?? inRange;
     for (const playerId of mention.playerIds) {
-      for (const gameweek of chosen) push(playerId, gameweek.gameweek);
+      for (const week of chosen[position] ?? []) {
+        paired.add(playerId);
+        push(playerId, week.gameweek);
+      }
     }
   });
+
+  // "...Salah in GW12. Did Haaland score more?" names Haaland again with no
+  // week, but he already has one, so only a player with none falls back.
+  for (const mention of mentions) {
+    for (const playerId of mention.playerIds) {
+      if (paired.has(playerId)) continue;
+      for (const week of inRange) push(playerId, week.gameweek);
+    }
+  }
   return pairs;
 }
 
