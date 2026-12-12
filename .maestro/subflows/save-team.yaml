@@ -1,0 +1,24 @@
+# Saves team 1 from the stub data through the home screen form.
+appId: com.simplyfpl.app
+---
+- extendedWaitUntil:
+    visible:
+      id: 'screen-home'
+    timeout: 30000
+- tapOn:
+    id: 'team-id-input'
+- inputText: '1'
+# Android's keyboard covers the button below the field, so close it there.
+# iOS keeps the keyboard open, which checks the first tap still lands.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- tapOn:
+    id: 'search-button'
+# The first launch on a fresh CI simulator renders slowly, so allow a minute.
+- extendedWaitUntil:
+    visible:
+      id: 'live-rank-value'
+    timeout: 60000

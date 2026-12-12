@@ -165,3 +165,49 @@ describe('GET /snapshot/entry/:id rate limiting', () => {
     expect(res.status).toBe(502);
   });
 });
+
+describe('GET /rival-profile/:id routing', () => {
+  function rivalProfileRequest(path = '/rival-profile/123'): Request {
+    return new Request(`https://worker.example${path}`, {
+      headers: { 'CF-Connecting-IP': CLIENT_IP },
+    });
+  }
+
+  beforeEach(() => {
+    globalThis.fetch = vi.fn(async () => {
+      throw new Error('upstream unavailable');
+    });
+  });
+
+  afterEach(() => {
+    globalThis.fetch = ORIGINAL_FETCH;
+    vi.restoreAllMocks();
+  });
+
+  it('returns 429 once the per-ip window is exhausted', async () => {
+    const kv = makeKvNamespace({
+      [`vs:rl:rl:120:${CLIENT_IP}`]: JSON.stringify({ count: 120, windowStart: Date.now() }),
+    });
+
+    const res = await worker.fetch(rivalProfileRequest(), makeEnv(kv), makeCtx());
+
+    expect(res.status).toBe(429);
+  });
+
+  it('reaches the rival profile handler, which reports the bootstrap failure', async () => {
+    const res = await worker.fetch(rivalProfileRequest(), makeEnv(makeKvNamespace()), makeCtx());
+
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: 'bootstrap fetch failed' });
+  });
+
+  it('does not match a non-numeric entry id', async () => {
+    const res = await worker.fetch(
+      rivalProfileRequest('/rival-profile/abc'),
+      makeEnv(makeKvNamespace()),
+      makeCtx()
+    );
+
+    expect(res.status).toBe(404);
+  });
+});

@@ -1,51 +1,36 @@
-# Maestro E2E — Leagues tab → Rivals board
+# Maestro E2E: Leagues tab to the rivals board
 # Source feature: apps/mobile/src/views/leagues-view.feature
-#                  apps/mobile/src/views/rivals-view.feature
-#                  packages/features/src/rivals/rivals.feature
+#                 apps/mobile/src/views/rivals-view.feature
+#                 packages/features/src/rivals/rivals.feature
 #
-# Device-run flow. See apps/mobile/README.md for how to run this against
-# an Expo dev build with mocked API responses.
-#
-# Mirrors scenarios:
-#   leagues-view.feature: "Entry endpoint returns leagues for a valid team ID"
-#   rivals.feature: "Rivals board shows live rank with correct ordering"
+# Guards: "View rivals" opens the board for the selected league, and back
+# returns to the Leagues tab.
+# Data: scripts/fpl-stub.mjs behind the worker, team 1 in league 200001.
 
 appId: com.simplyfpl.app
+tags:
+  - pr
 ---
-- launchApp:
-    clearState: true
-    env:
-      EXPO_PUBLIC_API_URL: 'http://10.0.2.2:8787'
-
-# Precondition: team ID already stored
+- runFlow: subflows/fresh-launch.yaml
+- runFlow: subflows/save-team.yaml
 - tapOn:
-    id: 'team-id-input'
-- inputText: '1234567'
-- tapOn:
-    id: 'search-button'
-- assertVisible:
-    id: 'live-rank-value'
-    timeout: 8000
-
-# When: user navigates to Leagues tab
-- tapOn:
-    id: 'tab-leagues'
-
-# Then: My Leagues header is visible
-- assertVisible: 'My Leagues'
-
-# And: at least one league filter chip appears
-- assertVisible:
-    id: 'league-filter-chip'
-    timeout: 5000
-
-# When: user taps "View rivals →"
+    text: 'Leagues(, tab.*)?'
+- extendedWaitUntil:
+    visible:
+      id: 'screen-leagues'
+    timeout: 20000
+- tapOn: 'The Office Bantz'
 - tapOn: 'View rivals →'
-
-# Then: rivals board opens
-- assertVisible: 'Rivals'
-
-# And: at least one rival row is shown
-- assertVisible:
-    id: 'rival-cell'
-    timeout: 5000
+- extendedWaitUntil:
+    visible:
+      id: 'screen-rivals'
+    timeout: 20000
+# Counted from the tap above, so this covers the previous wait too.
+- extendedWaitUntil:
+    visible: 'Karen K.'
+    timeout: 40000
+- runFlow: subflows/go-back.yaml
+- extendedWaitUntil:
+    visible:
+      id: 'screen-leagues'
+    timeout: 10000
