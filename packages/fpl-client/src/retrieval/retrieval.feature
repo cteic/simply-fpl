@@ -114,3 +114,13 @@ Feature: Grounding FPL answers in the archived season data
     Given the season retriever over the archive
     When I ask "Compare Salah in GW11 and GW12 with Haaland in GW12" limited to 3 facts
     Then the facts are Salah in gameweeks 11 and 12 and Haaland in gameweek 12
+
+  Scenario: A gameweek shared by a group stays with that group
+    Given the season retriever over the archive
+    When I ask "Compare Salah and Haaland in GW11 with Haaland in GW12" limited to 3 facts
+    Then the facts are Salah in gameweek 11 and Haaland in gameweeks 11 and 12
+
+  Scenario: A misspelt repeat of a player keeps its own gameweek
+    Given the season retriever over the archive
+    When I ask "Compare Haaland in GW11 with Salah in GW12 and Haland in GW13" limited to 3 facts
+    Then the facts are Haaland in gameweeks 11 and 13 and Salah in gameweek 12
