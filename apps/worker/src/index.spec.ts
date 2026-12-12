@@ -314,4 +314,15 @@ describe('slim, league-summary and Frank weekly routes are rate limited at 60/mi
 
     expect(res.status).toBe(healthy.status);
   });
+
+  it('keeps failing the snapshot route when the KV counter write fails', async () => {
+    const env = makeRouteEnv();
+    vi.spyOn(env.FPL_CACHE, 'put').mockRejectedValue(
+      new Error('KV PUT failed: 429 Too Many Requests')
+    );
+
+    await expect(
+      worker.fetch(routeRequestFor('/snapshot/entry/123'), env, makeCtx())
+    ).rejects.toThrow('KV PUT failed');
+  });
 });
