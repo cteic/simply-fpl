@@ -4,7 +4,6 @@ import { expect, vi, type Mock } from 'vitest';
 import {
   LEAGUES_PER_TICK,
   PICKS_CONCURRENCY,
-  RIVALS_WARM_CURSOR_KEY,
   runRivalsWarm,
   type RivalsWarmEnv,
 } from './rivals-warm';
@@ -48,6 +47,7 @@ interface FakeUpstream {
   userLeagueUrls: URL[];
   picksWarmed: Set<number>;
   maxPicksInFlight: number;
+  bootstrapFailures: number;
 }
 
 function makeUpstream(leagueIds: number[], entriesPerLeague: number): FakeUpstream {
@@ -58,6 +58,7 @@ function makeUpstream(leagueIds: number[], entriesPerLeague: number): FakeUpstre
     userLeagueUrls: [],
     picksWarmed: new Set(),
     maxPicksInFlight: 0,
+    bootstrapFailures: 0,
   };
 }
 
@@ -88,12 +89,19 @@ function installFetch(upstream: FakeUpstream): Mock<typeof fetch> {
   const mock = vi.fn<typeof fetch>(async (input) => {
     const url = new URL(input instanceof Request ? input.url : input.toString());
     if (url.pathname === '/rest/v1/user_leagues') return serveUserLeagues(upstream, url);
-    if (url.pathname.endsWith('/bootstrap-static/')) return new Response(bootstrapJson());
+    if (url.pathname.endsWith('/bootstrap-static/')) {
+      if (upstream.bootstrapFailures > 0) {
+        upstream.bootstrapFailures -= 1;
+        return new Response('Unavailable', { status: 503 });
+      }
+      return new Response(bootstrapJson());
+    }
     const standings = /\/leagues-classic\/(\d+)\/standings\/$/.exec(url.pathname);
     if (standings) {
-      upstream.standingsCalls.push(Number(standings[1]));
+      const leagueId = Number(standings[1]);
+      upstream.standingsCalls.push(leagueId);
       const results = Array.from({ length: upstream.entriesPerLeague }, (_, i) => ({
-        entry: 1000 + i,
+        entry: leagueId * 1000 + i,
       }));
       return json({ standings: { results } });
     }
@@ -119,6 +127,12 @@ function makeEnv(kv: FakeKv): RivalsWarmEnv {
     SUPABASE_URL,
     SUPABASE_SERVICE_ROLE: 'service-role',
   };
+}
+
+function cachedPicksCount(kv: FakeKv, leagueId: number, entries: number): number {
+  return Array.from({ length: entries }, (_, i) =>
+    kv.store.get(`fpl:/entry/${leagueId * 1000 + i}/event/${GW}/picks/`)
+  ).filter((body) => body !== undefined).length;
 }
 
 function leagueRange(count: number): number[] {
@@ -184,8 +198,12 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
         expect(new Set(upstream.standingsCalls).size).toBe(75);
       });
 
-      And('the cursor wraps back to the start', () => {
-        expect(kv.store.get(RIVALS_WARM_CURSOR_KEY)).toBe('0');
+      And('a fourth run starts again from the first 30 leagues', async () => {
+        upstream.standingsCalls = [];
+        await runRivalsWarm(makeEnv(kv));
+        expect(upstream.standingsCalls.sort((a, b) => a - b)).toEqual(
+          leagueRange(LEAGUES_PER_TICK)
+        );
       });
     }
   );
@@ -206,8 +224,8 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
         await runRivalsWarm(makeEnv(kv));
       });
 
-      Then('all 50 entries have their picks warmed', () => {
-        expect(upstream.picksWarmed.size).toBe(50);
+      Then('all 50 entries have their picks in the cache', () => {
+        expect(cachedPicksCount(kv, 314, 50)).toBe(50);
       });
 
       And('no more than 5 picks fetches are in flight at once', () => {
@@ -217,24 +235,60 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
     }
   );
 
-  Scenario('A league already warmed this gameweek is skipped', ({ Given, When, Then }) => {
-    let upstream: FakeUpstream;
-    let kv: FakeKv;
+  Scenario(
+    'A league warmed earlier this gameweek is warmed again',
+    ({ Given, When, Then, And }) => {
+      let upstream: FakeUpstream;
+      let kv: FakeKv;
 
-    Given('1 tracked league that was already warmed this gameweek', () => {
-      upstream = makeUpstream([314], 50);
-      kv = makeKv({ [`picks:warm:${GW}:314`]: '2026-12-12T10:00:00.000Z' });
-      installFetch(upstream);
-    });
+      Given('1 tracked league that was already warmed this gameweek', () => {
+        upstream = makeUpstream([314], 50);
+        kv = makeKv({ [`picks:warm:${GW}:314`]: '2026-12-12T10:00:00.000Z' });
+        installFetch(upstream);
+      });
 
-    When('the rivals warm cron runs once', async () => {
-      await runRivalsWarm(makeEnv(kv));
-    });
+      When('the rivals warm cron runs once', async () => {
+        await runRivalsWarm(makeEnv(kv));
+      });
 
-    Then('the league standings are not fetched', () => {
-      expect(upstream.standingsCalls).toHaveLength(0);
-    });
-  });
+      Then('the league standings are fetched', () => {
+        expect(upstream.standingsCalls).toEqual([314]);
+      });
+
+      And('all 50 entries have their picks in the cache', () => {
+        expect(cachedPicksCount(kv, 314, 50)).toBe(50);
+      });
+    }
+  );
+
+  Scenario(
+    'A tick without a current gameweek keeps its page for the next tick',
+    ({ Given, And, When, Then }) => {
+      let upstream: FakeUpstream;
+      let kv: FakeKv;
+
+      Given('75 distinct leagues are tracked', () => {
+        upstream = makeUpstream(leagueRange(75), 0);
+        kv = makeKv();
+        installFetch(upstream);
+      });
+
+      And('the FPL bootstrap request fails once', () => {
+        upstream.bootstrapFailures = 1;
+      });
+
+      When('the rivals warm cron runs twice', async () => {
+        await runRivalsWarm(makeEnv(kv));
+        await runRivalsWarm(makeEnv(kv));
+      });
+
+      Then('the second run warms the first 30 leagues', () => {
+        expect(upstream.standingsCalls.sort((a, b) => a - b)).toEqual(
+          leagueRange(LEAGUES_PER_TICK)
+        );
+      });
+    }
+  );
 
   Scenario(
     'A worst-case tick stays under half the Workers subrequest limit',
@@ -255,6 +309,7 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
 
       Then('the tick makes at most 5000 fetch and KV calls', () => {
         expect(upstream.standingsCalls).toHaveLength(LEAGUES_PER_TICK);
+        expect(upstream.picksWarmed.size).toBe(LEAGUES_PER_TICK * 50);
         const subrequests = fetchMock.mock.calls.length + kv.ops.count;
         expect(subrequests).toBeLessThanOrEqual(5000);
       });

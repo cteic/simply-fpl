@@ -14,18 +14,25 @@ Feature: Rivals pre-warm cron pages through tracked leagues
     Given 75 distinct leagues are tracked
     When the rivals warm cron runs 3 times
     Then every tracked league is warmed exactly once
-    And the cursor wraps back to the start
+    And a fourth run starts again from the first 30 leagues
 
   Scenario: Picks fetches for one league are capped at 5 in flight
     Given 1 tracked league with 50 entries
     When the rivals warm cron runs once
-    Then all 50 entries have their picks warmed
+    Then all 50 entries have their picks in the cache
     And no more than 5 picks fetches are in flight at once
 
-  Scenario: A league already warmed this gameweek is skipped
+  Scenario: A league warmed earlier this gameweek is warmed again
     Given 1 tracked league that was already warmed this gameweek
     When the rivals warm cron runs once
-    Then the league standings are not fetched
+    Then the league standings are fetched
+    And all 50 entries have their picks in the cache
+
+  Scenario: A tick without a current gameweek keeps its page for the next tick
+    Given 75 distinct leagues are tracked
+    And the FPL bootstrap request fails once
+    When the rivals warm cron runs twice
+    Then the second run warms the first 30 leagues
 
   Scenario: A worst-case tick stays under half the Workers subrequest limit
     Given 75 tracked leagues with 50 entries each and nothing warmed

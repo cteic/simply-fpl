@@ -4,12 +4,12 @@ const PICKS_TTL_SECONDS = 60;
 const MARKER_TTL_SECONDS = 3600;
 const TOP_ENTRIES_PER_LEAGUE = 50;
 
-export const RIVALS_WARM_CURSOR_KEY = 'rivals:warm:cursor';
+const RIVALS_WARM_CURSOR_KEY = 'rivals:warm:cursor';
 /**
  * Workers Paid (Standard usage model) allows 10,000 subrequests per invocation,
- * and KV operations count towards it. A league costs at most 153: marker get,
- * standings fetch, three per entry for 50 entries, marker put. 30 leagues plus
- * 6 per-tick calls is 4,596, under half the limit.
+ * and KV operations count towards it. A league costs at most 152: standings
+ * fetch, three per entry for 50 entries, marker put. 30 leagues plus 6
+ * per-tick calls is 4,566, under half the limit.
  * https://developers.cloudflare.com/workers/platform/limits/#subrequests
  */
 export const LEAGUES_PER_TICK = 30;
@@ -143,9 +143,6 @@ function warmMarkerKey(gw: number, leagueId: number): string {
 }
 
 async function warmLeaguePicks(env: RivalsWarmEnv, leagueId: number, gw: number): Promise<void> {
-  const marker = await env.FPL_CACHE.get(warmMarkerKey(gw, leagueId));
-  if (marker !== null) return;
-
   const standingsUrl = `${env.FPL_BASE_URL}/leagues-classic/${leagueId}/standings/`;
   const standingsRes = await fetch(standingsUrl, {
     headers: { 'User-Agent': 'SimplyFPL/1.0', Accept: 'application/json' },
@@ -175,7 +172,9 @@ async function warmLeaguePicks(env: RivalsWarmEnv, leagueId: number, gw: number)
 }
 
 export async function runRivalsWarm(env: RivalsWarmEnv): Promise<void> {
-  const [leagueIds, gw] = await Promise.all([nextTrackedLeagueIds(env), fetchCurrentGw(env)]);
-  if (gw === null || leagueIds.length === 0) return;
+  const gw = await fetchCurrentGw(env);
+  if (gw === null) return;
+  const leagueIds = await nextTrackedLeagueIds(env);
+  if (leagueIds.length === 0) return;
   await forEachWithConcurrency(leagueIds, LEAGUE_CONCURRENCY, (id) => warmLeaguePicks(env, id, gw));
 }
