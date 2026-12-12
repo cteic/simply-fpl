@@ -162,7 +162,6 @@ export class PlayerNameResolver {
     const tokens = tokenize(question);
     const mentions: PlayerMention[] = [];
     const unmatched: string[] = [];
-    const claimed = new Set<number>();
     let cursor = 0;
     while (cursor < tokens.length) {
       const match = this.matchAt(tokens, cursor);
@@ -174,12 +173,11 @@ export class PlayerNameResolver {
       }
       // A repeated name keeps its own position: "Haaland in GW11 with Salah in
       // GW12 and Haaland in GW13" names Haaland twice, with a week each time.
-      for (const id of match.ids) claimed.add(id);
       mentions.push({ playerIds: match.ids, tokenIndex: cursor });
       cursor += match.length;
     }
 
-    this.addFuzzyMention({ tokens, unmatched, skipTokens, claimed }, mentions);
+    this.addFuzzyMention({ tokens, unmatched, skipTokens }, mentions);
     return mentions.sort((a, b) => a.tokenIndex - b.tokenIndex);
   }
 
@@ -262,12 +260,13 @@ export class PlayerNameResolver {
       tokens: readonly string[];
       unmatched: readonly string[];
       skipTokens: ReadonlySet<string>;
-      claimed: ReadonlySet<number>;
     },
     into: PlayerMention[]
   ): void {
+    // A player already matched by name keeps a misspelt repeat too: it names
+    // its own gameweek, and duplicate pairs are dropped at pairing.
     const fuzzy = this.resolveFuzzy(context.unmatched, context.skipTokens);
-    if (fuzzy === null || context.claimed.has(fuzzy.playerId)) return;
+    if (fuzzy === null) return;
     const tokenIndex = context.tokens.indexOf(fuzzy.token);
     into.push({
       playerIds: [fuzzy.playerId],

@@ -223,8 +223,9 @@ export function parseUnsupportedStats(question: string): string[] {
  * The pairing is positional: a gameweek belongs to the nearest player named
  * before it. One gameweek for several players is the shared case ("Salah and
  * Haaland in GW12"), so it applies to all of them. A player the question gives
- * no gameweek of their own falls back to every gameweek named, which is the
- * best that can be done without inventing a pairing.
+ * no gameweek of their own takes the weeks of the next player who has some.
+ * With no such player after them, they fall back to every gameweek named, which
+ * is the best that can be done without inventing a pairing.
  */
 export function pairPlayersToGameweeks(
   mentions: readonly PlayerMention[],
@@ -251,13 +252,18 @@ export function pairPlayersToGameweeks(
     return pairs;
   }
 
-  mentions.forEach((mention, position) => {
-    const nextMention = mentions[position + 1];
-    const upperBound = nextMention?.tokenIndex ?? Number.MAX_SAFE_INTEGER;
-    const own = inRange.filter(
+  const ownWeeks = mentions.map((mention, position) => {
+    const upperBound = mentions[position + 1]?.tokenIndex ?? Number.MAX_SAFE_INTEGER;
+    return inRange.filter(
       (gameweek) => gameweek.tokenIndex > mention.tokenIndex && gameweek.tokenIndex < upperBound
     );
-    const chosen = own.length > 0 ? own : inRange;
+  });
+
+  mentions.forEach((mention, position) => {
+    // "Salah and Haaland in GW11": Salah shares the weeks of the next player
+    // who has some, not every week the question names.
+    const groupWeeks = ownWeeks.slice(position).find((weeks) => weeks.length > 0);
+    const chosen = groupWeeks ?? inRange;
     for (const playerId of mention.playerIds) {
       for (const gameweek of chosen) push(playerId, gameweek.gameweek);
     }
