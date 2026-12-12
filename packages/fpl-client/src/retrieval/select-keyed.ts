@@ -32,11 +32,11 @@ export type CandidateSink = (candidate: Candidate) => void;
 /**
  * A named player in a named gameweek: the one lookup the archive answers exactly.
  *
- * With more than one player and more than one gameweek named, the question
- * carries a pairing the parser does not track ("Salah in GW11 with Haaland in
- * GW12"). Every combination is therefore a candidate, but each player's first
- * row outranks any player's second, so a small `limit` returns one row per
- * named player rather than two rows for whichever player sorts first.
+ * Reads the pairs the parser worked out from word order, so "Salah in GW11
+ * with Haaland in GW12" selects exactly those two rows rather than all four
+ * combinations. Each player's rows still decay in score by index, so a shared
+ * gameweek question that names several weeks returns one row per player before
+ * any player's second.
  */
 function selectPlayerGameweeks(
   index: SeasonIndex,
@@ -44,19 +44,18 @@ function selectPlayerGameweeks(
   push: CandidateSink
 ): boolean {
   let hasHit = false;
-  for (const playerId of resolved.playerIds) {
-    let rank = 0;
-    for (const gameweek of resolved.gameweeks) {
-      const chunk = index.playerGameweekChunk(playerId, gameweek);
-      if (chunk === null) continue;
-      hasHit = true;
-      push({
-        chunk,
-        score: SCORE_EXACT_PLAYER_GAMEWEEK - rank,
-        matchedOn: `player ${playerId} + gameweek ${gameweek}`,
-      });
-      rank += 1;
-    }
+  const ranks = new Map<number, number>();
+  for (const { playerId, gameweek } of resolved.playerGameweekPairs) {
+    const chunk = index.playerGameweekChunk(playerId, gameweek);
+    if (chunk === null) continue;
+    hasHit = true;
+    const rank = ranks.get(playerId) ?? 0;
+    ranks.set(playerId, rank + 1);
+    push({
+      chunk,
+      score: SCORE_EXACT_PLAYER_GAMEWEEK - rank,
+      matchedOn: `player ${playerId} + gameweek ${gameweek}`,
+    });
   }
   return hasHit;
 }
