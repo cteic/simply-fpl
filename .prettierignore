@@ -23,3 +23,6 @@ pnpm-lock.yaml
 # the root .gitignore, so without this the pre-push check fails for anyone who
 # has run the mobile app.
 apps/mobile/expo-env.d.ts
+
+# Written by release-please, which uses * bullets that Prettier rewrites.
+CHANGELOG.md

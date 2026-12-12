@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "390f6001c4f4d31dd2dee38732cbde375c2eccbd",
+  "bump-minor-pre-major": true,
+  "include-component-in-tag": false,
+  "pull-request-title-pattern": "chore: release ${version}",
+  "group-pull-request-title-pattern": "chore: release ${version}",
+  "pull-request-header": "Merging this sets the version on `dev`. The tag and the GitHub release follow when `dev` reaches `main`.",
+  "pull-request-footer": "Type: release",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "simply-fpl"
+    }
+  }
+}
