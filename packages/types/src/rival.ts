@@ -56,3 +56,12 @@ export interface CaptainCall {
   reason: CaptainCallReason | null;
   confidence: CaptainCallConfidence;
 }
+
+/** Body of the Worker's `GET /rival-profile/{entryId}`. */
+export interface RivalProfileResponse {
+  entryId: number;
+  /** Gameweek the captain call is for. Null once the season has no next gameweek. */
+  gw: number | null;
+  profile: RivalProfile;
+  captainCall: CaptainCall;
+}

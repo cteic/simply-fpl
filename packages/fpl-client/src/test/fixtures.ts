@@ -7,6 +7,7 @@ import type {
   FplFixture,
   FplLeague,
   FplLiveGameweek,
+  RivalProfileResponse,
 } from '@simplyfpl/types';
 
 export const bootstrapStatic: FplBootstrapStatic = {
@@ -227,6 +228,28 @@ export const entryTransfers: FplEntryTransfer[] = [
     time: '2025-08-20T09:15:00.000000Z',
   },
 ];
+
+export const rivalProfileResponse: RivalProfileResponse = {
+  entryId: 777,
+  gw: 15,
+  profile: {
+    entryId: 777,
+    gameweeksPlayed: 14,
+    captainLoyalty: 0.79,
+    favouriteCaptains: [{ element: 1, count: 11 }],
+    lastCaptain: 1,
+    hitRate: 0.25,
+    hitsWhenBehind: null,
+    templateScore: 31.4,
+    chipsUsed: [{ name: 'wildcard', time: '2025-10-20T10:00:00Z', event: 9 }],
+    chipsLeft: ['bboost', '3xc'],
+    setAndForget: 0.36,
+    transferTiming: 6.5,
+    flaggedStarters: [2],
+    freeTransfersEstimate: 1,
+  },
+  captainCall: { element: 1, reason: 'loyal-most-owned', confidence: 'likely' },
+};
 
 export const classicLeague: FplLeague = {
   league: {
