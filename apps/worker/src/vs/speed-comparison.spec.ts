@@ -8,11 +8,11 @@ import {
   type PageLike,
 } from './measure';
 import {
+  runComparison,
   type SiteTarget,
   type VsBucket,
   type VsBucketPutOptions,
   type VsEnv,
-  runComparison,
 } from './scheduled';
 
 const TARGETS: SiteTarget[] = [
@@ -20,9 +20,7 @@ const TARGETS: SiteTarget[] = [
   { slug: 'livefpl', label: 'livefpl.net', url: 'https://livefpl.net/', selector: '#b' },
 ];
 
-interface BehaviourMap {
-  [url: string]: { totalBytes?: number; fail?: boolean };
-}
+type BehaviourMap = Record<string, { totalBytes?: number; fail?: boolean }>;
 
 function makeLauncher(behaviours: BehaviourMap): BrowserLauncher {
   return {

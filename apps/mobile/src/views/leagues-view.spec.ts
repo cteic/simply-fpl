@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 import type { FplEntry, FplEntryLeague } from '@simplyfpl/types';
 
@@ -7,7 +7,7 @@ const MAX_CLASSIC_LEAGUES = 5;
 const WORKER_URL = 'http://localhost:8787';
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: Mock<typeof fetch>;
 
 function makeLeague(id: number, type: 'x' | 'c' | 's' = 'x'): FplEntryLeague {
   return {
@@ -43,8 +43,8 @@ const feature = await loadFeature('./leagues-view.feature');
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
   BeforeEachScenario(() => {
-    fetchMock = vi.fn();
-    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    fetchMock = vi.fn<typeof fetch>();
+    globalThis.fetch = fetchMock;
   });
 
   AfterEachScenario(() => {

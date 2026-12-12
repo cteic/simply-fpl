@@ -1,6 +1,6 @@
 'use client';
 
-import { Text, XStack, YStack, styled } from 'tamagui';
+import { styled, Text, XStack, YStack } from 'tamagui';
 
 /**
  * LivePill
@@ -94,7 +94,7 @@ function toneForAge(ms: number | null | undefined): 'fresh' | 'stale' | 'cold' {
 
 export function LivePill({ label, pulse = true, agoMs }: LivePillProps) {
   const tone = toneForAge(agoMs);
-  const showAgo = typeof agoMs === 'number';
+  const shouldShowAgo = typeof agoMs === 'number';
   return (
     <PillContainer tone={tone}>
       {pulse && tone === 'fresh' ? (
@@ -103,7 +103,7 @@ export function LivePill({ label, pulse = true, agoMs }: LivePillProps) {
         <PillDot tone={tone} opacity={1} />
       )}
       <PillText tone={tone}>{label}</PillText>
-      {showAgo ? <AgoText>· {formatAgo(agoMs)}</AgoText> : null}
+      {shouldShowAgo ? <AgoText>· {formatAgo(agoMs)}</AgoText> : null}
     </PillContainer>
   );
 }

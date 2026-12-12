@@ -17,10 +17,59 @@ import {
 
 const { useAuth } = auth;
 
+type LoginStatus = 'idle' | 'sending' | 'sent' | 'error';
+
+interface LoginFormCardProps {
+  email: string;
+  onEmailChange: (value: string) => void;
+  onSubmit: () => void;
+  status: LoginStatus;
+  errorMessage: string | null;
+}
+
+function LoginFormCard({
+  email,
+  onEmailChange,
+  onSubmit,
+  status,
+  errorMessage,
+}: LoginFormCardProps) {
+  return (
+    <Card paddingHorizontal={24} paddingVertical={24}>
+      <SectionHeader title={t('login.section_email')} />
+      <YStack gap={12} marginTop={4}>
+        <Input
+          value={email}
+          onChangeText={onEmailChange}
+          placeholder={t('login.email_placeholder')}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          borderColor="$borderStrong"
+          backgroundColor="$background"
+        />
+        <Button tone="primary" size="md" onPress={onSubmit}>
+          {status === 'sending' ? t('login.cta_sending') : t('login.cta_send')}
+        </Button>
+        {status === 'sent' ? (
+          <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+            {t('login.sent_body')}
+          </Text>
+        ) : null}
+        {status === 'error' && errorMessage ? (
+          <Text fontFamily="$body" fontSize={13} color="$danger">
+            {errorMessage}
+          </Text>
+        ) : null}
+      </YStack>
+    </Card>
+  );
+}
+
 export function LoginView() {
   const { signInWithEmail, session } = useAuth();
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [status, setStatus] = useState<LoginStatus>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   async function handleSubmit() {
@@ -57,40 +106,15 @@ export function LoginView() {
     <PageShell>
       <PageHeader tone="stadium" title={t('login.title')} meta={t('login.meta')} />
 
-      <Card paddingHorizontal={24} paddingVertical={24}>
-        <SectionHeader title={t('login.section_email')} />
-        <YStack gap={12} marginTop={4}>
-          <Input
-            value={email}
-            onChangeText={setEmail}
-            placeholder={t('login.email_placeholder')}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoComplete="email"
-            borderColor="$borderStrong"
-            backgroundColor="$background"
-          />
-          <Button
-            tone="primary"
-            size="md"
-            onPress={() => {
-              handleSubmit();
-            }}
-          >
-            {status === 'sending' ? t('login.cta_sending') : t('login.cta_send')}
-          </Button>
-          {status === 'sent' ? (
-            <Text fontFamily="$body" fontSize={13} color="$colorMuted">
-              {t('login.sent_body')}
-            </Text>
-          ) : null}
-          {status === 'error' && errorMessage ? (
-            <Text fontFamily="$body" fontSize={13} color="$danger">
-              {errorMessage}
-            </Text>
-          ) : null}
-        </YStack>
-      </Card>
+      <LoginFormCard
+        email={email}
+        onEmailChange={setEmail}
+        onSubmit={() => {
+          void handleSubmit();
+        }}
+        status={status}
+        errorMessage={errorMessage}
+      />
     </PageShell>
   );
 }

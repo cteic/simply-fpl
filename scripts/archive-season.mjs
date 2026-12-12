@@ -34,8 +34,15 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 const FPL_BASE = 'https://fantasy.premierleague.com/api';
-const USER_AGENT =
-  'SimplyFPL-SeasonArchive/1.0 (+https://github.com/pete-watters/simply-fpl; pete@cteic.ie)';
+
+// FPL does not require a contact address, so the default User-Agent carries the
+// repo URL and nothing personal: the repo is MIT-licensed and public, and an
+// address hardcoded here would ship with it. Set ARCHIVE_CONTACT to volunteer
+// one, which is the only way a real address reaches FPL from this script.
+const ARCHIVE_CONTACT = process.env['ARCHIVE_CONTACT'];
+const USER_AGENT = ARCHIVE_CONTACT
+  ? `SimplyFPL-SeasonArchive/1.0 (+https://github.com/pete-watters/simply-fpl; ${ARCHIVE_CONTACT})`
+  : 'SimplyFPL-SeasonArchive/1.0 (+https://github.com/pete-watters/simply-fpl)';
 
 const MIN_GAP_MS = 300;
 const MAX_GAP_MS = 500;

@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 
-import { Text, XStack, YStack, styled } from 'tamagui';
+import { styled, Text, XStack, YStack } from 'tamagui';
 
 import { t } from '@simplyfpl/i18n';
 import type { DetailedLeagueRowData } from '@simplyfpl/types';
 
 import { buildDetailedLeagueRowView, toggleExpanded } from './detailed-league-row-state';
+import type { DetailedLeagueRowView } from './detailed-league-row-state';
 
 const Root = styled(YStack, {
   width: '100%',
@@ -174,61 +175,80 @@ export interface DetailedLeagueRowProps {
   defaultExpanded?: boolean;
 }
 
+interface DetailedLeagueRowHeadlineProps {
+  data: DetailedLeagueRowData;
+  view: DetailedLeagueRowView;
+}
+
+function DetailedLeagueRowHeadline({ data, view }: DetailedLeagueRowHeadlineProps) {
+  return (
+    <YStack flex={1} minWidth={0}>
+      <XStack alignItems="center" flexWrap="wrap">
+        <Manager>{data.managerName}</Manager>
+        {view.highlighted ? <YouTag>{t('shared.you')}</YouTag> : null}
+        {view.chipLabel ? <ChipPill>{view.chipLabel}</ChipPill> : null}
+        {view.hitLabel ? <HitPill>{view.hitLabel}</HitPill> : null}
+      </XStack>
+      <TeamName numberOfLines={1}>{data.teamName}</TeamName>
+    </YStack>
+  );
+}
+
+interface DetailedLeagueRowDetailProps {
+  view: DetailedLeagueRowView;
+}
+
+function DetailedLeagueRowDetail({ view }: DetailedLeagueRowDetailProps) {
+  return (
+    <Detail>
+      {view.captainLabel ? (
+        <DetailLine>
+          <DetailLabel>{t('shared.cap')}</DetailLabel>
+          <DetailValue>{view.captainLabel}</DetailValue>
+        </DetailLine>
+      ) : null}
+      {view.transferSummary ? (
+        <DetailLine>
+          <DetailLabel>{t('detailed_league_row.transfers_label')}</DetailLabel>
+          <DetailValue look="subtle">out: {view.transferSummary.out}</DetailValue>
+          <DetailValue>in: {view.transferSummary.in}</DetailValue>
+          {view.transferSummary.hitLabel ? (
+            <DetailValue look="amber">({view.transferSummary.hitLabel})</DetailValue>
+          ) : null}
+        </DetailLine>
+      ) : null}
+      {view.benchWaste ? (
+        <DetailLine>
+          <DetailLabel>{t('shared.bench')}</DetailLabel>
+          <DetailValue look="amber">{view.benchWaste}</DetailValue>
+        </DetailLine>
+      ) : null}
+      <DetailLine>
+        <DetailLabel>{t('detailed_league_row.played_label')}</DetailLabel>
+        <DetailValue look="muted">{view.playedLabel}</DetailValue>
+      </DetailLine>
+    </Detail>
+  );
+}
+
 export function DetailedLeagueRow({
   data,
   last = false,
   defaultExpanded = false,
 }: DetailedLeagueRowProps) {
   const view = buildDetailedLeagueRowView(data);
-  const [expanded, setExpanded] = useState(defaultExpanded);
+  const [isExpanded, setExpanded] = useState(defaultExpanded);
 
   return (
     <Root you={view.highlighted} last={last}>
       <Header you={view.highlighted} onPress={() => setExpanded(toggleExpanded)}>
         <Position>{data.position}</Position>
-        <YStack flex={1} minWidth={0}>
-          <XStack alignItems="center" flexWrap="wrap">
-            <Manager>{data.managerName}</Manager>
-            {view.highlighted ? <YouTag>{t('shared.you')}</YouTag> : null}
-            {view.chipLabel ? <ChipPill>{view.chipLabel}</ChipPill> : null}
-            {view.hitLabel ? <HitPill>{view.hitLabel}</HitPill> : null}
-          </XStack>
-          <TeamName numberOfLines={1}>{data.teamName}</TeamName>
-        </YStack>
+        <DetailedLeagueRowHeadline data={data} view={view} />
         <GwScore>{view.gwScoreLabel}</GwScore>
         <Total>{data.totalPoints}</Total>
-        <Chevron>{expanded ? '▾' : '▸'}</Chevron>
+        <Chevron>{isExpanded ? '▾' : '▸'}</Chevron>
       </Header>
-      {expanded ? (
-        <Detail>
-          {view.captainLabel ? (
-            <DetailLine>
-              <DetailLabel>{t('shared.cap')}</DetailLabel>
-              <DetailValue>{view.captainLabel}</DetailValue>
-            </DetailLine>
-          ) : null}
-          {view.transferSummary ? (
-            <DetailLine>
-              <DetailLabel>{t('detailed_league_row.transfers_label')}</DetailLabel>
-              <DetailValue look="subtle">out: {view.transferSummary.out}</DetailValue>
-              <DetailValue>in: {view.transferSummary.in}</DetailValue>
-              {view.transferSummary.hitLabel ? (
-                <DetailValue look="amber">({view.transferSummary.hitLabel})</DetailValue>
-              ) : null}
-            </DetailLine>
-          ) : null}
-          {view.benchWaste ? (
-            <DetailLine>
-              <DetailLabel>{t('shared.bench')}</DetailLabel>
-              <DetailValue look="amber">{view.benchWaste}</DetailValue>
-            </DetailLine>
-          ) : null}
-          <DetailLine>
-            <DetailLabel>{t('detailed_league_row.played_label')}</DetailLabel>
-            <DetailValue look="muted">{view.playedLabel}</DetailValue>
-          </DetailLine>
-        </Detail>
-      ) : null}
+      {isExpanded ? <DetailedLeagueRowDetail view={view} /> : null}
     </Root>
   );
 }

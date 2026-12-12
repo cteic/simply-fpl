@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, type Mock } from 'vitest';
 
 import { evaluateLeagueRankAlert, runLeagueRankAlertCheck } from './league-rank-alert';
 
@@ -82,8 +82,8 @@ function makeLeagueStandings(entryRank: number, includeEntry = true) {
 }
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
-let putCalls: Array<{ key: string; value: string }> = [];
+let fetchMock: Mock<typeof fetch>;
+let putCalls: { key: string; value: string }[] = [];
 
 function makeEnv(
   kvStore: Record<string, string> = {},
@@ -107,17 +107,17 @@ function makeEnv(
 }
 
 function setupFetchMock(
-  alertSubs: Array<{
+  alertSubs: {
     user_id: string;
     league_id: number;
     top_n: number | null;
     swing_n: number | null;
-  }>,
+  }[],
   includeUserAsProMember = true
 ) {
-  fetchMock = vi.fn((url: string) => {
-    const urlStr = String(url);
-    if (urlStr.includes('/league_rank_alert_subs')) {
+  fetchMock = vi.fn<typeof fetch>((input) => {
+    const url = input instanceof Request ? input.url : input.toString();
+    if (url.includes('/league_rank_alert_subs')) {
       return Promise.resolve(
         new Response(JSON.stringify(alertSubs), {
           status: 200,
@@ -125,7 +125,7 @@ function setupFetchMock(
         })
       );
     }
-    if (urlStr.includes('/profiles')) {
+    if (url.includes('/profiles')) {
       return Promise.resolve(
         new Response(
           includeUserAsProMember
@@ -135,7 +135,7 @@ function setupFetchMock(
         )
       );
     }
-    if (urlStr.includes('/notification_prefs')) {
+    if (url.includes('/notification_prefs')) {
       return Promise.resolve(
         new Response(JSON.stringify([{ quiet_hours_start: null, quiet_hours_end: null }]), {
           status: 200,
@@ -143,7 +143,7 @@ function setupFetchMock(
         })
       );
     }
-    if (urlStr.includes('/push_subscriptions')) {
+    if (url.includes('/push_subscriptions')) {
       return Promise.resolve(
         new Response(
           JSON.stringify([
@@ -160,12 +160,12 @@ function setupFetchMock(
         )
       );
     }
-    if (urlStr.includes('/notification_log')) {
+    if (url.includes('/notification_log')) {
       return Promise.resolve(new Response(null, { status: 201 }));
     }
     return Promise.resolve(new Response('Not found', { status: 404 }));
   });
-  globalThis.fetch = fetchMock as unknown as typeof fetch;
+  globalThis.fetch = fetchMock;
 }
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {

@@ -1,14 +1,14 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 import type { TeamNewsGroup } from '@simplyfpl/types';
 
 import {
-  SUMMARY_SPEND_KEY,
-  type TeamSummaryEnv,
   generateTeamSummaries,
+  SUMMARY_SPEND_KEY,
   summaryKey,
   teamFingerprint,
+  type TeamSummaryEnv,
 } from './team-summary';
 
 const feature = await loadFeature('./team-summary.feature');
@@ -62,7 +62,7 @@ const SUMMARY_TTL = 48 * 60 * 60;
 const DAILY_SPEND_CAP = 20;
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: Mock<typeof fetch>;
 
 function makeAnthropicResponse(text: string): Response {
   return new Response(
@@ -71,7 +71,7 @@ function makeAnthropicResponse(text: string): Response {
       type: 'message',
       role: 'assistant',
       content: [{ type: 'text', text }],
-      model: 'claude-haiku-4-5-20251001',
+      model: 'claude-haiku-5-5',
       stop_reason: 'end_turn',
       usage: { input_tokens: 80, output_tokens: 60 },
     }),
@@ -81,8 +81,8 @@ function makeAnthropicResponse(text: string): Response {
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
   BeforeEachScenario(() => {
-    fetchMock = vi.fn();
-    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    fetchMock = vi.fn<typeof fetch>();
+    globalThis.fetch = fetchMock;
   });
 
   AfterEachScenario(() => {

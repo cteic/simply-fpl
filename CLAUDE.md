@@ -40,7 +40,7 @@ Turborepo monorepo using `pnpm`, following **clean architecture** layers:
 **Application**: React Query hooks in `apps/*/src/queries/`, auth hooks in `apps/*/src/hooks/`, cross-platform business logic in `packages/features`
 **Domain/Logic**: `packages/fpl-client` (FPL API client + live rank + price change logic, no React)
 **Types**: `packages/types` (all shared domain types — no logic here)
-**Foundation**: `packages/utils` (pure helpers), `packages/tsconfig-config`, `packages/eslint-config`, `packages/prettier-config`
+**Foundation**: `packages/tsconfig-config`; ESLint comes from `@cteic/eslint-config` and Prettier from `@cteic/prettier-config`
 **Infrastructure**: `apps/worker` (Cloudflare Worker — FPL proxy + KV cache)
 
 ```
@@ -54,10 +54,7 @@ Turborepo monorepo using `pnpm`, following **clean architecture** layers:
 │   ├── features/               React-aware business logic, hooks, orchestration
 │   ├── fpl-client/             Pure FPL API client + live rank / price logic (no React)
 │   ├── types/                  Shared domain types
-│   ├── utils/                  Pure helpers
-│   ├── tsconfig-config/        Shared TS configs
-│   ├── eslint-config/          Shared ESLint config
-│   └── prettier-config/        Shared Prettier config
+│   └── tsconfig-config/        Shared TS configs
 ```
 
 ### Where code goes
@@ -82,7 +79,6 @@ everything under that directory:
 | `packages/fpl-client` | FPL client, rank + price logic | depends on `types` only; no React          |
 | `packages/features`   | React-aware business logic     | no platform-specific imports               |
 | `packages/ui`         | cross-platform components      | Tamagui only; no business logic            |
-| `packages/utils`      | pure helpers                   | pure functions, no deps                    |
 | `apps/*`              | routing, layouts, env config   | thin shells; packages never depend on apps |
 
 ## Design system
@@ -117,6 +113,7 @@ General TypeScript style is global; these are the rules particular to this repo.
 - Branches and PRs target `dev`, not `main`
 - Imports: use the workspace alias `@simplyfpl/<pkg>` rather than relative paths across packages
 - i18n: any new key added to `packages/i18n/src/locales/en.json` MUST be added with a real translation to every other locale file in that directory — the key-parity spec fails the i18n suite otherwise. Non-English locales load lazily via `loadLocale`; never import them statically.
+- Lint rules come from `@cteic/eslint-config`. `eslint.config.mjs` holds a `notYetSatisfied` block listing the rules this repo does not pass yet, each with its site count. Turning one back on means fixing its sites in the same PR; never widen the block to make an unrelated change lint clean.
 
 ## Branching + release process (simplified GitFlow)
 
@@ -124,11 +121,21 @@ General TypeScript style is global; these are the rules particular to this repo.
 - `dev` is the integration branch and the **default branch** of the repo. PRs target `dev`.
 - Feature/fix/docs branches (`feat/*`, `fix/*`, `docs/*`, `chore/*`) branch from `dev` and PR back to `dev`.
 - **No stacked PRs.** Every PR branches off `dev` and targets `dev` directly — never branch a PR off another open PR's branch. Stacked PRs have repeatedly stranded work here: a PR gets merged into its parent branch instead of `dev`, the parent is then superseded, and the commits never reach `dev`/`main`. When several pieces of work are genuinely shared or dependent, put them in **one larger PR off `dev` with separate, well-scoped commits** rather than a stack.
-- Releases are PRs from `dev` → `main`. Merge with a merge commit (preserves the per-feature history). Tag the merge commit on main `v0.X.0`.
-- After a release lands on main, the next PR to dev should include a `chore: sync main into dev` merge so dev stays at-or-ahead of main.
+- **Check a PR's base before merging it.** `gh pr list` does not show the base, and `gh pr view` reports `MERGEABLE/CLEAN` for a PR that targets another feature branch, because `dev`'s rulesets do not apply to it. Read it explicitly: `gh api repos/cteic/simply-fpl/pulls/<N> --jq .base.ref`. This has gone wrong: a stack tip was merged into its parent while every signal said the work had landed on `dev`, and `dev` was untouched. To recover, branch from `dev`, cherry-pick only the stack tip's own commits (`git log <parent>..<tip>`), and open a fresh PR against `dev`. Do not branch from the merge commit: it also carries any parent changes that never reached `dev`, including superseded ones. If the tip depends on a parent commit, cherry-pick that commit too and name it in the PR body.
+- Releases: merge the open `chore: release x.y.z` PR into `dev`, then PR `dev → main` with a merge commit straight away. release-please tags the version when it reaches `main`. A change that lands on `dev` in between ships too, but is listed under the next version.
 - Hotfix exception: a true production hotfix can branch off `main` and PR to `main`, then cherry-pick back to `dev`. Use sparingly. Run `/hotfix` (see `.claude/commands/hotfix.md`) to automate the flow.
 
-Branch protection is **not enforced via GitHub** (the repo is private on Free tier — branch protection rules cost Pro). Discipline replaces enforcement: don't direct-push to `main`, don't force-push either branch, don't delete `main` or `dev`.
+Branch protection **is enforced via GitHub rulesets**. Both repos are public, so rulesets apply. Three are active:
+
+| Ruleset             | Applies to             | Requires                                                                  |
+| ------------------- | ---------------------- | ------------------------------------------------------------------------- |
+| `quality gate`      | default branch (`dev`) | `checks` and `CodeRabbit` status checks, a PR, no force-push, no deletion |
+| `pr-clean required` | default branch (`dev`) | `pr-clean / PR clean` status check                                        |
+| `main-production`   | `main`                 | `checks` status check, a PR, no force-push, no deletion                   |
+
+So a PR to `dev` cannot merge until `checks`, `CodeRabbit` and `pr-clean` all pass. Never reach for `gh pr merge --admin` to get past a ruleset; it exists to catch exactly the mistakes below. On top of the rulesets: don't direct-push to `main`, don't force-push either branch, don't delete `main` or `dev`.
+
+Rulesets only protect the branches they name. A PR whose base is another feature branch is covered by none of them, which is the trap in the next rule.
 
 ## FPL-specific notes
 
@@ -177,6 +184,39 @@ git diff origin/<base>..HEAD -- 'apps/' 'packages/' 'tests/' | \
 If anything matches, fix locally before pushing. Nested ternaries don't grep cleanly — scan the diff visually for `? ... ? ... :` shapes. This is on top of the pre-commit/pre-push hooks, not a replacement.
 
 This applies equally to interactive sessions, scheduled remote agents, and human dev work.
+
+### Automated review before "ready"
+
+CodeRabbit reviews every PR into `dev` and `main` (`.coderabbit.yaml`). Green
+CI is not the finish line. Before reporting a PR as ready to merge:
+
+1. Wait for its review of the **latest** commit. It reviews once per push and
+   can lag CI by several minutes. Compare the review's commit with the head:
+
+   ```
+   gh pr view <N> --json headRefOid -q .headRefOid
+   gh api repos/cteic/simply-fpl/pulls/<N>/reviews --paginate \
+     -q '.[] | select(.user.login == "coderabbitai[bot]") | .commit_id' | tail -1
+   ```
+
+   A `CodeRabbit` check with a `neutral` conclusion means it skipped or was
+   rate-limited, not that it passed. Comment `@coderabbitai review` once to
+   retry. If it answers that the rate limit is hit, stop asking and note the
+   reset time in the status comment.
+
+2. Read every inline comment:
+   `gh api repos/cteic/simply-fpl/pulls/<N>/comments --paginate`.
+3. Fix each real finding in the same PR, with a regression test where the
+   finding is a bug. Where a finding is wrong, reply on the thread saying why.
+   Never leave a thread unanswered.
+4. Say in the status comment how many findings there were and what happened to
+   each.
+
+Reviews are rate-limited per hour, so spend them carefully: open PRs as drafts
+(drafts are not reviewed), run the full local gate before the first push, and
+batch fixes into one push rather than one push per finding.
+
+If the PR has already merged, fix the open findings in a follow-up PR off `dev`.
 
 ### Git hooks (pre-commit + pre-push)
 

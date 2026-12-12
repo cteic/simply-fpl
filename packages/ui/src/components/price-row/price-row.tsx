@@ -1,6 +1,6 @@
 'use client';
 
-import { Text, XStack, YStack, styled } from 'tamagui';
+import { styled, Text, XStack, YStack } from 'tamagui';
 
 const Row = styled(XStack, {
   alignItems: 'center',
@@ -110,6 +110,9 @@ const Prob = styled(Text, {
       rise: { color: '#FFFFFF', backgroundColor: '$positive' },
       fall: { color: '#FFFFFF', backgroundColor: '$negative' },
     },
+    muted: {
+      true: { color: '$colorSubtle', backgroundColor: '$border' },
+    },
   } as const,
 });
 
@@ -124,10 +127,38 @@ interface PriceRowProps {
   club: string;
   flow: 'rise' | 'fall';
   value: string;
-  probability: number;
+  /**
+   * How far along FPL's own price-change threshold the player is. 100 means a
+   * change is due, and it can read above 100 while one is pending.
+   */
+  progressPercent: number;
+  /** FPL has locked this player, so no change lands today whatever the bar says. */
+  locked?: boolean | undefined;
   last?: boolean;
   accentColor?: string | undefined;
   defconBar?: DefConMiniBar | undefined;
+}
+
+interface DefConMiniBarTrackProps {
+  defconBar: DefConMiniBar;
+}
+
+function DefConMiniBarTrack({ defconBar }: DefConMiniBarTrackProps) {
+  return (
+    <YStack
+      marginTop={4}
+      aria-label={defconBar.breakdown ?? `${Math.round(defconBar.percentage)}% CBIT/90`}
+    >
+      <Track>
+        <YStack
+          height="100%"
+          borderRadius={2}
+          backgroundColor="$colorSubtle"
+          width={`${Math.max(0, Math.min(100, defconBar.percentage))}%`}
+        />
+      </Track>
+    </YStack>
+  );
 }
 
 export function PriceRow({
@@ -136,12 +167,15 @@ export function PriceRow({
   club,
   flow,
   value,
-  probability,
+  progressPercent,
+  locked,
   last,
   accentColor,
   defconBar,
 }: PriceRowProps) {
   const arrow = flow === 'rise' ? '↑' : '↓';
+  const fillWidth = Math.max(0, Math.min(100, progressPercent));
+  const badge = locked === true ? 'locked' : `${arrow} ${Math.round(progressPercent)}%`;
   return (
     <Row last={last} flow={flow}>
       <Pos>{index}</Pos>
@@ -151,31 +185,17 @@ export function PriceRow({
           <Name>{name}</Name>
         </XStack>
         <Club>{club}</Club>
-        {defconBar ? (
-          <YStack
-            marginTop={4}
-            aria-label={defconBar.breakdown ?? `${Math.round(defconBar.percentage)}% CBIT/90`}
-          >
-            <Track>
-              <YStack
-                height="100%"
-                borderRadius={2}
-                backgroundColor="$colorSubtle"
-                width={`${Math.max(0, Math.min(100, defconBar.percentage))}%`}
-              />
-            </Track>
-          </YStack>
-        ) : null}
+        {defconBar ? <DefConMiniBarTrack defconBar={defconBar} /> : null}
       </Info>
       <Bar>
         <Track>
-          <Fill flow={flow} width={`${Math.max(0, Math.min(100, probability))}%`} />
+          <Fill flow={flow} width={`${fillWidth}%`} />
         </Track>
       </Bar>
       <Right>
         <Value>{value}</Value>
-        <Prob flow={flow}>
-          {arrow} {probability}%
+        <Prob flow={flow} muted={locked === true}>
+          {badge}
         </Prob>
       </Right>
     </Row>

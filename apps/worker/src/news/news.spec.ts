@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 import type {
   EntryNewsResponse,
@@ -11,12 +11,12 @@ import type {
 } from '@simplyfpl/types';
 
 import {
-  NEWS_TEAMS_CACHE_KEY,
-  NEWS_TEAMS_TTL_SECONDS,
-  type NewsEnv,
   handleEntryNews,
   handleNewsTeams,
+  NEWS_TEAMS_CACHE_KEY,
+  NEWS_TEAMS_TTL_SECONDS,
   warmNewsCache,
+  type NewsEnv,
 } from './index';
 
 const feature = await loadFeature('./news.feature');
@@ -142,7 +142,7 @@ describeFeature(feature, ({ Scenario }) => {
   Scenario('Team news cache hit skips recomputation', ({ Given, When, Then, And }) => {
     let kv: FakeKv;
     let env: NewsEnv;
-    let fetchMock: ReturnType<typeof vi.fn>;
+    let fetchMock: Mock<typeof fetch>;
     let result: Awaited<ReturnType<typeof handleNewsTeams>>;
 
     Given('the news:teams key is warm in KV', () => {
@@ -151,7 +151,7 @@ describeFeature(feature, ({ Scenario }) => {
         teams: [],
       };
       kv = makeKv({ [NEWS_TEAMS_CACHE_KEY]: JSON.stringify(cached) });
-      fetchMock = vi.fn();
+      fetchMock = vi.fn<typeof fetch>();
       global.fetch = fetchMock;
       env = { FPL_CACHE: kv.namespace, FPL_BASE_URL: 'https://fpl.test' };
     });

@@ -4,10 +4,10 @@ import { expect } from 'vitest';
 import type { FplLiveGameweek } from '@simplyfpl/types';
 
 import {
-  type CaptureBucket,
+  captureSnapshotToR2,
   GW38_CAPTURE_CRON,
   GW38_RECORDING_KEY,
-  captureSnapshotToR2,
+  type CaptureBucket,
 } from './gw38-capture';
 import { parseRecording } from './replay';
 
@@ -75,12 +75,11 @@ describeFeature(feature, ({ Scenario }) => {
       ctx = { bucket: createFakeBucket(), captured: false };
     });
     When('a gw38 snapshot is captured at "2026-05-24T13:59:59.000Z"', async () => {
-      ctx.captured = await captureSnapshotToR2(
-        ctx.bucket,
-        38,
-        makeLive(5),
-        Date.parse('2026-05-24T13:59:59.000Z')
-      );
+      ctx.captured = await captureSnapshotToR2(ctx.bucket, {
+        gw: 38,
+        data: makeLive(5),
+        nowMs: Date.parse('2026-05-24T13:59:59.000Z'),
+      });
     });
     Then('nothing is written to R2', () => {
       expect(ctx.captured).toBe(false);
@@ -94,12 +93,11 @@ describeFeature(feature, ({ Scenario }) => {
       ctx = { bucket: createFakeBucket(), captured: false };
     });
     When('a gw38 snapshot is captured at "2026-05-24T15:30:00.000Z"', async () => {
-      ctx.captured = await captureSnapshotToR2(
-        ctx.bucket,
-        38,
-        makeLive(7),
-        Date.parse('2026-05-24T15:30:00.000Z')
-      );
+      ctx.captured = await captureSnapshotToR2(ctx.bucket, {
+        gw: 38,
+        data: makeLive(7),
+        nowMs: Date.parse('2026-05-24T15:30:00.000Z'),
+      });
     });
     Then('the recording has one jsonl row for gw 38', () => {
       expect(ctx.captured).toBe(true);
@@ -116,12 +114,11 @@ describeFeature(feature, ({ Scenario }) => {
       ctx = { bucket: createFakeBucket(), captured: false };
     });
     When('a gw38 snapshot is captured at "2026-05-24T15:30:00.000Z"', async () => {
-      ctx.captured = await captureSnapshotToR2(
-        ctx.bucket,
-        38,
-        makeLive(7),
-        Date.parse('2026-05-24T15:30:00.000Z')
-      );
+      ctx.captured = await captureSnapshotToR2(ctx.bucket, {
+        gw: 38,
+        data: makeLive(7),
+        nowMs: Date.parse('2026-05-24T15:30:00.000Z'),
+      });
     });
     Then('the captured row has the same shape as a gw36 recording row', () => {
       const text = ctx.bucket.store.get(GW38_RECORDING_KEY);

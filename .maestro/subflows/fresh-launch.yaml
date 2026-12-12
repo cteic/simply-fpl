@@ -1,0 +1,20 @@
+# Launches the app as a fresh install. iOS keeps keychain items, where the
+# saved team ID lives, after app data is cleared, so clear the keychain too.
+appId: com.simplyfpl.app
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - clearKeychain
+# Android can kill the new process while it still removes the cleared app's
+# task, which leaves the splash screen up. Launch again when home never shows.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible:
+            id: 'screen-home'
+          timeout: 30000

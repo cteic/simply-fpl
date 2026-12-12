@@ -59,9 +59,7 @@ describe('enforceRateLimit uses the per-route limit, not a shared constant', () 
       headers: { 'CF-Connecting-IP': CLIENT_IP },
     });
 
-    globalThis.fetch = vi.fn(
-      async () => new Response('{}', { status: 200 })
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
     const env = makeEnv(kv);
     (env as Env & { LIVE_GW: unknown }).LIVE_GW = {
       idFromName: () => ({ toString: () => 'stub-id' }),
@@ -81,9 +79,7 @@ describe('enforceRateLimit uses the per-route limit, not a shared constant', () 
       headers: { 'CF-Connecting-IP': CLIENT_IP },
     });
 
-    globalThis.fetch = vi.fn(
-      async () => new Response('{}', { status: 200 })
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
     const env = makeEnv(kv);
     (env as Env & { LIVE_GW: unknown }).LIVE_GW = {
       idFromName: () => ({ toString: () => 'stub-id' }),
@@ -102,9 +98,7 @@ describe('enforceRateLimit uses the per-route limit, not a shared constant', () 
       headers: { 'CF-Connecting-IP': CLIENT_IP },
     });
 
-    globalThis.fetch = vi.fn(
-      async () => new Response('{}', { status: 200 })
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
     const res = await worker.fetch(req, makeEnv(kv), makeCtx());
 
     expect(res.status).not.toBe(429);
@@ -118,9 +112,7 @@ describe('enforceRateLimit uses the per-route limit, not a shared constant', () 
       headers: { 'CF-Connecting-IP': CLIENT_IP },
     });
 
-    globalThis.fetch = vi.fn(
-      async () => new Response('{}', { status: 200 })
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
     const res = await worker.fetch(req, makeEnv(kv), makeCtx());
 
     expect(res.status).toBe(429);
@@ -135,9 +127,7 @@ describe('enforceRateLimit uses the per-route limit, not a shared constant', () 
       headers: { 'CF-Connecting-IP': CLIENT_IP },
     });
 
-    globalThis.fetch = vi.fn(
-      async () => new Response('{}', { status: 200 })
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
     const res = await worker.fetch(req, makeEnv(kv), makeCtx());
 
     expect(res.status).not.toBe(429);
@@ -148,7 +138,7 @@ describe('GET /snapshot/entry/:id rate limiting', () => {
   beforeEach(() => {
     globalThis.fetch = vi.fn(async () => {
       throw new Error('upstream unavailable');
-    }) as unknown as typeof fetch;
+    });
   });
 
   afterEach(() => {
@@ -173,5 +163,51 @@ describe('GET /snapshot/entry/:id rate limiting', () => {
     const res = await worker.fetch(snapshotRequest(), makeEnv(kv), makeCtx());
 
     expect(res.status).toBe(502);
+  });
+});
+
+describe('GET /rival-profile/:id routing', () => {
+  function rivalProfileRequest(path = '/rival-profile/123'): Request {
+    return new Request(`https://worker.example${path}`, {
+      headers: { 'CF-Connecting-IP': CLIENT_IP },
+    });
+  }
+
+  beforeEach(() => {
+    globalThis.fetch = vi.fn(async () => {
+      throw new Error('upstream unavailable');
+    });
+  });
+
+  afterEach(() => {
+    globalThis.fetch = ORIGINAL_FETCH;
+    vi.restoreAllMocks();
+  });
+
+  it('returns 429 once the per-ip window is exhausted', async () => {
+    const kv = makeKvNamespace({
+      [`vs:rl:rl:120:${CLIENT_IP}`]: JSON.stringify({ count: 120, windowStart: Date.now() }),
+    });
+
+    const res = await worker.fetch(rivalProfileRequest(), makeEnv(kv), makeCtx());
+
+    expect(res.status).toBe(429);
+  });
+
+  it('reaches the rival profile handler, which reports the bootstrap failure', async () => {
+    const res = await worker.fetch(rivalProfileRequest(), makeEnv(makeKvNamespace()), makeCtx());
+
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: 'bootstrap fetch failed' });
+  });
+
+  it('does not match a non-numeric entry id', async () => {
+    const res = await worker.fetch(
+      rivalProfileRequest('/rival-profile/abc'),
+      makeEnv(makeKvNamespace()),
+      makeCtx()
+    );
+
+    expect(res.status).toBe(404);
   });
 });

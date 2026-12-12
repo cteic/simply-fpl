@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 
 import {
   createReplayClock,
@@ -24,6 +25,50 @@ export interface UseReplayClockResult {
 
 const RAF_FALLBACK_INTERVAL_MS = 50;
 
+interface ReplayLoopRefs {
+  lastTickRef: { current: number | null };
+  playingRef: { current: boolean };
+  setState: Dispatch<SetStateAction<ReplayClockState>>;
+}
+
+function startReplayLoop({ lastTickRef, playingRef, setState }: ReplayLoopRefs): () => void {
+  let frame: ReturnType<typeof setTimeout> | number | null = null;
+  let isCancelled = false;
+  const shouldUseRaf =
+    typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function';
+
+  function step(now: number): void {
+    if (isCancelled) return;
+    const last = lastTickRef.current ?? now;
+    const dt = Math.max(0, now - last);
+    lastTickRef.current = now;
+    if (dt > 0) {
+      setState((prev) => tickReplayClock(prev, dt));
+    }
+    if (!playingRef.current) return;
+    if (shouldUseRaf) {
+      frame = window.requestAnimationFrame(step);
+    } else {
+      frame = setTimeout(() => step(Date.now()), RAF_FALLBACK_INTERVAL_MS);
+    }
+  }
+
+  if (shouldUseRaf) {
+    frame = window.requestAnimationFrame(step);
+  } else {
+    frame = setTimeout(() => step(Date.now()), RAF_FALLBACK_INTERVAL_MS);
+  }
+
+  return () => {
+    isCancelled = true;
+    if (frame !== null) {
+      if (shouldUseRaf) window.cancelAnimationFrame(frame as number);
+      else clearTimeout(frame as unknown as ReturnType<typeof setTimeout>);
+    }
+    lastTickRef.current = null;
+  };
+}
+
 export function useReplayClock(init: ReplayClockInit = {}): UseReplayClockResult {
   const [state, setState] = useState<ReplayClockState>(() => createReplayClock(init));
   const lastTickRef = useRef<number | null>(null);
@@ -38,55 +83,16 @@ export function useReplayClock(init: ReplayClockInit = {}): UseReplayClockResult
       lastTickRef.current = null;
       return undefined;
     }
-    let frame: ReturnType<typeof setTimeout> | number | null = null;
-    let cancelled = false;
-    const useRaf =
-      typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function';
-
-    function step(now: number): void {
-      if (cancelled) return;
-      const last = lastTickRef.current ?? now;
-      const dt = Math.max(0, now - last);
-      lastTickRef.current = now;
-      if (dt > 0) {
-        setState((prev) => tickReplayClock(prev, dt));
-      }
-      if (!playingRef.current) return;
-      if (useRaf) {
-        frame = window.requestAnimationFrame(step);
-      } else {
-        frame = setTimeout(() => step(Date.now()), RAF_FALLBACK_INTERVAL_MS) as unknown as number;
-      }
-    }
-
-    if (useRaf) {
-      frame = window.requestAnimationFrame(step);
-    } else {
-      frame = setTimeout(() => step(Date.now()), RAF_FALLBACK_INTERVAL_MS) as unknown as number;
-    }
-
-    return () => {
-      cancelled = true;
-      if (frame !== null) {
-        if (useRaf) window.cancelAnimationFrame(frame as number);
-        else clearTimeout(frame as unknown as ReturnType<typeof setTimeout>);
-      }
-      lastTickRef.current = null;
-    };
+    return startReplayLoop({ lastTickRef, playingRef, setState });
   }, [state.status]);
 
-  const play = useCallback(() => setState(playReplayClock), []);
-  const pause = useCallback(() => setState(pauseReplayClock), []);
-  const toggle = useCallback(
-    () => setState((s) => (s.status === 'playing' ? pauseReplayClock(s) : playReplayClock(s))),
-    []
-  );
-  const restart = useCallback(() => setState(restartReplayClock), []);
-  const seek = useCallback((gw: number) => setState((s) => seekReplayClock(s, gw)), []);
-  const setSpeed = useCallback(
-    (speed: ReplaySpeed) => setState((s) => setReplaySpeed(s, speed)),
-    []
-  );
+  const play = () => setState(playReplayClock);
+  const pause = () => setState(pauseReplayClock);
+  const toggle = () =>
+    setState((s) => (s.status === 'playing' ? pauseReplayClock(s) : playReplayClock(s)));
+  const restart = () => setState(restartReplayClock);
+  const seek = (gw: number) => setState((s) => seekReplayClock(s, gw));
+  const setSpeed = (speed: ReplaySpeed) => setState((s) => setReplaySpeed(s, speed));
 
   return { state, play, pause, toggle, restart, seek, setSpeed };
 }

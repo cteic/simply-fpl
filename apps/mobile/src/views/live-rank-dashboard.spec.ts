@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 import { liveBattle } from '@simplyfpl/features';
 import { calculateLivePoints, computeRankDetails, predictBonusPoints } from '@simplyfpl/fpl-client';
@@ -15,17 +15,16 @@ import type {
 const { computeLiveBattle } = liveBattle;
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: Mock<typeof fetch>;
 
 const WORKER_URL = 'http://localhost:8787';
 
-function makePick(
-  element: number,
-  position: number,
-  multiplier: number,
-  isCaptain = false
-): FplEntryPick {
-  return { element, position, multiplier, is_captain: isCaptain, is_vice_captain: false };
+function makePick(element: number, position: number, multiplier: number): FplEntryPick {
+  return { element, position, multiplier, is_captain: false, is_vice_captain: false };
+}
+
+function makeCaptain(element: number, position: number, multiplier: number): FplEntryPick {
+  return { element, position, multiplier, is_captain: true, is_vice_captain: false };
 }
 
 function makePicks(
@@ -53,7 +52,7 @@ function makePicks(
 
 function makeLive(scores: Record<number, number>): FplLiveGameweek {
   return {
-    elements: Object.entries(scores).map(([id, total_points]) => ({
+    elements: Object.entries(scores).map(([id, points]) => ({
       id: Number(id),
       stats: {
         minutes: 90,
@@ -66,7 +65,7 @@ function makeLive(scores: Record<number, number>): FplLiveGameweek {
         saves: 0,
         bonus: 0,
         bps: 50,
-        total_points,
+        total_points: points,
         clearances_blocks_interceptions: 0,
         tackles: 0,
       },
@@ -88,8 +87,8 @@ const sharedFeature = await loadFeature('../../tests/shared-features/live-rank.f
 
 describeFeature(localFeature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
   BeforeEachScenario(() => {
-    fetchMock = vi.fn();
-    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    fetchMock = vi.fn<typeof fetch>();
+    globalThis.fetch = fetchMock;
   });
 
   AfterEachScenario(() => {
@@ -158,7 +157,7 @@ describeFeature(localFeature, ({ Scenario, BeforeEachScenario, AfterEachScenario
         makePick(7, 7, 1),
         makePick(8, 8, 1),
         makePick(9, 9, 1),
-        makePick(10, 10, 2, true),
+        makeCaptain(10, 10, 2),
         makePick(11, 11, 1),
       ];
       const bootstrap: FplBootstrapStatic = {
@@ -355,7 +354,7 @@ describeFeature(localFeature, ({ Scenario, BeforeEachScenario, AfterEachScenario
 
       Given('a squad and every fixture has finished', () => {
         picks = makePicks([
-          makePick(1, 1, 2, true),
+          makeCaptain(1, 1, 2),
           ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
         ]);
         liveGw = makeLive({ 1: 6 });
@@ -405,12 +404,12 @@ describeFeature(sharedFeature, ({ Scenario }) => {
 
       When('live points are calculated', () => {
         const picks = makePicks([
-          makePick(1, 1, 2, true),
+          makeCaptain(1, 1, 2),
           ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
         ]);
         const scores: Record<number, number> = { 1: 6 };
         for (let i = 2; i <= 11; i++) scores[i] = 5;
-        result = calculateLivePoints(picks, makeLive(scores), EMPTY_BOOTSTRAP);
+        result = calculateLivePoints(picks, makeLive(scores));
       });
 
       Then("the total should include the captain's doubled contribution", () => {
@@ -426,12 +425,12 @@ describeFeature(sharedFeature, ({ Scenario }) => {
 
     When('live points are calculated with no active chip', () => {
       const picks = makePicks([
-        makePick(1, 1, 2, true),
+        makeCaptain(1, 1, 2),
         ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
       ]);
       const scores: Record<number, number> = {};
       for (let i = 1; i <= 11; i++) scores[i] = i === 1 ? 8 : 2;
-      result = calculateLivePoints(picks, makeLive(scores), EMPTY_BOOTSTRAP);
+      result = calculateLivePoints(picks, makeLive(scores));
     });
 
     Then('the captain contributes 16 points to the total', () => {
@@ -448,15 +447,12 @@ describeFeature(sharedFeature, ({ Scenario }) => {
 
     When('live points are calculated', () => {
       const picks = makePicks(
-        [
-          makePick(1, 1, 3, true),
-          ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
-        ],
+        [makeCaptain(1, 1, 3), ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1))],
         '3xc'
       );
       const scores: Record<number, number> = {};
       for (let i = 1; i <= 11; i++) scores[i] = 10;
-      result = calculateLivePoints(picks, makeLive(scores), EMPTY_BOOTSTRAP);
+      result = calculateLivePoints(picks, makeLive(scores));
     });
 
     Then('the captain contributes 30 points', () => {
@@ -472,16 +468,13 @@ describeFeature(sharedFeature, ({ Scenario }) => {
 
     When('live points are calculated', () => {
       const picks = makePicks(
-        [
-          makePick(1, 1, 2, true),
-          ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1)),
-        ],
+        [makeCaptain(1, 1, 2), ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => makePick(n, n, 1))],
         null,
         4
       );
       const scores: Record<number, number> = {};
       for (let i = 1; i <= 11; i++) scores[i] = 5;
-      result = calculateLivePoints(picks, makeLive(scores), EMPTY_BOOTSTRAP);
+      result = calculateLivePoints(picks, makeLive(scores));
     });
 
     Then('the total is reduced by 4', () => {
@@ -499,7 +492,13 @@ describeFeature(sharedFeature, ({ Scenario }) => {
       And('the manager is currently scoring 80 live points', () => {});
 
       When('rank details are computed', () => {
-        const details = computeRankDetails(1_000_000, 80, 80, 50, 1);
+        const details = computeRankDetails({
+          preGwRank: 1_000_000,
+          livePoints: 80,
+          postSubsPoints: 80,
+          avgEntryScore: 50,
+          gw: 1,
+        });
         if (details) estimatedRank = details.postSubsRank;
       });
 

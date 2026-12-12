@@ -31,8 +31,8 @@ function formatBytes(bytes: number): string {
 }
 
 function formatWeek(isoWeek: string): string {
-  const match = isoWeek.match(/^(\d{4})-W(\d{2})$/);
-  if (!match || !match[1] || !match[2]) return isoWeek;
+  const match = /^(\d{4})-W(\d{2})$/.exec(isoWeek);
+  if (!match?.[1] || !match[2]) return isoWeek;
   return `${isoWeek} (Monday morning, automated)`;
 }
 
@@ -137,6 +137,45 @@ function EmptyState() {
   );
 }
 
+function Methodology() {
+  return (
+    <YStack gap={12}>
+      <SectionHeader title={t('vs_livefpl.methodology_title')} />
+      <Card padding={20}>
+        <YStack gap={10}>
+          <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
+            Measured weekly via headless Chrome (Cloudflare Browser Rendering). Both sites are
+            loaded from the same Cloudflare edge location at 06:00 UTC every Monday.
+          </Text>
+          <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
+            <Text fontFamily="$body" fontWeight="600" color="$color">
+              Time to first data:
+            </Text>{' '}
+            time from navigation start until the live-points element contains non-empty text.
+          </Text>
+          <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
+            <Text fontFamily="$body" fontWeight="600" color="$color">
+              Page weight:
+            </Text>{' '}
+            sum of all network transfer sizes within 10 seconds of navigation start.
+          </Text>
+          <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
+            <Text fontFamily="$body" fontWeight="600" color="$color">
+              Third-party requests:
+            </Text>{' '}
+            count of distinct hostnames loaded that are not the page&apos;s own origin.
+          </Text>
+          <Text fontFamily="$body" fontSize={12} lineHeight={18} color="$colorSubtle">
+            livefpl.net has been the community standard for years. These numbers are published to
+            inform — not to disparage. We will keep this page current even when our own numbers
+            worsen.
+          </Text>
+        </YStack>
+      </Card>
+    </YStack>
+  );
+}
+
 export interface VsLivefplViewProps {
   snapshot: ComparisonSnapshot | null;
   isFallback?: boolean;
@@ -159,40 +198,7 @@ export function VsLivefplView({ snapshot, isFallback = false }: VsLivefplViewPro
           <MetricCards a={simplyfpl} b={livefpl} />
           <ScreenshotPair week={snapshot.week} sites={snapshot.sites} />
           <VsTimedFetchWidget />
-          <YStack gap={12}>
-            <SectionHeader title={t('vs_livefpl.methodology_title')} />
-            <Card padding={20}>
-              <YStack gap={10}>
-                <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
-                  Measured weekly via headless Chrome (Cloudflare Browser Rendering). Both sites are
-                  loaded from the same Cloudflare edge location at 06:00 UTC every Monday.
-                </Text>
-                <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
-                  <Text fontFamily="$body" fontWeight="600" color="$color">
-                    Time to first data:
-                  </Text>{' '}
-                  time from navigation start until the live-points element contains non-empty text.
-                </Text>
-                <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
-                  <Text fontFamily="$body" fontWeight="600" color="$color">
-                    Page weight:
-                  </Text>{' '}
-                  sum of all network transfer sizes within 10 seconds of navigation start.
-                </Text>
-                <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
-                  <Text fontFamily="$body" fontWeight="600" color="$color">
-                    Third-party requests:
-                  </Text>{' '}
-                  count of distinct hostnames loaded that are not the page&apos;s own origin.
-                </Text>
-                <Text fontFamily="$body" fontSize={12} lineHeight={18} color="$colorSubtle">
-                  livefpl.net has been the community standard for years. These numbers are published
-                  to inform — not to disparage. We will keep this page current even when our own
-                  numbers worsen.
-                </Text>
-              </YStack>
-            </Card>
-          </YStack>
+          <Methodology />
         </YStack>
       ) : (
         <EmptyState />

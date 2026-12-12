@@ -1,6 +1,12 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
+import {
+  isGetRequest,
+  jsonOkResponse,
+  respondFromRoutes,
+  type FetchRoute,
+} from '../test-support/fetch-routes';
 import { PAVAIL_SNAPSHOT_KEY, runPlayerAvailabilityCheck } from './player-availability';
 
 const feature = await loadFeature('./player-availability.feature');
@@ -26,13 +32,13 @@ vi.mock('web-push', () => ({
 }));
 
 function makeBootstrap(
-  players: Array<{
+  players: {
     id: number;
     web_name: string;
     status?: string;
     news?: string;
     chance?: number | null;
-  }>
+  }[]
 ) {
   return JSON.stringify({
     events: [{ id: GW_ID, is_current: true, finished: false }],
@@ -100,7 +106,7 @@ function makeEnv(
 }
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: Mock<typeof fetch>;
 
 function setupFetchMock(opts: {
   userIds?: string[];
@@ -114,58 +120,43 @@ function setupFetchMock(opts: {
     quietHoursStart = null,
     quietHoursEnd = null,
   } = opts;
-  fetchMock = vi.fn((url: string, init?: RequestInit) => {
-    const urlStr = String(url);
-    if (
-      urlStr.includes('/notification_prefs') &&
-      urlStr.includes('player_availability_changed=eq.true')
-    ) {
-      return Promise.resolve(
-        new Response(JSON.stringify(userIds.map((id) => ({ user_id: id }))), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        })
-      );
-    }
-    if (urlStr.includes('/profiles')) {
-      return Promise.resolve(
-        new Response(
-          JSON.stringify(userIds.map((id) => ({ id, fpl_entry_id: entryId, tier: 'pro' }))),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        )
-      );
-    }
-    if (urlStr.includes('/notification_prefs') && urlStr.includes('quiet_hours_start')) {
-      return Promise.resolve(
-        new Response(
-          JSON.stringify([{ quiet_hours_start: quietHoursStart, quiet_hours_end: quietHoursEnd }]),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        )
-      );
-    }
-    if (urlStr.includes('/push_subscriptions') && (!init?.method || init.method === 'GET')) {
-      return Promise.resolve(
-        new Response(
-          JSON.stringify([
-            {
-              id: 'sub-1',
-              user_id: userIds[0],
-              platform: 'web',
-              endpoint: 'https://push.example.com/1',
-              p256dh: 'p256dh-key',
-              auth_key: 'auth-key',
-            },
-          ]),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        )
-      );
-    }
-    if (urlStr.includes('/notification_log') && init?.method === 'POST') {
-      return Promise.resolve(new Response(null, { status: 201 }));
-    }
-    return Promise.resolve(new Response('Not found', { status: 404 }));
-  });
-  globalThis.fetch = fetchMock as unknown as typeof fetch;
+  const routes: FetchRoute[] = [
+    {
+      matches: (url) =>
+        url.includes('/notification_prefs') && url.includes('player_availability_changed=eq.true'),
+      respond: () => jsonOkResponse(userIds.map((id) => ({ user_id: id }))),
+    },
+    {
+      matches: (url) => url.includes('/profiles'),
+      respond: () =>
+        jsonOkResponse(userIds.map((id) => ({ id, fpl_entry_id: entryId, tier: 'pro' }))),
+    },
+    {
+      matches: (url) => url.includes('/notification_prefs') && url.includes('quiet_hours_start'),
+      respond: () =>
+        jsonOkResponse([{ quiet_hours_start: quietHoursStart, quiet_hours_end: quietHoursEnd }]),
+    },
+    {
+      matches: (url, init) => url.includes('/push_subscriptions') && isGetRequest(init),
+      respond: () =>
+        jsonOkResponse([
+          {
+            id: 'sub-1',
+            user_id: userIds[0],
+            platform: 'web',
+            endpoint: 'https://push.example.com/1',
+            p256dh: 'p256dh-key',
+            auth_key: 'auth-key',
+          },
+        ]),
+    },
+    {
+      matches: (url, init) => url.includes('/notification_log') && init?.method === 'POST',
+      respond: () => new Response(null, { status: 201 }),
+    },
+  ];
+  fetchMock = vi.fn<typeof fetch>((input, init) => respondFromRoutes(routes, input, init));
+  globalThis.fetch = fetchMock;
 }
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
@@ -199,9 +190,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     });
 
     Then('the snapshot is written to KV', () => {
-      expect(
-        (env.FPL_CACHE as unknown as { put: ReturnType<typeof vi.fn> }).put
-      ).toHaveBeenCalledWith(
+      expect((env.FPL_CACHE as unknown as { put: Mock<typeof fetch> }).put).toHaveBeenCalledWith(
         PAVAIL_SNAPSHOT_KEY,
         expect.any(String),
         expect.objectContaining({ expirationTtl: expect.any(Number) })
@@ -367,7 +356,13 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     });
 
     When('runPlayerAvailabilityCheck is called', async () => {
-      await runPlayerAvailabilityCheck(env);
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-01-01T12:00:00Z'));
+      try {
+        await runPlayerAvailabilityCheck(env);
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     Then('no push is sent', () => {

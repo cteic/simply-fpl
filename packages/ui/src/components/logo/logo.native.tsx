@@ -1,5 +1,5 @@
 import Svg, { Circle, ClipPath, Defs, G, Line, Path, Polygon, Rect } from 'react-native-svg';
-import { Text, XStack, styled } from 'tamagui';
+import { styled, Text, XStack } from 'tamagui';
 
 type LogoVariant = 'wordmark' | 'mark' | 'lockup';
 type LogoSize = 'sm' | 'md' | 'lg';
@@ -59,6 +59,34 @@ interface LockupMarkProps {
   inverse: boolean;
 }
 
+const BALL_PANEL_POINTS = '0,-4.3 4.09,-1.33 2.53,3.48 -2.53,3.48 -4.09,-1.33';
+
+interface LockupBallProps {
+  ballStroke: string;
+  ballFill: string;
+}
+
+function LockupBall({ ballStroke, ballFill }: LockupBallProps) {
+  return (
+    <>
+      <Defs>
+        <ClipPath id="ballNativeClip">
+          <Circle cx={25} cy={36} r={13.4} />
+        </ClipPath>
+      </Defs>
+      <Circle cx={25} cy={36} r={14} fill={ballFill} stroke={ballStroke} strokeWidth={1.6} />
+      <G clipPath="url(#ballNativeClip)" fill={ballStroke}>
+        <Polygon points={BALL_PANEL_POINTS} transform="translate(25 36)" />
+        <Polygon points={BALL_PANEL_POINTS} transform="translate(30.585 28.315) rotate(36)" />
+        <Polygon points={BALL_PANEL_POINTS} transform="translate(34.035 38.936) rotate(108)" />
+        <Polygon points={BALL_PANEL_POINTS} transform="translate(25 45.5) rotate(180)" />
+        <Polygon points={BALL_PANEL_POINTS} transform="translate(15.965 38.936) rotate(252)" />
+        <Polygon points={BALL_PANEL_POINTS} transform="translate(19.415 28.315) rotate(324)" />
+      </G>
+    </>
+  );
+}
+
 function LockupMark({ size, inverse }: LockupMarkProps) {
   const ballStroke = inverse ? '#0F766E' : '#0F766E';
   const ballFill = '#FFFFFF';
@@ -85,53 +113,22 @@ function LockupMark({ size, inverse }: LockupMarkProps) {
       <Rect x={58} y={22} width={6} height={28} rx={1.5} fill={accentLight} />
       <Path d="M16 18 L16 10 L20.5 15 L25 7 L29.5 15 L34 10 L34 18 Z" fill={accent} />
       <Rect x={14.5} y={17} width={21} height={4} rx={1.5} fill={accent} />
-      <Defs>
-        <ClipPath id="ballNativeClip">
-          <Circle cx={25} cy={36} r={13.4} />
-        </ClipPath>
-      </Defs>
-      <Circle cx={25} cy={36} r={14} fill={ballFill} stroke={ballStroke} strokeWidth={1.6} />
-      <G clipPath="url(#ballNativeClip)" fill={ballStroke}>
-        <Polygon
-          points="0,-4.3 4.09,-1.33 2.53,3.48 -2.53,3.48 -4.09,-1.33"
-          transform="translate(25 36)"
-        />
-        <Polygon
-          points="0,-4.3 4.09,-1.33 2.53,3.48 -2.53,3.48 -4.09,-1.33"
-          transform="translate(30.585 28.315) rotate(36)"
-        />
-        <Polygon
-          points="0,-4.3 4.09,-1.33 2.53,3.48 -2.53,3.48 -4.09,-1.33"
-          transform="translate(34.035 38.936) rotate(108)"
-        />
-        <Polygon
-          points="0,-4.3 4.09,-1.33 2.53,3.48 -2.53,3.48 -4.09,-1.33"
-          transform="translate(25 45.5) rotate(180)"
-        />
-        <Polygon
-          points="0,-4.3 4.09,-1.33 2.53,3.48 -2.53,3.48 -4.09,-1.33"
-          transform="translate(15.965 38.936) rotate(252)"
-        />
-        <Polygon
-          points="0,-4.3 4.09,-1.33 2.53,3.48 -2.53,3.48 -4.09,-1.33"
-          transform="translate(19.415 28.315) rotate(324)"
-        />
-      </G>
+      <LockupBall ballStroke={ballStroke} ballFill={ballFill} />
     </Svg>
   );
 }
 
 export function Logo({ variant = 'wordmark', size = 'md', tone = 'default' }: LogoProps) {
   const { word: wordColor, tld: tldColor } = wordmarkColors(tone);
-  const inverse = tone === 'inverse' || tone === 'stadium';
-  const monoColor = inverse ? '#FFFFFF' : '$color';
+  const isInverse = tone === 'inverse' || tone === 'stadium';
+  const monoColor = isInverse ? '#FFFFFF' : '$color';
 
   if (variant === 'lockup') {
     const px = WORDMARK_SIZE[size];
     const markPx = LOCKUP_MARK_SIZE[size];
     return (
       <Wrap gap={9}>
-        <LockupMark size={markPx} inverse={inverse} />
+        <LockupMark size={markPx} inverse={isInverse} />
         <XStack alignItems="center" gap={0}>
           <WordGlyph fontSize={px} lineHeight={px} color={wordColor}>
             simplyfpl

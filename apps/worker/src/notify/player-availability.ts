@@ -60,7 +60,7 @@ async function fetchProUsersWithAvailabilityPref(env: Env): Promise<ProUserWithE
   );
   if (!prefsRes.ok) return [];
 
-  const prefs: Array<{ user_id: string }> = await prefsRes.json();
+  const prefs: { user_id: string }[] = await prefsRes.json();
   if (prefs.length === 0) return [];
 
   const ids = prefs.map((p) => p.user_id).join(',');
@@ -70,7 +70,7 @@ async function fetchProUsersWithAvailabilityPref(env: Env): Promise<ProUserWithE
   );
   if (!profilesRes.ok) return [];
 
-  const profiles: Array<{ id: string; fpl_entry_id: number | null; tier: string }> =
+  const profiles: { id: string; fpl_entry_id: number | null; tier: string }[] =
     await profilesRes.json();
 
   return profiles
@@ -95,7 +95,7 @@ async function fetchUserQuietHours(
   );
   if (!res.ok) return null;
 
-  const rows: Array<{ quiet_hours_start: number | null; quiet_hours_end: number | null }> =
+  const rows: { quiet_hours_start: number | null; quiet_hours_end: number | null }[] =
     await res.json();
   return rows[0] ?? null;
 }
@@ -169,48 +169,84 @@ export async function runPlayerAvailabilityCheck(env: Env): Promise<void> {
   const gwId = currentEvent?.id ?? 0;
   const nowUtcHour = new Date().getUTCHours();
 
+  const run: AvailabilityRun = { changes, changedPlayerIds, gwId, nowUtcHour };
   for (const user of users) {
-    const quiet = await fetchUserQuietHours(env, user.user_id);
-    if (quiet && isInQuietHours(nowUtcHour, quiet.quiet_hours_start, quiet.quiet_hours_end)) {
-      continue;
-    }
-
-    const picksKey = `fpl:/entry/${user.fpl_entry_id}/event/${gwId}/picks/`;
-    const picks = await readKvJson(env.FPL_CACHE, picksKey, isEntryPicks);
-    if (!picks) continue;
-
-    const squadIds = new Set(picks.picks.map((p) => p.element));
-    const userChanges = changes.filter(
-      (c) => squadIds.has(c.playerId) && changedPlayerIds.has(c.playerId)
-    );
-    if (userChanges.length === 0) continue;
-
-    const primaryChange = userChanges[0];
-    if (!primaryChange) continue;
-
-    const dominant = primaryChangeType(userChanges);
-    const title =
-      userChanges.length === 1
-        ? buildNotificationTitle(primaryChange)
-        : `${userChanges.length} squad players flagged`;
-
-    const body =
-      userChanges.length === 1
-        ? buildNotificationBody(primaryChange)
-        : userChanges.map((c) => buildNotificationTitle(c)).join(' · ');
-
-    await dispatchNotification(env, {
-      event: 'player_availability_changed',
-      userIds: [user.user_id],
-      payload: {
-        type: 'player_availability_changed',
-        title,
-        body: body.length > 120 ? `${body.slice(0, 117)}...` : body,
-        url: buildDeepLink('player_availability_changed', {
-          entryId: String(user.fpl_entry_id),
-        }),
-        tag: `pavail:${user.user_id}:${dominant}:${Array.from(changedPlayerIds).sort().join(',')}`,
-      },
-    });
+    await notifyUserOfChanges(env, user, run);
   }
+}
+
+interface AvailabilityRun {
+  changes: PlayerStatusChange[];
+  changedPlayerIds: Set<number>;
+  gwId: number;
+  nowUtcHour: number;
+}
+
+async function findUserChanges(
+  env: Env,
+  user: ProUserWithEntry,
+  run: AvailabilityRun
+): Promise<PlayerStatusChange[]> {
+  const quiet = await fetchUserQuietHours(env, user.user_id);
+  if (quiet && isInQuietHours(run.nowUtcHour, quiet.quiet_hours_start, quiet.quiet_hours_end)) {
+    return [];
+  }
+
+  const picksKey = `fpl:/entry/${user.fpl_entry_id}/event/${run.gwId}/picks/`;
+  const picks = await readKvJson(env.FPL_CACHE, picksKey, isEntryPicks);
+  if (!picks) return [];
+
+  const squadIds = new Set(picks.picks.map((p) => p.element));
+  return run.changes.filter(
+    (c) => squadIds.has(c.playerId) && run.changedPlayerIds.has(c.playerId)
+  );
+}
+
+function buildChangesTitle(
+  userChanges: PlayerStatusChange[],
+  primaryChange: PlayerStatusChange
+): string {
+  return userChanges.length === 1
+    ? buildNotificationTitle(primaryChange)
+    : `${userChanges.length} squad players flagged`;
+}
+
+function buildChangesBody(
+  userChanges: PlayerStatusChange[],
+  primaryChange: PlayerStatusChange
+): string {
+  return userChanges.length === 1
+    ? buildNotificationBody(primaryChange)
+    : userChanges.map((c) => buildNotificationTitle(c)).join(' · ');
+}
+
+async function notifyUserOfChanges(
+  env: Env,
+  user: ProUserWithEntry,
+  run: AvailabilityRun
+): Promise<void> {
+  const userChanges = await findUserChanges(env, user, run);
+  if (userChanges.length === 0) return;
+
+  const primaryChange = userChanges[0];
+  if (!primaryChange) return;
+
+  const dominant = primaryChangeType(userChanges);
+  const title = buildChangesTitle(userChanges, primaryChange);
+
+  const body = buildChangesBody(userChanges, primaryChange);
+
+  await dispatchNotification(env, {
+    event: 'player_availability_changed',
+    userIds: [user.user_id],
+    payload: {
+      type: 'player_availability_changed',
+      title,
+      body: body.length > 120 ? `${body.slice(0, 117)}...` : body,
+      url: buildDeepLink('player_availability_changed', {
+        entryId: String(user.fpl_entry_id),
+      }),
+      tag: `pavail:${user.user_id}:${dominant}:${Array.from(run.changedPlayerIds).sort().join(',')}`,
+    },
+  });
 }

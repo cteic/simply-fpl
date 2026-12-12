@@ -90,7 +90,7 @@ function pill(value: string): string {
   return `<span class="pill" style="color:${color};background:${color}15">${safe}</span>`;
 }
 
-const ROWS: Array<{ key: keyof StatusPayload; label: string }> = [
+const ROWS: { key: keyof StatusPayload; label: string }[] = [
   { key: 'worker', label: 'Worker' },
   { key: 'kv', label: 'KV (FPL_CACHE)' },
   { key: 'fpl', label: 'FPL upstream' },
@@ -153,11 +153,11 @@ function renderHtml(result: StatusResult): string {
 export async function GET(request: Request): Promise<Response> {
   const result = await fetchStatus();
   const accept = request.headers.get('Accept') ?? '';
-  const wantsJson = accept.includes('application/json');
+  const isJsonRequested = accept.includes('application/json');
 
   const httpStatus = result.ok ? 200 : 503;
 
-  if (wantsJson) {
+  if (isJsonRequested) {
     const body = result.payload ?? { error: result.error ?? 'unknown' };
     return new Response(JSON.stringify(body, null, 2), {
       status: httpStatus,

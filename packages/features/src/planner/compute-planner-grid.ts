@@ -35,6 +35,48 @@ interface ComputeArgs {
   count?: number;
 }
 
+interface GridLookups {
+  playersById: Map<number, FplPlayer>;
+  teamsById: Map<number, FplTeam>;
+  fixturesByGwTeam: Map<number, Map<number, FplFixture[]>>;
+}
+
+function indexFixtures(fixtures: FplFixture[]): Map<number, Map<number, FplFixture[]>> {
+  const fixturesByGwTeam = new Map<number, Map<number, FplFixture[]>>();
+  for (const fixture of fixtures) {
+    if (fixture.event === null) continue;
+    const gwMap = fixturesByGwTeam.get(fixture.event) ?? new Map<number, FplFixture[]>();
+    pushTo(gwMap, fixture.team_h, fixture);
+    pushTo(gwMap, fixture.team_a, fixture);
+    fixturesByGwTeam.set(fixture.event, gwMap);
+  }
+  return fixturesByGwTeam;
+}
+
+function gameweekLabel(bootstrap: FplBootstrapStatic, gw: number): string {
+  const event = bootstrap.events.find((e) => e.id === gw);
+  const isCurrent = event?.is_current ?? false;
+  const baseLabel = `GW${gw}`;
+  return isCurrent ? `${baseLabel} · Live` : baseLabel;
+}
+
+function buildPlayerCells(
+  starters: FplEntryGameweekPicks['picks'],
+  gw: number,
+  lookups: GridLookups
+): PlannerPlayerCell[] {
+  const teamMap = lookups.fixturesByGwTeam.get(gw);
+  const playerCells: PlannerPlayerCell[] = [];
+  for (const pick of starters) {
+    const player = lookups.playersById.get(pick.element);
+    if (!player) continue;
+    const teamFixtures = teamMap?.get(player.team) ?? [];
+    const cell = buildPlayerCell(player, teamFixtures, lookups.teamsById);
+    playerCells.push(cell);
+  }
+  return playerCells;
+}
+
 export function computePlannerGrid({
   picks,
   bootstrap,
@@ -48,14 +90,11 @@ export function computePlannerGrid({
   const teamsById = new Map<number, FplTeam>();
   for (const team of bootstrap.teams) teamsById.set(team.id, team);
 
-  const fixturesByGwTeam = new Map<number, Map<number, FplFixture[]>>();
-  for (const fixture of fixtures) {
-    if (fixture.event === null) continue;
-    const gwMap = fixturesByGwTeam.get(fixture.event) ?? new Map<number, FplFixture[]>();
-    pushTo(gwMap, fixture.team_h, fixture);
-    pushTo(gwMap, fixture.team_a, fixture);
-    fixturesByGwTeam.set(fixture.event, gwMap);
-  }
+  const lookups: GridLookups = {
+    playersById,
+    teamsById,
+    fixturesByGwTeam: indexFixtures(fixtures),
+  };
 
   const starters = picks.picks
     .filter((pick) => pick.position <= 11)
@@ -64,23 +103,8 @@ export function computePlannerGrid({
   const cells: PlannerGridCell[] = [];
   for (let i = 0; i < count; i += 1) {
     const gw = startGameweek + i;
-    const teamMap = fixturesByGwTeam.get(gw);
-
-    const event = bootstrap.events.find((e) => e.id === gw);
-    const isCurrent = event?.is_current ?? false;
-    const baseLabel = `GW${gw}`;
-    const label = isCurrent ? `${baseLabel} · Live` : baseLabel;
-
-    const playerCells: PlannerPlayerCell[] = [];
-    for (const pick of starters) {
-      const player = playersById.get(pick.element);
-      if (!player) continue;
-      const team = teamsById.get(player.team);
-      const teamFixtures = teamMap?.get(player.team) ?? [];
-      const cell = buildPlayerCell(player, team, teamFixtures, teamsById);
-      playerCells.push(cell);
-    }
-
+    const label = gameweekLabel(bootstrap, gw);
+    const playerCells = buildPlayerCells(starters, gw, lookups);
     cells.push({ gameweek: gw, label: dgwLabel(label, playerCells), players: playerCells });
   }
 
@@ -96,59 +120,68 @@ function pushTo(map: Map<number, FplFixture[]>, key: number, value: FplFixture) 
   }
 }
 
-function buildPlayerCell(
-  player: FplPlayer,
-  _team: FplTeam | undefined,
+function summariseFixtures(
+  teamId: number,
   teamFixtures: FplFixture[],
   teamsById: Map<number, FplTeam>
-): PlannerPlayerCell {
-  const blank = teamFixtures.length === 0;
-  const doubleGameweek = teamFixtures.length > 1;
-
+) {
   let worstFdr: FplDifficulty = 3;
   const opponentParts: string[] = [];
   let isHome = false;
-  let assigned = false;
+  let isAssigned = false;
 
   for (const fixture of teamFixtures) {
-    const playingHome = fixture.team_h === player.team;
-    const fdr = playingHome ? fixture.team_h_difficulty : fixture.team_a_difficulty;
-    if (!assigned || fdr > worstFdr) {
+    const isPlayingHome = fixture.team_h === teamId;
+    const fdr = isPlayingHome ? fixture.team_h_difficulty : fixture.team_a_difficulty;
+    if (!isAssigned || fdr > worstFdr) {
       worstFdr = fdr;
-      isHome = playingHome;
-      assigned = true;
+      isHome = isPlayingHome;
+      isAssigned = true;
     }
-    const opponentId = playingHome ? fixture.team_a : fixture.team_h;
+    const opponentId = isPlayingHome ? fixture.team_a : fixture.team_h;
     const opponentShort = teamsById.get(opponentId)?.short_name ?? '—';
-    opponentParts.push(`${opponentShort} (${playingHome ? 'H' : 'A'})`);
+    opponentParts.push(`${opponentShort} (${isPlayingHome ? 'H' : 'A'})`);
   }
+
+  return { worstFdr, isHome, opponentParts };
+}
+
+function buildPlayerCell(
+  player: FplPlayer,
+  teamFixtures: FplFixture[],
+  teamsById: Map<number, FplTeam>
+): PlannerPlayerCell {
+  const isBlank = teamFixtures.length === 0;
+  const isDoubleGameweek = teamFixtures.length > 1;
+
+  const { worstFdr, isHome, opponentParts } = summariseFixtures(
+    player.team,
+    teamFixtures,
+    teamsById
+  );
 
   return {
     playerId: player.id,
     name: player.web_name,
     teamId: player.team,
-    fdr: blank ? 3 : worstFdr,
+    fdr: isBlank ? 3 : worstFdr,
     isHome,
-    opponent: blank ? 'Blank' : opponentParts.join(' · '),
-    doubleGameweek,
-    blank,
+    opponent: isBlank ? 'Blank' : opponentParts.join(' · '),
+    doubleGameweek: isDoubleGameweek,
+    blank: isBlank,
     form: deriveForm(player),
   };
 }
 
+/**
+ * The dot means one thing: availability. It used to mix last gameweek's points
+ * with injury status, so an amber dot could be a 2-point return or a 25% doubt
+ * and the reader could not tell which.
+ */
 function deriveForm(player: FplPlayer): PlannerForm {
-  const cop = player.chance_of_playing_next_round;
-  if (cop !== null) {
-    if (cop === 0) return 'bad';
-    if (cop < 50) return 'warning';
-    if (cop < 100) return 'avg';
-  }
-  const form = Number.parseFloat(String(player.event_points ?? 0));
-  if (Number.isNaN(form)) return 'avg';
-  if (form >= 8) return 'good';
-  if (form >= 4) return 'avg';
-  if (form > 0) return 'warning';
-  return 'none';
+  const chance = player.chance_of_playing_next_round;
+  if (chance === null || chance >= 100) return 'none';
+  return chance === 0 ? 'bad' : 'warning';
 }
 
 function dgwLabel(base: string, players: PlannerPlayerCell[]): string {

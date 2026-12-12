@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { SAVED_ENTRY_ID_KEY, readSavedEntryId, setSavedEntryId } from './saved-entry-id';
+import { readSavedEntryId, SAVED_ENTRY_ID_KEY, setSavedEntryId } from './saved-entry-id';
 
 const CHANGE_EVENT = 'simplyfpl:entry-id-changed';
 
@@ -9,7 +9,7 @@ const CHANGE_EVENT = 'simplyfpl:entry-id-changed';
 // the nav in sync when a team is selected/deselected.
 function installFakeWindow(): { store: Map<string, string> } {
   const store = new Map<string, string>();
-  const listeners = new Map<string, Array<() => void>>();
+  const listeners = new Map<string, (() => void)[]>();
   vi.stubGlobal('window', {
     localStorage: {
       getItem: (key: string): string | null => store.get(key) ?? null,

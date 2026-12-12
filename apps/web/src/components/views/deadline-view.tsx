@@ -11,7 +11,6 @@ import {
   FNote,
   PageHeader,
   PageShell,
-  ScoutEventRow,
   SectionHeader,
   Text,
   XStack,
@@ -21,6 +20,8 @@ import {
 import { useSavedEntryId } from '@/lib/saved-entry-id';
 import { useBootstrap, useEntryPicks } from '@/queries/fpl';
 
+import { ScoutRowList } from './scout-row-list';
+import type { ScoutRowModel } from './scout-rows';
 import { buildScoutRows } from './scout-rows';
 
 const { useCountdown } = liveRank;
@@ -52,13 +53,13 @@ function BriefRow({ label, value, last = false }: BriefRowProps) {
   );
 }
 
-export function DeadlineView() {
-  const { t, locale } = useTranslation();
+function useDeadlineData() {
+  const { locale } = useTranslation();
   const entryId = useSavedEntryId();
   const { data: bootstrap } = useBootstrap();
   const nextDeadline = useMemo(() => (bootstrap ? getNextDeadline(bootstrap) : null), [bootstrap]);
   const countdown = useCountdown(nextDeadline?.deadlineTime ?? null);
-  const currentGw = useMemo(() => (bootstrap ? getCurrentGameweek(bootstrap) : null), [bootstrap]);
+  const currentGw = bootstrap ? getCurrentGameweek(bootstrap) : null;
   const { data: picks } = useEntryPicks(entryId ?? 0, entryId === null ? null : currentGw);
 
   const brief = useMemo<DeadlineBrief | null>(() => {
@@ -74,6 +75,72 @@ export function DeadlineView() {
     () => (brief ? buildScoutRows(brief.goodNews, locale) : []),
     [brief, locale]
   );
+
+  return { entryId, nextDeadline, countdown, brief, issueRows, goodRows };
+}
+
+function IssuesSection({ issueRows }: { issueRows: ScoutRowModel[] }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <SectionHeader
+        title={`${t('deadline.issues_title')} · ${t('deadline.open_count', {
+          count: issueRows.length,
+        })}`}
+      />
+      <Card marginBottom={20}>
+        {issueRows.length === 0 ? (
+          <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
+            <Text fontFamily="$body" fontSize={12} color="$colorSubtle" textAlign="center">
+              {t('deadline.issues_empty')}
+            </Text>
+          </YStack>
+        ) : (
+          <ScoutRowList rows={issueRows} />
+        )}
+      </Card>
+    </>
+  );
+}
+
+function GoodNewsSection({ goodRows }: { goodRows: ScoutRowModel[] }) {
+  const { t } = useTranslation();
+  if (goodRows.length === 0) return null;
+  return (
+    <>
+      <SectionHeader title={t('deadline.good_title')} />
+      <Card marginBottom={20}>
+        <ScoutRowList rows={goodRows} />
+      </Card>
+    </>
+  );
+}
+
+function BriefSection({ brief }: { brief: DeadlineBrief | null }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <SectionHeader title={t('deadline.brief_title')} />
+      <Card marginBottom={20}>
+        <BriefRow label={t('deadline.brief_rises')} value={brief?.risesTonight ?? 0} />
+        <BriefRow label={t('deadline.brief_falls')} value={brief?.fallsTonight ?? 0} />
+        <BriefRow
+          label={t('deadline.brief_falls_you_own')}
+          value={brief?.openIssues.filter((e) => e.kind === 'price_fall').length ?? 0}
+        />
+        <BriefRow
+          label={t('deadline.brief_rises_you_own')}
+          value={brief?.goodNews.length ?? 0}
+          last
+        />
+      </Card>
+    </>
+  );
+}
+
+export function DeadlineView() {
+  const { t } = useTranslation();
+  const { entryId, nextDeadline, countdown, brief, issueRows, goodRows } = useDeadlineData();
 
   const gw = nextDeadline?.event ?? null;
   const clock = countdown.isPast ? t('deadline.closed') : (countdown.label ?? '—');
@@ -99,64 +166,9 @@ export function DeadlineView() {
         </Card>
       ) : (
         <>
-          <SectionHeader
-            title={`${t('deadline.issues_title')} · ${t('deadline.open_count', {
-              count: issueRows.length,
-            })}`}
-          />
-          <Card marginBottom={20}>
-            {issueRows.length === 0 ? (
-              <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
-                <Text fontFamily="$body" fontSize={12} color="$colorSubtle" textAlign="center">
-                  {t('deadline.issues_empty')}
-                </Text>
-              </YStack>
-            ) : (
-              issueRows.map((row, i) => (
-                <ScoutEventRow
-                  key={row.id}
-                  tone={row.tone}
-                  chipLabel={row.chipLabel}
-                  title={row.title}
-                  meta={row.meta}
-                  last={i === issueRows.length - 1}
-                />
-              ))
-            )}
-          </Card>
-
-          {goodRows.length > 0 ? (
-            <>
-              <SectionHeader title={t('deadline.good_title')} />
-              <Card marginBottom={20}>
-                {goodRows.map((row, i) => (
-                  <ScoutEventRow
-                    key={row.id}
-                    tone={row.tone}
-                    chipLabel={row.chipLabel}
-                    title={row.title}
-                    meta={row.meta}
-                    last={i === goodRows.length - 1}
-                  />
-                ))}
-              </Card>
-            </>
-          ) : null}
-
-          <SectionHeader title={t('deadline.brief_title')} />
-          <Card marginBottom={20}>
-            <BriefRow label={t('deadline.brief_rises')} value={brief?.risesTonight ?? 0} />
-            <BriefRow label={t('deadline.brief_falls')} value={brief?.fallsTonight ?? 0} />
-            <BriefRow
-              label={t('deadline.brief_falls_you_own')}
-              value={brief?.openIssues.filter((e) => e.kind === 'price_fall').length ?? 0}
-            />
-            <BriefRow
-              label={t('deadline.brief_rises_you_own')}
-              value={brief?.goodNews.length ?? 0}
-              last
-            />
-          </Card>
+          <IssuesSection issueRows={issueRows} />
+          <GoodNewsSection goodRows={goodRows} />
+          <BriefSection brief={brief} />
         </>
       )}
 

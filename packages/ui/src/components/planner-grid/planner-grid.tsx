@@ -1,8 +1,9 @@
 'use client';
 
-import { Text, XStack, YStack, styled } from 'tamagui';
+import { styled, Text, XStack, YStack } from 'tamagui';
 
 import { FdrBadge } from '../fdr-badge';
+import type { PlannerGwCell } from './planner-grid.types';
 
 const Grid = styled(XStack, {
   display: 'grid' as never,
@@ -17,7 +18,7 @@ const Grid = styled(XStack, {
   shadowOffset: { width: 0, height: 1 },
   shadowOpacity: 0.05,
   shadowRadius: 3,
-  $sm: { gridTemplateColumns: 'repeat(3, 1fr)' as never },
+  $sm: { gridTemplateColumns: 'repeat(3, 1fr)' },
 });
 
 const Cell = styled(YStack, {
@@ -72,17 +73,6 @@ const Name = styled(Text, {
   color: '$color',
   numberOfLines: 1,
 });
-
-export interface PlannerPlayer {
-  name: string;
-  form: 'good' | 'avg' | 'warning' | 'bad' | 'none';
-  fdr: 1 | 2 | 3 | 4 | 5;
-}
-
-export interface PlannerGwCell {
-  label: string;
-  players: PlannerPlayer[];
-}
 
 interface PlannerGridProps {
   cells: PlannerGwCell[];

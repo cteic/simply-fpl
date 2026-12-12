@@ -11,9 +11,12 @@ on:
   # path and creates it. The API-worker job stays skipped; it requires a push.
   workflow_dispatch:
 
+# PR runs cancel each other. Production runs never cancel: a rollout stopped
+# between traffic splits would leave production on two versions. They share a
+# group with rollback-web.yml so a rollout and a rollback never overlap.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'pull_request' && format('{0}-{1}', github.workflow, github.ref) || 'production-web' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   migrate:
@@ -23,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - if: github.event_name == 'push'
         uses: supabase/setup-cli@v1
         with:
@@ -43,9 +46,13 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # Stops Turbo re-hashing racily clean files on every call. See
+      # code-checks.yml for the full reason.
+      - name: Refresh the git index
+        run: git update-index -q --refresh
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: pnpm
@@ -56,24 +63,38 @@ jobs:
   web:
     needs: migrate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A production push adds a staged rollout (dark soak, optional canary
+    # watch) after the build. See docs/deploy-rollout.md.
+    timeout-minutes: 30
     permissions:
       contents: read
       deployments: write
       pull-requests: write
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # Stops Turbo re-hashing racily clean files on every call. See
+      # code-checks.yml for the full reason.
+      - name: Refresh the git index
+        run: git update-index -q --refresh
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:packages
-      - name: Deploy web worker (push) or upload preview version (PR)
+      # Read before the upload: the version serving production now is the one a
+      # failed rollout returns to.
+      - name: Record stable production version
+        id: stable
+        if: github.event_name == 'push'
+        run: node scripts/rollout/cli.mjs stable
+      - name: Deploy (dispatch), upload rollout candidate (push) or preview version (PR)
         id: deploy
         working-directory: apps/web
         env:
@@ -82,18 +103,48 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           NEXT_PUBLIC_POSTHOG_KEY: ${{ secrets.NEXT_PUBLIC_POSTHOG_KEY }}
           NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -o pipefail
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            pnpm run upload 2>&1 | tee deploy.log
-          else
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             pnpm run deploy 2>&1 | tee deploy.log
+          else
+            pnpm run upload 2>&1 | tee deploy.log
           fi
           URL=$(grep -oE 'https://[a-z0-9.-]*simply-fpl[a-z0-9.-]*\.workers\.dev' deploy.log | head -1)
           echo "url=$URL" >> "$GITHUB_OUTPUT"
+      # Production rollout: dark at 0%, optional canary, promote. Any failed
+      # check sends traffic back to the stable version and fails this job.
+      - name: Find rollout candidate version
+        id: candidate
+        if: github.event_name == 'push'
+        run: node scripts/rollout/cli.mjs parse-upload apps/web/deploy.log
+      - name: Roll out to production
+        id: rollout
+        if: github.event_name == 'push'
+        env:
+          ROLLOUT_CANARY_PERCENT: ${{ vars.ROLLOUT_CANARY_PERCENT }}
+          ROLLOUT_WATCH_SECONDS: ${{ vars.ROLLOUT_WATCH_SECONDS }}
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+          CANDIDATE: ${{ steps.candidate.outputs.version_id }}
+          STABLE: ${{ steps.stable.outputs.version_id }}
+        run: node scripts/rollout/cli.mjs release --candidate "$CANDIDATE" --stable "$STABLE"
+      # `versions upload` does not apply route changes in wrangler.jsonc; this
+      # does, once the new version is serving all traffic.
+      - name: Apply routes
+        if: github.event_name == 'push'
+        working-directory: apps/web
+        run: pnpm exec wrangler triggers deploy
+      # Exercises the same smoke suite the rollout uses, against this PR's
+      # preview version. Changes nothing in production.
+      - name: Smoke check preview version
+        if: github.event_name == 'pull_request' && steps.deploy.outputs.url
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+        run: node scripts/rollout/cli.mjs smoke --url "$PREVIEW_URL"
       - name: Comment preview URL on PR
         if: github.event_name == 'pull_request' && steps.deploy.outputs.url
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
           script: |
             const url = '${{ steps.deploy.outputs.url }}';
@@ -119,3 +170,17 @@ jobs:
                 body,
               });
             }
+
+  # Page speed budget for the preview the web job just uploaded.
+  lighthouse:
+    if: github.event_name == 'pull_request' && needs.web.outputs.url != ''
+    needs: web
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: cteic/foundry/.github/workflows/lighthouse.yml@2d77a5b026b821c0566d0443c8d2e314986111d1
+    with:
+      url: ${{ needs.web.outputs.url }}
+      paths: / /h2h
+      config: apps/web/lighthouserc.json
+      node-version: '22'

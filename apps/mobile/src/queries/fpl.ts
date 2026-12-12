@@ -1,24 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { fplClient, getCurrentGameweek } from '@simplyfpl/fpl-client';
+import { fplClient } from '@simplyfpl/fpl-client';
+import type { SlimPricesResponse } from '@simplyfpl/types';
+
+import { shouldRetryLeague } from '@/lib/league-error';
 
 const API_BASE_URL = process.env['EXPO_PUBLIC_API_URL'] ?? 'http://localhost:8787';
-
-export interface SlimPriceChange {
-  id: number;
-  web_name: string;
-  element_type: number;
-  team_name: string;
-  now_cost: number;
-  ownership: number;
-  direction: 'rise' | 'fall';
-  probability: number;
-}
-
-export interface SlimPricesResponse {
-  generated_at: string;
-  changes: SlimPriceChange[];
-}
 
 function isSlimPricesResponse(value: unknown): value is SlimPricesResponse {
   return (
@@ -57,11 +44,6 @@ export function useBootstrap() {
     queryFn: () => fplClient.getBootstrapStatic(),
     staleTime: 60 * 60 * 1000,
   });
-}
-
-export function useCurrentGameweek(): number | null {
-  const { data: bootstrap } = useBootstrap();
-  return bootstrap ? getCurrentGameweek(bootstrap) : null;
 }
 
 export function useLiveGameweek(eventId: number | null) {
@@ -117,6 +99,7 @@ export function useClassicLeague(leagueId: number | null) {
     },
     enabled: leagueId !== null,
     refetchInterval: 90_000,
+    retry: shouldRetryLeague,
   });
 }
 

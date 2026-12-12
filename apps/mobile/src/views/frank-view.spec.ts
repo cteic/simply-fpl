@@ -3,7 +3,6 @@ import { expect } from 'vitest';
 
 import { frank } from '@simplyfpl/features';
 import type { FrankAccess } from '@simplyfpl/features/frank';
-import type { Tier } from '@simplyfpl/types';
 
 const { resolveFrankAccess, isFrankWeeklyPayload } = frank;
 
@@ -16,7 +15,7 @@ describeFeature(feature, ({ Scenario }) => {
     Given('a user on the "free" tier', () => {});
 
     When('Frank access is resolved', () => {
-      access = resolveFrankAccess('free' as Tier);
+      access = resolveFrankAccess('free');
     });
 
     Then('on-demand questions are not available', () => {
@@ -34,7 +33,7 @@ describeFeature(feature, ({ Scenario }) => {
     Given('a user on the "pro" tier', () => {});
 
     When('Frank access is resolved', () => {
-      access = resolveFrankAccess('pro' as Tier);
+      access = resolveFrankAccess('pro');
     });
 
     Then('on-demand questions are not available', () => {
@@ -52,7 +51,7 @@ describeFeature(feature, ({ Scenario }) => {
     Given('a user on the "ultimate" tier', () => {});
 
     When('Frank access is resolved', () => {
-      access = resolveFrankAccess('ultimate' as Tier);
+      access = resolveFrankAccess('ultimate');
     });
 
     Then('on-demand questions are available', () => {
@@ -62,7 +61,7 @@ describeFeature(feature, ({ Scenario }) => {
 
   Scenario('Weekly payload shape is validated', ({ Given, When, Then }) => {
     let payload: unknown;
-    let result: boolean;
+    let isAccepted: boolean;
 
     Given('a valid frank weekly payload', () => {
       payload = {
@@ -74,28 +73,28 @@ describeFeature(feature, ({ Scenario }) => {
     });
 
     When('the payload is validated', () => {
-      result = isFrankWeeklyPayload(payload);
+      isAccepted = isFrankWeeklyPayload(payload);
     });
 
     Then('it is accepted as a FrankWeeklyPayload', () => {
-      expect(result).toBe(true);
+      expect(isAccepted).toBe(true);
     });
   });
 
   Scenario('Invalid shape is rejected', ({ Given, When, Then }) => {
     let payload: unknown;
-    let result: boolean;
+    let isAccepted: boolean;
 
     Given('an object missing required frank fields', () => {
       payload = { foo: 'bar' };
     });
 
     When('the payload is validated', () => {
-      result = isFrankWeeklyPayload(payload);
+      isAccepted = isFrankWeeklyPayload(payload);
     });
 
     Then('it is rejected', () => {
-      expect(result).toBe(false);
+      expect(isAccepted).toBe(false);
     });
   });
 });

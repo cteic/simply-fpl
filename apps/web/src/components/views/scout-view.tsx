@@ -1,47 +1,83 @@
 'use client';
 
-import { useMemo } from 'react';
-
 import { deriveScoutEvents, getCurrentGameweek } from '@simplyfpl/fpl-client';
 import { useTranslation } from '@simplyfpl/i18n';
-import {
-  Card,
-  FNote,
-  PageHeader,
-  PageShell,
-  ScoutEventRow,
-  SectionHeader,
-  Text,
-  YStack,
-} from '@simplyfpl/ui';
+import { Card, FNote, PageHeader, PageShell, SectionHeader, Text, YStack } from '@simplyfpl/ui';
 
 import { useSavedEntryId } from '@/lib/saved-entry-id';
 import { useBootstrap, useEntryPicks } from '@/queries/fpl';
 
+import { ScoutRowList } from './scout-row-list';
 import type { ScoutRowModel } from './scout-rows';
 import { buildScoutRows } from './scout-rows';
 
-export function ScoutView() {
-  const { t, locale } = useTranslation();
-  const entryId = useSavedEntryId();
-  const { data: bootstrap, isLoading: bootstrapLoading } = useBootstrap();
-  const currentGw = useMemo(() => (bootstrap ? getCurrentGameweek(bootstrap) : null), [bootstrap]);
-  const { data: picks, isLoading: picksLoading } = useEntryPicks(
+interface ScoutInboxProps {
+  isLoading: boolean;
+  rows: ScoutRowModel[];
+}
+
+function ScoutInbox({ isLoading, rows }: ScoutInboxProps) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <SectionHeader title={t('scout.section_inbox')} />
+      <Card marginBottom={20}>
+        {isLoading ? (
+          <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
+            <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+              {t('common.loading')}
+            </Text>
+          </YStack>
+        ) : null}
+        {!isLoading && rows.length === 0 ? (
+          <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
+            <Text
+              fontFamily="$body"
+              fontSize={12}
+              color="$colorSubtle"
+              textAlign="center"
+              maxWidth={420}
+            >
+              {t('scout.empty')}
+            </Text>
+          </YStack>
+        ) : null}
+        {!isLoading ? <ScoutRowList rows={rows} /> : null}
+      </Card>
+    </>
+  );
+}
+
+function useScoutRows(entryId: number | null) {
+  const { locale } = useTranslation();
+  const { data: bootstrap, isLoading: isBootstrapLoading } = useBootstrap();
+  const currentGw = bootstrap ? getCurrentGameweek(bootstrap) : null;
+  const { data: picks, isLoading: isPicksLoading } = useEntryPicks(
     entryId ?? 0,
     entryId === null ? null : currentGw
   );
 
-  const rows = useMemo<ScoutRowModel[]>(() => {
-    if (!bootstrap || !picks) return [];
-    const pickIds = new Set(picks.picks.map((p) => p.element));
-    return buildScoutRows(deriveScoutEvents(bootstrap, pickIds), locale);
-  }, [bootstrap, picks, locale]);
+  const rows: ScoutRowModel[] =
+    !bootstrap || !picks
+      ? []
+      : buildScoutRows(
+          deriveScoutEvents(bootstrap, new Set(picks.picks.map((p) => p.element))),
+          locale
+        );
+
+  const isLoading = isBootstrapLoading || (entryId !== null && isPicksLoading);
+  return { rows, currentGw, isLoading };
+}
+
+export function ScoutView() {
+  const { t } = useTranslation();
+  const entryId = useSavedEntryId();
+  const { rows, currentGw, isLoading } = useScoutRows(entryId);
 
   const meta =
     entryId !== null && currentGw !== null
       ? t('scout.meta', { gw: currentGw })
       : t('scout.meta_no_team');
-  const isLoading = bootstrapLoading || (entryId !== null && picksLoading);
 
   return (
     <PageShell>
@@ -54,43 +90,7 @@ export function ScoutView() {
           </Text>
         </Card>
       ) : (
-        <>
-          <SectionHeader title={t('scout.section_inbox')} />
-          <Card marginBottom={20}>
-            {isLoading ? (
-              <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
-                <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
-                  {t('common.loading')}
-                </Text>
-              </YStack>
-            ) : null}
-            {!isLoading && rows.length === 0 ? (
-              <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
-                <Text
-                  fontFamily="$body"
-                  fontSize={12}
-                  color="$colorSubtle"
-                  textAlign="center"
-                  maxWidth={420}
-                >
-                  {t('scout.empty')}
-                </Text>
-              </YStack>
-            ) : null}
-            {!isLoading
-              ? rows.map((row, i) => (
-                  <ScoutEventRow
-                    key={row.id}
-                    tone={row.tone}
-                    chipLabel={row.chipLabel}
-                    title={row.title}
-                    meta={row.meta}
-                    last={i === rows.length - 1}
-                  />
-                ))
-              : null}
-          </Card>
-        </>
+        <ScoutInbox isLoading={isLoading} rows={rows} />
       )}
 
       <FNote>{t('scout.fnote')}</FNote>

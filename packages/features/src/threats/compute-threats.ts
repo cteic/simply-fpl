@@ -7,7 +7,7 @@ import type {
 } from '@simplyfpl/types';
 
 import type { CohortSnapshotPayload } from '../cohorts/types';
-import { type ThreatPlayingStatus, derivePlayingStatus } from './playing-status';
+import { derivePlayingStatus, type ThreatPlayingStatus } from './playing-status';
 
 export type ThreatPosition = 'gk' | 'def' | 'mid' | 'fwd';
 
@@ -55,6 +55,86 @@ export function filterThreatsByStatus(threats: Threat[], filter: ThreatStatusFil
   return threats.filter((threat) => threat.playingStatus === filter);
 }
 
+type LiveElement = FplLiveGameweek['elements'][number];
+
+interface ThreatContext {
+  playersById: Map<number, FplPlayer>;
+  teamById: Map<number, { shortName: string; code: number }>;
+  liveById: Map<number, LiveElement>;
+  captainCounts: Map<number, number>;
+  cohortSize: number;
+  avgEventPoints: number;
+  fixtures: FplFixture[];
+  haulPoints: number;
+  nowMs: number;
+}
+
+function countByPlayer<T>(
+  rows: T[],
+  pick: (row: T) => [playerId: number, count: number]
+): Map<number, number> {
+  const counts = new Map<number, number>();
+  for (const row of rows) {
+    const [playerId, count] = pick(row);
+    counts.set(playerId, count);
+  }
+  return counts;
+}
+
+function teamDetails(player: FplPlayer, ctx: ThreatContext) {
+  const team = ctx.teamById.get(player.team);
+  return {
+    teamShort: team?.shortName ?? '',
+    teamCode: team?.code ?? 0,
+    position: POSITION_FROM_ELEMENT_TYPE[player.element_type] ?? 'mid',
+  };
+}
+
+function liveStats(elementId: number, ctx: ThreatContext) {
+  const live = ctx.liveById.get(elementId);
+  return {
+    livePoints: live?.stats.total_points ?? 0,
+    minutes: live?.stats.minutes ?? 0,
+  };
+}
+
+function buildThreat(player: FplPlayer, ownedByCount: number, ctx: ThreatContext): Threat {
+  const elementId = player.id;
+  const { teamShort, teamCode, position } = teamDetails(player, ctx);
+  const ownedByPct = (ownedByCount / ctx.cohortSize) * 100;
+  const captainCount = ctx.captainCounts.get(elementId) ?? 0;
+  const captainPct = (captainCount / ctx.cohortSize) * 100;
+  const effectiveOwnershipPct = ownedByPct + captainPct;
+  const { livePoints, minutes } = liveStats(elementId, ctx);
+  const liveRankImpactIfTheyHaul = (effectiveOwnershipPct / 100) * ctx.haulPoints;
+  const pointsLostToThreat = (effectiveOwnershipPct / 100) * livePoints;
+  const scorePct = ctx.avgEventPoints > 0 ? (pointsLostToThreat / ctx.avgEventPoints) * 100 : null;
+  const playingStatus = derivePlayingStatus({
+    teamId: player.team,
+    fixtures: ctx.fixtures,
+    minutes,
+    nowMs: ctx.nowMs,
+  });
+
+  return {
+    elementId,
+    name: player.web_name,
+    teamShort,
+    teamCode,
+    position,
+    ownedByCount,
+    ownedByPct,
+    captainPct,
+    effectiveOwnershipPct,
+    livePoints,
+    minutes,
+    liveRankImpactIfTheyHaul,
+    pointsLostToThreat,
+    scorePct,
+    playingStatus,
+  };
+}
+
 export function computeThreats({
   yourPicks,
   cohort,
@@ -79,14 +159,23 @@ export function computeThreats({
   const cohortSize = cohort.entries_sampled;
   if (cohortSize <= 0) return [];
 
-  const startingCounts = new Map<number, number>();
-  for (const own of cohort.ownership) {
-    startingCounts.set(own.player_id, own.starting_count);
-  }
-  const captainCounts = new Map<number, number>();
-  for (const cap of cohort.captains) {
-    captainCounts.set(cap.player_id, cap.count);
-  }
+  const startingCounts = countByPlayer(cohort.ownership, (own) => [
+    own.player_id,
+    own.starting_count,
+  ]);
+  const captainCounts = countByPlayer(cohort.captains, (cap) => [cap.player_id, cap.count]);
+
+  const ctx: ThreatContext = {
+    playersById,
+    teamById,
+    liveById,
+    captainCounts,
+    cohortSize,
+    avgEventPoints: cohort.avg_event_points,
+    fixtures,
+    haulPoints,
+    nowMs,
+  };
 
   const threats: Threat[] = [];
 
@@ -94,44 +183,7 @@ export function computeThreats({
     if (yourElementIds.has(elementId)) continue;
     const player = playersById.get(elementId);
     if (!player) continue;
-    const team = teamById.get(player.team);
-    const teamShort = team?.shortName ?? '';
-    const teamCode = team?.code ?? 0;
-    const ownedByPct = (ownedByCount / cohortSize) * 100;
-    const captainCount = captainCounts.get(elementId) ?? 0;
-    const captainPct = (captainCount / cohortSize) * 100;
-    const effectiveOwnershipPct = ownedByPct + captainPct;
-    const live = liveById.get(elementId);
-    const livePoints = live?.stats.total_points ?? 0;
-    const minutes = live?.stats.minutes ?? 0;
-    const liveRankImpactIfTheyHaul = (effectiveOwnershipPct / 100) * haulPoints;
-    const pointsLostToThreat = (effectiveOwnershipPct / 100) * livePoints;
-    const scorePct =
-      cohort.avg_event_points > 0 ? (pointsLostToThreat / cohort.avg_event_points) * 100 : null;
-    const playingStatus = derivePlayingStatus({
-      teamId: player.team,
-      fixtures,
-      minutes,
-      nowMs,
-    });
-
-    threats.push({
-      elementId,
-      name: player.web_name,
-      teamShort,
-      teamCode,
-      position: POSITION_FROM_ELEMENT_TYPE[player.element_type] ?? 'mid',
-      ownedByCount,
-      ownedByPct,
-      captainPct,
-      effectiveOwnershipPct,
-      livePoints,
-      minutes,
-      liveRankImpactIfTheyHaul,
-      pointsLostToThreat,
-      scorePct,
-      playingStatus,
-    });
+    threats.push(buildThreat(player, ownedByCount, ctx));
   }
 
   threats.sort((a, b) => b.liveRankImpactIfTheyHaul - a.liveRankImpactIfTheyHaul);

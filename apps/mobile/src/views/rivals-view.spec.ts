@@ -8,9 +8,14 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { expect } from 'vitest';
 
-import { type Differentials, computeDifferentials } from '@simplyfpl/features/rivals';
-import { type RivalRow, computeRivalsBoard } from '@simplyfpl/features/rivals';
-import { type SelectRivalsResult, selectRivalEntryIds } from '@simplyfpl/features/rivals';
+import {
+  computeDifferentials,
+  computeRivalsBoard,
+  selectRivalEntryIds,
+  type Differentials,
+  type RivalRow,
+  type SelectRivalsResult,
+} from '@simplyfpl/features/rivals';
 import type {
   FplBootstrapStatic,
   FplEntryGameweekPicks,
@@ -38,13 +43,12 @@ function makeStanding(entry: number, rank: number): FplLeagueStanding {
   };
 }
 
-function makePick(
-  element: number,
-  position: number,
-  multiplier: number,
-  isCaptain = false
-): FplEntryPick {
-  return { element, position, multiplier, is_captain: isCaptain, is_vice_captain: false };
+function makePick(element: number, position: number, multiplier: number): FplEntryPick {
+  return { element, position, multiplier, is_captain: false, is_vice_captain: false };
+}
+
+function makeCaptain(element: number, position: number, multiplier: number): FplEntryPick {
+  return { element, position, multiplier, is_captain: true, is_vice_captain: false };
 }
 
 function makePicks(
@@ -72,7 +76,7 @@ function makePicks(
 
 function makeLive(scores: Record<number, number>): FplLiveGameweek {
   return {
-    elements: Object.entries(scores).map(([id, total_points]) => ({
+    elements: Object.entries(scores).map(([id, points]) => ({
       id: Number(id),
       stats: {
         minutes: 90,
@@ -85,7 +89,7 @@ function makeLive(scores: Record<number, number>): FplLiveGameweek {
         saves: 0,
         bonus: 0,
         bps: 0,
-        total_points,
+        total_points: points,
         clearances_blocks_interceptions: 0,
         tackles: 0,
       },
@@ -98,7 +102,7 @@ function makeXi(startElement: number, captainEl: number): FplEntryPick[] {
   return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((pos) => {
     const el = startElement + pos - 1;
     const isCap = el === captainEl;
-    return makePick(el, pos, isCap ? 2 : 1, isCap);
+    return isCap ? makeCaptain(el, pos, 2) : makePick(el, pos, 1);
   });
 }
 
@@ -116,10 +120,10 @@ describeFeature(feature, ({ Scenario }) => {
         scoresB[100 + i] = i === 0 ? 5 : 4;
       }
       const liveData = makeLive({ ...scoresA, ...scoresB });
-      result = computeRivalsBoard(
-        0,
-        NO_STANDINGS,
-        [
+      result = computeRivalsBoard({
+        userEntryId: 0,
+        leagueStandings: NO_STANDINGS,
+        rivalsData: [
           {
             entryId: 1,
             entryName: 'Alpha FC',
@@ -133,9 +137,9 @@ describeFeature(feature, ({ Scenario }) => {
             picks: makePicks(null, 0, makeXi(100, 100)),
           },
         ],
-        liveData,
-        BOOTSTRAP
-      );
+        liveGw: liveData,
+        bootstrap: BOOTSTRAP,
+      });
     });
 
     Then('rival A should appear first with rank 1', () => {
@@ -146,11 +150,11 @@ describeFeature(feature, ({ Scenario }) => {
   Scenario('Differentials show players unique to each manager', ({ Given, When, Then, And }) => {
     let result: Differentials;
     const myPicks = makePicks(null, 0, [
-      makePick(10, 1, 2, true),
+      makeCaptain(10, 1, 2),
       ...[2, 3, 4, 5, 6, 7, 8, 9, 11, 12].map((n, i) => makePick(n, i + 2, 1)),
     ]);
     const theirPicks = makePicks(null, 0, [
-      makePick(20, 1, 2, true),
+      makeCaptain(20, 1, 2),
       ...[2, 3, 4, 5, 6, 7, 8, 9, 11, 12].map((n, i) => makePick(n, i + 2, 1)),
     ]);
 
@@ -180,7 +184,7 @@ describeFeature(feature, ({ Scenario }) => {
       When('I compute the differentials', () => {
         const picks = (captainEl: number) =>
           makePicks(null, 0, [
-            makePick(captainEl, 1, 2, true),
+            makeCaptain(captainEl, 1, 2),
             ...[1, 2, 3, 4, 6, 7, 8, 9, 10, 11].map((n, i) => makePick(n, i + 2, 1)),
           ]);
         result = computeDifferentials(picks(5), picks(5));

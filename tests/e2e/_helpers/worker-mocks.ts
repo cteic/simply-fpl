@@ -1,9 +1,9 @@
-import type { Page, Route } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Page, Route } from '@playwright/test';
 
-const WORKER_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:8787';
+export const WORKER_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:8787';
 const WORKER_WS_URL = WORKER_URL.replace(/^http/, 'ws');
 
 const FIXTURES_DIR = resolve(
@@ -29,6 +29,53 @@ function kitPlaceholderResponse() {
   return { status: 200, contentType: 'image/svg+xml', body: KIT_PLACEHOLDER_SVG } as const;
 }
 
+type UnmockedCallListener = (call: string) => void;
+
+interface UnmockedCallLog {
+  calls: string[];
+  listeners: UnmockedCallListener[];
+}
+
+const unmockedCallLogs = new WeakMap<Page, UnmockedCallLog>();
+
+function unmockedCallLogFor(page: Page): UnmockedCallLog {
+  const existing = unmockedCallLogs.get(page);
+  if (existing) return existing;
+  const created: UnmockedCallLog = { calls: [], listeners: [] };
+  unmockedCallLogs.set(page, created);
+  return created;
+}
+
+/**
+ * Calls `listener` for every worker request on `page` that no mock answers,
+ * including any made before subscribing. Nothing runs on the worker port in
+ * E2E, so an unanswered request used to reach a closed port and log a network
+ * error only sometimes, depending on timing and browser.
+ */
+export function onUnmockedWorkerCall(page: Page, listener: UnmockedCallListener): void {
+  const log = unmockedCallLogFor(page);
+  log.calls.forEach(listener);
+  log.listeners.push(listener);
+}
+
+function rejectUnmockedCall(page: Page, route: Route) {
+  const request = route.request();
+  const call = `${request.method()} ${request.url()}`;
+  const log = unmockedCallLogFor(page);
+  log.calls.push(call);
+  log.listeners.forEach((listener) => listener(call));
+
+  const origin = request.headers()['origin'];
+  return route.fulfill({
+    status: 501,
+    contentType: 'text/plain',
+    headers: origin
+      ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true' }
+      : {},
+    body: `No E2E mock for ${call}. Add one in tests/e2e/_helpers/worker-mocks.ts.`,
+  });
+}
+
 export async function installWorkerMocks(page: Page): Promise<void> {
   const bootstrap = readFixture('bootstrap-static.json');
   const liveEvent37 = readFixture('event-37-live.json');
@@ -36,6 +83,27 @@ export async function installWorkerMocks(page: Page): Promise<void> {
   const entry1Picks = readFixture('entry-1-event-37-picks.json');
   const entry1History = readFixture('entry-1-history.json');
   const league314 = readFixture('leagues-classic-314.json');
+
+  // FPL's points-to-rank curve for the gameweek before the fixtures' GW37. Every
+  // page asks for it through the nav bar's live-rank pill, so without a mock the
+  // request falls through to a real worker that is not running in CI, and the
+  // browser logs a network error that the no-errors assertions then catch.
+  const rankCurvePayload = JSON.stringify({
+    gw: 36,
+    rankedCount: 11_000_000,
+    builtAt: '2026-05-15T00:00:00.000Z',
+    points: [
+      { totalPoints: 2700, rank: 1 },
+      { totalPoints: 2500, rank: 10_000 },
+      { totalPoints: 2350, rank: 100_000 },
+      { totalPoints: 2200, rank: 500_000 },
+      { totalPoints: 2100, rank: 1_000_000 },
+      { totalPoints: 1950, rank: 2_500_000 },
+      { totalPoints: 1800, rank: 5_000_000 },
+      { totalPoints: 1500, rank: 8_500_000 },
+      { totalPoints: 900, rank: 10_800_000 },
+    ],
+  });
 
   const statusPayload = JSON.stringify({
     worker: 'ok',
@@ -90,10 +158,13 @@ export async function installWorkerMocks(page: Page): Promise<void> {
     if (/^\/fpl\/leagues-classic\/\d+\/standings\/$/.test(pathname)) {
       return route.fulfill(jsonResponse(league314));
     }
+    if (pathname === '/fpl/rank-curve' || pathname === '/fpl/rank-curve/') {
+      return route.fulfill(jsonResponse(rankCurvePayload));
+    }
     if (pathname === '/fpl/fixtures/') return route.fulfill(jsonResponse('[]'));
     if (pathname.startsWith('/kits/')) return route.fulfill(kitPlaceholderResponse());
     if (pathname.startsWith('/cohorts/')) return route.fulfill({ status: 404, body: 'not found' });
 
-    return route.continue();
+    return rejectUnmockedCall(page, route);
   });
 }

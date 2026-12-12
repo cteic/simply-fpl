@@ -103,7 +103,7 @@ function makeLive(totalPoints: number): FplLiveGameweek {
   };
 }
 
-function makeRecording(rows: Array<{ ts: string; points: number }>): string {
+function makeRecording(rows: { ts: string; points: number }[]): string {
   return rows.map((r) => JSON.stringify({ ts: r.ts, gw: 36, data: makeLive(r.points) })).join('\n');
 }
 
@@ -159,6 +159,26 @@ async function connect(ctx: ScenarioContext): Promise<void> {
 }
 
 const feature = await loadFeature('./replay-mode.feature');
+
+interface ParsedSnapshotMessage {
+  type: string;
+  data: { elements?: FplLiveElement[] };
+  ts: number;
+}
+
+function parseSnapshotMessage(raw: string): ParsedSnapshotMessage {
+  const parsed: unknown = JSON.parse(raw);
+  if (
+    !parsed ||
+    typeof parsed !== 'object' ||
+    !('type' in parsed) ||
+    !('data' in parsed) ||
+    !('ts' in parsed)
+  ) {
+    throw new Error('snapshot shape invalid');
+  }
+  return parsed as ParsedSnapshotMessage;
+}
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
   let ctx: ScenarioContext;
@@ -218,21 +238,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
       expect(ctx.socket.sent).toHaveLength(1);
       const raw = ctx.socket.sent[0];
       if (raw === undefined) throw new Error('no snapshot sent');
-      const parsed: unknown = JSON.parse(raw);
-      if (
-        !parsed ||
-        typeof parsed !== 'object' ||
-        !('type' in parsed) ||
-        !('data' in parsed) ||
-        !('ts' in parsed)
-      ) {
-        throw new Error('snapshot shape invalid');
-      }
-      const msg = parsed as {
-        type: string;
-        data: { elements?: FplLiveElement[] };
-        ts: number;
-      };
+      const msg = parseSnapshotMessage(raw);
       expect(msg.type).toBe('snapshot');
       expect(msg.data.elements).toHaveLength(1);
       expect(msg.data.elements?.[0]?.id).toBe(1);
