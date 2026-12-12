@@ -33,6 +33,7 @@
     "measure:rank-accuracy": "node scripts/measure-rank-accuracy.mjs",
     "build:retrieval-index": "node scripts/build-retrieval-index.mjs",
     "check:retrieval-index": "node scripts/build-retrieval-index.mjs --check",
+    "review:local": "sh -c 'base=\"${1:-dev}\"; git fetch -q origin \"$base\" && coderabbit review --agent --committed --base \"origin/$base\" -c CLAUDE.md' review-local",
     "eval:retrieval": "pnpm --filter @simplyfpl/fpl-client exec vitest run src/retrieval/eval/retrieval-eval.spec.ts --disable-console-intercept",
     "clean": "git clean -dfX",
     "install:clean": "rm -rf \"**/node_modules\" && pnpm -r clean",

@@ -188,10 +188,21 @@ This applies equally to interactive sessions, scheduled remote agents, and human
 ### Automated review before "ready"
 
 CodeRabbit reviews every PR into `dev` and `main` (`.coderabbit.yaml`). Green
-CI is not the finish line. Before reporting a PR as ready to merge:
+CI is not the finish line.
 
-1. Wait for its review of the **latest** commit. It reviews once per push and
-   can lag CI by several minutes. Compare the review's commit with the head:
+Run `pnpm review:local` before every push. It runs the CodeRabbit CLI on the
+branch's committed changes against `origin/dev` and prints each finding as a
+JSON line. For a hotfix into `main`, run `pnpm review:local main`. It takes 2 to 6 minutes, so run it in the background. Fix real
+findings before pushing, under the same rules as step 3 below. It needs the
+`coderabbit` CLI signed in (`coderabbit auth login`). It draws on its own hourly
+quota, separate from PR reviews; `coderabbit usage` shows what is left.
+
+Before reporting a PR as ready to merge:
+
+1. Wait for its review of the **latest** commit. CodeRabbit reviews a PR once,
+   when it opens or leaves draft (`auto_incremental_review: false`). After a
+   later push, comment `@coderabbitai review` once. A review can lag CI by
+   several minutes. Compare the review's commit with the head:
 
    ```
    gh pr view <N> --json headRefOid -q .headRefOid
