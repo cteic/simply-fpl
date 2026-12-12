@@ -38,8 +38,7 @@ When prod breaks, the fix PR creates an incident issue _first_ (`gh issue create
 - `main` is production. Auto-deploys to Cloudflare Workers (web + API worker) on push.
 - `dev` is the integration branch and the **default branch**. PRs target `dev`.
 - Feature branches branch from `dev`. Naming: `feat/<slug>`, `fix/<slug>`, `chore/<slug>`, `docs/<slug>`.
-- Releases are PRs `dev → main` merged with a **merge commit** (preserves per-feature history). Tag the merge commit on main `v0.X.0`.
-- After a release lands on main, the next PR to dev should include a `chore: sync main into dev` merge.
+- Releases: merge the open `chore: release x.y.z` PR into `dev`, then PR `dev → main` with a merge commit straight away. release-please tags the version when it reaches `main`. A change that lands on `dev` in between ships too, but is listed under the next version.
 - Hotfix exception: a true production hotfix can branch off `main` and PR to `main`, then cherry-pick back to `dev`. Use sparingly.
 
 Branch protection isn't enforced via GitHub (repo is private on Free tier). Discipline replaces enforcement: don't direct-push to `main`, don't force-push either branch, don't delete `main` or `dev`.
