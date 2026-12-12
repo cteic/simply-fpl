@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.18.0](https://github.com/cteic/simply-fpl/compare/v0.17.0...v0.18.0) (2026-12-12)
+
+
+### Features
+
+* **fpl-client:** build and settle match-day prediction rounds ([1cb47ba](https://github.com/cteic/simply-fpl/commit/1cb47ba144c67a9fddfe30e6a273067c6c1ea010))
+
+
+### Bug Fixes
+
+* **fpl-client:** pair each named player with their own gameweek ([f338c3f](https://github.com/cteic/simply-fpl/commit/f338c3f0eb0e4144ff4c817cfb5e89c9e559fa0a))
+
 ## [0.17.0](https://github.com/cteic/simply-fpl/compare/v0.16.0...v0.17.0) (2026-12-12)
 
 
