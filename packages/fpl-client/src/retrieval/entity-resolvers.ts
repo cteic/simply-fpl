@@ -53,6 +53,17 @@ interface NameEntry {
   seasonPoints: number;
 }
 
+/** A player the question names, with the token their name started at. */
+export interface PlayerMention {
+  playerIds: number[];
+  tokenIndex: number;
+}
+
+/** Each player once, in the order the question first named them. */
+export function uniquePlayerIds(mentions: readonly PlayerMention[]): number[] {
+  return [...new Set(mentions.flatMap((mention) => mention.playerIds))];
+}
+
 interface PlayerNames {
   /** Every string this player answers to. */
   all: Set<string>;
@@ -141,9 +152,15 @@ export class PlayerNameResolver {
    * when a surname is shared, since that is the player a question about the
    * season is almost always about.
    */
-  resolve(question: string, skipTokens: ReadonlySet<string> = new Set()): number[] {
+  /**
+   * Every player the question names, with where each name was said.
+   *
+   * Positions matter because the pairing in "Salah in GW11 with Haaland in
+   * GW12" lives in word order and nowhere else.
+   */
+  resolveMentions(question: string, skipTokens: ReadonlySet<string> = new Set()): PlayerMention[] {
     const tokens = tokenize(question);
-    const resolved: number[] = [];
+    const mentions: PlayerMention[] = [];
     const unmatched: string[] = [];
     let cursor = 0;
     while (cursor < tokens.length) {
@@ -154,19 +171,18 @@ export class PlayerNameResolver {
         cursor += 1;
         continue;
       }
-      for (const id of match.ids) {
-        if (!resolved.includes(id)) resolved.push(id);
-      }
+      // A repeated name keeps its own position: "Haaland in GW11 with Salah in
+      // GW12 and Haaland in GW13" names Haaland twice, with a week each time.
+      mentions.push({ playerIds: match.ids, tokenIndex: cursor });
       cursor += match.length;
     }
 
-    // Fuzzy-match the words no name claimed, even when another player matched
-    // exactly. "Compare Salah and Haland in GW12" resolves Salah by key and
-    // would otherwise drop Haaland entirely, and BM25 cannot recover him
-    // because it never indexes player-gameweek rows.
-    const fuzzy = this.resolveFuzzy(unmatched, skipTokens);
-    if (fuzzy !== null && !resolved.includes(fuzzy)) resolved.push(fuzzy);
-    return resolved;
+    this.addFuzzyMention({ tokens, unmatched, skipTokens }, mentions);
+    return mentions.sort((a, b) => a.tokenIndex - b.tokenIndex);
+  }
+
+  resolve(question: string, skipTokens: ReadonlySet<string> = new Set()): number[] {
+    return uniquePlayerIds(this.resolveMentions(question, skipTokens));
   }
 
   /** Every indexed name sharing a trigram with this token. */
@@ -194,21 +210,68 @@ export class PlayerNameResolver {
    * exactly, and it returns at most one player, so a bad guess cannot flood the
    * result set.
    */
-  private resolveFuzzy(tokens: readonly string[], skipTokens: ReadonlySet<string>): number | null {
-    let bestName: string | null = null;
-    let bestScore = 0;
+  /**
+   * Last resort for a name the archive spells differently.
+   *
+   * "Haaland" and "Haland" are both current transliterations and neither is a
+   * typo, so an exact-key lookup misses a question a user would expect to
+   * work. The same path absorbs ordinary misspellings. It returns at most one
+   * player, so a bad guess cannot flood the result set, and it reports the
+   * word it matched so the mention can be positioned.
+   */
+  /** The closest indexed name to any one of these words, above the threshold. */
+  private closestName(
+    tokens: readonly string[],
+    skipTokens: ReadonlySet<string>
+  ): { name: string; token: string } | null {
+    let best: { name: string; token: string; score: number } | null = null;
     for (const token of tokens) {
       if (!this.isFuzzyCandidate(token, skipTokens)) continue;
       for (const name of this.trigramCandidates(token)) {
         const score = nameSimilarity(token, name);
-        if (score <= bestScore) continue;
-        bestScore = score;
-        bestName = name;
+        if (best !== null && score <= best.score) continue;
+        best = { name, token, score };
       }
     }
-    if (bestName === null || bestScore < MIN_NAME_SIMILARITY) return null;
-    const bucket = this.byName.get(bestName) ?? [];
-    return [...bucket].sort(byHighestScorer)[0]?.playerId ?? null;
+    if (best === null || best.score < MIN_NAME_SIMILARITY) return null;
+    return { name: best.name, token: best.token };
+  }
+
+  private resolveFuzzy(
+    tokens: readonly string[],
+    skipTokens: ReadonlySet<string>
+  ): { playerId: number; token: string } | null {
+    const closest = this.closestName(tokens, skipTokens);
+    if (closest === null) return null;
+    const bucket = this.byName.get(closest.name) ?? [];
+    const playerId = [...bucket].sort(byHighestScorer)[0]?.playerId;
+    return playerId === undefined ? null : { playerId, token: closest.token };
+  }
+
+  /**
+   * Add the one fuzzy match, if any, for words no name claimed.
+   *
+   * Runs even when another player matched exactly: "Compare Salah and Haland
+   * in GW12" resolves Salah by key and would otherwise drop Haaland entirely,
+   * and BM25 cannot recover him because it never indexes player-gameweek rows.
+   */
+  private addFuzzyMention(
+    context: {
+      tokens: readonly string[];
+      unmatched: readonly string[];
+      skipTokens: ReadonlySet<string>;
+    },
+    into: PlayerMention[]
+  ): void {
+    // A player already matched by name keeps a misspelt repeat too: it names
+    // its own gameweek, and duplicate pairs are dropped at pairing.
+    const fuzzy = this.resolveFuzzy(context.unmatched, context.skipTokens);
+    if (fuzzy === null) return;
+    const tokenIndex = context.tokens.indexOf(fuzzy.token);
+    into.push({
+      playerIds: [fuzzy.playerId],
+      tokenIndex: tokenIndex < 0 ? context.tokens.length : tokenIndex,
+    });
   }
 }
 
