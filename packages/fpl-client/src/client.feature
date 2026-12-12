@@ -46,6 +46,27 @@ Feature: FPL proxy client
     When I call getEntryHistory and it fails
     Then an error naming the unexpected response shape is thrown
 
+  Scenario: Fetch a rival's profile via the Worker
+    Given the Worker is returning a rival profile for manager 777
+    When I call getRivalProfile for manager 777 as viewer 12345
+    Then I receive the rival's profile and predicted captain
+    And the request named viewer 12345
+
+  Scenario: A malformed rival profile response is rejected
+    Given the Worker returns a rival profile with no captain call
+    When I call getRivalProfile and it fails
+    Then an error naming the unexpected response shape is thrown
+
+  Scenario: A rival profile with a malformed list item is rejected
+    Given the Worker returns rival profiles that each hold one malformed list item
+    When I call getRivalProfile for each of them
+    Then every call throws an error naming the unexpected response shape
+
+  Scenario: A rival profile with empty lists is accepted
+    Given the Worker returns a rival profile whose lists are all empty
+    When I call getRivalProfile for manager 777
+    Then I receive a profile with no favourite captains
+
   Scenario: Failed request throws a descriptive error
     Given the Worker proxy returns a 500 error
     When I call getBootstrapStatic and it fails

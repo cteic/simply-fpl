@@ -2,7 +2,7 @@ import type { Env } from './index';
 
 export const RIVALS_WARM_CRON = '0 * * * *';
 
-const PICKS_TTL_SECONDS = 120;
+const PICKS_TTL_SECONDS = 60;
 const MARKER_TTL_SECONDS = 3600;
 const TOP_ENTRIES_PER_LEAGUE = 50;
 
