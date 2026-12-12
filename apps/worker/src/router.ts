@@ -188,6 +188,7 @@ async function routePrices({ env, ctx, url, clientIp }: RouteContext): Promise<R
   const rlPrices = await enforceRateLimit(env, clientIp, {
     limit: SLIM_RATE_LIMIT,
     bucket: 'prices',
+    failOpen: true,
   });
   if (rlPrices) return rlPrices;
   return cachedResultResponse(await handlePrices(env, ctx));
@@ -214,6 +215,7 @@ async function routeBootstrapSlim({
   const rlBootstrap = await enforceRateLimit(env, clientIp, {
     limit: SLIM_RATE_LIMIT,
     bucket: 'bootstrap-slim',
+    failOpen: true,
   });
   if (rlBootstrap) return rlBootstrap;
   return cachedResultResponse(await handleBootstrapSlim(env, ctx));
@@ -236,6 +238,7 @@ async function routeFixturesSlim({
   const rlFixtures = await enforceRateLimit(env, clientIp, {
     limit: SLIM_RATE_LIMIT,
     bucket: 'fixtures-slim',
+    failOpen: true,
   });
   if (rlFixtures) return rlFixtures;
   const eventId = parseNumericParam(url, 'event');
@@ -255,6 +258,7 @@ async function routeLeagueSummary({
   const rlLeague = await enforceRateLimit(env, clientIp, {
     limit: SLIM_RATE_LIMIT,
     bucket: 'league-summary',
+    failOpen: true,
   });
   if (rlLeague) return rlLeague;
   const leagueId = Number(leagueSummaryMatch[1]);
@@ -274,6 +278,7 @@ async function routeFrank({ env, url, clientIp }: RouteContext): Promise<Respons
     const rlWeekly = await enforceRateLimit(env, clientIp, {
       limit: FRANK_WEEKLY_RATE_LIMIT,
       bucket: 'frank-weekly',
+      failOpen: true,
     });
     if (rlWeekly) return rlWeekly;
     return handleFrankWeekly(env);

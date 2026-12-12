@@ -12,6 +12,8 @@ const RL_KEY_PREFIX = 'rl:';
 export interface BucketedRateLimit {
   limit: number;
   bucket: string;
+  /** Let the request through when the KV counter fails, instead of failing the request. */
+  failOpen?: boolean;
 }
 
 /**
@@ -26,10 +28,14 @@ function rateLimitKey(ip: string, rule: number | BucketedRateLimit): string {
 
 /**
  * Workers KV allows one write per key per second and throws past that. A burst
- * from one IP can hit it, so a counter failure lets the request through rather
- * than failing a route that would otherwise serve cached data.
+ * from one IP can hit it. A `failOpen` rule lets the request through on that
+ * error; every other rule keeps failing the request as before.
  */
 const RATE_LIMIT_UNAVAILABLE = { allowed: true, retryAfterSeconds: 0 };
+
+function isFailOpen(rule: number | BucketedRateLimit): boolean {
+  return typeof rule !== 'number' && rule.failOpen === true;
+}
 
 export async function enforceRateLimit(
   env: { FPL_CACHE: KvStore },
@@ -41,7 +47,10 @@ export async function enforceRateLimit(
     ip: rateLimitKey(ip, rule),
     now: Date.now(),
     limit,
-  }).catch(() => RATE_LIMIT_UNAVAILABLE);
+  }).catch((error: unknown) => {
+    if (isFailOpen(rule)) return RATE_LIMIT_UNAVAILABLE;
+    throw error;
+  });
   if (!check.allowed) {
     return new Response(
       JSON.stringify({ error: 'rate_limited', retryAfterSeconds: check.retryAfterSeconds }),
