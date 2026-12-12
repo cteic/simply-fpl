@@ -1,0 +1,63 @@
+# Changelog
+
+## [0.17.0](https://github.com/cteic/simply-fpl/compare/v0.16.0...v0.17.0) (2026-12-12)
+
+
+### Features
+
+* capture the 2026-27 season through gameweek 14 ([#566](https://github.com/cteic/simply-fpl/issues/566)) ([abf5bc9](https://github.com/cteic/simply-fpl/commit/abf5bc9a29831b43ab85cc2e3022a54e1c1fc1b4))
+* enable React Compiler in web and mobile ([#521](https://github.com/cteic/simply-fpl/issues/521)) ([3fb03c3](https://github.com/cteic/simply-fpl/commit/3fb03c38eb44dc060ee10dfba91a7f7057649773))
+* **features:** add useRivalDossier with tier gating ([19fa8af](https://github.com/cteic/simply-fpl/commit/19fa8af389074f6e64c1af215598d7ddcbd79d40))
+* **fpl-client:** add getEntryTransfers and validate entry history ([f7fd559](https://github.com/cteic/simply-fpl/commit/f7fd559d30aaa20ecc4b70b35074761247abeeda))
+* **fpl-client:** add getRivalProfile ([277a243](https://github.com/cteic/simply-fpl/commit/277a2434f907aa76ad1cecb45497597abb6e775b))
+* **fpl-client:** add rival profile, captain prediction and archive backtest ([5b9d90d](https://github.com/cteic/simply-fpl/commit/5b9d90d8ca16faa14cd3a784ea7f768e317349a5))
+* **fpl-client:** add season-archive retrieval with a measured eval ([290d43e](https://github.com/cteic/simply-fpl/commit/290d43e9a71a8e165b9e7a36df86c581656bce79))
+* **fpl-client:** computeHeadToHead gap and swings (RFC 009 PR 1) ([#562](https://github.com/cteic/simply-fpl/issues/562)) ([69a63d1](https://github.com/cteic/simply-fpl/commit/69a63d13ff4950591f8b76185022144030cc802b))
+* **fpl-client:** rival profile, captain prediction and entry transfers ([db358b4](https://github.com/cteic/simply-fpl/commit/db358b4c7268cadb74ad4a214384ef9d6702fb72))
+* **frank:** ground Frank's answers in retrieved season data ([3ab943c](https://github.com/cteic/simply-fpl/commit/3ab943cc32a4884f6006b27509b90e03af56dd2c))
+* land the work stranded after [#509](https://github.com/cteic/simply-fpl/issues/509), fit the squad above the fold, and cap Frank's spend ([#512](https://github.com/cteic/simply-fpl/issues/512)) ([5c46830](https://github.com/cteic/simply-fpl/commit/5c468305021516126c14cbcad5f168af396181f7))
+* **mobile:** upgrade to Expo SDK 58 and React 19 ([#502](https://github.com/cteic/simply-fpl/issues/502)) ([d2d5743](https://github.com/cteic/simply-fpl/commit/d2d5743467f42e58fa078370ed51f3bb4e91be14))
+* read live rank and price changes from FPL's own published data ([#509](https://github.com/cteic/simply-fpl/issues/509)) ([d5a85e2](https://github.com/cteic/simply-fpl/commit/d5a85e2b4904df4e641c101cad0930a31594c68a))
+* rival profile route, client method and useRivalDossier ([7d23c12](https://github.com/cteic/simply-fpl/commit/7d23c12693091ed990931ec12a8fe18ec8b87124))
+* **web:** expose season retrieval as an MCP tool ([3fc57b5](https://github.com/cteic/simply-fpl/commit/3fc57b509c2f8f08bf1f936ce3718dde071d653a)), closes [#388](https://github.com/cteic/simply-fpl/issues/388)
+* **web:** ground Frank's answers in retrieved season facts ([bf9f5b9](https://github.com/cteic/simply-fpl/commit/bf9f5b939ec790e39c33f2e1c23486d2f85480de)), closes [#388](https://github.com/cteic/simply-fpl/issues/388)
+* **worker:** add GET /rival-profile/{entryId} ([e7293e8](https://github.com/cteic/simply-fpl/commit/e7293e8bedb84e544e9c73a27995cea18e9252c1))
+* **worker:** serve retrieval over the archived season ([4449192](https://github.com/cteic/simply-fpl/commit/4449192c889b459795ab21ff7aa08adad6c808f5))
+
+
+### Bug Fixes
+
+* address review findings on the rival profile route ([ce8aa25](https://github.com/cteic/simply-fpl/commit/ce8aa253e11d891d95ae1365e18e77802f60516d))
+* address second review round on the rival profile route ([a09fcfd](https://github.com/cteic/simply-fpl/commit/a09fcfd8e47f60b558e85546a576f6a0eca52541))
+* address the review findings left open on [#512](https://github.com/cteic/simply-fpl/issues/512) ([#516](https://github.com/cteic/simply-fpl/issues/516)) ([13637a5](https://github.com/cteic/simply-fpl/commit/13637a52df424a6e997794d132a0791dfa4e2acd))
+* billing, security and notification bugs from a full code review ([#497](https://github.com/cteic/simply-fpl/issues/497)) ([000bbd3](https://github.com/cteic/simply-fpl/commit/000bbd362b9a188a8533af854bc61293dfdea62f))
+* **ci:** ignore nested agent worktrees and .agents scaffolding in the format check ([#584](https://github.com/cteic/simply-fpl/issues/584)) ([3789329](https://github.com/cteic/simply-fpl/commit/378932952a790831c6252ed7a01708aca69cc234))
+* **ci:** preserve existing release sync branches ([1f5700f](https://github.com/cteic/simply-fpl/commit/1f5700fd2b91117576b0b32e661ddfb51f122bb6))
+* **ci:** restore the bundle-size caller lost when [#518](https://github.com/cteic/simply-fpl/issues/518) merged over [#519](https://github.com/cteic/simply-fpl/issues/519) ([1d46229](https://github.com/cteic/simply-fpl/commit/1d4622935fc190570e5caea3db9b8a07c5b2917a))
+* **ci:** restore the second gitleaks fingerprint for the VAPID fixture ([#524](https://github.com/cteic/simply-fpl/issues/524)) ([1b1687e](https://github.com/cteic/simply-fpl/commit/1b1687e10b07ef7a5faa6b0010c7eb49852e8e55))
+* **ci:** restore the three red checks on dev ([4fce3d7](https://github.com/cteic/simply-fpl/commit/4fce3d7eb3aedc174877018c2d2ec407338b5e9d))
+* **deps:** clear high and critical audit findings and gate PRs on the audit ([#575](https://github.com/cteic/simply-fpl/issues/575)) ([7e7fb75](https://github.com/cteic/simply-fpl/commit/7e7fb75c091b4c14a901209c6884e78ac4a11cce))
+* **features:** keep the free dossier slot when storage writes fail ([6a6001d](https://github.com/cteic/simply-fpl/commit/6a6001d37a838409bf2d1760d2a5a50049cd56fa))
+* **features:** stop estimating live rank once the gameweek has finished ([#503](https://github.com/cteic/simply-fpl/issues/503)) ([46178fc](https://github.com/cteic/simply-fpl/commit/46178fc200e3753c5c9a015326aa16b93c5ff3fa))
+* **fpl-client:** address the CodeRabbit review on the retrieval layer ([9556fd1](https://github.com/cteic/simply-fpl/commit/9556fd126de9fdff0a2269009391378c249bfe4d))
+* **fpl-client:** correct the live-rank denominator, and measure the estimator that actually ships ([#508](https://github.com/cteic/simply-fpl/issues/508)) ([0631791](https://github.com/cteic/simply-fpl/commit/06317911c2ee039fac5cc6941423a2ae21f00981))
+* **fpl-client:** reject history rows without bench points ([710f16b](https://github.com/cteic/simply-fpl/commit/710f16b23bc3ef6472ad14c6e0be71f4a622465f))
+* **fpl-client:** tell the model the archive stops at 2025-26 ([655948d](https://github.com/cteic/simply-fpl/commit/655948d0d4640cf80b11887239e66850486027d1))
+* **frank:** return no facts for a question only about an unrecorded statistic ([376d2a7](https://github.com/cteic/simply-fpl/commit/376d2a794b75b1d5d4d7d2c0a2c81a6c89a0dfb8))
+* **mobile:** move pushed screens out of the tab navigator ([#555](https://github.com/cteic/simply-fpl/issues/555)) ([3bc314c](https://github.com/cteic/simply-fpl/commit/3bc314c42577fb5af8f6c59ceca465fd0a0b07b5))
+* restore the threats view error state and budgets lost when [#521](https://github.com/cteic/simply-fpl/issues/521) merged early ([#522](https://github.com/cteic/simply-fpl/issues/522)) ([cc95dc2](https://github.com/cteic/simply-fpl/commit/cc95dc2bff98d82e058311add4d601cd1d67ca3b))
+* **ui:** give the planner a fixture-ticker layout on native ([#505](https://github.com/cteic/simply-fpl/issues/505)) ([e99a685](https://github.com/cteic/simply-fpl/commit/e99a685ce965af9a87aa13da420c45c00bc1a6fc))
+* **ui:** keep the skeleton shimmer gradient off native ([#578](https://github.com/cteic/simply-fpl/issues/578)) ([63c2662](https://github.com/cteic/simply-fpl/commit/63c266261a4cc7caac15c0c73f8bf1984e2df979))
+* **web:** import the no-evidence text without loading the season index ([f53bd1e](https://github.com/cteic/simply-fpl/commit/f53bd1eca589fe22a9c2a64917ffce004eaeece7))
+* **worker:** cache in-progress entry picks for 60 seconds ([801cf16](https://github.com/cteic/simply-fpl/commit/801cf1697fc701b9e52726e658b06e7a937bcb4e))
+* **worker:** reject a bootstrap player with no chance of playing ([d8d04db](https://github.com/cteic/simply-fpl/commit/d8d04dbe2f9872c479ccb93c1d2f0ce074b6d53f))
+
+
+### Performance Improvements
+
+* **ci:** refresh the git index after checkout in Turbo workflows ([#518](https://github.com/cteic/simply-fpl/issues/518)) ([53908f1](https://github.com/cteic/simply-fpl/commit/53908f1119257760e4f3e7a9a0eaca879e56ed76))
+* **ci:** refresh the git index before timing builds ([#515](https://github.com/cteic/simply-fpl/issues/515)) ([503f204](https://github.com/cteic/simply-fpl/commit/503f204c0b826bc8ce244c45569fd32bfc6ab0bb))
+* **frank:** move Frank and news summaries to Claude Haiku 5.5 ([#507](https://github.com/cteic/simply-fpl/issues/507)) ([01e46bc](https://github.com/cteic/simply-fpl/commit/01e46bc347cc6d6cc432bc2dbd5efa04c6df9ec0))
+* **web:** paint the h2h state from the server HTML, and measure Lighthouse with real throttling ([4a816c6](https://github.com/cteic/simply-fpl/commit/4a816c69a6dcb7296bddcd3e33858e9ad556655b))
+* **web:** paint the head-to-head state from the server HTML ([dfb9f17](https://github.com/cteic/simply-fpl/commit/dfb9f17eb2af1f936b8a05936e3ba0d7820a7fa4))
+* **web:** render the home hero on the server so it paints with the HTML ([#514](https://github.com/cteic/simply-fpl/issues/514)) ([1d947d4](https://github.com/cteic/simply-fpl/commit/1d947d47ac582c9cf1f6326c25f8a75bc7868ad5))
