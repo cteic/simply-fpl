@@ -356,7 +356,13 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     });
 
     When('runPlayerAvailabilityCheck is called', async () => {
-      await runPlayerAvailabilityCheck(env);
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-01-01T12:00:00Z'));
+      try {
+        await runPlayerAvailabilityCheck(env);
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     Then('no push is sent', () => {

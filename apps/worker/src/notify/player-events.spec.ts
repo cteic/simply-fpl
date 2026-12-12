@@ -392,7 +392,13 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     And('quiet hours are active (current UTC hour is within the range)', () => undefined);
 
     When('runPlayerEventsCheck is called', async () => {
-      await runPlayerEventsCheck(env);
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-01-01T12:00:00Z'));
+      try {
+        await runPlayerEventsCheck(env);
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     Then('no push is sent for that user', () => {
