@@ -5,7 +5,14 @@ const MARKER_TTL_SECONDS = 3600;
 const TOP_ENTRIES_PER_LEAGUE = 50;
 
 export const RIVALS_WARM_CURSOR_KEY = 'rivals:warm:cursor';
-export const LEAGUES_PER_TICK = 500;
+/**
+ * Workers Paid (Standard usage model) allows 10,000 subrequests per invocation,
+ * and KV operations count towards it. A league costs at most 153: marker get,
+ * standings fetch, three per entry for 50 entries, marker put. 30 leagues plus
+ * 6 per-tick calls is 4,596, under half the limit.
+ * https://developers.cloudflare.com/workers/platform/limits/#subrequests
+ */
+export const LEAGUES_PER_TICK = 30;
 export const PICKS_CONCURRENCY = 5;
 export const LEAGUE_CONCURRENCY = 2;
 
@@ -74,7 +81,7 @@ function parseCursor(raw: string | null): number {
 
 /**
  * Reads the next page of tracked leagues and advances the KV cursor. Pages are
- * keyset-paginated on league_id, so a full pass takes ceil(rows / 500) ticks.
+ * keyset-paginated on league_id, so a full pass takes ceil(rows / LEAGUES_PER_TICK) ticks.
  * A short or empty page means the pass is complete and the cursor wraps to 0.
  */
 async function nextTrackedLeagueIds(env: RivalsWarmEnv): Promise<number[]> {
