@@ -64,8 +64,11 @@ jobs:
       - name: Bundle size budget
         run: node scripts/check-bundle-budget.mjs
 
+      # A dev to main release PR only carries commits already linted on their own PRs.
       - name: Commitlint
-        if: github.event_name == 'pull_request'
+        if: >-
+          github.event_name == 'pull_request' &&
+          !(github.event.pull_request.head.ref == 'dev' && github.event.pull_request.base.ref == 'main')
         run: pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
 
   # Dead-code analysis (advisory). Four findings survive the first sweep by
