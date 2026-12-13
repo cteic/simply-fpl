@@ -193,7 +193,9 @@ CI is not the finish line.
 Run `pnpm review:local` before every push. It runs the CodeRabbit CLI on the
 branch's committed changes against `origin/dev` and prints each finding as a
 JSON line. For a hotfix into `main`, run `pnpm review:local main`. It takes 2 to 6 minutes, so run it in the background. Fix real
-findings before pushing, under the same rules as step 3 below. It needs the
+findings before pushing, under the same rules as step 3 below. The review
+covers only committed changes, so commit each fix and run it again until it
+reports no findings. It needs the
 `coderabbit` CLI signed in (`coderabbit auth login`). It draws on its own hourly
 quota, separate from PR reviews; `coderabbit usage` shows what is left.
 
