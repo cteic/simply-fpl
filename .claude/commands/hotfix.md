@@ -18,6 +18,8 @@ This is the **only** workflow where a PR targets `main` directly. Every other PR
 
 5. **Commit** with a conventional-commit message scoped to the affected area: `fix(<scope>): <short description>`. Include a `Type: hotfix` trailer in the body.
 
+   Then run `pnpm review:local main` in the background. It reviews only committed changes, so commit each real fix and run it again until it reports no findings.
+
 6. **Push the branch.** `git push -u origin hotfix/<short-name>`.
 
 7. **Open PR to main** with `gh pr create --base main --head hotfix/<short-name>`. PR body shape:
