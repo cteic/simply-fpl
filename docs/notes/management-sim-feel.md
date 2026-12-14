@@ -12,7 +12,7 @@ Most of the surfaces already exist. The work is one new surface, the match-day f
 
 | Feeling people loved          | Surface we already have                                    | Gap                                                      |
 | ----------------------------- | ---------------------------------------------------------- | -------------------------------------------------------- |
-| Text that sparks imagination  | League Press writes the back pages once a week             | Nothing narrates a gameweek while the matches are on     |
+| Text that sparks imagination  | Live rank shows goal toasts; Press writes the back pages   | Toasts vanish after 9s. No running log of the gameweek   |
 | Decisions with consequences   | Deadline Day, Planner (Pro), Frank                         | No view shows what a transfer hit costs against its gain |
 | Scouting and hidden gems      | Scout flags injuries, suspensions and price moves          | No list of low-ownership players in form                 |
 | Rivalries that run all season | Rivals, Head to Head, Press rivalry watch                  | Each gameweek stands alone, with no running history      |
@@ -20,13 +20,13 @@ Most of the surfaces already exist. The work is one new surface, the match-day f
 
 ## Features, ranked
 
-| Rank | Feature             | What the user sees                                                                                       | Tier | Builds on                       |
-| ---- | ------------------- | -------------------------------------------------------------------------------------------------------- | ---- | ------------------------------- |
-| 1    | Match-day feed      | "62' Saka scores. Three of your rivals own him. You drop 1,204 places."                                  | Free | Live rank, RFC 001 live fan-out |
-| 2    | A league that moves | Rows slide when points change. A badge marks the moment you pass a rival: "You overtook Dave"            | Free | League-table design, Rivals     |
-| 3    | Deadline trade-offs | "A −4 hit for Haaland gains 3.1 expected points over three gameweeks. It pays back by GW24."             | Pro  | Deadline Day, Planner           |
-| 4    | Rivalry history     | "You lead Dave 9–6 on gameweek wins this season. He has beaten you three weeks running."                 | Pro  | Rivals, Head to Head            |
-| 5    | Season arc          | A recap card after each gameweek, and milestones such as "First top-100k finish" that Press can write up | Free | Press awards                    |
+| Rank | Feature             | What the user sees                                                                                       | Tier | Builds on                         |
+| ---- | ------------------- | -------------------------------------------------------------------------------------------------------- | ---- | --------------------------------- |
+| 1    | Match-day feed      | "62' Saka scores. Three of your rivals own him. You drop 1,204 places."                                  | Free | Goal toasts, RFC 001 live fan-out |
+| 2    | A league that moves | Rows slide when points change. A badge marks the moment you pass a rival: "You overtook Dave"            | Free | League-table design, Rivals       |
+| 3    | Deadline trade-offs | "A −4 hit for Haaland gains 3.1 expected points over three gameweeks. It pays back by GW24."             | Pro  | Deadline Day, Planner             |
+| 4    | Rivalry history     | "You lead Dave 9–6 on gameweek wins this season. He has beaten you three weeks running."                 | Pro  | Rivals, Head to Head              |
+| 5    | Season arc          | A recap card after each gameweek, and milestones such as "First top-100k finish" that Press can write up | Free | Press awards                      |
 
 Why this order:
 
@@ -36,16 +36,18 @@ Why this order:
 
 ## Where the code goes
 
-The match-day feed, following the package rules in `CLAUDE.md`:
+The live diff already exists. `diffLiveSquadEvents` in `packages/fpl-client` compares two refreshes and emits goal, assist, bonus, red card and lost clean sheet events, with captain and bench boost handled. `useLiveSquadEvents` in `packages/features` drives the goal toasts from it.
 
-| Piece                                                              | Package               |
-| ------------------------------------------------------------------ | --------------------- |
-| `diffLive(previous, next)`: two live snapshots in, feed events out | `packages/fpl-client` |
-| A hook that keeps the last snapshot and appends events             | `packages/features`   |
-| The feed component                                                 | `packages/ui`         |
-| The live-rank page that shows it                                   | `apps/web`            |
+The feed adds what the toasts lack:
 
-`diffLive` is a pure function. Season Replay already plays back the 2025-26 season, so the tests can feed it real gameweeks and assert the exact lines.
+| Missing piece                                 | Example                            | Needs                                                          |
+| --------------------------------------------- | ---------------------------------- | -------------------------------------------------------------- |
+| A log that keeps every event for the gameweek | Scroll back to the 1:30pm kick-off | A hook in `packages/features` that appends instead of expiring |
+| The match minute                              | "62'"                              | Fixture minutes. `FplFixture` does not type `minutes` yet      |
+| Rival ownership                               | "Three of your rivals own him"     | Rival picks, which the Rivals board already loads              |
+| The rank effect                               | "You drop 1,204 places"            | The live rank estimate before and after the refresh            |
+
+Season Replay already plays back the 2025-26 season, so specs can feed real gameweeks through and assert exact lines.
 
 ## Voice
 
@@ -90,4 +92,4 @@ The moving league uses view transitions on web and Reanimated on mobile. Neither
 
 ## Next step
 
-Write `diffLive` in `packages/fpl-client` with specs driven by Season Replay data, then build the feed on the live-rank page behind a flag.
+Pick the first missing piece. The running log is the smallest: it reuses the existing events and needs no new data.
