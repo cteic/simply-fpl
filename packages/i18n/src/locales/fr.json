@@ -117,6 +117,8 @@
   "live_event.goal": "But",
   "live_event.on_bench": "sur ton banc",
   "live_event.red_card": "Carton rouge",
+  "live_log.empty": "Les buts, passes décisives et bonus de ton équipe apparaissent ici en direct. Le journal commence quand tu ouvres cette page.",
+  "live_log.title": "Jour de match",
   "live_rank.arrows_tally": "{{green}} flèches vertes, {{red}} rouges",
   "live_rank.autosubs_toggle_aria": "Bascule des remplacements automatiques",
   "live_rank.best_rank": "meilleur de la saison {{rank}} en GW{{gw}}",

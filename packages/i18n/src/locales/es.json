@@ -117,6 +117,8 @@
   "live_event.goal": "Gol",
   "live_event.on_bench": "en tu banquillo",
   "live_event.red_card": "Tarjeta roja",
+  "live_log.empty": "Los goles, asistencias y bonus de tu equipo aparecen aquí en directo. El registro empieza cuando abres esta página.",
+  "live_log.title": "Día de partido",
   "live_rank.arrows_tally": "{{green}} flechas verdes, {{red}} rojas",
   "live_rank.autosubs_toggle_aria": "Interruptor de cambios automáticos",
   "live_rank.best_rank": "mejor de la temporada {{rank}} en la GW{{gw}}",
