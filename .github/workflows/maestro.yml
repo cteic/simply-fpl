@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   ios:
-    uses: cteic/foundry/.github/workflows/maestro.yml@6b943d079f291265296a955860cb91d5ca8d0690
+    uses: cteic/foundry/.github/workflows/maestro.yml@5784d7fef2e93910e5395f3f78c0db2c7234457d
     with:
       platform: ios
       # The build takes up to 40 minutes and the flows up to 25, plus setup.
@@ -42,7 +42,7 @@ jobs:
       services-ready-url: http://localhost:8787/fpl/bootstrap-static-slim
 
   android:
-    uses: cteic/foundry/.github/workflows/maestro.yml@6b943d079f291265296a955860cb91d5ca8d0690
+    uses: cteic/foundry/.github/workflows/maestro.yml@5784d7fef2e93910e5395f3f78c0db2c7234457d
     with:
       platform: android
       app-directory: apps/mobile
