@@ -117,6 +117,8 @@
   "live_event.goal": "Гол",
   "live_event.on_bench": "на твоей скамейке",
   "live_event.red_card": "Красная карточка",
+  "live_log.empty": "Голы, передачи и бонусы твоей команды появляются здесь в реальном времени. Журнал начинается, когда ты открываешь эту страницу.",
+  "live_log.title": "День матча",
   "live_rank.arrows_tally": "{{green}} зелёных, {{red}} красных стрелок",
   "live_rank.autosubs_toggle_aria": "Переключатель автозамен",
   "live_rank.best_rank": "лучший в сезоне {{rank}} в GW{{gw}}",
