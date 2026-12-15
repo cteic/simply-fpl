@@ -265,9 +265,15 @@ export function HeroCard(props: HeroCardProps) {
   const { entryId, onChangeTeam, heroRank, targets, sparkPoints, seasonLine, isLoading } = props;
   // Quiet puts the hero on a light surface, where the white stadium lockup
   // would vanish.
-  const logoTone = resolveThemeName(useThemeName()) === 'quiet' ? 'default' : 'stadium';
+  const themeName = resolveThemeName(useThemeName());
+  const logoTone = themeName === 'quiet' ? 'default' : 'stadium';
   return (
-    <FeatureSurface borderRadius={12} paddingHorizontal={14} paddingVertical={10}>
+    <FeatureSurface
+      borderRadius={12}
+      paddingHorizontal={14}
+      paddingVertical={10}
+      testID={`hero-surface-${themeName}`}
+    >
       <XStack alignItems="center" justifyContent="space-between" gap={8} marginBottom={4}>
         <Logo variant="lockup" tone={logoTone} size="sm" />
         <TeamPill teamId={entryId} onPress={onChangeTeam} />

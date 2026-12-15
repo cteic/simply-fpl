@@ -115,13 +115,23 @@ function DensePlayer({
       {caption.detail ? (
         <XStack alignItems="center" justifyContent="center" gap={3} maxWidth={DENSE_PLAYER_WIDTH}>
           {accentColor ? <ClubDot backgroundColor={accentColor} /> : null}
-          <Detail color={colors.detailColor} numberOfLines={1} flexShrink={1}>
+          <Detail
+            color={colors.detailColor}
+            numberOfLines={1}
+            flexShrink={1}
+            testID="player-caption-detail"
+          >
             {caption.detail}
           </Detail>
         </XStack>
       ) : null}
       {caption.ownership ? (
-        <Ownership partial={ownershipPartial} color={colors.ownershipColor} numberOfLines={1}>
+        <Ownership
+          partial={ownershipPartial}
+          color={colors.ownershipColor}
+          numberOfLines={1}
+          testID="player-caption-ownership"
+        >
           {caption.ownership}
         </Ownership>
       ) : null}
