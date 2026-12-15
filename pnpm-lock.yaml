@@ -424,6 +424,9 @@ importers:
       '@simplyfpl/types':
         specifier: workspace:*
         version: link:../types
+      '@tamagui/animations-css':
+        specifier: 2.4.0
+        version: 2.4.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@tamagui/animations-react-native':
         specifier: 2.4.0
         version: 2.4.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
