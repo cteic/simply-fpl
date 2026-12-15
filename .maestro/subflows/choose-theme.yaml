@@ -9,6 +9,21 @@ appId: com.simplyfpl.app
     env:
       TAB: 'Profile'
       SCREEN: 'screen-profile'
+# Profile keeps its scroll position between visits. The options stack on a
+# narrow screen, so after Quiet is chosen, Stadium can sit above the screen.
+# Look upward first; at the top of the page this finds nothing and moves on.
+- runFlow:
+    when:
+      notVisible:
+        id: 'theme-option-${THEME}(-selected)?'
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: 'theme-option-${THEME}(-selected)?'
+          direction: UP
+          timeout: 6000
+          centerElement: true
+          optional: true
 - scrollUntilVisible:
     element:
       id: 'theme-option-${THEME}(-selected)?'
