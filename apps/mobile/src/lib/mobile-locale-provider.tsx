@@ -3,20 +3,16 @@ import type { ReactNode } from 'react';
 
 import * as SecureStore from 'expo-secure-store';
 
-import {
-  DEFAULT_LOCALE,
-  isSupportedLocale,
-  LOCALE_STORAGE_KEY,
-  LocaleProvider,
-  useLocale,
-} from '@simplyfpl/i18n';
+import { DEFAULT_LOCALE, isSupportedLocale, LocaleProvider, useLocale } from '@simplyfpl/i18n';
 import type { SupportedLocale } from '@simplyfpl/i18n';
+
+import { LOCALE_SECURE_STORE_KEY } from '@/lib/secure-store-keys';
 
 function LocaleStorageSyncer() {
   const { locale } = useLocale();
 
   useEffect(() => {
-    SecureStore.setItemAsync(LOCALE_STORAGE_KEY, locale).catch(() => {});
+    SecureStore.setItemAsync(LOCALE_SECURE_STORE_KEY, locale).catch(() => {});
   }, [locale]);
 
   return null;
@@ -31,7 +27,7 @@ export function MobileLocaleProvider({ children }: MobileLocaleProviderProps) {
   const [isResolved, setResolved] = useState(false);
 
   useEffect(() => {
-    SecureStore.getItemAsync(LOCALE_STORAGE_KEY)
+    SecureStore.getItemAsync(LOCALE_SECURE_STORE_KEY)
       .then((stored) => {
         if (isSupportedLocale(stored)) setInitialLocale(stored);
       })
