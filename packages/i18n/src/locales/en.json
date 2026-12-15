@@ -254,6 +254,8 @@
   "rivals.no_rival_data": "No rival data yet — picks are still loading.",
   "rivals.no_team_body": "We pull the closest managers from your mini-league once we know your team ID.",
   "rivals.not_in_league": "Team {{entryId}} isn't in this league. Pick a league you've joined.",
+  "rivals.picks_error": "Couldn't load picks right now. Try again in a moment.",
+  "rivals.picks_error_named": "Couldn't load picks for {{names}}.",
   "rivals.pro_banner_title": "Track multiple leagues",
   "rivals.title": "Rivals",
   "rivals.top_of_window": "You're top of the rivals window — no manager above to compare against.",

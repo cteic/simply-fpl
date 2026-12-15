@@ -25,6 +25,13 @@ const SubTitle = styled(Text, {
   marginTop: 2,
 });
 
+const Notice = styled(Text, {
+  fontFamily: '$body',
+  fontSize: 11,
+  color: '$danger',
+  marginTop: 4,
+});
+
 const Cols = styled(XStack, {
   gap: 0,
   borderTopWidth: 1,
@@ -161,6 +168,7 @@ export interface DifferentialsPanelProps {
   yoursOnly: DifferentialPlayer[];
   theirsOnly: DifferentialPlayer[];
   captain: DifferentialsCaptain;
+  notice?: string;
 }
 
 export function DifferentialsPanel({
@@ -168,12 +176,14 @@ export function DifferentialsPanel({
   yoursOnly,
   theirsOnly,
   captain,
+  notice,
 }: DifferentialsPanelProps) {
   return (
     <Wrap>
       <Head>
         <SectionHeader title={t('differentials.section_title')} />
         <SubTitle>vs {rivalLabel}</SubTitle>
+        {notice ? <Notice>{notice}</Notice> : null}
       </Head>
       <Cols>
         <Col>
