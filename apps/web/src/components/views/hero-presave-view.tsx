@@ -106,7 +106,7 @@ function HeroHeadline() {
         lineHeight={56}
         letterSpacing={-1.8}
         textAlign="center"
-        color="#FFFFFF"
+        color="$inverse"
         $sm={{ fontSize: 36, lineHeight: 38 }}
       >
         {t('hero.headline_lead')}
@@ -183,7 +183,7 @@ function HeroSearchForm({ onSave }: HeroSearchFormProps) {
           fontSize={15}
           backgroundColor="rgba(255,255,255,0.1)"
           borderColor="rgba(255,255,255,0.28)"
-          color="#FFFFFF"
+          color="$inverse"
           hoverStyle={{ borderColor: 'rgba(255,255,255,0.45)' }}
           focusStyle={{ borderColor: '#34D399' }}
         />
@@ -227,7 +227,7 @@ function HeroFeatureList() {
           paddingVertical={14}
           gap={5}
         >
-          <Text fontFamily="$body" fontSize={13} fontWeight="600" color="#FFFFFF">
+          <Text fontFamily="$body" fontSize={13} fontWeight="600" color="$inverse">
             {feature.title}
           </Text>
           <Text fontFamily="$body" fontSize={12} lineHeight={17} color="rgba(255,255,255,0.55)">
