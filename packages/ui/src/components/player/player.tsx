@@ -7,6 +7,7 @@ import type { DefConBarProps } from '../defcon-bar';
 import { PBadge } from '../pbadge';
 import { Shirt } from '../shirt';
 import type { ShirtKind } from '../shirt';
+import { denseCaption } from './player-caption';
 import { ClubDot, Detail, Name, Ownership, ShirtWrap, Wrap } from './player-styles';
 
 /**
@@ -58,14 +59,6 @@ function playerColors(onPitch: boolean, bench: boolean): PlayerColors {
   return { nameColor, detailColor, ownershipColor };
 }
 
-function ownershipLabelFor(
-  ownershipPercent: number | undefined,
-  ownershipPartial: boolean
-): string | null {
-  const hasOwnership = ownershipPercent !== undefined && Number.isFinite(ownershipPercent);
-  return hasOwnership ? `${ownershipPartial ? '~' : ''}${ownershipPercent.toFixed(0)}%` : null;
-}
-
 interface PlayerShirtProps {
   shirtKind: ShirtKind;
   kitUrl: string | undefined;
@@ -112,21 +105,25 @@ function DensePlayer({
   accentColor,
   colors,
 }: DensePlayerProps) {
-  const ownershipLabel = ownershipLabelFor(ownershipPercent, ownershipPartial);
-  const meta = [detail, ownershipLabel].filter((part) => Boolean(part)).join(' \u00b7 ');
+  const caption = denseCaption(detail, ownershipPercent, ownershipPartial);
   return (
     <Wrap width={DENSE_PLAYER_WIDTH} gap={2}>
       <PlayerShirt {...shirt} size={34} />
       <Name bench={shirt.bench} maxWidth={DENSE_PLAYER_WIDTH - 2} color={colors.nameColor}>
         {name}
       </Name>
-      {meta ? (
-        <XStack alignItems="center" justifyContent="center" gap={3}>
+      {caption.detail ? (
+        <XStack alignItems="center" justifyContent="center" gap={3} maxWidth={DENSE_PLAYER_WIDTH}>
           {accentColor ? <ClubDot backgroundColor={accentColor} /> : null}
-          <Detail color={colors.detailColor} numberOfLines={1}>
-            {meta}
+          <Detail color={colors.detailColor} numberOfLines={1} flexShrink={1}>
+            {caption.detail}
           </Detail>
         </XStack>
+      ) : null}
+      {caption.ownership ? (
+        <Ownership partial={ownershipPartial} color={colors.ownershipColor} numberOfLines={1}>
+          {caption.ownership}
+        </Ownership>
       ) : null}
     </Wrap>
   );
