@@ -8,6 +8,7 @@ import { handleFrankWeekly } from './frank/weekly-cache';
 import { cachedResultResponse, CORS_HEADERS, isPath, jsonResponse } from './http';
 import { handleKit } from './kits';
 import { handleLeagueSummary } from './leagues';
+import { handleLiveWs } from './live-gw/route';
 import { handleEntryNews, handleNewsTeams } from './news';
 import { handleNotifyDispatch } from './notify-route';
 import { handlePrices } from './prices';
@@ -80,19 +81,11 @@ async function routeStatus({ env, url, clientIp }: RouteContext): Promise<Respon
 }
 
 // Route: /live/ws?gw=N → LiveGwDO WebSocket
-// ?replay=<id>&speed=<n> reuses the same route but isolates state in a separate DO.
-function routeLiveWs({ request, env, url }: RouteContext): Promise<Response> | Response | null {
+// ?replay=<id>&speed=<n> reuses the same route but isolates state in a separate
+// DO. Replay and ?capture-tick are internal and need the internal secret header.
+function routeLiveWs({ request, env, url, clientIp }: RouteContext): Promise<Response> | null {
   if (!isPath(url, '/live/ws')) return null;
-  const gw = url.searchParams.get('gw');
-  if (!gw || !/^\d+$/.test(gw)) {
-    return jsonResponse({ error: 'Missing or invalid ?gw=' }, 400);
-  }
-  const replay = url.searchParams.get('replay');
-  const speed = url.searchParams.get('speed') ?? '1';
-  const doName = replay ? `replay:${replay}:${gw}:${speed}` : `gw:${gw}`;
-  const id = env.LIVE_GW.idFromName(doName);
-  const stub = env.LIVE_GW.get(id);
-  return stub.fetch(request);
+  return handleLiveWs({ request, env, url, clientIp });
 }
 
 // Route: /kits/* → FPL kit image proxy
