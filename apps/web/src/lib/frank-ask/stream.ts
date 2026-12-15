@@ -5,6 +5,7 @@ import { settleDailyTokens } from '@/lib/frank-budget';
 
 import {
   FRANK_CACHE_WRITE_SECRET,
+  FRANK_EFFORT,
   FRANK_MAX_TOKENS,
   FRANK_MODEL,
   FRANK_PARSE_ERROR,
@@ -78,6 +79,7 @@ async function answerQuestion(options: StreamAnswerOptions, send: Send) {
   const anthropicStream = options.client.messages.stream({
     model: FRANK_MODEL,
     max_tokens: FRANK_MAX_TOKENS,
+    output_config: { effort: FRANK_EFFORT },
     system: options.systemParts,
     messages: [{ role: 'user', content: options.question }],
   });
