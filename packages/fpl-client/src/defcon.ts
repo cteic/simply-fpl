@@ -8,7 +8,7 @@ const MID_CBIT_THRESHOLD = 12;
 
 export function computeDefConProgress(
   elementType: number,
-  stats: { clearances_blocks_interceptions?: number; tackles?: number }
+  stats: { clearances_blocks_interceptions?: number | undefined; tackles?: number | undefined }
 ): DefConProgress {
   const isEligible = elementType === ELEMENT_TYPE_DEF || elementType === ELEMENT_TYPE_MID;
   if (!isEligible) {
