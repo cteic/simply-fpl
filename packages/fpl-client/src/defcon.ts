@@ -8,7 +8,7 @@ const MID_CBIT_THRESHOLD = 12;
 
 export function computeDefConProgress(
   elementType: number,
-  stats: { clearances_blocks_interceptions: number; tackles: number }
+  stats: { clearances_blocks_interceptions?: number; tackles?: number }
 ): DefConProgress {
   const isEligible = elementType === ELEMENT_TYPE_DEF || elementType === ELEMENT_TYPE_MID;
   if (!isEligible) {
@@ -23,8 +23,8 @@ export function computeDefConProgress(
     };
   }
   const threshold = elementType === ELEMENT_TYPE_DEF ? DEF_CBIT_THRESHOLD : MID_CBIT_THRESHOLD;
-  const cbi = stats.clearances_blocks_interceptions;
-  const tackles = stats.tackles;
+  const cbi = stats.clearances_blocks_interceptions ?? 0;
+  const tackles = stats.tackles ?? 0;
   const current = cbi + tackles;
   const isAwarded = current >= threshold;
   const percentage = Math.min(100, (current / threshold) * 100);
