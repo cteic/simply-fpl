@@ -95,6 +95,15 @@ function validFrankPayloadJson(): string {
 const ORIGINAL_FETCH = globalThis.fetch;
 let fetchMock: Mock<typeof fetch>;
 
+function anthropicRequestBody(): Record<string, unknown> {
+  const call = fetchMock.mock.calls.find(([input]) => String(input).includes('/v1/messages'));
+  const body: unknown = call?.[1]?.body;
+  if (typeof body !== 'string') throw new Error('no Anthropic request was sent');
+  const parsed: unknown = JSON.parse(body);
+  if (typeof parsed !== 'object' || parsed === null) throw new Error('unreadable request body');
+  return { ...parsed };
+}
+
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
   BeforeEachScenario(() => {
     fetchMock = vi.fn<typeof fetch>();
@@ -222,6 +231,56 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
       expect(Array.isArray(parsed.transferTargets)).toBe(true);
     });
   });
+
+  Scenario(
+    'Weekly cron asks for low effort and marks nothing for the prompt cache',
+    ({ Given, When, Then, And }) => {
+      let fplKv: FakeKv;
+      let frankKv: FakeKv;
+
+      Given('a valid FPL bootstrap in FPL_CACHE for GW10', () => {
+        fplKv = makeKv({ 'fpl:/bootstrap-static/': rawBootstrapJson(10) });
+        frankKv = makeKv();
+      });
+
+      And('the Anthropic API returns a valid Frank payload', () => {
+        fetchMock.mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              id: 'msg_test',
+              type: 'message',
+              role: 'assistant',
+              content: [{ type: 'text', text: validFrankPayloadJson() }],
+              model: 'claude-haiku-5-5',
+              stop_reason: 'end_turn',
+              usage: { input_tokens: 100, output_tokens: 80 },
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
+        );
+      });
+
+      When('the Frank weekly cron runs', async () => {
+        const env = {
+          FPL_CACHE: fplKv.namespace,
+          FRANK_WEEKLY_CACHE: frankKv.namespace,
+          FPL_BASE_URL: 'https://fpl.test/api',
+          ANTHROPIC_API_KEY: 'sk-test',
+        } as unknown as FrankEnv;
+        await runFrankWeekly(env);
+      });
+
+      Then('the model request sets effort to low', () => {
+        expect(anthropicRequestBody()['output_config']).toEqual({ effort: 'low' });
+      });
+
+      And('no system block carries cache_control', () => {
+        const system = anthropicRequestBody()['system'];
+        expect(Array.isArray(system)).toBe(true);
+        expect(JSON.stringify(system)).not.toContain('cache_control');
+      });
+    }
+  );
 
   Scenario(
     'Free and Pro tiers are both served the cached weekly payload',
