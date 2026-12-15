@@ -50,9 +50,9 @@ function interpolateLiveElement(final: FplLiveElement, progress: number): FplLiv
         final.stats.total_points * progress + (isBonusVisible ? 0 : -final.stats.bonus * progress)
       ),
       clearances_blocks_interceptions: Math.round(
-        final.stats.clearances_blocks_interceptions * progress
+        (final.stats.clearances_blocks_interceptions ?? 0) * progress
       ),
-      tackles: Math.round(final.stats.tackles * progress),
+      tackles: Math.round((final.stats.tackles ?? 0) * progress),
     },
     explain: final.explain,
   };
