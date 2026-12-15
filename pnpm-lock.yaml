@@ -96,8 +96,8 @@ importers:
         specifier: ^7.25.0
         version: 7.29.2
       '@expo-google-fonts/dm-mono':
-        specifier: ^0.2.3
-        version: 0.2.3
+        specifier: ^0.4.0
+        version: 0.4.2
       '@expo-google-fonts/dm-sans':
         specifier: ^0.2.3
         version: 0.2.3
@@ -1724,8 +1724,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@expo-google-fonts/dm-mono@0.2.3':
-    resolution: {integrity: sha512-Cz2CtQ4LkDhs8BbPQc1eF+lumwiljyPKGXgFgn63eaKwXCKgjPIYi3siFnmQEKghaBapyJSthK0Kw49w6eveAA==}
+  '@expo-google-fonts/dm-mono@0.4.2':
+    resolution: {integrity: sha512-loMaZOkQRs1r7yt4rN39zcr9e0J+smwnSx929yuODkuiPfsY4PaW18C9SEZ0BvXfcBKoRhatGoIBl8V2MOYVPQ==}
 
   '@expo-google-fonts/dm-sans@0.2.3':
     resolution: {integrity: sha512-sMrW6bc3ZWg5tyasDe6GB56N1/q/wY5zjMFp1vnA61MUX19mVd62ZiiubDaroSsQIhKEJvRW662NjDGUkqmEmg==}
@@ -9508,7 +9508,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@expo-google-fonts/dm-mono@0.2.3': {}
+  '@expo-google-fonts/dm-mono@0.4.2': {}
 
   '@expo-google-fonts/dm-sans@0.2.3': {}
 
