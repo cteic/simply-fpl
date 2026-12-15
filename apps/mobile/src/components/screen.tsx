@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScrollView, YStack } from '@simplyfpl/ui';
 
+import { screenPadding } from '@/components/screen-insets';
+
 interface ScreenProps {
   children?: ReactNode;
   gap?: number;
@@ -22,21 +24,14 @@ interface ScreenProps {
 // with no native header so content clears the status bar / notch.
 export function Screen({ children, gap = 12, topInset = false, testID }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const padding = screenPadding(topInset, insets.top);
   return (
-    <ScrollView
-      flex={1}
-      backgroundColor="$background"
-      testID={testID}
-      keyboardShouldPersistTaps="handled"
-    >
-      <YStack
-        paddingHorizontal={12}
-        paddingTop={topInset ? insets.top + 6 : 12}
-        paddingBottom={48}
-        gap={gap}
-      >
-        {children}
-      </YStack>
-    </ScrollView>
+    <YStack flex={1} backgroundColor="$background" paddingTop={padding.frameTop}>
+      <ScrollView flex={1} testID={testID} keyboardShouldPersistTaps="handled">
+        <YStack paddingHorizontal={12} paddingTop={padding.contentTop} paddingBottom={48} gap={gap}>
+          {children}
+        </YStack>
+      </ScrollView>
+    </YStack>
   );
 }
