@@ -8,8 +8,8 @@
 }
 
 body {
-  background-color: var(--bg);
-  color: var(--t1);
+  background-color: var(--c-bg);
+  color: var(--c-t1);
 }
 
 button {
