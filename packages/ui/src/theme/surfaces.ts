@@ -36,3 +36,17 @@ export function featureSurfaceStyle(
     borderWidth: 0,
   };
 }
+
+export type FeatureGradientStops = readonly [string, string, string];
+
+/**
+ * Colour stops for a native feature surface. React Native has no CSS
+ * backgroundImage, so a native surface draws these with a linear gradient.
+ * Quiet has no gradient: its light surface comes from the `$featureSurface`
+ * theme token alone.
+ */
+export function featureGradientStops(theme: ThemeName): FeatureGradientStops | null {
+  if (theme === 'quiet') return null;
+  if (theme === 'bold') return [colors.ink2, colors.ink, colors.ink3];
+  return [colors.stadium1, colors.stadium2, colors.stadium3];
+}

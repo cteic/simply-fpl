@@ -44,6 +44,7 @@ export function LocaleSwitcher({ value, onSelect }: LocaleSwitcherProps) {
             aria-checked={isSelected}
             aria-label={LOCALE_LABELS[code]}
             selected={isSelected}
+            testID={`locale-option-${code}${isSelected ? '-selected' : ''}`}
             onPress={() => {
               onSelect(code);
             }}

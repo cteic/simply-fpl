@@ -140,12 +140,15 @@ export function PlannerGrid({ cells }: PlannerGridProps) {
         <YStack width={NAME_WIDTH}>
           <HeaderLabel>{t('planner.col_player')}</HeaderLabel>
         </YStack>
-        {cells.map((cell, index) => (
-          <YStack key={`${cell.label}-${index}`} flex={1} marginLeft={3} alignItems="center">
-            {/* "GW12 · DGW" would not fit a chip column, so show the number only. */}
-            <HeaderLabel>{cell.label.split(' ')[0]}</HeaderLabel>
-          </YStack>
-        ))}
+        {cells.map((cell, index) => {
+          const gwLabel = cell.label.split(' ')[0] ?? cell.label;
+          return (
+            <YStack key={`${cell.label}-${index}`} flex={1} marginLeft={3} alignItems="center">
+              {/* "GW12 · DGW" would not fit a chip column, so show the number only. */}
+              <HeaderLabel testID={`planner-col-${gwLabel.toLowerCase()}`}>{gwLabel}</HeaderLabel>
+            </YStack>
+          );
+        })}
       </HeaderRow>
 
       {rows.map((row, rowIndex) => (
