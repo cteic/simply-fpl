@@ -22,7 +22,7 @@ import type { PlannerGwCell } from '@simplyfpl/ui';
 
 import { useBootstrap, useEntryPicks, useFixtures } from '@/queries/fpl';
 
-const { computePlannerGrid } = planner;
+const { computePlannerGrid, plannerGameweekSpan } = planner;
 
 const STORAGE_KEY = 'simplyfpl:lastEntryId';
 
@@ -109,7 +109,7 @@ function RealPlannerView({ entryId }: { entryId: number }) {
     ? t('common.loading')
     : t('planner.meta_xi', {
         startGw: firstGw ?? '—',
-        endGw: (firstGw ?? 0) + 4,
+        endGw: plannerGameweekSpan(firstGw ?? 0, 5).last,
       });
 
   return (

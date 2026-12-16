@@ -254,6 +254,8 @@
   "rivals.no_rival_data": "暂无对手数据 — 阵容仍在加载中。",
   "rivals.no_team_body": "获取球队 ID 后，我们将从迷你联赛中加载最近的管理者。",
   "rivals.not_in_league": "球队 {{entryId}} 不在此联赛中。请选择您加入的联赛。",
+  "rivals.picks_error": "暂时无法加载阵容。请稍后再试。",
+  "rivals.picks_error_named": "无法加载 {{names}} 的阵容。",
   "rivals.pro_banner_title": "追踪多个联赛",
   "rivals.title": "对手",
   "rivals.top_of_window": "您已在对手窗口顶部 — 没有可比较的上方管理者。",

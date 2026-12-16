@@ -254,6 +254,8 @@
   "rivals.no_rival_data": "ライバルデータはまだありません — 選手情報を読み込み中です。",
   "rivals.no_team_body": "チーム ID がわかれば、ミニリーグから最も近いマネージャーを取得します。",
   "rivals.not_in_league": "チーム {{entryId}} はこのリーグに参加していません。参加しているリーグを選んでください。",
+  "rivals.picks_error": "選手情報を読み込めませんでした。しばらくしてからもう一度お試しください。",
+  "rivals.picks_error_named": "{{names}} の選手情報を読み込めませんでした。",
   "rivals.pro_banner_title": "複数のリーグを追跡",
   "rivals.title": "ライバル",
   "rivals.top_of_window": "ライバルウィンドウのトップです — 比較できる上位マネージャーはいません。",
