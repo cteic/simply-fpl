@@ -261,12 +261,12 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
       });
 
       When('the Frank weekly cron runs', async () => {
-        const env = {
+        const env: FrankEnv = {
           FPL_CACHE: fplKv.namespace,
           FRANK_WEEKLY_CACHE: frankKv.namespace,
           FPL_BASE_URL: 'https://fpl.test/api',
           ANTHROPIC_API_KEY: 'sk-test',
-        } as unknown as FrankEnv;
+        };
         await runFrankWeekly(env);
       });
 
