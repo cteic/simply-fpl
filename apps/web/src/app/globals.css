@@ -2,6 +2,21 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: var(--border, currentColor);
+}
+
+body {
+  background-color: var(--c-bg);
+  color: var(--c-t1);
+}
+
+button {
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0;
 }
 
 html,

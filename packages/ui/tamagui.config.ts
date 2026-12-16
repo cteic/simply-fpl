@@ -1,8 +1,9 @@
-import { createAnimations } from '@tamagui/animations-react-native';
 import { shorthands } from '@tamagui/shorthands';
 import { createFont, createTamagui, createTokens } from 'tamagui';
 
+import { animations } from './src/theme/animations';
 import { colors } from './src/theme/colors';
+import { FONT_FAMILIES } from './src/theme/font-families';
 import { radius, size, space, zIndex } from './src/theme/spacing';
 
 /**
@@ -20,37 +21,12 @@ import { radius, size, space, zIndex } from './src/theme/spacing';
 // Animations
 // ─────────────────────────────────────────────────────────────────────────────
 
-const animations = createAnimations({
-  fast: {
-    type: 'timing',
-    duration: 120,
-  },
-  medium: {
-    type: 'timing',
-    duration: 250,
-  },
-  slow: {
-    type: 'timing',
-    duration: 350,
-  },
-  // For progress bars and rank counter — 1.2s, ease-out cubic
-  bar: {
-    type: 'timing',
-    duration: 1200,
-  },
-  // Ambient loop indicators (live freshness "•") — per-leg fade; cycle via opacity state toggle
-  pulse: {
-    type: 'timing',
-    duration: 1500,
-  },
-});
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Fonts
 // ─────────────────────────────────────────────────────────────────────────────
 
 const dmSans = createFont({
-  family: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+  family: FONT_FAMILIES.body,
   size: {
     1: 9.2, // tiny meta / progress labels (0.61rem at 15px base)
     2: 10, // section labels uppercase (0.67rem)
@@ -112,7 +88,7 @@ const dmSans = createFont({
 });
 
 const dmMono = createFont({
-  family: 'DM Mono, ui-monospace, SFMono-Regular, monospace',
+  family: FONT_FAMILIES.mono,
   size: {
     1: 8.7, // tiny mono (0.58rem)
     2: 9.5, // pos numbers, bench badges (0.63rem)
@@ -286,7 +262,6 @@ export const config = createTamagui({
   settings: {
     defaultFont: 'body',
     shouldAddPrefersColorThemes: false,
-    addThemeClassName: false,
   },
   animations,
   fonts: {
@@ -294,6 +269,7 @@ export const config = createTamagui({
     mono: dmMono,
   },
   themes: {
+    light: stadium,
     stadium,
     bold,
     quiet,
