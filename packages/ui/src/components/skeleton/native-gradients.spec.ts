@@ -6,6 +6,10 @@ import { expect, vi } from 'vitest';
 
 const feature = await loadFeature('./src/components/skeleton/native-gradients.feature');
 
+// Each render resets modules and imports Tamagui cold, which takes over the
+// default 5 seconds on a busy CI runner.
+vi.setConfig({ testTimeout: 30_000 });
+
 // Metro picks `shimmer.native.ts` on a device. Vitest does not, so the native
 // render swaps it in by hand.
 async function renderSkeleton(platform: 'web' | 'native'): Promise<string> {
