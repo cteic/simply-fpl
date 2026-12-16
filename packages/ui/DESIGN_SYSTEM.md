@@ -38,7 +38,7 @@ Text tokens:
 
 - `$color` (#1A1A18) — primary, alias `$t1`
 - `$colorMuted` (#6B6B63) — secondary, alias `$t2`
-- `$colorSubtle` (#A8A8A0) — tertiary, alias `$t3`
+- `$colorSubtle` (#666F64), tertiary, alias `$t3`. Reaches 4.5:1 on every light surface (WCAG 2.1 AA for small text); `text-contrast.spec.ts` enforces it
 
 Semantic tokens:
 
