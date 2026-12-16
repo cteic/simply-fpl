@@ -53,6 +53,8 @@ jobs:
         run: pnpm check:pii
       - name: Supabase RLS check
         run: pnpm check:rls
+      - name: Supabase migration check tests
+        run: node --test scripts/check-migrations-rls.test.mjs
       - name: Retrieval index matches its sources
         run: pnpm check:retrieval-index
       - run: pnpm typecheck
