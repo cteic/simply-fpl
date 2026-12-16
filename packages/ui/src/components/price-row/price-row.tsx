@@ -96,6 +96,9 @@ const Value = styled(Text, {
   color: '$color',
 });
 
+// Muted, not subtle: subtle text on the border grey is only 4.07:1.
+export const LOCKED_BADGE = { color: '$colorMuted', backgroundColor: '$border' } as const;
+
 const Prob = styled(Text, {
   alignSelf: 'flex-end',
   fontFamily: '$body',
@@ -111,7 +114,7 @@ const Prob = styled(Text, {
       fall: { color: '#FFFFFF', backgroundColor: '$negative' },
     },
     muted: {
-      true: { color: '$colorSubtle', backgroundColor: '$border' },
+      true: LOCKED_BADGE,
     },
   } as const,
 });

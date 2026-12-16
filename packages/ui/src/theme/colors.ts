@@ -19,7 +19,7 @@ export const colors = {
   // Text
   t1: '#15201A',
   t2: '#566055',
-  t3: '#869083',
+  t3: '#666F64',
 
   // Positive (rank up, price rise, "live", FDR1-2)
   green: '#15803D',
