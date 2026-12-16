@@ -32,16 +32,30 @@ export function tablesMissingRls(sqlFiles) {
 
 const FUNCTION_NAME = /create\s+(?:or\s+replace\s+)?function\s+public\.([a-z_0-9]+)\s*\(/gi;
 
+// Opens a function body: $$ or a tagged $tag$. A tag cannot start with a digit,
+// so positional parameters such as $1 never match.
+const DOLLAR_QUOTE = /\$(?:[a-z_][a-z_0-9]*)?\$/i;
+
+const CLIENT_ROLES = ['public', 'anon', 'authenticated'];
+
+function roleList(roles) {
+  return roles
+    .toLowerCase()
+    .replace(/\s+with\s+grant\s+option\s*$/, '')
+    .split(',')
+    .map((role) => role.trim());
+}
+
 // The header of each function a migration creates: from its name to the start
 // of its body, where language, security and search_path are declared.
 function functionHeaders(sql) {
   const headers = [];
   for (const m of sql.matchAll(FUNCTION_NAME)) {
     const start = m.index ?? 0;
-    const bodyStart = sql.indexOf('$$', start);
+    const bodyStart = sql.slice(start).search(DOLLAR_QUOTE);
     headers.push({
       name: m[1].toLowerCase(),
-      header: sql.slice(start, bodyStart === -1 ? undefined : bodyStart),
+      header: sql.slice(start, bodyStart === -1 ? undefined : start + bodyStart),
     });
   }
   return headers;
@@ -56,9 +70,11 @@ export function functionsWithMutableSearchPath(sqlFiles) {
       else mutable.add(name);
     }
     for (const m of sql.matchAll(
-      /alter\s+function\s+public\.([a-z_0-9]+)\s*\([^)]*\)\s+set\s+search_path/gi
+      /alter\s+function\s+public\.([a-z_0-9]+)\s*\([^)]*\)\s+(?:set\s+search_path\s*(?:=|to)\s*(default\b)?|(reset)\s+(?:search_path|all)\b)/gi
     )) {
-      mutable.delete(m[1].toLowerCase());
+      const name = m[1].toLowerCase();
+      if (m[2] || m[3]) mutable.add(name);
+      else mutable.delete(name);
     }
   }
   return [...mutable].sort();
@@ -67,21 +83,29 @@ export function functionsWithMutableSearchPath(sqlFiles) {
 // A security definer function runs as its owner. Unless execute is revoked
 // from public, anon and authenticated, any client can call it through the API.
 export function definerFunctionsOpenToClients(sqlFiles) {
+  const definers = new Set();
   const open = new Set();
   for (const sql of sqlFiles) {
     for (const { name, header } of functionHeaders(sql)) {
-      if (/security\s+definer/i.test(header)) open.add(name);
-      else open.delete(name);
+      if (/security\s+definer/i.test(header)) {
+        definers.add(name);
+        open.add(name);
+      } else {
+        definers.delete(name);
+        open.delete(name);
+      }
     }
     for (const m of sql.matchAll(
-      /revoke\s+(?:all|execute)(?:\s+privileges)?\s+on\s+function\s+public\.([a-z_0-9]+)\s*\([^)]*\)\s+from\s+([^;]+);/gi
+      /(revoke|grant)\s+(?:all|execute)(?:\s+privileges)?\s+on\s+function\s+public\.([a-z_0-9]+)\s*\([^)]*\)\s+(?:from|to)\s+([^;]+);/gi
     )) {
-      const roles = m[2]
-        .toLowerCase()
-        .split(',')
-        .map((role) => role.trim());
-      if (['public', 'anon', 'authenticated'].every((role) => roles.includes(role))) {
-        open.delete(m[1].toLowerCase());
+      const name = m[2].toLowerCase();
+      const roles = roleList(m[3]);
+      if (m[1].toLowerCase() === 'grant') {
+        if (definers.has(name) && roles.some((role) => CLIENT_ROLES.includes(role))) {
+          open.add(name);
+        }
+      } else if (CLIENT_ROLES.every((role) => roles.includes(role))) {
+        open.delete(name);
       }
     }
   }
