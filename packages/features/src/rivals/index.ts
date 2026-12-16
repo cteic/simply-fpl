@@ -3,6 +3,8 @@ export type { ComputeRivalsBoardArgs, RivalRow } from './compute-rivals-board';
 export { computeDifferentials } from './compute-differentials';
 export type { Differentials } from './compute-differentials';
 export { partitionResults, useRivalPicks } from './use-rival-picks';
+export { selectDifferentialsTarget } from './differentials-target';
+export type { DifferentialsTarget, DifferentialsTargetInput } from './differentials-target';
 export {
   DEFAULT_WINDOW_ABOVE,
   DEFAULT_WINDOW_BELOW,
