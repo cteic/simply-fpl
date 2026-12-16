@@ -100,6 +100,7 @@ interface WhatIfResultProps {
 function WhatIfResult({ simulatedPoints, deltaPoints, deltaRank }: WhatIfResultProps) {
   return (
     <XStack
+      data-testid="what-if-result"
       backgroundColor={deltaPoints >= 0 ? '$positiveBg' : '$negativeBg'}
       borderWidth={1}
       borderColor={deltaPoints >= 0 ? '$positiveBorder' : 'transparent'}

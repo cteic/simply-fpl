@@ -126,6 +126,7 @@ function LiveRankStatTile({ tile }: LiveRankStatTileProps) {
           cursor="pointer"
           marginTop={6}
           hoverStyle={{ color: '$brandHover' }}
+          data-testid="captain-what-if"
           onPress={tile.whatIfButton}
         >
           What if?
