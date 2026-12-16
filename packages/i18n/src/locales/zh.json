@@ -1,6 +1,6 @@
 {
   "analytics_consent.aria_label": "分析同意",
-  "analytics_consent.body": "我们使用匿名分析数据改进 SimplyFPL。不会发送任何个人数据。",
+  "analytics_consent.body": "匿名使用统计：浏览的页面和使用的功能，已移除球队和联赛编号。不收集姓名、电子邮件或 IP 地址。",
   "analytics_consent.cta_accept": "接受",
   "analytics_consent.cta_decline": "拒绝",
   "cohort.col_overall": "总体",

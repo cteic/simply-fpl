@@ -1,6 +1,6 @@
 {
   "analytics_consent.aria_label": "Consentimiento de análisis",
-  "analytics_consent.body": "Usamos análisis anónimos para mejorar SimplyFPL. No se envían datos personales.",
+  "analytics_consent.body": "Estadísticas de uso anónimas: páginas vistas y funciones usadas, sin números de equipo ni de liga. Sin nombres, correos electrónicos ni direcciones IP.",
   "analytics_consent.cta_accept": "Aceptar",
   "analytics_consent.cta_decline": "Rechazar",
   "cohort.col_overall": "General",
