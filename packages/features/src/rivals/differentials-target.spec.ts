@@ -193,4 +193,76 @@ describeFeature(feature, ({ BeforeEachScenario, Scenario }) => {
       expect(target?.kind).toBe('loading');
     });
   });
+  Scenario(
+    'The nearest rival is still loading and a rival further above has loaded',
+    ({ Given, And, When, Then }) => {
+      Given('I am entry 100 at rank 3', () => givenUser('100', '3'));
+      And('rival entry 200 "Bob Rival" is at rank 2', () => givenRival('200', 'Bob Rival', '2'));
+      And('rival entry 300 "Cat Rival" is at rank 1', () => givenRival('300', 'Cat Rival', '1'));
+      When('the differentials target is selected with only the picks of entry 300 loaded', () => {
+        target = selectDifferentialsTarget({
+          userEntryId,
+          userRank,
+          rivalStandings: rivals,
+          picksMap: new Map([
+            [userEntryId, makePicks(userEntryId)],
+            [300, makePicks(300)],
+          ]),
+          picksErrors: new Map(),
+          userPicks: makePicks(userEntryId),
+        });
+      });
+      Then('the differentials target is "compare"', () => {
+        expect(target?.kind).toBe('compare');
+      });
+      And('the differentials compare against "Cat Rival"', () => {
+        expect(comparedName()).toBe('Cat Rival');
+      });
+    }
+  );
+
+  Scenario(
+    'The nearest rival fails and a rival further above is still loading',
+    ({ Given, And, When, Then }) => {
+      Given('I am entry 100 at rank 3', () => givenUser('100', '3'));
+      And('rival entry 200 "Bob Rival" is at rank 2', () => givenRival('200', 'Bob Rival', '2'));
+      And('rival entry 300 "Cat Rival" is at rank 1', () => givenRival('300', 'Cat Rival', '1'));
+      When(
+        'the differentials target is selected with the picks of entry 200 failed and entry 300 pending',
+        () => {
+          target = selectDifferentialsTarget({
+            userEntryId,
+            userRank,
+            rivalStandings: rivals,
+            picksMap: new Map([[userEntryId, makePicks(userEntryId)]]),
+            picksErrors: new Map([[200, new Error('FPL API error: 404 Not Found')]]),
+            userPicks: makePicks(userEntryId),
+          });
+        }
+      );
+      Then('the differentials target is "loading"', () => {
+        expect(target?.kind).toBe('loading');
+      });
+    }
+  );
+
+  Scenario('My own picks fail to load', ({ Given, And, When, Then }) => {
+    Given('I am entry 100 at rank 2', () => givenUser('100', '2'));
+    And('rival entry 200 "Bob Rival" is at rank 1', () => givenRival('200', 'Bob Rival', '1'));
+    And('the API returns 404 for the picks of entry 100', () => {
+      failingEntryIds.add(100);
+    });
+    And('the API returns 404 for the picks of entry 200', () => {
+      failingEntryIds.add(200);
+    });
+    When('the rival picks are fetched and the differentials target is selected', async () => {
+      await whenFetchedAndSelected();
+    });
+    Then('the differentials target is "failed"', () => {
+      expect(target?.kind).toBe('failed');
+    });
+    And('the failure includes my own picks', () => {
+      expect(target?.kind === 'failed' && target.ownPicksFailed).toBe(true);
+    });
+  });
 });

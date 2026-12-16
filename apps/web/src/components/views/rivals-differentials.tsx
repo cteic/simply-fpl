@@ -27,6 +27,7 @@ function failedRivalsMessage(failedRivals: FplLeagueStanding[]): string | undefi
 function differentialsStatusText(target: DifferentialsTarget): string {
   if (target.kind === 'top-of-window') return t('rivals.top_of_window');
   if (target.kind === 'failed') {
+    if (target.ownPicksFailed) return t('rivals.picks_error');
     return failedRivalsMessage(target.failedRivals) ?? t('rivals.picks_error');
   }
   return t('rivals.loading_rival_picks');

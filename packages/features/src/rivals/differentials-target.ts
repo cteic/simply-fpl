@@ -18,7 +18,7 @@ export type DifferentialsTarget =
       failedRivals: FplLeagueStanding[];
     }
   | { kind: 'loading'; failedRivals: FplLeagueStanding[] }
-  | { kind: 'failed'; failedRivals: FplLeagueStanding[] }
+  | { kind: 'failed'; ownPicksFailed: boolean; failedRivals: FplLeagueStanding[] }
   | { kind: 'top-of-window'; failedRivals: FplLeagueStanding[] };
 
 function hasFailed(
@@ -43,13 +43,18 @@ export function selectDifferentialsTarget({
   const above = rivalStandings.filter((s) => s.rank < userRank).sort((a, b) => b.rank - a.rank);
 
   if (above.length === 0) return { kind: 'top-of-window', failedRivals };
-  if (userPicks === null && picksErrors.has(userEntryId)) return { kind: 'failed', failedRivals };
+  if (userPicks === null && picksErrors.has(userEntryId)) {
+    return { kind: 'failed', ownPicksFailed: true, failedRivals };
+  }
 
-  const rival = above.find((s) => !hasFailed(s.entry, picksMap, picksErrors));
-  if (rival === undefined) return { kind: 'failed', failedRivals };
+  const rival = above.find((s) => picksMap.has(s.entry));
+  const rivalPicks = rival === undefined ? undefined : picksMap.get(rival.entry);
+  if (rival !== undefined && rivalPicks !== undefined) {
+    if (userPicks === null) return { kind: 'loading', failedRivals };
+    return { kind: 'compare', rival, rivalPicks, userPicks, failedRivals };
+  }
 
-  const rivalPicks = picksMap.get(rival.entry);
-  if (rivalPicks === undefined || userPicks === null) return { kind: 'loading', failedRivals };
-
-  return { kind: 'compare', rival, rivalPicks, userPicks, failedRivals };
+  const anyPending = above.some((s) => !hasFailed(s.entry, picksMap, picksErrors));
+  if (anyPending) return { kind: 'loading', failedRivals };
+  return { kind: 'failed', ownPicksFailed: false, failedRivals };
 }
