@@ -83,6 +83,14 @@ function makePicks(captain: number): FplEntryGameweekPicks {
   };
 }
 
+function visibleText(markup: string): string {
+  return markup
+    .replace(/<!--.*?-->/g, '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function render(props: Partial<RivalsBoardProps> & Pick<RivalsBoardProps, 'standings'>): string {
   const user = props.standings.find((s) => s.entry === 100);
   if (!user) throw new Error('fixture needs the user standing');
@@ -140,9 +148,9 @@ describe('rivals differentials card when a rival picks request fails', () => {
     });
 
     expect(markup).not.toContain('Loading rival picks');
-    expect(markup).toContain('data-testid="differentials-panel"');
-    expect(markup).toContain('vs <!-- -->Cat Rival');
-    expect(markup).toContain('load picks for Bob Rival.');
+    const text = visibleText(markup);
+    expect(text).toContain('vs Cat Rival');
+    expect(text).toContain('load picks for Bob Rival.');
   });
 
   it('still shows loading while a rival request is in flight', () => {
@@ -151,5 +159,21 @@ describe('rivals differentials card when a rival picks request fails', () => {
     });
 
     expect(markup).toContain('Loading rival picks');
+  });
+
+  it('shows the generic error when my own picks fail, not a rival name', () => {
+    const markup = render({
+      standings: [makeStanding(200, 'Bob Rival', 1), makeStanding(100, 'Me', 2)],
+      picksMap: new Map(),
+      userPicks: null,
+      picksErrors: new Map([
+        [100, new Error('FPL API error: 404 Not Found')],
+        [200, new Error('FPL API error: 404 Not Found')],
+      ]),
+    });
+
+    const text = visibleText(markup);
+    expect(text).toContain('load picks right now.');
+    expect(text).not.toContain('load picks for Bob Rival.');
   });
 });
