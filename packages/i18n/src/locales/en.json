@@ -1,6 +1,6 @@
 {
   "analytics_consent.aria_label": "Analytics consent",
-  "analytics_consent.body": "We use anonymous analytics to make SimplyFPL better. No personal data is sent.",
+  "analytics_consent.body": "Anonymous usage stats: pages viewed and features used, with team and league numbers removed. No names, emails or IP addresses.",
   "analytics_consent.cta_accept": "Accept",
   "analytics_consent.cta_decline": "Decline",
   "cohort.col_overall": "Overall",
