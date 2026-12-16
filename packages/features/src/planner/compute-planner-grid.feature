@@ -33,3 +33,13 @@ Feature: Fixture planner grid
     Then the fit starter should have no flag
     And the doubtful starter should be flagged as a doubt
     And the ruled out starter should be flagged as out
+
+  Scenario: The grid stops at the last gameweek of the season
+    Given a squad of 11 starters planning from GW37
+    When I compute the planner grid starting at GW37 with count 5
+    Then the grid should show only GW37 and GW38
+
+  Scenario: The header span stops at GW38
+    Given the planner starts at GW38
+    When the gameweek span for 5 weeks is worked out
+    Then the span runs from GW38 to GW38

@@ -1,0 +1,28 @@
+# Maestro E2E: the planner stops at the last gameweek of the season
+# Source feature: packages/features/src/planner/compute-planner-grid.feature
+#
+# Guards: the planner always showed five gameweeks, so near the end of the
+# season it drew GW39 to GW42 columns, which do not exist.
+# Data: scripts/fpl-stub.mjs behind the worker, team 1 ("FPL Test FC"), with
+# GW38 the next gameweek.
+
+appId: com.simplyfpl.app
+tags:
+  - pr
+---
+- runFlow: subflows/fresh-launch.yaml
+- runFlow: subflows/save-team.yaml
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: 'Planner'
+      SCREEN: 'screen-planner'
+- assertVisible:
+    id: 'screen-planner'
+- extendedWaitUntil:
+    visible:
+      id: 'planner-col-gw38'
+    timeout: 30000
+- assertNotVisible:
+    id: 'planner-col-gw39'
+- assertNotVisible: 'GW39'
