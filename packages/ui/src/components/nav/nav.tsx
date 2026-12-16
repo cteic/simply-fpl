@@ -2,12 +2,16 @@
 
 import type { ReactNode } from 'react';
 
-import { styled, Text, XStack } from 'tamagui';
+import { styled, XStack } from 'tamagui';
 
 import { t } from '@simplyfpl/i18n';
 
 import { Button } from '../button';
 import { Logo } from '../logo';
+import { NavLinkBase } from './nav-link-base';
+import { NavMoreMenu } from './nav-more-menu';
+import { splitNavLinks } from './nav-overflow';
+import type { NavLinkItem } from './nav-overflow';
 
 const Bar = styled(XStack, {
   zIndex: 200,
@@ -48,27 +52,6 @@ const NavLinks = styled(XStack, {
   gap: 1,
 });
 
-const NavLinkBase = styled(Text, {
-  fontFamily: '$body',
-  fontSize: 12,
-  letterSpacing: '$6',
-  paddingHorizontal: 11,
-  paddingVertical: 5,
-  borderRadius: '$3',
-  cursor: 'pointer',
-  transition: 'fast',
-  variants: {
-    active: {
-      true: { color: '$color', backgroundColor: '$border', fontWeight: '500' },
-      false: {
-        color: '$colorMuted',
-        fontWeight: '400',
-        hoverStyle: { color: '$color', backgroundColor: '$border' },
-      },
-    },
-  } as const,
-});
-
 const HideOnMobile = styled(XStack, {
   $sm: { display: 'none' },
 });
@@ -79,12 +62,6 @@ const ShowOnMobile = styled(XStack, {
 });
 
 const STICKY_STYLE = { position: 'sticky' as const, top: 0 };
-
-interface NavLinkItem {
-  label: string;
-  href: string;
-  active?: boolean;
-}
 
 interface NavProps {
   links: NavLinkItem[];
@@ -100,6 +77,7 @@ interface NavLeftProps {
 }
 
 function NavLeft({ links }: NavLeftProps) {
+  const { inline, overflow } = splitNavLinks(links);
   return (
     <Left>
       <HideOnMobile>
@@ -109,7 +87,7 @@ function NavLeft({ links }: NavLeftProps) {
         <Logo href="/" variant="mark" />
       </ShowOnMobile>
       <NavLinks>
-        {links.map((link) => (
+        {inline.map((link) => (
           <NavLinkBase
             key={link.href}
             render={<a href={link.href} role="link" />}
@@ -118,6 +96,7 @@ function NavLeft({ links }: NavLeftProps) {
             {link.label}
           </NavLinkBase>
         ))}
+        {overflow.length > 0 ? <NavMoreMenu links={overflow} /> : null}
       </NavLinks>
     </Left>
   );
