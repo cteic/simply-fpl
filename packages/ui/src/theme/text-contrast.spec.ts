@@ -4,6 +4,7 @@ import { expect } from 'vitest';
 import type { ThemeName } from '@simplyfpl/types';
 
 import { config } from '../../tamagui.config';
+import { LOCKED_BADGE } from '../components/price-row/price-row';
 
 const feature = await loadFeature('./src/theme/text-contrast.feature');
 
@@ -97,4 +98,23 @@ describeFeature(feature, (f) => {
   themeScenario('Stadium subtle text meets AA on every surface', 'stadium');
   themeScenario('Bold subtle text meets AA on every surface', 'bold');
   themeScenario('Quiet subtle text meets AA on every surface', 'quiet');
+
+  f.Scenario('The locked price badge is readable on every theme', ({ Given, Then }) => {
+    let text = '';
+    let background = '';
+
+    Given('the locked price badge colours', () => {
+      text = LOCKED_BADGE.color.slice(1);
+      background = LOCKED_BADGE.backgroundColor.slice(1);
+    });
+
+    Then('its text meets AA on its background in every theme', () => {
+      const themes: ThemeName[] = ['stadium', 'bold', 'quiet'];
+      const failing = themes.filter(
+        (theme) =>
+          contrastRatio(themeHex(theme, text), themeHex(theme, background)) < AA_NORMAL_TEXT
+      );
+      expect(failing).toEqual([]);
+    });
+  });
 });

@@ -22,3 +22,7 @@ Feature: Subtle text stays readable on every theme surface
     When subtle text is measured against each of its surfaces
     Then every contrast ratio is at least 4.5 to 1
     And subtle text is lighter than muted text
+
+  Scenario: The locked price badge is readable on every theme
+    Given the locked price badge colours
+    Then its text meets AA on its background in every theme
