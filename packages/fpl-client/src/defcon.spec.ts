@@ -139,4 +139,39 @@ describeFeature(feature, ({ Scenario }) => {
       expect(result.awarded).toBe(false);
     });
   });
+
+  Scenario('Live stats without CBIT fields count as zero', ({ Given, When, Then, And }) => {
+    let result: DefConProgress;
+
+    Given(
+      'a midfielder whose live stats have no clearances-blocks-interceptions or tackles',
+      () => {}
+    );
+
+    When('I compute DefCon progress', () => {
+      result = computeDefConProgress(3, {});
+    });
+
+    Then('the progress is eligible', () => {
+      expect(result.eligible).toBe(true);
+    });
+
+    And('the current is 0 and threshold is 12', () => {
+      expect(result.current).toBe(0);
+      expect(result.threshold).toBe(12);
+    });
+
+    And('the percentage is 0', () => {
+      expect(result.percentage).toBe(0);
+    });
+
+    And('awarded is false', () => {
+      expect(result.awarded).toBe(false);
+    });
+
+    And('the breakdown counts are 0', () => {
+      expect(result.cbi).toBe(0);
+      expect(result.tackles).toBe(0);
+    });
+  });
 });

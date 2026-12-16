@@ -1,0 +1,71 @@
+# Maestro E2E: the theme picker restyles the Home hero
+# Source feature: packages/ui/src/theme/feature-surface.feature
+#
+# Guards: choosing Bold, Quiet and Stadium on Profile changes the surface the
+# Home hero draws. The hero once drew a fixed teal gradient, so the picker
+# changed nothing outside its own card. The hero's testID names the theme its
+# surface was drawn with, so a hero that ignores the theme fails here.
+# Data: scripts/fpl-stub.mjs behind the worker, team 1 ("FPL Test FC").
+
+appId: com.simplyfpl.app
+tags:
+  - pr
+---
+- runFlow: subflows/fresh-launch.yaml
+- runFlow: subflows/save-team.yaml
+- assertVisible:
+    id: 'screen-home'
+- extendedWaitUntil:
+    visible:
+      id: 'hero-surface-stadium'
+    timeout: 20000
+
+- runFlow:
+    file: subflows/choose-theme.yaml
+    env:
+      THEME: 'bold'
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: 'Home'
+      SCREEN: 'screen-home'
+- scrollUntilVisible:
+    element:
+      id: 'hero-surface-bold'
+    direction: UP
+    timeout: 20000
+- assertNotVisible:
+    id: 'hero-surface-stadium'
+
+- runFlow:
+    file: subflows/choose-theme.yaml
+    env:
+      THEME: 'quiet'
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: 'Home'
+      SCREEN: 'screen-home'
+- scrollUntilVisible:
+    element:
+      id: 'hero-surface-quiet'
+    direction: UP
+    timeout: 20000
+- assertNotVisible:
+    id: 'hero-surface-bold'
+
+# Back to Stadium, so the hero returns to the default surface.
+- runFlow:
+    file: subflows/choose-theme.yaml
+    env:
+      THEME: 'stadium'
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: 'Home'
+      SCREEN: 'screen-home'
+- scrollUntilVisible:
+    element:
+      id: 'hero-surface-stadium'
+    direction: UP
+    timeout: 20000

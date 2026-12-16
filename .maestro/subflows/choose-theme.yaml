@@ -1,0 +1,43 @@
+# Opens Profile and chooses the theme ${THEME} (stadium, bold or quiet), then
+# checks the picker marks it as chosen. A chosen option's testID ends in
+# "-selected", because iOS does not report a radio button's checked state to
+# Maestro.
+appId: com.simplyfpl.app
+---
+- runFlow:
+    file: open-tab.yaml
+    env:
+      TAB: 'Profile'
+      SCREEN: 'screen-profile'
+# Profile keeps its scroll position between visits. The options stack on a
+# narrow screen, so after Quiet is chosen, Stadium can sit above the screen.
+# Look upward first; at the top of the page this finds nothing and moves on.
+- runFlow:
+    when:
+      notVisible:
+        id: 'theme-option-${THEME}(-selected)?'
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: 'theme-option-${THEME}(-selected)?'
+          direction: UP
+          timeout: 6000
+          centerElement: true
+          optional: true
+- scrollUntilVisible:
+    element:
+      id: 'theme-option-${THEME}(-selected)?'
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+# A tap that lands while the tab change still animates can be dropped, so tap
+# again when the option is not chosen.
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn:
+          id: 'theme-option-${THEME}(-selected)?'
+      - extendedWaitUntil:
+          visible:
+            id: 'theme-option-${THEME}-selected'
+          timeout: 5000

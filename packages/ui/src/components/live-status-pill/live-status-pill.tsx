@@ -4,6 +4,8 @@ import { styled, Text, XStack, YStack } from 'tamagui';
 
 import { t } from '@simplyfpl/i18n';
 
+import { colors } from '../../theme/colors';
+
 /**
  * LiveStatusPill
  * --------------
@@ -109,7 +111,7 @@ const Move = styled(Text, {
     move: {
       up: { color: '#15803D' },
       down: { color: '#C2333B' },
-      flat: { color: '#869083' },
+      flat: { color: colors.t3 },
     },
   } as const,
 });
