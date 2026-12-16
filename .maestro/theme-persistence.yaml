@@ -1,0 +1,53 @@
+# Maestro E2E: the chosen theme survives an app restart
+# Source feature: apps/mobile/src/lib/secure-store-keys.feature
+#
+# Guards: the theme was saved under a key with a colon, which SecureStore
+# rejects without an error, so every launch reset it to Stadium. This flow
+# chooses Quiet, restarts the app without clearing its data, and checks Quiet
+# is still chosen and still drawn.
+# Data: scripts/fpl-stub.mjs behind the worker, team 1 ("FPL Test FC").
+
+appId: com.simplyfpl.app
+tags:
+  - pr
+---
+- runFlow: subflows/fresh-launch.yaml
+- runFlow: subflows/save-team.yaml
+- runFlow:
+    file: subflows/choose-theme.yaml
+    env:
+      THEME: 'quiet'
+
+# Restart. launchApp stops the app first and keeps its data.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: 'screen-home'
+    timeout: 60000
+
+# The picker is checked first, so a lost choice fails on the picker, not on
+# the hero.
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: 'Profile'
+      SCREEN: 'screen-profile'
+- scrollUntilVisible:
+    element:
+      id: 'theme-option-quiet(-selected)?'
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- assertVisible:
+    id: 'theme-option-quiet-selected'
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: 'Home'
+      SCREEN: 'screen-home'
+- scrollUntilVisible:
+    element:
+      id: 'hero-surface-quiet'
+    direction: UP
+    timeout: 20000

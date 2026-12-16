@@ -27,6 +27,24 @@ export interface PlannerGridCell {
   players: PlannerPlayerCell[];
 }
 
+/** An FPL season has 38 gameweeks. There is never a GW39. */
+export const SEASON_LAST_GAMEWEEK = 38;
+
+export interface PlannerGameweekSpan {
+  first: number;
+  last: number;
+  count: number;
+}
+
+/**
+ * The gameweeks the planner shows: `count` from `startGameweek`, cut off at
+ * the end of the season so the last weeks never show GW39 and beyond.
+ */
+export function plannerGameweekSpan(startGameweek: number, count: number): PlannerGameweekSpan {
+  const last = Math.min(startGameweek + count - 1, SEASON_LAST_GAMEWEEK);
+  return { first: startGameweek, last, count: Math.max(0, last - startGameweek + 1) };
+}
+
 interface ComputeArgs {
   picks: FplEntryGameweekPicks;
   bootstrap: FplBootstrapStatic;
@@ -101,7 +119,8 @@ export function computePlannerGrid({
     .sort((a, b) => a.position - b.position);
 
   const cells: PlannerGridCell[] = [];
-  for (let i = 0; i < count; i += 1) {
+  const span = plannerGameweekSpan(startGameweek, count);
+  for (let i = 0; i < span.count; i += 1) {
     const gw = startGameweek + i;
     const label = gameweekLabel(bootstrap, gw);
     const playerCells = buildPlayerCells(starters, gw, lookups);
