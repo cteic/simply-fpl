@@ -54,7 +54,7 @@ export function selectDifferentialsTarget({
     return { kind: 'compare', rival, rivalPicks, userPicks, failedRivals };
   }
 
-  const anyPending = above.some((s) => !hasFailed(s.entry, picksMap, picksErrors));
-  if (anyPending) return { kind: 'loading', failedRivals };
+  const hasPendingRival = above.some((s) => !hasFailed(s.entry, picksMap, picksErrors));
+  if (hasPendingRival) return { kind: 'loading', failedRivals };
   return { kind: 'failed', ownPicksFailed: false, failedRivals };
 }

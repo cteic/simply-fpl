@@ -165,13 +165,10 @@ export async function runFrankWeekly(env: FrankEnv): Promise<void> {
   const message = await client.messages.create({
     model: FRANK_MODEL,
     max_tokens: 2048,
-    system: [
-      {
-        type: 'text',
-        text: contextJson,
-        cache_control: { type: 'ephemeral' },
-      },
-    ],
+    // Low effort, as for the ask route. No prompt-cache marker: the cron calls
+    // once a week, so a cached prompt would expire before any read.
+    output_config: { effort: 'low' },
+    system: [{ type: 'text', text: contextJson }],
     messages: [{ role: 'user', content: prompt }],
   });
 

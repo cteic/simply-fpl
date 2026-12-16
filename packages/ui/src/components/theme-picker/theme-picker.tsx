@@ -48,6 +48,7 @@ export function ThemePicker({ value, onSelect }: ThemePickerProps) {
             aria-checked={isSelected}
             aria-label={option.label}
             selected={isSelected}
+            testID={`theme-option-${option.name}${isSelected ? '-selected' : ''}`}
             onPress={() => {
               onSelect(option.name);
             }}

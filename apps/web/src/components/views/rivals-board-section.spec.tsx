@@ -19,15 +19,13 @@ interface HeaderStubProps {
 
 interface DifferentialsStubProps {
   rivalLabel: string;
-  notice?: string;
 }
 
 vi.mock('@simplyfpl/ui', () => ({
   Card: ({ children }: StubProps) => <section>{children}</section>,
-  DifferentialsPanel: ({ rivalLabel, notice }: DifferentialsStubProps) => (
+  DifferentialsPanel: ({ rivalLabel }: DifferentialsStubProps) => (
     <section data-testid="differentials-panel">
       <span>vs {rivalLabel}</span>
-      {notice ? <span data-testid="differentials-notice">{notice}</span> : null}
     </section>
   ),
   FNote: ({ children }: StubProps) => <footer>{children}</footer>,

@@ -53,8 +53,12 @@ export function RivalsDifferentials({
             theirsName: captainName(target.rivalPicks, lookups.playerLookup),
             same: differentials.captaincyDiff.same,
           }}
-          {...(notice ? { notice } : {})}
         />
+        {notice ? (
+          <Text fontFamily="$body" fontSize={11} color="$danger" marginTop={4}>
+            {notice}
+          </Text>
+        ) : null}
       </YStack>
     );
   }
