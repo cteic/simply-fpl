@@ -38,19 +38,19 @@
     "react-dom": "^19.0.0",
     "react-native-web": "^0.21.0",
     "stripe": "^22.2.0",
-    "tamagui": "2.4.0"
+    "tamagui": "2.7.7"
   },
   "devDependencies": {
     "@amiceli/vitest-cucumber": "4.7.0",
     "@simplyfpl/tsconfig-config": "workspace:*",
-    "@tamagui/core": "2.4.0",
-    "@tamagui/next-plugin": "2.4.0",
-    "@tamagui/web": "2.4.0",
+    "@tamagui/core": "2.7.7",
+    "@tamagui/next-plugin": "2.7.7",
+    "@tamagui/web": "2.7.7",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "babel-plugin-react-compiler": "1.0.0",
     "typescript": "5.9.3",
     "vitest": "4.1.12",
-    "wrangler": "4.161.0"
+    "wrangler": "4.173.1"
   }
 }

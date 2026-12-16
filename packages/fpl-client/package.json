@@ -20,7 +20,7 @@
   "devDependencies": {
     "@amiceli/vitest-cucumber": "4.7.0",
     "@simplyfpl/tsconfig-config": "workspace:*",
-    "msw": "2.14.6",
+    "msw": "2.15.0",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   }

@@ -20,10 +20,10 @@
   "dependencies": {
     "@simplyfpl/i18n": "workspace:*",
     "@simplyfpl/types": "workspace:*",
-    "@tamagui/animations-css": "2.4.0",
-    "@tamagui/animations-react-native": "2.4.0",
-    "@tamagui/shorthands": "2.4.0",
-    "tamagui": "2.4.0"
+    "@tamagui/animations-css": "2.7.7",
+    "@tamagui/animations-react-native": "2.7.7",
+    "@tamagui/shorthands": "2.7.7",
+    "tamagui": "2.7.7"
   },
   "peerDependencies": {
     "expo-linear-gradient": "*",
@@ -48,9 +48,9 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "expo-linear-gradient": "58.0.4",
-    "react-dom": "19.3.0",
+    "react-dom": "19.3.1",
     "react-native": "0.88.1",
-    "react-native-svg": "15.16.0",
+    "react-native-svg": "15.16.2",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   }
