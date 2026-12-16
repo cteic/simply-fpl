@@ -4,6 +4,8 @@ import { styled, Text, XStack, YStack } from 'tamagui';
 
 import { t } from '@simplyfpl/i18n';
 
+import { ROW_PADDING_X, YOU_ROW_INSET } from './league-table-layout';
+
 const TableRoot = styled(YStack, {
   width: '100%',
 });
@@ -25,7 +27,7 @@ const HeaderCell = styled(Text, {
 });
 
 const Row = styled(XStack, {
-  paddingHorizontal: 16,
+  paddingHorizontal: ROW_PADDING_X,
   paddingVertical: 10,
   alignItems: 'center',
   borderBottomWidth: 1,
@@ -37,7 +39,7 @@ const Row = styled(XStack, {
     you: {
       true: {
         backgroundColor: '$brandBg',
-        borderLeftWidth: 3,
+        ...YOU_ROW_INSET,
         borderLeftColor: '$brand',
         hoverStyle: { backgroundColor: '$brandBg' },
       },

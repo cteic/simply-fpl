@@ -1,4 +1,5 @@
 import Svg, { Circle, Polyline } from 'react-native-svg';
+import { useTheme } from 'tamagui';
 
 import { YStack } from '@simplyfpl/ui';
 
@@ -14,6 +15,7 @@ interface RankSparklineProps {
 // Native equivalent of the web rank-trajectory <svg>. Uses react-native-svg
 // rather than a raw <svg> element (which only exists in the DOM).
 export function RankSparkline({ points, height = SPARKLINE_HEIGHT }: RankSparklineProps) {
+  const theme = useTheme();
   const last = points.split(' ').pop() ?? '';
   const [lastX, lastY] = last.split(',').map(Number);
   return (
@@ -27,13 +29,20 @@ export function RankSparkline({ points, height = SPARKLINE_HEIGHT }: RankSparkli
         <Polyline
           points={points}
           fill="none"
-          stroke="#5EEAD4"
+          stroke={theme.stadiumAccent.val}
           strokeWidth={2.4}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         {Number.isFinite(lastX) && Number.isFinite(lastY) ? (
-          <Circle cx={lastX} cy={lastY} r={3} fill="#FFFFFF" stroke="#34D399" strokeWidth={2} />
+          <Circle
+            cx={lastX}
+            cy={lastY}
+            r={3}
+            fill={theme.surface.val}
+            stroke={theme.stadiumAccent.val}
+            strokeWidth={2}
+          />
         ) : null}
       </Svg>
     </YStack>

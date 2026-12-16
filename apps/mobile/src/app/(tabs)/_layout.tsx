@@ -6,7 +6,7 @@ import { TabIcon } from '@/components/tab-icon';
 import type { TabIconName } from '@/components/tab-icon';
 import { VISIBLE_TABS } from '@/lib/app-routes';
 import type { VisibleTab } from '@/lib/app-routes';
-import { NAV_COLORS } from '@/lib/nav-colors';
+import { NAV_COLORS, NAV_HEADER_OPTIONS } from '@/lib/nav-colors';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/recovery-screen';
 
@@ -26,9 +26,7 @@ const SCREEN_OPTIONS = {
   // Eight tabs share a phone's width, so the label has to be
   // small enough for "Leagues" and "Planner" not to truncate.
   tabBarLabelStyle: { fontSize: 9.5, fontFamily: 'DMSans-Medium' },
-  headerStyle: { backgroundColor: NAV_COLORS.bg },
-  headerTintColor: NAV_COLORS.text,
-  headerShadowVisible: false,
+  ...NAV_HEADER_OPTIONS,
 };
 
 function visibleTabOptions(tab: VisibleTab) {
