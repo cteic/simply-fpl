@@ -21,7 +21,13 @@ import { Screen } from '@/components/screen';
 import { useSavedEntryId } from '@/lib/saved-team';
 import { useBootstrap, useEntryPicks, useFixtures } from '@/queries/fpl';
 
-const { computePlannerGrid } = planner;
+const { computePlannerGrid, plannerGameweekSpan } = planner;
+
+function describeSpan(firstGw: number | null): string {
+  if (firstGw === null) return '';
+  const span = plannerGameweekSpan(firstGw, 5);
+  return span.last === span.first ? `GW${span.first}` : `GW${span.first}–${span.last}`;
+}
 
 export function PlannerView() {
   const { entryId, hydrated } = useSavedEntryId();
@@ -108,7 +114,7 @@ function RealPlannerView({ entryId }: { entryId: number }) {
           Transfer Planner
         </Text>
         <Text fontFamily="$body" fontSize={12} color="$colorMuted" marginTop={4}>
-          {isLoading ? 'Loading…' : `Your XI · GW${firstGw ?? '—'}–${(firstGw ?? 0) + 4}`}
+          {isLoading ? 'Loading…' : `Your XI · ${describeSpan(firstGw)}`}
         </Text>
       </YStack>
 

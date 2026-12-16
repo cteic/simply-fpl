@@ -6,7 +6,9 @@ import * as SecureStore from 'expo-secure-store';
 import { theme as themeFeature } from '@simplyfpl/features';
 import type { ThemeName } from '@simplyfpl/types';
 
-const { DEFAULT_THEME, THEME_STORAGE_KEY, isThemeName } = themeFeature;
+import { THEME_SECURE_STORE_KEY } from '@/lib/secure-store-keys';
+
+const { DEFAULT_THEME, isThemeName } = themeFeature;
 
 interface ThemeModeContextValue {
   theme: ThemeName;
@@ -23,7 +25,7 @@ export function MobileThemeModeProvider({ children }: MobileThemeModeProviderPro
   const [theme, setThemeState] = useState<ThemeName>(DEFAULT_THEME);
 
   useEffect(() => {
-    SecureStore.getItemAsync(THEME_STORAGE_KEY)
+    SecureStore.getItemAsync(THEME_SECURE_STORE_KEY)
       .then((stored) => {
         if (isThemeName(stored)) setThemeState(stored);
       })
@@ -32,7 +34,7 @@ export function MobileThemeModeProvider({ children }: MobileThemeModeProviderPro
 
   const setTheme = (next: ThemeName) => {
     setThemeState(next);
-    SecureStore.setItemAsync(THEME_STORAGE_KEY, next).catch(() => {});
+    SecureStore.setItemAsync(THEME_SECURE_STORE_KEY, next).catch(() => {});
   };
 
   const value = { theme, setTheme };

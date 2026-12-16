@@ -3,6 +3,7 @@ import { createFont, createTamagui, createTokens } from 'tamagui';
 
 import { animations } from './src/theme/animations';
 import { colors } from './src/theme/colors';
+import { FONT_FAMILIES } from './src/theme/font-families';
 import { radius, size, space, zIndex } from './src/theme/spacing';
 
 /**
@@ -25,7 +26,7 @@ import { radius, size, space, zIndex } from './src/theme/spacing';
 // ─────────────────────────────────────────────────────────────────────────────
 
 const dmSans = createFont({
-  family: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+  family: FONT_FAMILIES.body,
   size: {
     1: 9.2, // tiny meta / progress labels (0.61rem at 15px base)
     2: 10, // section labels uppercase (0.67rem)
@@ -87,7 +88,7 @@ const dmSans = createFont({
 });
 
 const dmMono = createFont({
-  family: 'DM Mono, ui-monospace, SFMono-Regular, monospace',
+  family: FONT_FAMILIES.mono,
   size: {
     1: 8.7, // tiny mono (0.58rem)
     2: 9.5, // pos numbers, bench badges (0.63rem)
