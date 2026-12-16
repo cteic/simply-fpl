@@ -17,7 +17,7 @@ import { config } from '@simplyfpl/ui/tamagui.config';
 import { ROOT_ANCHOR, STACK_ROUTES } from '@/lib/app-routes';
 import { MobileLocaleProvider } from '@/lib/mobile-locale-provider';
 import { MobileThemeModeProvider, useMobileThemeMode } from '@/lib/mobile-theme-provider';
-import { NAV_COLORS } from '@/lib/nav-colors';
+import { NAV_HEADER_OPTIONS } from '@/lib/nav-colors';
 import { supabaseClient } from '@/lib/supabase';
 
 const { AuthProvider } = auth;
@@ -30,9 +30,7 @@ function AppStack() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: NAV_COLORS.bg },
-        headerTintColor: NAV_COLORS.text,
-        headerShadowVisible: false,
+        ...NAV_HEADER_OPTIONS,
         headerBackButtonDisplayMode: 'minimal',
       }}
     >

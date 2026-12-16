@@ -1,0 +1,14 @@
+# Opens the tab labelled ${TAB} and waits for its screen, testID ${SCREEN}.
+# iOS can leave the keyboard up after the team ID is saved, and a tap on the
+# tab bar then misses, so tap once more when the screen never shows.
+appId: com.simplyfpl.app
+---
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn:
+          text: '${TAB}(, tab.*)?'
+      - extendedWaitUntil:
+          visible:
+            id: ${SCREEN}
+          timeout: 15000
