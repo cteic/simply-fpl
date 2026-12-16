@@ -220,16 +220,13 @@ export function buildSystemParts({
   ];
 
   if (contextText) {
-    systemParts.push({
-      type: 'text',
-      text: contextText,
-      cache_control: { type: 'ephemeral' },
-    });
+    // Not marked for the prompt cache. The block holds the asker's own team,
+    // so another user's request never reads it back, and every cache write
+    // costs more than plain input.
+    systemParts.push({ type: 'text', text: contextText });
   }
 
-  // After the cached block on purpose. The retrieved facts change with every
-  // question, so caching them would buy nothing and would move the prompt-cache
-  // boundary past the weekly context that does repeat.
+  // Last, and never cached: the retrieved facts change with every question.
   if (grounding) {
     systemParts.push({ type: 'text', text: grounding });
   }
