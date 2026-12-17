@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@babel/runtime": "^7.25.0",
-    "@expo-google-fonts/dm-mono": "^0.2.3",
+    "@expo-google-fonts/dm-mono": "^0.4.0",
     "@expo-google-fonts/dm-sans": "^0.2.3",
     "@expo/metro-runtime": "~58.0.17",
     "@simplyfpl/features": "workspace:*",

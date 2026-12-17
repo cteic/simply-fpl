@@ -8,7 +8,12 @@ import type {
   FplFixture,
 } from '@simplyfpl/types';
 
-import { computePlannerGrid, type PlannerGridCell } from './compute-planner-grid';
+import {
+  computePlannerGrid,
+  plannerGameweekSpan,
+  type PlannerGameweekSpan,
+  type PlannerGridCell,
+} from './compute-planner-grid';
 
 const feature = await loadFeature('./compute-planner-grid.feature');
 
@@ -265,6 +270,44 @@ describeFeature(feature, ({ Scenario }) => {
 
     And('the ruled out starter should be flagged as out', () => {
       expect(flagFor(3)).toBe('bad');
+    });
+  });
+
+  Scenario('The grid stops at the last gameweek of the season', ({ Given, When, Then }) => {
+    let result: PlannerGridCell[];
+
+    Given('a squad of 11 starters planning from GW37', () => {});
+
+    When('I compute the planner grid starting at GW37 with count 5', () => {
+      const playerIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      result = computePlannerGrid({
+        picks: makePicks(playerIds),
+        bootstrap: makeBootstrap(37, true, playerIds),
+        fixtures: [37, 38].map((gw) => makeFixture({ event: gw, teamH: 1, teamA: 2, id: gw })),
+        startGameweek: 37,
+        count: 5,
+      });
+    });
+
+    Then('the grid should show only GW37 and GW38', () => {
+      expect(result.map((cell) => cell.gameweek)).toEqual([37, 38]);
+    });
+  });
+
+  Scenario('The header span stops at GW38', ({ Given, When, Then }) => {
+    let start = 0;
+    let span: PlannerGameweekSpan;
+
+    Given('the planner starts at GW38', () => {
+      start = 38;
+    });
+
+    When('the gameweek span for 5 weeks is worked out', () => {
+      span = plannerGameweekSpan(start, 5);
+    });
+
+    Then('the span runs from GW38 to GW38', () => {
+      expect(span).toEqual({ first: 38, last: 38, count: 1 });
     });
   });
 });
