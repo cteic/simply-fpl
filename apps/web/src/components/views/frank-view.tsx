@@ -32,18 +32,18 @@ function CandidateRow({ name, team, reason, last }: CandidateRowProps) {
       paddingHorizontal={16}
       paddingVertical={14}
       borderBottomWidth={last ? 0 : 1}
-      borderBottomColor="$border"
+      borderBottomColor="border"
       borderStyle="solid"
     >
       <XStack alignItems="center" gap={8} marginBottom={4}>
-        <Text fontFamily="$body" fontSize={13} fontWeight="600" color="$color">
+        <Text fontFamily="body" fontSize={13} fontWeight="600" color="color">
           {name}
         </Text>
-        <Text fontFamily="$mono" fontSize={10} color="$colorSubtle">
+        <Text fontFamily="mono" fontSize={10} color="colorSubtle">
           {team}
         </Text>
       </XStack>
-      <Text fontFamily="$body" fontSize={12} color="$colorMuted" lineHeight={18}>
+      <Text fontFamily="body" fontSize={12} color="colorMuted" lineHeight="18px">
         {reason}
       </Text>
     </YStack>
@@ -53,7 +53,7 @@ function CandidateRow({ name, team, reason, last }: CandidateRowProps) {
 function FrankStatusCard({ message }: { message: string }) {
   return (
     <Card paddingHorizontal={16} paddingVertical={28} alignItems="center" marginBottom={20}>
-      <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+      <Text fontFamily="body" fontSize={12} color="colorSubtle">
         {message}
       </Text>
     </Card>
@@ -68,7 +68,7 @@ function FrankWeeklyAdvice({ data }: { data: FrankWeeklyPayload }) {
           <SectionHeader title={t('frank.chip_watch_title')} />
           <Card marginBottom={20}>
             <YStack paddingHorizontal={16} paddingVertical={14}>
-              <Text fontFamily="$body" fontSize={12} color="$colorMuted" lineHeight={18}>
+              <Text fontFamily="body" fontSize={12} color="colorMuted" lineHeight="18px">
                 {data.chipNote}
               </Text>
             </YStack>
@@ -110,7 +110,7 @@ export function FrankView() {
 
   const title = (
     <XStack alignItems="center" gap={10}>
-      <Text render="h1" fontFamily="$body" fontSize={21} fontWeight="600" color="#FFFFFF">
+      <Text render="h1" fontFamily="body" fontSize={21} fontWeight="600" color="#FFFFFF">
         Frank
       </Text>
       <AiChip />

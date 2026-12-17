@@ -40,10 +40,10 @@ function LeaguePicker({ leagues, activeLeagueId, onSelect }: LeaguePickerProps) 
     <PageShell>
       <YStack gap={10}>
         <Text
-          fontFamily="$body"
+          fontFamily="body"
           fontSize={11}
           fontWeight="600"
-          color="$colorSubtle"
+          color="colorSubtle"
           textTransform="uppercase"
           letterSpacing={1.2}
         >
@@ -89,7 +89,7 @@ export function RivalsSection({ entryId }: RivalsSectionProps) {
         <PageShell>
           <PageHeader title={t('rivals.title')} meta={t('rivals_section.empty_meta')} />
           <Card paddingHorizontal={16} paddingVertical={14}>
-            <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+            <Text fontFamily="body" fontSize={13} color="colorMuted">
               Join a classic mini-league in the FPL app to see the managers right next to you.
             </Text>
           </Card>
