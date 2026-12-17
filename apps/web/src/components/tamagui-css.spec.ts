@@ -8,7 +8,7 @@ const GLOBALS_CSS = fileURLToPath(new URL('../app/globals.css', import.meta.url)
 
 function rootVariables(css: string): Set<string> {
   const names = new Set<string>();
-  for (const block of css.matchAll(/(?:^|})\s*:root\s*\{([^}]*)\}/g)) {
+  for (const block of css.matchAll(/(?<=^|})\s*:root\s*\{([^}]*)\}/g)) {
     for (const name of (block[1] ?? '').matchAll(/(--[\w-]+)\s*:/g)) {
       if (name[1]) names.add(name[1]);
     }
