@@ -1,8 +1,15 @@
+import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 
-const { Given, When, Then, And } = createBdd();
+const { Given, When, Then } = createBdd();
 
 const WORKER_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:8787';
+const WORKER_ORIGIN = new URL(WORKER_URL).origin;
+const ENTRY_ID = 12345;
+const SELECTOR = {
+  CaptainAction: 'captain-what-if',
+  Result: 'what-if-result',
+} as const;
 
 const BOOTSTRAP_WITH_HAALAND = {
   events: [
@@ -160,10 +167,11 @@ const LIVE_WITH_SALAH_CAPTAIN = {
 const ENTRY_SNAPSHOT = {
   bootstrap: BOOTSTRAP_WITH_HAALAND,
   entry: {
-    id: 12345,
+    id: ENTRY_ID,
     player_first_name: 'Test',
     player_last_name: 'Manager',
     name: 'Test FC',
+    leagues: { classic: [], h2h: [] },
     summary_overall_rank: 100000,
     summary_overall_points: 800,
     summary_event_rank: null,
@@ -196,7 +204,7 @@ const ENTRY_SNAPSHOT = {
       ...Array.from({ length: 4 }, (_, i) => ({
         element: i + 12,
         position: i + 12,
-        multiplier: 1,
+        multiplier: 0,
         is_captain: false,
         is_vice_captain: false,
       })),
@@ -207,86 +215,62 @@ const ENTRY_SNAPSHOT = {
 };
 
 Given(
-  'the Worker returns a live gameweek with Salah as captain scoring 4 points',
-  async ({ page }) => {
-    await page.route(`${WORKER_URL}/fpl/event/*/live/`, (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(LIVE_WITH_SALAH_CAPTAIN),
-      })
-    );
-    await page.route(`${WORKER_URL}/fpl/entry/*/event/*/picks/`, (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(ENTRY_SNAPSHOT),
-      })
-    );
+  'a saved test manager has Salah as captain and Haaland in the XI',
+  async ({ page, baseURL }) => {
+    if (!baseURL) throw new Error('What-If tests require a local web base URL');
+    const appOrigin = new URL(baseURL).origin;
+    // Freeze the wall clock in the fixture gameweek without stopping browser timers.
+    await page.clock.setFixedTime(new Date('2025-08-16T12:00:00Z'));
+    await page.addInitScript((entryId) => {
+      window.localStorage.setItem('simplyfpl:lastEntryId', String(entryId));
+    }, ENTRY_ID);
+    const responses = new Map<string, object>([
+      ['/fpl/bootstrap-static-slim', BOOTSTRAP_WITH_HAALAND],
+      [`/snapshot/entry/${ENTRY_ID}`, ENTRY_SNAPSHOT],
+      [`/fpl/entry/${ENTRY_ID}/`, ENTRY_SNAPSHOT.entry],
+      [`/fpl/entry/${ENTRY_ID}/event/1/picks/`, ENTRY_SNAPSHOT.picks],
+      ['/fpl/event/1/live/', LIVE_WITH_SALAH_CAPTAIN],
+      ['/fpl/fixtures-slim', []],
+    ]);
+    await page.route('**/*', (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === appOrigin) return route.continue();
+      if (url.origin !== WORKER_ORIGIN) return route.abort();
+      const json = responses.get(url.pathname);
+      if (json !== undefined) return route.fulfill({ json });
+      // The full dashboard also asks for optional cohort and kit data. Missing
+      // fixture values are explicit and never fall through to a real worker.
+      return route.fulfill({ status: 404, json: { error: 'not in What-If fixture' } });
+    });
   }
 );
-
-Given(
-  'the Worker returns a live gameweek with Salah as captain scoring 4 points and Haaland scoring 12 points in the XI',
-  async ({ page }) => {
-    await page.route(`${WORKER_URL}/fpl/event/*/live/`, (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(LIVE_WITH_SALAH_CAPTAIN),
-      })
-    );
-    await page.route(`${WORKER_URL}/fpl/entry/*/event/*/picks/`, (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(ENTRY_SNAPSHOT),
-      })
-    );
-  }
-);
-
-Given('the Worker returns bootstrap static data with Haaland in the squad', async ({ page }) => {
-  await page.route(`${WORKER_URL}/fpl/bootstrap-static-slim`, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(BOOTSTRAP_WITH_HAALAND),
-    })
-  );
-});
 
 When('I click the What if? button on the captain tile', async ({ page }) => {
-  const btn = page.getByRole('button', { name: 'What if?' }).first();
-  await btn.waitFor({ state: 'visible', timeout: 5000 });
-  await btn.click();
+  await page.getByTestId(SELECTOR.CaptainAction).click();
 });
 
 Then('the what-if panel is visible showing captain alternatives', async ({ page }) => {
-  await page.waitForSelector('text=Change captain to', { timeout: 5000 });
+  await expect(page.getByText('Change captain to', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Haaland/ })).toBeVisible();
 });
 
 When('I select Haaland from the what-if panel', async ({ page }) => {
-  const haaland = page.getByText('Haaland').last();
-  await haaland.waitFor({ state: 'visible', timeout: 5000 });
-  await haaland.click();
+  await page.getByRole('button', { name: /Haaland/ }).click();
 });
 
-Then('the what-if panel shows a positive points delta', async ({ page }) => {
-  const deltaText = page.locator('text=/\\+[0-9]+/');
-  await deltaText.waitFor({ state: 'visible', timeout: 5000 });
+Then('the what-if panel shows eight extra points and a rank gain', async ({ page }) => {
+  const result = page.getByTestId(SELECTOR.Result);
+  await expect(result.getByText('+8', { exact: true })).toBeVisible();
+  await expect(result.getByText(/^↑ [1-9][0-9,]* rank$/)).toBeVisible();
 });
 
 When('I click Reset in the what-if panel', async ({ page }) => {
-  const reset = page.getByRole('button', { name: 'Reset' });
-  await reset.waitFor({ state: 'visible', timeout: 5000 });
-  await reset.click();
+  await expect(page.getByTestId(SELECTOR.Result)).toBeVisible();
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
 });
 
 Then('the what-if panel shows no simulation result', async ({ page }) => {
-  await page
-    .waitForSelector('[data-testid="what-if-result"]', { state: 'detached', timeout: 3000 })
-    .catch(() => {});
-  const positive = await page.locator('text=/\\+[0-9]+ pts/').count();
-  return positive === 0;
+  await expect(page.getByText('Change captain to', { exact: true })).toBeVisible();
+  await expect(page.getByTestId(SELECTOR.Result)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Reset', exact: true })).toHaveCount(0);
 });
