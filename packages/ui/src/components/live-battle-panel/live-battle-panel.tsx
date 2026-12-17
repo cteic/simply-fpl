@@ -20,36 +20,32 @@ const Head = styled(YStack, {
 });
 
 const SubTitle = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  color: '$colorMuted',
+  color: 'colorMuted',
   marginTop: 2,
 });
 
 const Cols = styled(XStack, {
   gap: 0,
   borderTopWidth: 1,
-  borderTopColor: '$border',
-  alignItems: 'stretch',
-  $sm: { flexDirection: 'column', alignItems: 'stretch' },
+  borderTopColor: 'border',
+  alignItems: 'stretch sm:stretch',
+  flexDirection: 'sm:column',
 });
 
 const Col = styled(YStack, {
   flex: 1,
-  flexBasis: 0,
+  flexBasis: '0px sm:auto',
   minWidth: 0,
-  borderRightWidth: 1,
-  borderRightColor: '$border',
+  borderRightWidth: '1px sm:0px',
+  borderRightColor: 'border',
+  width: 'sm:100%',
+  borderBottomWidth: 'sm:1px',
+  borderBottomColor: 'sm:border',
   variants: {
     last: { true: { borderRightWidth: 0 } },
   } as const,
-  $sm: {
-    flexBasis: 'auto',
-    width: '100%',
-    borderRightWidth: 0,
-    borderBottomWidth: 1,
-    borderBottomColor: '$border',
-  },
 });
 
 const ColHead = styled(XStack, {
@@ -58,30 +54,30 @@ const ColHead = styled(XStack, {
   alignItems: 'center',
   justifyContent: 'space-between',
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
 });
 
 const ColHeadLabel = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$10',
+  letterSpacing: '10',
   variants: {
     tone: {
-      up: { color: '$positive' },
-      down: { color: '$negative' },
+      up: { color: 'positive' },
+      down: { color: 'negative' },
     },
   } as const,
 });
 
 const ColHeadMeta = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$10',
-  color: '$colorSubtle',
+  letterSpacing: '10',
+  color: 'colorSubtle',
 });
 
 const Row = styled(XStack, {
@@ -90,30 +86,30 @@ const Row = styled(XStack, {
   alignItems: 'center',
   gap: 8,
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
 });
 
 const PlayerName = styled(Text, {
   flex: 1,
   minWidth: 0,
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12.5,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 const TeamShort = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   flexShrink: 0,
 });
 
 const Pts = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 12,
   fontWeight: '500',
-  color: '$colorMuted',
+  color: 'colorMuted',
   textAlign: 'right',
   minWidth: 34,
   flexShrink: 0,
@@ -122,9 +118,9 @@ const Pts = styled(Text, {
 const EmptyText = styled(Text, {
   paddingHorizontal: 16,
   paddingVertical: 14,
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
 });
 
 const ColTotalRow = styled(XStack, {
@@ -139,18 +135,18 @@ const TotalRow = styled(XStack, {
   paddingHorizontal: 16,
   paddingVertical: 12,
   borderTopWidth: 1,
-  borderTopColor: '$border',
+  borderTopColor: 'border',
   alignItems: 'center',
   justifyContent: 'space-between',
 });
 
 const TotalLabel = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$10',
-  color: '$colorSubtle',
+  letterSpacing: '10',
+  color: 'colorSubtle',
 });
 
 export interface LiveBattleRow {

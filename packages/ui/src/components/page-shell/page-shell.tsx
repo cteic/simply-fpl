@@ -8,10 +8,9 @@ const Shell = styled(YStack, {
   width: '100%',
   maxWidth: 960,
   marginHorizontal: 'auto',
-  paddingHorizontal: 28,
-  paddingTop: 32,
-  paddingBottom: 100,
-  $sm: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 80 },
+  paddingHorizontal: '28px sm:16px',
+  paddingTop: '32px sm:20px',
+  paddingBottom: '100px sm:80px',
 });
 
 interface PageShellProps {

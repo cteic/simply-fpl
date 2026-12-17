@@ -17,18 +17,18 @@ import { styled, Text, XStack, YStack } from 'tamagui';
 
 const PillContainer = styled(XStack, {
   alignItems: 'center',
-  gap: '$1',
-  backgroundColor: '$positiveBg',
-  borderColor: '$positiveBorder',
+  gap: '1',
+  backgroundColor: 'positiveBg',
+  borderColor: 'positiveBorder',
   borderWidth: 1,
   paddingHorizontal: 9,
   paddingVertical: 3,
-  borderRadius: '$7',
+  borderRadius: '7',
   variants: {
     tone: {
-      fresh: { backgroundColor: '$positiveBg', borderColor: '$positiveBorder' },
-      stale: { backgroundColor: '$warningBg', borderColor: '$warningBorder' },
-      cold: { backgroundColor: '$negativeBg', borderColor: '$negative' },
+      fresh: { backgroundColor: 'positiveBg', borderColor: 'positiveBorder' },
+      stale: { backgroundColor: 'warningBg', borderColor: 'warningBorder' },
+      cold: { backgroundColor: 'negativeBg', borderColor: 'negative' },
     },
   } as const,
 });
@@ -37,38 +37,38 @@ const PillDot = styled(YStack, {
   width: 5,
   height: 5,
   borderRadius: 999,
-  backgroundColor: '$positive',
+  backgroundColor: 'positive',
   variants: {
     tone: {
-      fresh: { backgroundColor: '$positive' },
-      stale: { backgroundColor: '$warning' },
-      cold: { backgroundColor: '$negative' },
+      fresh: { backgroundColor: 'positive' },
+      stale: { backgroundColor: 'warning' },
+      cold: { backgroundColor: 'negative' },
     },
   } as const,
 });
 
 const PillText = styled(Text, {
-  fontFamily: '$body',
-  fontSize: '$2',
+  fontFamily: 'body',
+  fontSize: '2',
   fontWeight: '600',
-  letterSpacing: '$9',
+  letterSpacing: '9',
   textTransform: 'uppercase',
-  color: '$positive',
+  color: 'positive',
   variants: {
     tone: {
-      fresh: { color: '$positive' },
-      stale: { color: '$warning' },
-      cold: { color: '$negative' },
+      fresh: { color: 'positive' },
+      stale: { color: 'warning' },
+      cold: { color: 'negative' },
     },
   } as const,
 });
 
 const AgoText = styled(Text, {
-  fontFamily: '$mono',
-  fontSize: '$1',
+  fontFamily: 'mono',
+  fontSize: '1',
   marginLeft: 4,
-  color: '$colorSubtle',
-  letterSpacing: '$2',
+  color: 'colorSubtle',
+  letterSpacing: '2',
   textTransform: 'none',
 });
 

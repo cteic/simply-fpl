@@ -10,22 +10,23 @@ const Header = styled(XStack, {
   alignItems: 'flex-start',
   justifyContent: 'space-between',
   marginBottom: 24,
-  $sm: { flexDirection: 'column', gap: 12 },
+  flexDirection: 'sm:column',
+  gap: 'sm:12px',
 });
 
 const Title = styled(Text, {
-  fontFamily: '$body',
-  fontSize: '$13',
+  fontFamily: 'body',
+  fontSize: '13',
   fontWeight: '600',
-  letterSpacing: '$2',
-  color: '$color',
+  letterSpacing: '2',
+  color: 'color',
 });
 
 const Meta = styled(Text, {
-  fontFamily: '$body',
-  fontSize: '$4',
-  letterSpacing: '$6',
-  color: '$colorMuted',
+  fontFamily: 'body',
+  fontSize: '4',
+  letterSpacing: '6',
+  color: 'colorMuted',
   marginTop: 5,
 });
 
@@ -58,10 +59,10 @@ function StadiumTitle({ title, compact, titleColor }: StadiumTitleProps) {
   return (
     <Text
       render="h1"
-      fontFamily="$body"
-      fontSize={compact ? 17 : '$13'}
+      fontFamily="body"
+      fontSize={compact ? 17 : '13'}
       fontWeight="600"
-      letterSpacing="$2"
+      letterSpacing="2"
       color={titleColor}
     >
       {title}
@@ -78,9 +79,9 @@ interface StadiumMetaProps {
 function StadiumMeta({ meta, compact, metaColor }: StadiumMetaProps) {
   return (
     <Text
-      fontFamily="$body"
-      fontSize={compact ? 11.5 : '$4'}
-      letterSpacing="$6"
+      fontFamily="body"
+      fontSize={compact ? 11.5 : '4'}
+      letterSpacing="6"
       color={metaColor}
       marginTop={compact ? 2 : 5}
       {...(compact ? { numberOfLines: 2 } : {})}
@@ -102,15 +103,15 @@ function StadiumPageHeader({ title, meta, right, compact }: StadiumPageHeaderPro
   const surface = featureSurfaceStyle(themeName, 'panel');
   // Quiet has a light surface (no dark gradient), so hard-coded white text
   // is invisible. Stadium + Bold both render onto a dark gradient.
-  const titleColor = themeName === 'quiet' ? '$color' : '#FFFFFF';
-  const metaColor = themeName === 'quiet' ? '$colorMuted' : 'rgba(255,255,255,0.72)';
+  const titleColor = themeName === 'quiet' ? 'color' : '#FFFFFF';
+  const metaColor = themeName === 'quiet' ? 'colorMuted' : 'rgba(255,255,255,0.72)';
   return (
     <YStack
       {...stadiumFrameProps(compact)}
       overflow="hidden"
-      backgroundColor="$featureSurface"
+      backgroundColor="featureSurface"
       borderWidth={surface.borderWidth}
-      borderColor="$featureBorder"
+      borderColor="featureBorder"
       style={{ backgroundImage: surface.backgroundImage }}
     >
       <XStack alignItems="center" justifyContent="space-between" gap={12} flexWrap="wrap">

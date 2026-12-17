@@ -49,11 +49,11 @@ function LeagueAlertRow({ alert, onRemove }: LeagueAlertRowProps) {
   return (
     <XStack justifyContent="space-between" alignItems="center" gap={8}>
       <YStack flex={1} gap={1}>
-        <Text fontFamily="$mono" fontSize={12} color="$color">
+        <Text fontFamily="mono" fontSize={12} color="color">
           {t('notifications.league_label', { leagueId: String(alert.leagueId) })}
           {alert.leagueName ? ` — ${alert.leagueName}` : ''}
         </Text>
-        <Text fontFamily="$body" fontSize={11} color="$colorSubtle">
+        <Text fontFamily="body" fontSize={11} color="colorSubtle">
           {[
             alert.topN !== null ? t('notifications.league_top_n', { n: String(alert.topN) }) : null,
             alert.swingN !== null
@@ -95,8 +95,8 @@ interface LeagueAlertFormProps {
 
 function LeagueAlertForm({ draft, onSave, onCancel }: LeagueAlertFormProps) {
   return (
-    <YStack gap={6} borderWidth={1} borderColor="$borderColor" borderRadius={6} padding={10}>
-      <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+    <YStack gap={6} borderWidth={1} borderColor="border-color" borderRadius={6} padding={10}>
+      <Text fontFamily="body" fontSize={12} color="colorSubtle">
         {t('notifications.league_id_label')}
       </Text>
       <LeagueInput
@@ -104,7 +104,7 @@ function LeagueAlertForm({ draft, onSave, onCancel }: LeagueAlertFormProps) {
         placeholder={t('notifications.league_id_placeholder')}
         onChange={draft.setLeagueIdInput}
       />
-      <Text fontFamily="$body" fontSize={12} color="$colorSubtle" marginTop={4}>
+      <Text fontFamily="body" fontSize={12} color="colorSubtle" marginTop={4}>
         {t('notifications.league_top_n_hint')}
       </Text>
       <LeagueInput
@@ -112,7 +112,7 @@ function LeagueAlertForm({ draft, onSave, onCancel }: LeagueAlertFormProps) {
         placeholder={t('notifications.league_top_n_placeholder')}
         onChange={draft.setTopNInput}
       />
-      <Text fontFamily="$body" fontSize={12} color="$colorSubtle" marginTop={4}>
+      <Text fontFamily="body" fontSize={12} color="colorSubtle" marginTop={4}>
         {t('notifications.league_swing_n_hint')}
       </Text>
       <LeagueInput
@@ -155,7 +155,7 @@ export function LeagueAlertList({ alerts, onRemove, onAdd }: LeagueAlertListProp
   return (
     <YStack gap={8}>
       {alerts.length === 0 && !isAdding ? (
-        <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+        <Text fontFamily="body" fontSize={12} color="colorSubtle">
           {t('notifications.no_league_alerts')}
         </Text>
       ) : null}
