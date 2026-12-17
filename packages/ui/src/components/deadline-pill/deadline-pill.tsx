@@ -16,29 +16,29 @@ import { colors } from '../../theme';
 const Pill = styled(XStack, {
   alignItems: 'center',
   gap: 5,
-  backgroundColor: '$brandBg',
-  borderColor: '$borderStrong',
+  backgroundColor: 'brandBg',
+  borderColor: 'borderStrong',
   borderWidth: 1,
   paddingHorizontal: 9,
   paddingVertical: 3,
-  borderRadius: '$7',
-  $sm: { display: 'none' },
+  borderRadius: '7',
+  display: 'sm:none',
 });
 
 const Label = styled(Text, {
-  fontFamily: '$body',
-  fontSize: '$2',
+  fontFamily: 'body',
+  fontSize: '2',
   fontWeight: '600',
-  letterSpacing: '$9',
+  letterSpacing: '9',
   textTransform: 'uppercase',
-  color: '$brand',
+  color: 'brand',
 });
 
 const Value = styled(Text, {
-  fontFamily: '$mono',
-  fontSize: '$3',
+  fontFamily: 'mono',
+  fontSize: '3',
   fontWeight: '500',
-  color: '$brand',
+  color: 'brand',
 });
 
 interface DeadlinePillProps {

@@ -34,11 +34,11 @@ export function SourceList({ facts }: { facts: readonly RetrievedFact[] }) {
   if (facts.length === 0) return null;
   return (
     <YStack gap={4} paddingTop={2}>
-      <Text fontFamily="$body" fontSize={10} color="$colorSubtle" textTransform="uppercase">
+      <Text fontFamily="body" fontSize={10} color="colorSubtle" textTransform="uppercase">
         {t('frank.sources_title')}
       </Text>
       {facts.map((fact) => (
-        <Text key={fact.id} fontFamily="$body" fontSize={11} color="$colorSubtle" lineHeight={16}>
+        <Text key={fact.id} fontFamily="body" fontSize={11} color="colorSubtle" lineHeight="16px">
           {fact.text}
         </Text>
       ))}
@@ -54,16 +54,16 @@ function buildFrankShareUrl(advice: string): string {
 export function AiChip() {
   return (
     <XStack
-      backgroundColor="$brandBg"
+      backgroundColor="brandBg"
       borderWidth={1}
       borderStyle="solid"
-      borderColor="$brand"
+      borderColor="brand"
       borderRadius={4}
       paddingHorizontal={6}
       paddingVertical={2}
       alignItems="center"
     >
-      <Text fontFamily="$body" fontSize={9} fontWeight="700" color="$brand" letterSpacing={0.8}>
+      <Text fontFamily="body" fontSize={9} fontWeight="700" color="brand" letterSpacing={0.8}>
         AI-POWERED
       </Text>
     </XStack>

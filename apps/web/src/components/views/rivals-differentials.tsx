@@ -55,7 +55,7 @@ export function RivalsDifferentials({
           }}
         />
         {notice ? (
-          <Text fontFamily="$body" fontSize={11} color="$danger" marginTop={4}>
+          <Text fontFamily="body" fontSize={11} color="danger" marginTop={4}>
             {notice}
           </Text>
         ) : null}
@@ -67,9 +67,9 @@ export function RivalsDifferentials({
       <Card paddingHorizontal={16} paddingVertical={14}>
         <SectionHeader title={t('differentials.section_title')} />
         <Text
-          fontFamily="$body"
+          fontFamily="body"
           fontSize={12}
-          color={target.kind === 'failed' ? '$danger' : '$colorMuted'}
+          color={target.kind === 'failed' ? 'danger' : 'colorMuted'}
           marginTop={6}
         >
           {differentialsStatusText(target)}

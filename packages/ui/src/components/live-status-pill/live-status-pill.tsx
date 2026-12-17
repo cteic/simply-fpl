@@ -27,14 +27,14 @@ const Pill = styled(XStack, {
   borderWidth: 1,
   paddingHorizontal: 11,
   paddingVertical: 4,
-  borderRadius: '$7',
+  borderRadius: '7',
   // Note: no Tamagui `animation`/`transition` here. This pill is always
   // mounted while the entry id loads (href toggles undefined → "/"), and a
   // toggling animation prop changes the hook count on the same instance,
   // which crashes with "rendered fewer hooks than expected".
   variants: {
     interactive: {
-      true: { cursor: 'pointer', hoverStyle: { backgroundColor: '#F2F2EF' } },
+      true: { cursor: 'pointer', backgroundColor: 'hover:#F2F2EF' },
     },
   } as const,
 });
@@ -63,18 +63,18 @@ const Divider = styled(YStack, {
 const HideSm = styled(XStack, {
   alignItems: 'center',
   gap: 8,
-  $sm: { display: 'none' },
+  display: 'sm:none',
 });
 
 const DividerSm = styled(Divider, {
-  $sm: { display: 'none' },
+  display: 'sm:none',
 });
 
 const LiveLabel = styled(Text, {
-  fontFamily: '$body',
-  fontSize: '$2',
+  fontFamily: 'body',
+  fontSize: '2',
   fontWeight: '600',
-  letterSpacing: '$9',
+  letterSpacing: '9',
   textTransform: 'uppercase',
   variants: {
     tone: {
@@ -86,24 +86,24 @@ const LiveLabel = styled(Text, {
 });
 
 const MetaLabel = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9.5,
   fontWeight: '600',
-  letterSpacing: '$9',
+  letterSpacing: '9',
   textTransform: 'uppercase',
   color: '#566055',
 });
 
 const RankValue = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 13.5,
   fontWeight: '500',
   color: '#15201A',
-  letterSpacing: '$1',
+  letterSpacing: '1',
 });
 
 const Move = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 10.5,
   fontWeight: '500',
   marginLeft: 3,
@@ -117,8 +117,8 @@ const Move = styled(Text, {
 });
 
 const DeadlineValue = styled(Text, {
-  fontFamily: '$mono',
-  fontSize: '$3',
+  fontFamily: 'mono',
+  fontSize: '3',
   fontWeight: '500',
   color: '#0F766E',
 });
@@ -129,11 +129,11 @@ const PillInner = styled(XStack, {
 });
 
 const TeamValue = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 12,
   fontWeight: '500',
   color: '#15201A',
-  letterSpacing: '$1',
+  letterSpacing: '1',
 });
 
 const DeselectButton = styled(XStack, {
@@ -143,8 +143,8 @@ const DeselectButton = styled(XStack, {
   height: 17,
   borderRadius: 99,
   cursor: 'pointer',
-  hoverStyle: { backgroundColor: '#FBEBEC' },
-  $sm: { display: 'none' },
+  backgroundColor: 'hover:#FBEBEC',
+  display: 'sm:none',
 });
 
 type MoveDirection = 'up' | 'down' | 'flat';

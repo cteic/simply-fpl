@@ -14,7 +14,7 @@ const Row = styled(XStack, {
   gap: 12,
   paddingVertical: 10,
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   borderStyle: 'solid',
   variants: {
     last: {
@@ -24,38 +24,38 @@ const Row = styled(XStack, {
 });
 
 const Time = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 11,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   width: 40,
   flexShrink: 0,
 });
 
 const Kind = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9.5,
   fontWeight: '700',
   textTransform: 'uppercase',
   letterSpacing: 1,
   variants: {
     tone: {
-      positive: { color: '$positive' },
-      negative: { color: '$negative' },
-      neutral: { color: '$colorSubtle' },
+      positive: { color: 'positive' },
+      negative: { color: 'negative' },
+      neutral: { color: 'colorSubtle' },
     },
   } as const,
   defaultVariants: { tone: 'neutral' },
 });
 
 const Points = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 15,
   fontWeight: '500',
   variants: {
     tone: {
-      positive: { color: '$positive' },
-      negative: { color: '$negative' },
-      neutral: { color: '$colorMuted' },
+      positive: { color: 'positive' },
+      negative: { color: 'negative' },
+      neutral: { color: 'colorMuted' },
     },
   } as const,
   defaultVariants: { tone: 'neutral' },
@@ -93,7 +93,7 @@ export interface GameweekLogProps {
 export function GameweekLog({ items, emptyText }: GameweekLogProps) {
   if (items.length === 0) {
     return (
-      <Text fontFamily="$body" fontSize={12.5} color="$colorMuted" lineHeight={18}>
+      <Text fontFamily="body" fontSize={12.5} color="colorMuted" lineHeight="18px">
         {emptyText}
       </Text>
     );
@@ -105,17 +105,11 @@ export function GameweekLog({ items, emptyText }: GameweekLogProps) {
           <Time>{item.time}</Time>
           <YStack flex={1} minWidth={0}>
             <Kind tone={item.tone}>{item.kind}</Kind>
-            <Text
-              fontFamily="$body"
-              fontSize={13}
-              fontWeight="600"
-              color="$color"
-              numberOfLines={1}
-            >
+            <Text fontFamily="body" fontSize={13} fontWeight="600" color="color" numberOfLines={1}>
               {item.title}
             </Text>
             {item.detail ? (
-              <Text fontFamily="$body" fontSize={11} color="$colorSubtle" numberOfLines={1}>
+              <Text fontFamily="body" fontSize={11} color="colorSubtle" numberOfLines={1}>
                 {item.detail}
               </Text>
             ) : null}

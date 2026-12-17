@@ -37,19 +37,19 @@ function PressHeadline({ model }: { model: PressPageModel }) {
   return (
     <YStack paddingHorizontal={18} paddingVertical={16} gap={8}>
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={20}
         fontWeight="700"
         letterSpacing={-0.5}
-        lineHeight={26}
-        color="$color"
+        lineHeight="26px"
+        color="color"
       >
         {model.headline}
       </Text>
-      <Text fontFamily="$body" fontSize={12} color="$colorMuted" lineHeight={19}>
+      <Text fontFamily="body" fontSize={12} color="colorMuted" lineHeight="19px">
         {model.lede}
       </Text>
-      <Text fontFamily="$mono" fontSize={10} color="$colorSubtle">
+      <Text fontFamily="mono" fontSize={10} color="colorSubtle">
         {t('press.byline')}
       </Text>
     </YStack>
@@ -66,21 +66,21 @@ function PressFrontPage({ press, model, currentGw }: PressFrontPageProps) {
         paddingHorizontal={18}
         paddingVertical={13}
         borderBottomWidth={1}
-        borderBottomColor="$border"
+        borderBottomColor="border"
         borderStyle="solid"
       >
         <Text
-          fontFamily="$mono"
+          fontFamily="mono"
           fontSize={11}
           fontWeight="500"
           letterSpacing={2}
           textTransform="uppercase"
-          color="$color"
+          color="color"
         >
           {press.leagueName} · {t('press.masthead')}
         </Text>
         {currentGw !== null ? (
-          <Text fontFamily="$mono" fontSize={10} color="$colorSubtle">
+          <Text fontFamily="mono" fontSize={10} color="colorSubtle">
             {t('press.issue_no', { gw: currentGw })}
           </Text>
         ) : null}
@@ -123,7 +123,7 @@ function PressShareCard({ press, currentGw }: PressShareCardProps) {
       <SectionHeader title={t('press.share_title')} />
       <Card marginBottom={20}>
         <YStack paddingHorizontal={16} paddingVertical={14} gap={10}>
-          <Text fontFamily="$body" fontSize={12} color="$colorMuted">
+          <Text fontFamily="body" fontSize={12} color="colorMuted">
             {t('press.share_note')}
           </Text>
           <XStack alignItems="center" gap={10}>
@@ -145,7 +145,7 @@ function PressShareCard({ press, currentGw }: PressShareCardProps) {
               {isCopied ? t('press.share_copied') : t('press.share_cta')}
             </button>
             {press.complete && press.yourRank !== null ? (
-              <Text fontFamily="$mono" fontSize={11} color="$colorSubtle">
+              <Text fontFamily="mono" fontSize={11} color="colorSubtle">
                 {t('press.your_rank', { rank: press.yourRank, count: press.memberCount })}
               </Text>
             ) : null}
@@ -191,7 +191,7 @@ export function PressView() {
 
       {isLoading ? (
         <Card paddingHorizontal={16} paddingVertical={28} alignItems="center" marginBottom={20}>
-          <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+          <Text fontFamily="body" fontSize={12} color="colorSubtle">
             {t('common.loading')}
           </Text>
         </Card>
@@ -199,7 +199,7 @@ export function PressView() {
 
       {isEmpty ? (
         <Card paddingHorizontal={16} paddingVertical={28} alignItems="center" marginBottom={20}>
-          <Text fontFamily="$body" fontSize={12} color="$colorSubtle" textAlign="center">
+          <Text fontFamily="body" fontSize={12} color="colorSubtle" textAlign="center">
             {isError ? t('press.error') : t('press.empty')}
           </Text>
         </Card>

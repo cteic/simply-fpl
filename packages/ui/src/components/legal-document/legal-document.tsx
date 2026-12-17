@@ -17,17 +17,17 @@ export function LegalDocument({ sections }: LegalDocumentProps) {
     <YStack gap={28}>
       {sections.map((section) => (
         <YStack key={section.heading} gap={10} render="section">
-          <Text render="h2" fontFamily="$body" fontSize="$11" fontWeight="600" color="$color">
+          <Text render="h2" fontFamily="body" fontSize="11" fontWeight="600" color="color">
             {section.heading}
           </Text>
           {section.paragraphs.map((paragraph) => (
             <Text
               key={paragraph}
               render="p"
-              fontFamily="$body"
+              fontFamily="body"
               fontSize={13}
-              lineHeight={21}
-              color="$color"
+              lineHeight="21px"
+              color="color"
             >
               {paragraph}
             </Text>
@@ -36,10 +36,10 @@ export function LegalDocument({ sections }: LegalDocumentProps) {
             <YStack gap={6} paddingLeft={4}>
               {section.bullets.map((bullet) => (
                 <XStack key={bullet} gap={8} alignItems="flex-start">
-                  <Text fontFamily="$body" fontSize={13} lineHeight={21} color="$colorSubtle">
+                  <Text fontFamily="body" fontSize={13} lineHeight="21px" color="colorSubtle">
                     •
                   </Text>
-                  <Text fontFamily="$body" fontSize={13} lineHeight={21} color="$color" flex={1}>
+                  <Text fontFamily="body" fontSize={13} lineHeight="21px" color="color" flex={1}>
                     {bullet}
                   </Text>
                 </XStack>
