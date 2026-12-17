@@ -1,6 +1,8 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { expect } from 'vitest';
 
+import { loadLocale, t } from '@simplyfpl/i18n';
+import type { SupportedLocale } from '@simplyfpl/i18n';
 import type { FplEntryGameweekPicks, FplLeagueStanding } from '@simplyfpl/types';
 
 import { selectDifferentialsPanelState } from './differentials-panel-state';
@@ -52,6 +54,7 @@ describeFeature(feature, ({ Background, Scenario }) => {
   let picksErrors = new Map<number, Error>();
   let userPicks: FplEntryGameweekPicks | null = null;
   let state: DifferentialsPanelState;
+  let locale: SupportedLocale = 'en';
 
   function loadPicks(entry: number) {
     picksMap.set(entry, makePicks(entry));
@@ -67,14 +70,17 @@ describeFeature(feature, ({ Background, Scenario }) => {
   }
 
   function selectState() {
-    state = selectDifferentialsPanelState({
-      userEntryId: USER_ENTRY,
-      userRank: USER_RANK,
-      rivalStandings,
-      picksMap,
-      picksErrors,
-      userPicks,
-    });
+    state = selectDifferentialsPanelState(
+      {
+        userEntryId: USER_ENTRY,
+        userRank: USER_RANK,
+        rivalStandings,
+        picksMap,
+        picksErrors,
+        userPicks,
+      },
+      locale
+    );
   }
 
   function expectCompare(playerName: string) {
@@ -97,6 +103,7 @@ describeFeature(feature, ({ Background, Scenario }) => {
       picksMap = new Map();
       picksErrors = new Map();
       userPicks = null;
+      locale = 'en';
     });
     And('rival entry 200 "Bob Rival" is at rank 2', () => {
       rivalStandings.push(makeStanding(200, 2, 'Bob Rival'));
@@ -170,5 +177,19 @@ describeFeature(feature, ({ Background, Scenario }) => {
     Then('the panel shows the error "Couldn\'t load picks right now. Try again in a moment."', () =>
       expectStatus("Couldn't load picks right now. Try again in a moment.", 'danger')
     );
+  });
+
+  Scenario('The panel follows the selected language', ({ Given, And, When, Then }) => {
+    Given('the selected language is German', async () => {
+      await loadLocale('de');
+      locale = 'de';
+    });
+    And('my picks failed', () => failPicks(USER_ENTRY));
+    When('the differentials panel state is selected', selectState);
+    Then('the panel shows the error in German', () => {
+      const german = t('rivals.picks_error', undefined, 'de');
+      expect(german).not.toBe(t('rivals.picks_error'));
+      expectStatus(german, 'danger');
+    });
   });
 });
