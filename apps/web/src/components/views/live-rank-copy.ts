@@ -1,6 +1,12 @@
-import { t } from '@simplyfpl/i18n';
-import type { LiveSquadEvent, LiveSquadEventKind, SeasonStory } from '@simplyfpl/types';
-import type { LiveEventTone } from '@simplyfpl/ui';
+import { formatDate, t } from '@simplyfpl/i18n';
+import type { SupportedLocale } from '@simplyfpl/i18n';
+import type {
+  LiveLogEntry,
+  LiveSquadEvent,
+  LiveSquadEventKind,
+  SeasonStory,
+} from '@simplyfpl/types';
+import type { GameweekLogItem, LiveEventTone } from '@simplyfpl/ui';
 
 export function parseEntryIdParam(raw: string | string[] | undefined): number | null {
   const value = Array.isArray(raw) ? raw[0] : raw;
@@ -42,6 +48,19 @@ export function eventDetail(event: LiveSquadEvent): string | undefined {
 export function eventPoints(event: LiveSquadEvent): string | undefined {
   if (event.pointsDelta === 0) return undefined;
   return event.pointsDelta > 0 ? `+${event.pointsDelta}` : `−${Math.abs(event.pointsDelta)}`;
+}
+
+/** Rows for the match-day log, with the time each event was seen in the reader's locale. */
+export function gameweekLogItems(log: LiveLogEntry[], locale: SupportedLocale): GameweekLogItem[] {
+  return log.map(({ event, detectedAt }) => ({
+    id: event.id,
+    time: formatDate(new Date(detectedAt), locale, { hour: '2-digit', minute: '2-digit' }),
+    kind: t(EVENT_LABEL_KEY[event.kind]),
+    title: event.playerName,
+    detail: eventDetail(event),
+    points: eventPoints(event),
+    tone: EVENT_TONE[event.kind],
+  }));
 }
 
 /**

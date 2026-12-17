@@ -418,6 +418,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@cteic/tokens':
+        specifier: ^1.0.0
+        version: 1.0.0
       '@simplyfpl/i18n':
         specifier: workspace:*
         version: link:../i18n
@@ -1315,6 +1318,10 @@ packages:
     resolution: {integrity: sha512-+y9R5tkB+mm8gb1S4wEdeN/BjFSvwWCXPW2hIOPoyglT5XCqFq6093P9Ozy2CVEn+S0qg2AfXuzna+3RRX49Lw==}
     peerDependencies:
       prettier: ^3.0.0
+
+  '@cteic/tokens@1.0.0':
+    resolution: {integrity: sha512-61H5sb5VLNunbaJgWpgxxSee6zYfBHCk2hi9exxJrSN8BID7Nx+LncKDkYsUzjhUZ1mvZql7wW9loAE0/FiDaw==}
+    hasBin: true
 
   '@cucumber/cucumber-expressions@18.0.1':
     resolution: {integrity: sha512-NSid6bI+7UlgMywl5octojY5NXnxR9uq+JisjOrO52VbFsQM6gTWuQFE8syI10KnIBEdPzuEUSVEeZ0VFzRnZA==}
@@ -2788,6 +2795,9 @@ packages:
 
   '@posthog/types@1.397.1':
     resolution: {integrity: sha512-W/LpWbKVaaUnfZKuFuHa+Dg03D+fC87cM+PQbG+59JcSPW8F0JcBtSoXmpfrqbpuxUToMo+gktutrUkAb/KQBw==}
+
+  '@radix-ui/colors@3.0.0':
+    resolution: {integrity: sha512-FUOsGBkHrYJwCSEtWRCIfQbZG7q1e6DgxCIOe1SUQzDe/7rXXeA47s8yCn6fuTNQAj1Zq4oTFi9Yjp3wzElcxg==}
 
   '@radix-ui/primitive@1.2.0':
     resolution: {integrity: sha512-KABY+VMIRPJL+Vyzv/335FEhXXD/xDv8BMb1kl48/aXJZMH0LtHCTx5ga5RnxaEP3nZHtmTLf1P9vanmFX46bw==}
@@ -9247,6 +9257,10 @@ snapshots:
       - prettier-plugin-ember-template-tag
       - supports-color
 
+  '@cteic/tokens@1.0.0':
+    dependencies:
+      '@radix-ui/colors': 3.0.0
+
   '@cucumber/cucumber-expressions@18.0.1':
     dependencies:
       regexp-match-indices: 1.0.2
@@ -10547,6 +10561,8 @@ snapshots:
       '@posthog/types': 1.397.1
 
   '@posthog/types@1.397.1': {}
+
+  '@radix-ui/colors@3.0.0': {}
 
   '@radix-ui/primitive@1.2.0': {}
 

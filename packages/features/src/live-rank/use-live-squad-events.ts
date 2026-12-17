@@ -5,8 +5,11 @@ import type {
   FplBootstrapStatic,
   FplEntryGameweekPicks,
   FplLiveGameweek,
+  LiveLogEntry,
   LiveSquadEvent,
 } from '@simplyfpl/types';
+
+import { appendToGameweekLog } from './gameweek-log';
 
 /** How long an alert stays on screen. */
 export const LIVE_EVENT_VISIBLE_MS = 9000;
@@ -58,6 +61,12 @@ export interface UseLiveSquadEventsInput {
 export interface UseLiveSquadEventsResult {
   /** Alerts currently on screen, newest first. */
   events: LiveSquadEvent[];
+  /**
+   * Every event seen this gameweek, newest first. It starts when the page
+   * opens, since the first refresh has nothing to compare with, and empties
+   * when a new gameweek starts.
+   */
+  log: LiveLogEntry[];
 }
 
 /**
@@ -76,6 +85,7 @@ export function useLiveSquadEvents(input: UseLiveSquadEventsInput): UseLiveSquad
   const gameweekRef = useRef<number | null>(null);
   const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
   const [events, setEvents] = useState<LiveSquadEvent[]>([]);
+  const [log, setLog] = useState<LiveLogEntry[]>([]);
 
   useEffect(() => {
     if (!liveGw || !picks || !bootstrap) return;
@@ -88,6 +98,7 @@ export function useLiveSquadEvents(input: UseLiveSquadEventsInput): UseLiveSquad
       for (const pending of timersRef.current) clearTimeout(pending);
       timersRef.current.clear();
       setEvents([]);
+      setLog([]);
     }
     if (previous === liveGw) return;
 
@@ -96,6 +107,8 @@ export function useLiveSquadEvents(input: UseLiveSquadEventsInput): UseLiveSquad
 
     onDetectedRef.current?.(detected);
     setEvents((current) => enqueueLiveEvents(current, detected));
+    const detectedAt = Date.now();
+    setLog((current) => appendToGameweekLog(current, detected, detectedAt));
     const ids = new Set(detected.map((event) => event.id));
     const timer = setTimeout(() => {
       timersRef.current.delete(timer);
@@ -112,5 +125,5 @@ export function useLiveSquadEvents(input: UseLiveSquadEventsInput): UseLiveSquad
     };
   }, []);
 
-  return { events };
+  return { events, log };
 }
