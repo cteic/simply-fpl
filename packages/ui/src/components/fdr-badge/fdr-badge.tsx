@@ -3,22 +3,22 @@
 import { styled, Text } from 'tamagui';
 
 const Badge = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 10,
   fontWeight: '500',
   width: 18,
   height: 18,
   borderRadius: 4,
   textAlign: 'center',
-  lineHeight: 18,
-  color: '$surface',
+  lineHeight: '18px',
+  color: 'surface',
   variants: {
     score: {
-      1: { backgroundColor: '$fdr1' },
-      2: { backgroundColor: '$fdr2' },
-      3: { backgroundColor: '$fdr3' },
-      4: { backgroundColor: '$fdr4' },
-      5: { backgroundColor: '$fdr5' },
+      1: { backgroundColor: 'fdr1' },
+      2: { backgroundColor: 'fdr2' },
+      3: { backgroundColor: 'fdr3' },
+      4: { backgroundColor: 'fdr4' },
+      5: { backgroundColor: 'fdr5' },
     },
   } as const,
 });

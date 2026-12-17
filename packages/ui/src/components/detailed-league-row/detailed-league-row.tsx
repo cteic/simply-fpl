@@ -13,13 +13,13 @@ import type { DetailedLeagueRowView } from './detailed-league-row-state';
 const Root = styled(YStack, {
   width: '100%',
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   variants: {
     you: {
       true: {
-        backgroundColor: '$brandBg',
+        backgroundColor: 'brandBg',
         borderLeftWidth: 3,
-        borderLeftColor: '$brand',
+        borderLeftColor: 'brand',
       },
     },
     last: {
@@ -34,45 +34,45 @@ const Header = styled(XStack, {
   alignItems: 'center',
   gap: 10,
   cursor: 'pointer',
-  hoverStyle: { backgroundColor: '$background' },
+  backgroundColor: 'hover:background',
   variants: {
     you: {
-      true: { hoverStyle: { backgroundColor: '$brandBg' } },
+      true: { backgroundColor: 'hover:brandBg' },
     },
   } as const,
 });
 
 const Position = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 11,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   width: 22,
 });
 
 const Manager = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12,
   fontWeight: '500',
-  letterSpacing: '$5',
-  color: '$color',
+  letterSpacing: '5',
+  color: 'color',
 });
 
 const TeamName = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10.5,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   marginTop: 1,
 });
 
 const YouTag = styled(Text, {
   alignSelf: 'flex-start',
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$8',
+  letterSpacing: '8',
   color: '#FFFFFF',
-  backgroundColor: '$brand',
+  backgroundColor: 'brand',
   paddingHorizontal: 5,
   paddingVertical: 2,
   borderRadius: 3,
@@ -81,15 +81,15 @@ const YouTag = styled(Text, {
 
 const ChipPill = styled(Text, {
   alignSelf: 'flex-start',
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9.5,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$8',
-  color: '$colorMuted',
-  backgroundColor: '$background',
+  letterSpacing: '8',
+  color: 'colorMuted',
+  backgroundColor: 'background',
   borderWidth: 1,
-  borderColor: '$borderStrong',
+  borderColor: 'borderStrong',
   paddingHorizontal: 5,
   paddingVertical: 2,
   borderRadius: 3,
@@ -98,11 +98,11 @@ const ChipPill = styled(Text, {
 
 const HitPill = styled(Text, {
   alignSelf: 'flex-start',
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 10,
   fontWeight: '500',
-  color: '$negative',
-  backgroundColor: '$negativeBg',
+  color: 'negative',
+  backgroundColor: 'negativeBg',
   paddingHorizontal: 5,
   paddingVertical: 2,
   borderRadius: 3,
@@ -110,25 +110,25 @@ const HitPill = styled(Text, {
 });
 
 const GwScore = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 12,
-  color: '$colorMuted',
+  color: 'colorMuted',
   textAlign: 'right',
 });
 
 const Total = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 13,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
   textAlign: 'right',
   width: 52,
 });
 
 const Chevron = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 11,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   width: 14,
   textAlign: 'center',
 });
@@ -147,24 +147,24 @@ const DetailLine = styled(XStack, {
 });
 
 const DetailLabel = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$8',
-  color: '$colorSubtle',
+  letterSpacing: '8',
+  color: 'colorSubtle',
   width: 54,
 });
 
 const DetailValue = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 11.5,
-  color: '$color',
+  color: 'color',
   variants: {
     look: {
-      muted: { color: '$colorMuted' },
-      subtle: { color: '$colorSubtle' },
-      amber: { color: '$warning' },
+      muted: { color: 'colorMuted' },
+      subtle: { color: 'colorSubtle' },
+      amber: { color: 'warning' },
     },
   } as const,
 });

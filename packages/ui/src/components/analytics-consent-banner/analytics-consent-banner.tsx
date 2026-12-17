@@ -61,18 +61,18 @@ function useConsentFocusTrap(
 function ConsentBannerContent({ onAccept, onDecline }: AnalyticsConsentBannerProps) {
   return (
     <XStack
-      backgroundColor="$surface"
+      backgroundColor="surface"
       borderTopWidth={1}
-      borderTopColor="$border"
-      paddingHorizontal={28}
+      borderTopColor="border"
+      paddingHorizontal="28px sm:16px"
       paddingVertical={14}
-      alignItems="center"
+      alignItems="center sm:flex-start"
       justifyContent="space-between"
       gap={16}
-      $sm={{ flexDirection: 'column', alignItems: 'flex-start', paddingHorizontal: 16 }}
+      flexDirection="sm:column"
     >
       <YStack flex={1} gap={2}>
-        <Text fontFamily="$body" fontSize={12} color="$colorMuted" lineHeight={18}>
+        <Text fontFamily="body" fontSize={12} color="colorMuted" lineHeight="18px">
           {t('analytics_consent.body')}
         </Text>
       </YStack>
