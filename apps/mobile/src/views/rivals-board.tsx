@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 
 import { rivals } from '@simplyfpl/features';
 import type { RivalRow } from '@simplyfpl/features/rivals';
+import { useLocale } from '@simplyfpl/i18n';
 import type {
   FplBootstrapStatic,
   FplEntryGameweekPicks,
@@ -13,6 +14,8 @@ import type {
 import { Card, FNote, RivalCell, Text, YStack } from '@simplyfpl/ui';
 
 import { Screen } from '@/components/screen';
+import { selectDifferentialsPanelState } from '@/views/differentials-panel-state';
+import type { DifferentialsPanelState } from '@/views/differentials-panel-state';
 import { LiveDataNotice } from '@/views/live-data-notice';
 import { DifferentialsSection } from '@/views/rivals-differentials';
 import type { BoardLookups } from '@/views/rivals-differentials';
@@ -225,23 +228,42 @@ function RivalRows({ orderedRows, userEntryId, picksErrors, lookups }: RivalRows
   );
 }
 
-function useRivalAbove(
+function useDifferentialsPanelState(
   props: RivalsBoardProps,
   standingsByEntry: Map<number, FplLeagueStanding>
-): FplLeagueStanding | undefined {
-  const { rivalEntryIds, userStanding } = props;
+): DifferentialsPanelState {
+  const { userEntryId, rivalEntryIds, userStanding, picksMap, picksErrors, userPicks } = props;
+  const { locale } = useLocale();
   return useMemo(() => {
-    return [...rivalEntryIds]
+    const rivalStandings = rivalEntryIds
       .map((id) => standingsByEntry.get(id))
-      .filter((s): s is FplLeagueStanding => s !== undefined)
-      .filter((s) => s.rank < userStanding.rank)
-      .sort((a, b) => b.rank - a.rank)[0];
-  }, [rivalEntryIds, standingsByEntry, userStanding.rank]);
+      .filter((s): s is FplLeagueStanding => s !== undefined);
+    return selectDifferentialsPanelState(
+      {
+        userEntryId,
+        userRank: userStanding.rank,
+        rivalStandings,
+        picksMap,
+        picksErrors,
+        userPicks,
+      },
+      locale
+    );
+  }, [
+    userEntryId,
+    rivalEntryIds,
+    standingsByEntry,
+    userStanding.rank,
+    picksMap,
+    picksErrors,
+    userPicks,
+    locale,
+  ]);
 }
 
 export function RivalsBoardSection(props: RivalsBoardProps) {
   const { leagueName, leagueSize, isWholeLeague, userEntryId, standings } = props;
-  const { picksMap, picksErrors, userPicks, liveGw, bootstrap, currentGw } = props;
+  const { picksErrors, liveGw, bootstrap, currentGw } = props;
 
   const standingsByEntry = useMemo(() => {
     const map = new Map<number, FplLeagueStanding>();
@@ -260,8 +282,7 @@ export function RivalsBoardSection(props: RivalsBoardProps) {
   const isReady = liveGw !== null && bootstrap !== null;
 
   const orderedRows = useOrderedRows(props, standingsByEntry, isReady);
-  const rivalAbove = useRivalAbove(props, standingsByEntry);
-  const rivalAbovePicks = rivalAbove ? picksMap.get(rivalAbove.entry) : undefined;
+  const differentialsState = useDifferentialsPanelState(props, standingsByEntry);
 
   return (
     <Screen testID="screen-rivals">
@@ -278,12 +299,7 @@ export function RivalsBoardSection(props: RivalsBoardProps) {
         lookups={lookups}
       />
 
-      <DifferentialsSection
-        userPicks={userPicks}
-        rivalAbove={rivalAbove}
-        rivalAbovePicks={rivalAbovePicks}
-        lookups={lookups}
-      />
+      <DifferentialsSection state={differentialsState} lookups={lookups} />
 
       <FNote>Live GW points refresh every 60s. Bonus shown is provisional until confirmed.</FNote>
     </Screen>
