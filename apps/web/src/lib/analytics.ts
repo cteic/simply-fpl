@@ -1,3 +1,5 @@
+import type { CaptureResult, Properties } from 'posthog-js';
+
 export const ANALYTICS_EVENT = {
   PAGE_VIEWED: 'page_viewed',
   FEATURE_USED: 'feature_used',
@@ -14,6 +16,46 @@ export const ANALYTICS_EVENT = {
 // /rivals/12345 → /rivals/:id   /h2h/99/vs/101 → /h2h/:id/vs/:id
 export function sanitizePath(path: string): string {
   return path.replace(/\/\d+/g, '/:id');
+}
+
+// Matches posthog-js URL properties: $current_url, $pathname, $referrer and their
+// $initial_*, $session_entry_* and $prev_pageview_* variants.
+const URL_PROPERTY_KEY = /^\$(?:[a-z_]+_)?(?:url|pathname|referrer)$/;
+
+// Keeps the origin, strips numeric path segments, and drops the query and hash.
+// Values that are not absolute URLs (paths, "$direct") get sanitizePath only.
+export function sanitizeUrl(value: string): string {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return sanitizePath(value);
+  }
+  if (url.origin === 'null') return sanitizePath(value);
+  return `${url.origin}${sanitizePath(url.pathname)}`;
+}
+
+export function sanitizeUrlProperties(properties: Properties): Properties {
+  const sanitized: Properties = { ...properties };
+  for (const [key, value] of Object.entries(sanitized)) {
+    if (typeof value === 'string' && URL_PROPERTY_KEY.test(key)) {
+      sanitized[key] = sanitizeUrl(value);
+    }
+  }
+  return sanitized;
+}
+
+// posthog-js `before_send` hook. Default properties carry the page URL, and
+// routes such as /h2h/<entryA>/<entryB> and /rivals/<leagueId> hold FPL IDs.
+export function sanitizeCaptureResult(event: CaptureResult | null): CaptureResult | null {
+  if (!event) return null;
+  const sanitized: CaptureResult = {
+    ...event,
+    properties: sanitizeUrlProperties(event.properties),
+  };
+  if (event.$set) sanitized.$set = sanitizeUrlProperties(event.$set);
+  if (event.$set_once) sanitized.$set_once = sanitizeUrlProperties(event.$set_once);
+  return sanitized;
 }
 
 // SHA-256 of (salt + userId) using the Web Crypto API.
