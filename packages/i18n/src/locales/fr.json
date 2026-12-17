@@ -1,6 +1,6 @@
 {
   "analytics_consent.aria_label": "Consentement analytics",
-  "analytics_consent.body": "Statistiques d'utilisation anonymes : pages consultées et fonctionnalités utilisées, sans numéros d'équipe ni de ligue. Aucun nom, e-mail ni adresse IP.",
+  "analytics_consent.body": "Statistiques d'utilisation anonymes : pages consultées, fonctionnalités utilisées et quelques enregistrements d'écran où tout le texte est masqué. Les numéros d'équipe et de ligue sont supprimés, et aucun nom, e-mail ni adresse IP n'est conservé.",
   "analytics_consent.cta_accept": "Accepter",
   "analytics_consent.cta_decline": "Refuser",
   "cohort.col_overall": "Global",

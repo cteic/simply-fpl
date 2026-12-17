@@ -47,6 +47,16 @@ Then('the analytics consent banner is not visible', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Analytics consent' })).not.toBeVisible();
 });
 
+Then(
+  'the consent banner links {string} to {string}',
+  async ({ page }, label: string, path: string) => {
+    const banner = page.getByRole('dialog', { name: 'Analytics consent' });
+    const link = banner.getByRole('link', { name: label, exact: true });
+    await expect(link).toBeVisible({ timeout: 5_000 });
+    await expect(link).toHaveAttribute('href', path);
+  }
+);
+
 Then('the ph_consent cookie is not set', async ({ page }) => {
   const cookies = await page.context().cookies();
   const consent = cookies.find((c) => c.name === 'ph_consent');
