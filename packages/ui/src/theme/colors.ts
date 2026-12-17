@@ -9,35 +9,40 @@
  * in components when possible — fall back to raw tokens when needed.
  */
 
+import { boldTheme, quietTheme } from './foundry-themes';
+
+const quiet = quietTheme.colors;
+const bold = boldTheme.colors;
+
 export const colors = {
   // Surfaces
-  bg: '#F6F7F4',
-  surface: '#FFFFFF',
-  border: '#E2E4DC',
+  bg: quiet.bg,
+  surface: quiet.surface,
+  border: quiet.border,
   border2: '#CDD0C5',
 
   // Text
-  t1: '#15201A',
-  t2: '#566055',
+  t1: quiet.text,
+  t2: quiet.textMuted,
   t3: '#666F64',
 
   // Positive (rank up, price rise, "live", FDR1-2)
-  green: '#15803D',
-  gbg: '#EAF7EE',
+  green: quiet.successText,
+  gbg: quiet.successBg,
   gmid: '#C6EBD2',
 
   // Negative (rank down, price fall, FDR5)
-  red: '#C2333B',
-  rbg: '#FBEBEC',
+  red: quiet.danger,
+  rbg: quiet.dangerBg,
 
   // Warning (Pro features, FDR3)
-  amber: '#B45309',
-  abg: '#FFFBEB',
+  amber: quiet.warningText,
+  abg: quiet.warningBg,
   amid: '#FDE68A',
 
   // Informational (captain, "you" indicator)
-  blue: '#2563EB',
-  bbg: '#EFF6FF',
+  blue: quiet.infoText,
+  bbg: quiet.infoBg,
 
   // Position-coloured shirts (pitch view)
   shirtGk: '#FEF3C7',
@@ -54,8 +59,8 @@ export const colors = {
   fdr5: '#DC2626',
 
   // Brand (mono lockup wordmark + s. favicon)
-  brand: '#0F766E',
-  brandHover: '#115E59',
+  brand: quiet.primary,
+  brandHover: quiet.primaryHover,
   brandBg: '#F0FDFA',
 
   // Special
@@ -68,7 +73,7 @@ export const colors = {
   // Stops run brightest → darkest; the shared gradients in `gradients.ts`
   // compose them. stadium2 matches $brand.
   stadium1: '#1A8A6E',
-  stadium2: '#0F766E',
+  stadium2: quiet.primary,
   stadium3: '#0B4F49',
   stadium4: '#082E2A',
   // Mint accents on the teal field (eyebrow, CTA, sparkline, accent text).
@@ -94,8 +99,8 @@ export const colors = {
   overlay5: 'rgba(255,255,255,0.28)',
   overlay6: 'rgba(255,255,255,0.45)',
 
-  ink: '#0E0E0C',
-  ink2: '#1B1B17',
+  ink: bold.bg,
+  ink2: bold.surface,
   ink3: '#070706',
 
   neutralFaint: 'rgba(20,20,16,0.03)',
