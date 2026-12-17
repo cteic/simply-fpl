@@ -40,13 +40,13 @@ function BriefRow({ label, value, last = false }: BriefRowProps) {
       paddingHorizontal={16}
       paddingVertical={11}
       borderBottomWidth={last ? 0 : 1}
-      borderBottomColor="$border"
+      borderBottomColor="border"
       borderStyle="solid"
     >
-      <Text fontFamily="$body" fontSize={12} color="$colorMuted">
+      <Text fontFamily="body" fontSize={12} color="colorMuted">
         {label}
       </Text>
-      <Text fontFamily="$mono" fontSize={13} fontWeight="500" color="$color">
+      <Text fontFamily="mono" fontSize={13} fontWeight="500" color="color">
         {value}
       </Text>
     </XStack>
@@ -91,7 +91,7 @@ function IssuesSection({ issueRows }: { issueRows: ScoutRowModel[] }) {
       <Card marginBottom={20}>
         {issueRows.length === 0 ? (
           <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
-            <Text fontFamily="$body" fontSize={12} color="$colorSubtle" textAlign="center">
+            <Text fontFamily="body" fontSize={12} color="colorSubtle" textAlign="center">
               {t('deadline.issues_empty')}
             </Text>
           </YStack>
@@ -145,7 +145,7 @@ export function DeadlineView() {
   const gw = nextDeadline?.event ?? null;
   const clock = countdown.isPast ? t('deadline.closed') : (countdown.label ?? '—');
   const title = (
-    <Text fontFamily="$mono" fontSize={30} fontWeight="400" letterSpacing={-1} color="#FFFFFF">
+    <Text fontFamily="mono" fontSize={30} fontWeight="400" letterSpacing={-1} color="#FFFFFF">
       {clock}
     </Text>
   );
@@ -160,7 +160,7 @@ export function DeadlineView() {
 
       {entryId === null ? (
         <Card paddingHorizontal={16} paddingVertical={28} alignItems="center" marginBottom={20}>
-          <Text fontFamily="$body" fontSize={12} color="$colorSubtle" textAlign="center">
+          <Text fontFamily="body" fontSize={12} color="colorSubtle" textAlign="center">
             {t('scout.link_body')}
           </Text>
         </Card>

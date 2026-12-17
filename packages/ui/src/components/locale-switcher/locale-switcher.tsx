@@ -12,15 +12,13 @@ const Option = styled(XStack, {
   paddingHorizontal: 12,
   paddingVertical: 7,
   cursor: 'pointer',
-  backgroundColor: '$surface',
-  borderColor: '$border',
-  hoverStyle: { borderColor: '$borderStrong' },
+  backgroundColor: 'surface',
+  borderColor: 'border hover:borderStrong',
   variants: {
     selected: {
       true: {
-        borderColor: '$brand',
-        backgroundColor: '$brandBg',
-        hoverStyle: { borderColor: '$brand' },
+        borderColor: 'brand hover:brand',
+        backgroundColor: 'brandBg',
       },
     },
   } as const,
@@ -50,10 +48,10 @@ export function LocaleSwitcher({ value, onSelect }: LocaleSwitcherProps) {
             }}
           >
             <Text
-              fontFamily="$body"
+              fontFamily="body"
               fontSize={13}
               fontWeight={isSelected ? '600' : '400'}
-              color={isSelected ? '$brand' : '$color'}
+              color={isSelected ? 'brand' : 'color'}
             >
               {LOCALE_LABELS[code]}
             </Text>

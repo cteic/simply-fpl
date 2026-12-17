@@ -123,7 +123,7 @@ type RunTest = ReturnType<typeof useTimedFetch>['runTest'];
 function IdlePanel({ onRun }: { onRun: RunTest }) {
   return (
     <YStack gap={12}>
-      <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
+      <Text fontFamily="body" fontSize={13} lineHeight="20px" color="colorMuted">
         Run a live network timing test from your browser against both sites.
       </Text>
       <XStack>
@@ -131,17 +131,16 @@ function IdlePanel({ onRun }: { onRun: RunTest }) {
           render="button"
           role="button"
           onPress={onRun}
-          fontFamily="$body"
+          fontFamily="body"
           fontSize={13}
           fontWeight="600"
-          color="$surface"
-          backgroundColor="$brand"
+          color="surface"
+          backgroundColor="brand hover:brandHover"
           paddingHorizontal={18}
           paddingVertical={10}
-          borderRadius="$3"
+          borderRadius="3"
           cursor="pointer"
-          hoverStyle={{ backgroundColor: '$brandHover' }}
-          pressStyle={{ opacity: 0.85 }}
+          opacity="press:0.85"
         >
           Run live test →
         </Text>
@@ -177,15 +176,14 @@ function DonePanel({ simplyfplMs, livefplMs, onRun }: DonePanelProps) {
           render="button"
           role="button"
           onPress={onRun}
-          fontFamily="$body"
+          fontFamily="body"
           fontSize={12}
-          color="$colorMuted"
+          color="colorMuted hover:color"
           cursor="pointer"
-          hoverStyle={{ color: '$color' }}
         >
           Run again
         </Text>
-        <Text fontFamily="$body" fontSize={11} color="$colorSubtle">
+        <Text fontFamily="body" fontSize={11} color="colorSubtle">
           Byte-timing only — measures network response, not page render.
         </Text>
       </XStack>
@@ -203,22 +201,17 @@ interface RetryPanelProps {
 function RetryPanel({ message, tone, retryLabel, onReset }: RetryPanelProps) {
   return (
     <YStack gap={8}>
-      <Text
-        fontFamily="$body"
-        fontSize={13}
-        color={tone === 'negative' ? '$negative' : '$colorMuted'}
-      >
+      <Text fontFamily="body" fontSize={13} color={tone === 'negative' ? 'negative' : 'colorMuted'}>
         {message}
       </Text>
       <Text
         render="button"
         role="button"
         onPress={onReset}
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={12}
-        color="$colorSubtle"
+        color="colorSubtle hover:color"
         cursor="pointer"
-        hoverStyle={{ color: '$color' }}
       >
         {retryLabel}
       </Text>
@@ -262,7 +255,7 @@ export function VsTimedFetchWidget() {
           {state.status === 'idle' && <IdlePanel onRun={runTest} />}
 
           {state.status === 'running' && (
-            <Text fontFamily="$mono" fontSize={12} color="$colorMuted">
+            <Text fontFamily="mono" fontSize={12} color="colorMuted">
               Running… {state.completed}/{state.total} requests complete
             </Text>
           )}

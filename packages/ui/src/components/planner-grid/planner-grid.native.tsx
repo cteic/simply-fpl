@@ -19,9 +19,9 @@ import type { PlannerGwCell, PlannerPlayer } from './planner-grid.types';
 
 const Frame = styled(YStack, {
   borderWidth: 1,
-  borderColor: '$border',
-  borderRadius: '$6',
-  backgroundColor: '$surface',
+  borderColor: 'border',
+  borderRadius: '6',
+  backgroundColor: 'surface',
   overflow: 'hidden',
 });
 
@@ -30,17 +30,17 @@ const HeaderRow = styled(XStack, {
   paddingHorizontal: 12,
   paddingVertical: 8,
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
-  backgroundColor: '$background',
+  borderBottomColor: 'border',
+  backgroundColor: 'background',
 });
 
 const HeaderLabel = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9,
   fontWeight: '600',
   textTransform: 'uppercase',
   letterSpacing: 0.8,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
 });
 
 const Row = styled(XStack, {
@@ -48,7 +48,7 @@ const Row = styled(XStack, {
   paddingHorizontal: 12,
   paddingVertical: 7,
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   variants: {
     last: { true: { borderBottomWidth: 0 } },
   } as const,
@@ -62,20 +62,20 @@ const Dot = styled(YStack, {
   marginRight: 6,
   variants: {
     form: {
-      good: { backgroundColor: '$positive' },
-      avg: { backgroundColor: '$info' },
-      warning: { backgroundColor: '$warning' },
-      bad: { backgroundColor: '$negative' },
-      none: { backgroundColor: '$borderStrong' },
+      good: { backgroundColor: 'positive' },
+      avg: { backgroundColor: 'info' },
+      warning: { backgroundColor: 'warning' },
+      bad: { backgroundColor: 'negative' },
+      none: { backgroundColor: 'borderStrong' },
     },
   } as const,
 });
 
 const Name = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
   numberOfLines: 1,
   ellipsizeMode: 'tail',
 });
@@ -89,21 +89,23 @@ const Chip = styled(YStack, {
   justifyContent: 'center',
   variants: {
     fdr: {
-      1: { backgroundColor: '$fdr1' },
-      2: { backgroundColor: '$fdr2' },
-      3: { backgroundColor: '$fdr3' },
-      4: { backgroundColor: '$fdr4' },
-      5: { backgroundColor: '$fdr5' },
+      1: { backgroundColor: 'fdr1' },
+      2: { backgroundColor: 'fdr2' },
+      3: { backgroundColor: 'fdr3' },
+      4: { backgroundColor: 'fdr4' },
+      5: { backgroundColor: 'fdr5' },
     },
-    blank: { true: { backgroundColor: '$borderStrong' } },
+    blank: {
+      true: { backgroundColor: 'borderStrong' },
+    },
   } as const,
 });
 
 const ChipText = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 9,
   fontWeight: '500',
-  color: '$surface',
+  color: 'surface',
   numberOfLines: 1,
 });
 

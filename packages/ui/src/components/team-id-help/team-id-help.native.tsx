@@ -35,14 +35,14 @@ interface TonePalette {
 
 const TONES: Record<TeamIdHelpTone, TonePalette> = {
   default: {
-    trigger: '$colorMuted',
-    accent: '$brand',
-    accentBg: '$brandBg',
-    panelBg: '$brandBg',
-    panelBorder: '$border',
-    stepText: '$color',
-    urlMuted: '$colorSubtle',
-    divider: '$border',
+    trigger: 'colorMuted',
+    accent: 'brand',
+    accentBg: 'brandBg',
+    panelBg: 'brandBg',
+    panelBorder: 'border',
+    stepText: 'color',
+    urlMuted: 'colorSubtle',
+    divider: 'border',
   },
   inverse: {
     trigger: 'rgba(255,255,255,0.72)',
@@ -83,17 +83,11 @@ interface HelpTriggerProps extends PaletteProps {
 
 function HelpTrigger({ palette, open, onToggle }: HelpTriggerProps) {
   return (
-    <XStack
-      onPress={onToggle}
-      alignItems="center"
-      gap={6}
-      paddingVertical={4}
-      pressStyle={{ opacity: 0.7 }}
-    >
-      <Text fontFamily="$body" fontSize={11} color={palette.accent}>
+    <XStack onPress={onToggle} alignItems="center" gap={6} paddingVertical={4} opacity="press:0.7">
+      <Text fontFamily="body" fontSize={11} color={palette.accent}>
         {open ? '▾' : '▸'}
       </Text>
-      <Text fontFamily="$body" fontSize={13} fontWeight="500" color={palette.trigger}>
+      <Text fontFamily="body" fontSize={13} fontWeight="500" color={palette.trigger}>
         {TEAM_ID_HELP_LABEL}
       </Text>
     </XStack>
@@ -106,7 +100,7 @@ function HelpSteps({ palette }: PaletteProps) {
       {TEAM_ID_HELP_STEPS.map((step, index) => (
         <XStack key={step} gap={10} alignItems="flex-start">
           <Text
-            fontFamily="$mono"
+            fontFamily="mono"
             fontSize={11}
             fontWeight="500"
             color={palette.accent}
@@ -115,15 +109,15 @@ function HelpSteps({ palette }: PaletteProps) {
             height={20}
             borderRadius={10}
             textAlign="center"
-            lineHeight={20}
+            lineHeight="20px"
           >
             {index + 1}
           </Text>
           <Text
             flexShrink={1}
-            fontFamily="$body"
+            fontFamily="body"
             fontSize={13}
-            lineHeight={19}
+            lineHeight="19px"
             color={palette.stepText}
           >
             {step}
@@ -143,14 +137,14 @@ function HelpExample({ palette }: PaletteProps) {
       borderColor={palette.divider}
       alignItems="flex-start"
     >
-      <Text fontFamily="$mono" fontSize={12} lineHeight={18} color={palette.urlMuted}>
+      <Text fontFamily="mono" fontSize={12} lineHeight="18px" color={palette.urlMuted}>
         {TEAM_ID_HELP_EXAMPLE.prefix}
-        <Text fontFamily="$mono" fontSize={12} fontWeight="500" color={palette.accent}>
+        <Text fontFamily="mono" fontSize={12} fontWeight="500" color={palette.accent}>
           {TEAM_ID_HELP_EXAMPLE.id}
         </Text>
         {TEAM_ID_HELP_EXAMPLE.suffix}
       </Text>
-      <Text fontFamily="$body" fontSize={11} color={palette.urlMuted}>
+      <Text fontFamily="body" fontSize={11} color={palette.urlMuted}>
         That number is your team ID.
       </Text>
     </YStack>
@@ -177,12 +171,12 @@ function HelpPanel({ palette }: PaletteProps) {
         onPress={() => {
           void Linking.openURL(FPL_HREF);
         }}
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={12}
         fontWeight="600"
         color={palette.accent}
         alignSelf="flex-start"
-        pressStyle={{ opacity: 0.7 }}
+        opacity="press:0.7"
       >
         Open the FPL site →
       </Text>

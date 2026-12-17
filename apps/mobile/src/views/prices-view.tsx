@@ -73,7 +73,7 @@ function PriceList({ rows }: PriceListProps) {
     <Card>
       {rows.length === 0 ? (
         <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
-          <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+          <Text fontFamily="body" fontSize={12} color="colorSubtle">
             No price changes match this filter.
           </Text>
         </YStack>
@@ -147,7 +147,7 @@ export function PricesView() {
 
       {isError ? (
         <Card paddingHorizontal={16} paddingVertical={28}>
-          <Text fontFamily="$body" fontSize={13} color="$danger" textAlign="center">
+          <Text fontFamily="body" fontSize={13} color="danger" textAlign="center">
             Couldn't load price data right now.
           </Text>
         </Card>

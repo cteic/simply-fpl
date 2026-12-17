@@ -30,7 +30,7 @@ function SubsToggleButton({ label, active, onPress }: SubsToggleButtonProps) {
       render="button"
       role="button"
       onPress={onPress}
-      fontFamily="$body"
+      fontFamily="body"
       fontSize={11}
       fontWeight="600"
       paddingHorizontal={11}
@@ -53,7 +53,7 @@ function HeroHeaderRow({ hero }: LiveRankHeroProps) {
   return (
     <XStack alignItems="center" justifyContent="space-between" gap={10} flexWrap="wrap">
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={10}
         fontWeight="600"
         textTransform="uppercase"
@@ -99,7 +99,7 @@ function HeroMovementRow({ hero }: LiveRankHeroProps) {
           paddingVertical={3}
           borderRadius={99}
         >
-          <Text fontFamily="$mono" fontSize={13} fontWeight="500" color="#0B4F49">
+          <Text fontFamily="mono" fontSize={13} fontWeight="500" color="#0B4F49">
             {movementLabel}
           </Text>
         </XStack>
@@ -113,12 +113,12 @@ function HeroMovementRow({ hero }: LiveRankHeroProps) {
           paddingVertical={3}
           borderRadius={99}
         >
-          <Text fontFamily="$body" fontSize={12} color="rgba(255,255,255,0.8)">
+          <Text fontFamily="body" fontSize={12} color="rgba(255,255,255,0.8)">
             {t('live_rank.status_live')}
           </Text>
         </XStack>
       ) : null}
-      <Text fontFamily="$body" fontSize={12.5} color="rgba(255,255,255,0.8)">
+      <Text fontFamily="body" fontSize={12.5} color="rgba(255,255,255,0.8)">
         {isSettled
           ? t('live_rank.final_after_gw', { gw: currentGw ?? '' })
           : t('live_rank.since_gw_start')}
@@ -132,16 +132,16 @@ function HeroRankDetails({ hero }: LiveRankHeroProps) {
   if (!rankDetails) return null;
   return (
     <XStack alignItems="center" gap={10} marginTop={6} flexWrap="wrap">
-      <Text fontFamily="$mono" fontSize={12.5} color="rgba(255,255,255,0.85)">
+      <Text fontFamily="mono" fontSize={12.5} color="rgba(255,255,255,0.85)">
         {shouldShowPostSubs
           ? `Pre-subs ~${rankDetails.preSubsRank.toLocaleString()}`
           : `Post-subs ~${rankDetails.postSubsRank.toLocaleString()}`}
       </Text>
-      <Text fontFamily="$body" fontSize={12.5} color="rgba(255,255,255,0.55)">
+      <Text fontFamily="body" fontSize={12.5} color="rgba(255,255,255,0.55)">
         was {rankDetails.oldRank.toLocaleString()}
       </Text>
       <Text
-        fontFamily="$mono"
+        fontFamily="mono"
         fontSize={12.5}
         color={rankDetails.changePct >= 0 ? '#34D399' : 'rgba(255,255,255,0.8)'}
       >
@@ -157,11 +157,11 @@ function HeroTargets({ hero }: LiveRankHeroProps) {
   if (!targets) return null;
   return (
     <XStack alignItems="center" gap={10} marginTop={6} flexWrap="wrap">
-      <Text fontFamily="$mono" fontSize={12.5} color="rgba(255,255,255,0.85)">
+      <Text fontFamily="mono" fontSize={12.5} color="rgba(255,255,255,0.85)">
         {describeHold(targets.holdFromHere)}
       </Text>
       {targets.nextTarget ? (
-        <Text fontFamily="$mono" fontSize={12.5} color="rgba(255,255,255,0.55)">
+        <Text fontFamily="mono" fontSize={12.5} color="rgba(255,255,255,0.55)">
           {t('live_rank.target_needs', {
             rank: formatCompactRank(targets.nextTarget.rank),
             count: targets.nextTarget.pointsFromHere,
@@ -195,7 +195,7 @@ function HeroSeason({ hero }: LiveRankHeroProps) {
         </YStack>
       ) : null}
       {seasonLine ? (
-        <Text fontFamily="$body" fontSize={11.5} color="rgba(255,255,255,0.72)" marginTop={4}>
+        <Text fontFamily="body" fontSize={11.5} color="rgba(255,255,255,0.72)" marginTop={4}>
           {seasonLine}
         </Text>
       ) : null}
@@ -222,7 +222,7 @@ function HeroFreshness({ hero }: LiveRankHeroProps) {
         />
       </YStack>
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={11}
         color="rgba(255,255,255,0.72)"
         aria-label={t('live_rank.freshness_aria')}
@@ -243,9 +243,9 @@ export function LiveRankHero({ hero }: LiveRankHeroProps) {
       overflow="hidden"
       paddingHorizontal={22}
       paddingVertical={22}
-      backgroundColor="$featureSurface"
+      backgroundColor="featureSurface"
       borderWidth={heroSurface.borderWidth}
-      borderColor="$featureBorder"
+      borderColor="featureBorder"
       style={{ backgroundImage: heroSurface.backgroundImage }}
     >
       <YStack marginBottom={12}>
@@ -257,14 +257,13 @@ export function LiveRankHero({ hero }: LiveRankHeroProps) {
       <NumberTicker
         value={hero.heroRank}
         format={(n) => n.toLocaleString()}
-        fontFamily="$mono"
-        fontSize={56}
-        lineHeight={58}
+        fontFamily="mono"
+        fontSize="56px sm:44px"
+        lineHeight="58px sm:46px"
         fontWeight="400"
         letterSpacing={-2}
-        color="$inverse"
+        color="inverse"
         marginTop={6}
-        $sm={{ fontSize: 44, lineHeight: 46 }}
       />
 
       <HeroMovementRow hero={hero} />

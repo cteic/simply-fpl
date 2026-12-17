@@ -38,15 +38,15 @@ interface TonePalette {
 
 const TONES: Record<TeamIdHelpTone, TonePalette> = {
   default: {
-    trigger: '$colorMuted',
-    triggerHover: '$color',
-    accent: '$brand',
-    accentBg: '$brandBg',
-    panelBg: '$brandBg',
-    panelBorder: '$border',
-    stepText: '$color',
-    urlMuted: '$colorSubtle',
-    divider: '$border',
+    trigger: 'colorMuted',
+    triggerHover: 'color',
+    accent: 'brand',
+    accentBg: 'brandBg',
+    panelBg: 'brandBg',
+    panelBorder: 'border',
+    stepText: 'color',
+    urlMuted: 'colorSubtle',
+    divider: 'border',
   },
   inverse: {
     trigger: 'rgba(255,255,255,0.72)',
@@ -101,7 +101,7 @@ function HelpTrigger({ palette, open, onToggle }: HelpTriggerProps) {
       paddingVertical={4}
     >
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={11}
         color={palette.accent}
         style={{
@@ -113,11 +113,10 @@ function HelpTrigger({ palette, open, onToggle }: HelpTriggerProps) {
         ▸
       </Text>
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={13}
         fontWeight="500"
-        color={palette.trigger}
-        hoverStyle={{ color: palette.triggerHover }}
+        color={`${palette.trigger} hover:${palette.triggerHover}`}
       >
         {t('team_id_help.label')}
       </Text>
@@ -131,7 +130,7 @@ function HelpSteps({ palette }: PaletteProps) {
       {TEAM_ID_HELP_STEPS.map((step, index) => (
         <XStack key={step} gap={10} alignItems="flex-start">
           <Text
-            fontFamily="$mono"
+            fontFamily="mono"
             fontSize={11}
             fontWeight="500"
             color={palette.accent}
@@ -140,15 +139,15 @@ function HelpSteps({ palette }: PaletteProps) {
             height={20}
             borderRadius={10}
             textAlign="center"
-            lineHeight={20}
+            lineHeight="20px"
           >
             {index + 1}
           </Text>
           <Text
             flexShrink={1}
-            fontFamily="$body"
+            fontFamily="body"
             fontSize={13}
-            lineHeight={19}
+            lineHeight="19px"
             color={palette.stepText}
           >
             {step}
@@ -168,14 +167,14 @@ function HelpExample({ palette }: PaletteProps) {
       borderColor={palette.divider}
       alignItems="flex-start"
     >
-      <Text fontFamily="$mono" fontSize={12} lineHeight={18} color={palette.urlMuted}>
+      <Text fontFamily="mono" fontSize={12} lineHeight="18px" color={palette.urlMuted}>
         {t('team_id_help.example_prefix')}
-        <Text fontFamily="$mono" fontSize={12} fontWeight="500" color={palette.accent}>
+        <Text fontFamily="mono" fontSize={12} fontWeight="500" color={palette.accent}>
           {t('team_id_help.example_id')}
         </Text>
         {t('team_id_help.example_suffix')}
       </Text>
-      <Text fontFamily="$body" fontSize={11} color={palette.urlMuted}>
+      <Text fontFamily="body" fontSize={11} color={palette.urlMuted}>
         {t('team_id_help.id_note')}
       </Text>
     </YStack>
@@ -200,13 +199,13 @@ function HelpPanel({ palette }: PaletteProps) {
 
       <Text
         render={<a href={FPL_HREF} target="_blank" rel="noreferrer" />}
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={12}
         fontWeight="600"
         color={palette.accent}
         alignSelf="flex-start"
         cursor="pointer"
-        hoverStyle={{ opacity: 0.8 }}
+        opacity="hover:0.8"
       >
         {t('team_id_help.open_fpl')}
       </Text>

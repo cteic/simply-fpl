@@ -51,12 +51,12 @@ function WhatIfHeader({ title, hasActive, onReset, onClose }: WhatIfHeaderProps)
   return (
     <XStack justifyContent="space-between" alignItems="center">
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={10}
         fontWeight="600"
         textTransform="uppercase"
         letterSpacing={0.8}
-        color="$colorSubtle"
+        color="colorSubtle"
       >
         {title}
       </Text>
@@ -65,9 +65,9 @@ function WhatIfHeader({ title, hasActive, onReset, onClose }: WhatIfHeaderProps)
           <Text
             render="button"
             role="button"
-            fontFamily="$body"
+            fontFamily="body"
             fontSize={10}
-            color="$brand"
+            color="brand"
             cursor="pointer"
             onPress={onReset}
           >
@@ -77,12 +77,11 @@ function WhatIfHeader({ title, hasActive, onReset, onClose }: WhatIfHeaderProps)
         <Text
           render="button"
           role="button"
-          fontFamily="$body"
+          fontFamily="body"
           fontSize={11}
-          color="$colorSubtle"
+          color="colorSubtle hover:color"
           cursor="pointer"
           onPress={onClose}
-          hoverStyle={{ color: '$color' }}
         >
           ✕
         </Text>
@@ -101,9 +100,9 @@ function WhatIfResult({ simulatedPoints, deltaPoints, deltaRank }: WhatIfResultP
   return (
     <XStack
       data-testid="what-if-result"
-      backgroundColor={deltaPoints >= 0 ? '$positiveBg' : '$negativeBg'}
+      backgroundColor={deltaPoints >= 0 ? 'positiveBg' : 'negativeBg'}
       borderWidth={1}
-      borderColor={deltaPoints >= 0 ? '$positiveBorder' : 'transparent'}
+      borderColor={deltaPoints >= 0 ? 'positiveBorder' : 'transparent'}
       borderRadius={6}
       paddingHorizontal={10}
       paddingVertical={7}
@@ -112,19 +111,19 @@ function WhatIfResult({ simulatedPoints, deltaPoints, deltaRank }: WhatIfResultP
       flexWrap="wrap"
     >
       <Text
-        fontFamily="$mono"
+        fontFamily="mono"
         fontSize={14}
         fontWeight="500"
-        color={deltaPoints >= 0 ? '$positive' : '$negative'}
+        color={deltaPoints >= 0 ? 'positive' : 'negative'}
       >
         {simulatedPoints} pts
       </Text>
-      <Text fontFamily="$mono" fontSize={11} color={deltaPoints >= 0 ? '$positive' : '$negative'}>
+      <Text fontFamily="mono" fontSize={11} color={deltaPoints >= 0 ? 'positive' : 'negative'}>
         {deltaPoints >= 0 ? '+' : ''}
         {deltaPoints}
       </Text>
       {deltaRank !== null ? (
-        <Text fontFamily="$mono" fontSize={11} color={deltaRank >= 0 ? '$positive' : '$negative'}>
+        <Text fontFamily="mono" fontSize={11} color={deltaRank >= 0 ? 'positive' : 'negative'}>
           {deltaRank >= 0 ? '↑' : '↓'} {Math.abs(deltaRank).toLocaleString()} rank
         </Text>
       ) : null}
@@ -149,8 +148,7 @@ function CandidateRow({ candidate, isActive, onSelectCandidate, setHoveredId }: 
       borderRadius={6}
       alignItems="center"
       justifyContent="space-between"
-      backgroundColor={isActive ? '$brandBg' : 'transparent'}
-      hoverStyle={{ backgroundColor: '$background' }}
+      backgroundColor={`${isActive ? 'brandBg' : 'transparent'} hover:background`}
       onPress={() => {
         onSelectCandidate(candidate.id);
         setHoveredId(null);
@@ -161,27 +159,27 @@ function CandidateRow({ candidate, isActive, onSelectCandidate, setHoveredId }: 
       <XStack alignItems="center" gap={6}>
         {candidate.positionShort ? (
           <Text
-            fontFamily="$body"
+            fontFamily="body"
             fontSize={9}
             fontWeight="600"
             textTransform="uppercase"
             letterSpacing={0.4}
-            color="$colorSubtle"
+            color="colorSubtle"
             width={24}
           >
             {candidate.positionShort}
           </Text>
         ) : null}
         <Text
-          fontFamily="$body"
+          fontFamily="body"
           fontSize={12}
-          color={isActive ? '$brand' : '$color'}
+          color={isActive ? 'brand' : 'color'}
           fontWeight={isActive ? '600' : '400'}
         >
           {candidate.name}
         </Text>
       </XStack>
-      <Text fontFamily="$mono" fontSize={11} color="$colorMuted">
+      <Text fontFamily="mono" fontSize={11} color="colorMuted">
         {candidate.livePoints} pts
       </Text>
     </XStack>
@@ -214,9 +212,9 @@ function CandidateList({
       ))}
       {candidates.length === 0 ? (
         <Text
-          fontFamily="$body"
+          fontFamily="body"
           fontSize={12}
-          color="$colorMuted"
+          color="colorMuted"
           paddingHorizontal={8}
           paddingVertical={6}
         >
@@ -253,9 +251,9 @@ interface PanelFrameProps {
 function PanelFrame({ children }: PanelFrameProps) {
   return (
     <YStack
-      backgroundColor="$surface"
+      backgroundColor="surface"
       borderWidth={1}
-      borderColor="$border"
+      borderColor="border"
       borderRadius={10}
       padding={14}
       gap={10}
@@ -267,7 +265,7 @@ function PanelFrame({ children }: PanelFrameProps) {
 
 function PhaseNote() {
   return (
-    <Text fontFamily="$body" fontSize={10} color="$colorSubtle" lineHeight={14}>
+    <Text fontFamily="body" fontSize={10} color="colorSubtle" lineHeight="14px">
       Phase 1 · No price or chip simulation
     </Text>
   );
