@@ -22,7 +22,7 @@ Most of the surfaces already exist. The work is one new surface, the match-day f
 
 | Rank | Feature             | What the user sees                                                                                       | Tier | Builds on                         |
 | ---- | ------------------- | -------------------------------------------------------------------------------------------------------- | ---- | --------------------------------- |
-| 1    | Match-day feed      | "62' Saka scores. Three of your rivals own him. You drop 1,204 places."                                  | Free | Goal toasts, RFC 001 live fan-out |
+| 1    | Match-day feed      | "Saka scores. Three rivals own him. In this update, you drop 1,204 places."                              | Free | Goal toasts, RFC 001 live fan-out |
 | 2    | A league that moves | Rows slide when points change. A badge marks the moment you pass a rival: "You overtook Dave"            | Free | League-table design, Rivals       |
 | 3    | Deadline trade-offs | "Haaland is projected to add 3.1 points over three gameweeks, or −0.9 after the four-point hit."         | Pro  | Deadline Day, Planner             |
 | 4    | Rivalry history     | "You lead Dave 9–6 on gameweek wins this season. He has beaten you three weeks running."                 | Pro  | Rivals, Head to Head              |
@@ -36,22 +36,22 @@ Why this order:
 
 ## Where the code goes
 
-The live diff already exists. `diffLiveSquadEvents` in `packages/fpl-client` compares two refreshes and emits goal, assist, bonus, red card and lost clean sheet events, with captain and bench boost handled. `useLiveSquadEvents` in `packages/features` drives the goal toasts from it.
+The goal toasts use `diffLiveSquadEvents` to compare two refreshes for the user's own picks, including captain and bench boost. The first snapshot is a baseline and produces no earlier events. Rival-only events and a complete gameweek history need separate inputs.
 
-The feed adds what the toasts lack:
+The proposed feed starts with events observed since it opened. A full gameweek log needs event history; it is not part of this first pass. The feed would need:
 
-| Missing piece                                 | Example                            | Needs                                                          |
-| --------------------------------------------- | ---------------------------------- | -------------------------------------------------------------- |
-| A log that keeps every event for the gameweek | Scroll back to the 1:30pm kick-off | A hook in `packages/features` that appends instead of expiring |
-| The match minute                              | "62'"                              | Fixture minutes. `FplFixture` does not type `minutes` yet      |
-| Rival ownership                               | "Three of your rivals own him"     | Rival picks, which the Rivals board already loads              |
-| The rank effect                               | "You drop 1,204 places"            | The live rank estimate before and after the refresh            |
+| Missing piece                  | Example                                   | Needs                                                                                                                   |
+| ------------------------------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| A log since the feed opened    | Scroll back to an event seen this session | Keep detected events instead of expiring the toasts                                                                     |
+| A verified event minute        | "62'" when known                          | An event timestamp, not the current fixture minute. Omit the minute when unknown.                                       |
+| Rival ownership                | "Three rivals own him"                    | Detect changes for players owned by the user or a rival, count ownership separately and show each detected change once. |
+| Rank change during the refresh | "In this update, you drop 1,204 places"   | The rank estimates before and after the whole refresh. Do not assign the combined change to one goal.                   |
 
-Season Replay already plays back the 2025-26 season, so specs can feed real gameweeks through and assert exact lines.
+Season Replay can check gameweek outcomes, not exact event order or minutes. Use synthetic, timed snapshots to test the wording and grouped updates without relying on live data.
 
 ## Voice
 
-Terse, a little dramatic, numbers first. One event per line, with the minute first.
+Terse, a little dramatic, numbers first. One event per line, with the minute first only when known.
 
 | Write                                          | Not                                                  |
 | ---------------------------------------------- | ---------------------------------------------------- |
@@ -92,4 +92,4 @@ The moving league uses view transitions on web and Reanimated on mobile. Neither
 
 ## Next step
 
-Pick the first missing piece. The running log is the smallest: it reuses the existing events and needs no new data.
+Start with a log of existing toasts since the feed opened. Add rival-only events and grouped rank changes after the first slice is tested.
