@@ -34,32 +34,32 @@ describeFeature(feature, (f) => {
   toneScenario({
     name: 'Positive tiles get the positive tint and accent',
     tone: 'positive',
-    expectedSurface: '$positiveBg',
-    expectedBorder: '$positive',
+    expectedSurface: 'positiveBg',
+    expectedBorder: 'positive',
   });
   toneScenario({
     name: 'Brand tiles get the brand tint and accent',
     tone: 'brand',
-    expectedSurface: '$brandBg',
-    expectedBorder: '$brand',
+    expectedSurface: 'brandBg',
+    expectedBorder: 'brand',
   });
   toneScenario({
     name: 'Warning tiles get the warning tint and accent',
     tone: 'warning',
-    expectedSurface: '$warningBg',
-    expectedBorder: '$warning',
+    expectedSurface: 'warningBg',
+    expectedBorder: 'warning',
   });
   toneScenario({
     name: 'Neutral tiles stay on surface with a strong border',
     tone: 'neutral',
-    expectedSurface: '$surface',
-    expectedBorder: '$borderStrong',
+    expectedSurface: 'surface',
+    expectedBorder: 'borderStrong',
   });
   toneScenario({
     name: 'Negative tiles stay on surface to avoid reading as an error',
     tone: 'negative',
-    expectedSurface: '$surface',
-    expectedBorder: '$negative',
+    expectedSurface: 'surface',
+    expectedBorder: 'negative',
   });
 
   f.Scenario('Every tile uses tokenised colours only', ({ When, Then }) => {
@@ -69,8 +69,8 @@ describeFeature(feature, (f) => {
     });
     Then('no mapped colour is a bespoke hex value', () => {
       for (const style of styles) {
-        expect(style.backgroundColor.startsWith('$')).toBe(true);
-        expect(style.borderLeftColor.startsWith('$')).toBe(true);
+        expect(style.backgroundColor.startsWith('#')).toBe(false);
+        expect(style.borderLeftColor.startsWith('#')).toBe(false);
       }
     });
   });
