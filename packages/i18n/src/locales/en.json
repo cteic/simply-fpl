@@ -117,6 +117,8 @@
   "live_event.goal": "Goal",
   "live_event.on_bench": "on your bench",
   "live_event.red_card": "Red card",
+  "live_log.empty": "Goals, assists and bonus for your squad appear here as they happen. The log starts when you open this page.",
+  "live_log.title": "Match day",
   "live_rank.arrows_tally": "{{green}} green, {{red}} red arrows",
   "live_rank.autosubs_toggle_aria": "Autosubs toggle",
   "live_rank.best_rank": "season best {{rank}} in GW{{gw}}",
