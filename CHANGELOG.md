@@ -1,5 +1,68 @@
 # Changelog
 
+## [0.19.0](https://github.com/cteic/simply-fpl/compare/v0.18.1...v0.19.0) (2026-12-17)
+
+
+### Features
+
+* **ui:** fold overflowing header links into a More menu ([8d7b3fa](https://github.com/cteic/simply-fpl/commit/8d7b3fa90ce4149319246b674bca5aac83d32aef))
+* **ui:** fold overflowing header links into a More menu ([379c5fd](https://github.com/cteic/simply-fpl/commit/379c5fd5f8c7ac1658b4d5cd6973404feaa1c8e4))
+
+
+### Bug Fixes
+
+* **mobile:** show differentials panel text in the selected language ([c69e73e](https://github.com/cteic/simply-fpl/commit/c69e73e526e1813e24eb63e563d445632ab62d4a))
+* **mobile:** stop the differentials panel loading forever when a rival's picks fail ([86b9769](https://github.com/cteic/simply-fpl/commit/86b97691d516c7b4c4da8f6818564aeb90780e31))
+* **mobile:** stop the differentials panel loading forever when a rival's picks fail ([6b486de](https://github.com/cteic/simply-fpl/commit/6b486de6c5e76fa76518af147ab281f6bf105489))
+* **ui:** drop aria-haspopup from the More button ([0f1a697](https://github.com/cteic/simply-fpl/commit/0f1a697872d5ea7d790d699146d308e3e395ebd2))
+* **web:** disclose session replays and IP handling in analytics consent ([efa42c4](https://github.com/cteic/simply-fpl/commit/efa42c4acca1cb59ff4d1cf1e5ac56be18eca8b1))
+* **web:** send HSTS on production responses ([5ecb9ad](https://github.com/cteic/simply-fpl/commit/5ecb9adc3a99c9c332581b5073a057a176077e5f))
+* **web:** send HSTS on production responses ([0466c1f](https://github.com/cteic/simply-fpl/commit/0466c1fab1a96e52774ab1173decb906b4149aa7))
+* **web:** strip FPL IDs from PostHog URLs and make the consent banner accurate ([7766b11](https://github.com/cteic/simply-fpl/commit/7766b11d16ebb2d5b711db166e4068dbf7cc4383))
+* **web:** strip FPL IDs from PostHog URLs and make the consent banner accurate ([00bd1f4](https://github.com/cteic/simply-fpl/commit/00bd1f475adfb7f8395e8084a793e1c9adce3bb7))
+* **worker:** validate live socket parameters and require internal auth for capture ([3fb0888](https://github.com/cteic/simply-fpl/commit/3fb08882dadf20950f369dd0072b9e713b25ecfb))
+* **worker:** validate live socket parameters and require internal auth for capture ([3344fa1](https://github.com/cteic/simply-fpl/commit/3344fa1b3c79c40b9161a509b34a7398a037ae85))
+
+## [0.18.1](https://github.com/cteic/simply-fpl/compare/v0.18.0...v0.18.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **features:** compare against a loaded rival and keep own-picks failures generic ([b130c5b](https://github.com/cteic/simply-fpl/commit/b130c5bc77b1ee8d4311f3f4943e8411c9cac75e))
+* **features:** stop the planner at the last gameweek of the season ([8121665](https://github.com/cteic/simply-fpl/commit/8121665551ce201296b2727f61fa29129bf6d356))
+* **fpl-client:** count missing CBIT live stats as zero in DefCon progress ([a7d310c](https://github.com/cteic/simply-fpl/commit/a7d310ce5e080ae7eb6c31587bda87a3cb3c7801))
+* **fpl-client:** count missing CBIT live stats as zero in DefCon progress ([94012f2](https://github.com/cteic/simply-fpl/commit/94012f254341edb343b81628fe688762013904a9))
+* **fpl-client:** type the live CBIT stats as optional so the compiler catches missing fields ([aeac9e1](https://github.com/cteic/simply-fpl/commit/aeac9e1c32986c94ad8c2175cb43992df5d31bf5))
+* **mobile:** centre native header titles and match the page background ([a94a060](https://github.com/cteic/simply-fpl/commit/a94a06037c68d1bf33513440d39754421ee0e043))
+* **mobile:** keep scrolled content out from under the status bar ([ef37258](https://github.com/cteic/simply-fpl/commit/ef372582651b512e30b5b65e4c8733a03a5c7b4e))
+* **mobile:** let stacked landing feature cards fill the width ([585d1b6](https://github.com/cteic/simply-fpl/commit/585d1b600df0f31b5c44f60c1abfa36d7911ccee))
+* **mobile:** make the theme picker restyle Home and Leagues ([2006015](https://github.com/cteic/simply-fpl/commit/2006015e4cebe3adffee78bfa2f7c51085f3e849))
+* **mobile:** make themes work and fix layout defects on iOS and Android ([aa2ffd5](https://github.com/cteic/simply-fpl/commit/aa2ffd588c4baa7c793beaee2299deaa5cc208f4))
+* **mobile:** save theme and language under keys SecureStore accepts ([7bc7c30](https://github.com/cteic/simply-fpl/commit/7bc7c30d9e67c0afcfca0bec7ef7e0dcb9990758))
+* **security:** catch tagged bodies, search_path resets and re-grants in the rls check ([7d556da](https://github.com/cteic/simply-fpl/commit/7d556da8d40b210eddcaa9cdf51d248d7f1a5e19))
+* **security:** pin set_updated_at's search_path and stop clients executing handle_new_user ([ab698bc](https://github.com/cteic/simply-fpl/commit/ab698bce1cde2a1b058326c7c9ef9bc6e22244a6))
+* **security:** pin set_updated_at's search_path and stop clients executing handle_new_user ([fc7a3e6](https://github.com/cteic/simply-fpl/commit/fc7a3e625f3dd801d53514ed59c1076c00b78171))
+* **ui:** fit dense pitch captions inside each player cell ([bbb5998](https://github.com/cteic/simply-fpl/commit/bbb599870dc3676c0e1c19c80169cdf8f20fc14b))
+* **ui:** make theme tokens and animated styles reach the web page ([0f1b610](https://github.com/cteic/simply-fpl/commit/0f1b610d2e61c1cc07f1abaf36fa6c0bf312324f))
+* **ui:** make theme tokens and animated styles reach the web page ([f002e88](https://github.com/cteic/simply-fpl/commit/f002e88871a4bd3e73431092048d23611b2d6a61))
+* **ui:** raise subtle text contrast to WCAG AA on every theme surface ([034dd09](https://github.com/cteic/simply-fpl/commit/034dd0975785ee1d390b15c67228e5b566504073))
+* **ui:** raise subtle text contrast to WCAG AA on every theme surface ([7047fe4](https://github.com/cteic/simply-fpl/commit/7047fe4ae277a62d835c15561118deb1c7e53b10))
+* **ui:** use DM Mono for every number and align the YOU row ([f308548](https://github.com/cteic/simply-fpl/commit/f3085480c2b42e12696f1ed911848d69c6dc6371))
+* **ui:** use muted text on the locked price badge so it meets AA ([3d5ef01](https://github.com/cteic/simply-fpl/commit/3d5ef015afa98bda902507073bdc990f6cc754df))
+* **web:** keep landing hero text white on its dark surface in every theme ([d6c6326](https://github.com/cteic/simply-fpl/commit/d6c6326c020272e24c0b5427b5a3d4c028bc9285))
+* **web:** keep rival pick failures out of shared UI ([ea756e8](https://github.com/cteic/simply-fpl/commit/ea756e8d96b0ef1dc7d0eec07a5eef64ec35f904))
+* **web:** paint the page body with root theme variables ([764eb83](https://github.com/cteic/simply-fpl/commit/764eb83b5ff3ef69df16616c21b7bcbd135d3b58))
+* **web:** stop the differentials card loading forever when a rival's picks fail ([fdb2e2c](https://github.com/cteic/simply-fpl/commit/fdb2e2c1b4ef290ab5a63554d25bfb47ea5856d1))
+* **web:** stop the differentials card loading forever when a rival's picks fail ([8eba0c3](https://github.com/cteic/simply-fpl/commit/8eba0c399b1053858f7807196bef4be928e8a5e6))
+* **worker:** paginate rivals-warm leagues and cap picks concurrency ([0953434](https://github.com/cteic/simply-fpl/commit/095343485914f9ff7db7567981a3c2a569f00a28))
+* **worker:** rate limit snapshot, slim and Frank weekly routes ([e15e855](https://github.com/cteic/simply-fpl/commit/e15e855c233b797fe2768b671811b13ebee21b11))
+
+
+### Performance Improvements
+
+* **frank:** answer at low effort and drop the prompt-cache markers ([8713bfb](https://github.com/cteic/simply-fpl/commit/8713bfbe92bf4a8da1cb91c2bdd7d28a403f5ea1))
+* **frank:** answer at low effort and drop the prompt-cache markers ([57580b3](https://github.com/cteic/simply-fpl/commit/57580b3fc55220b54df5a3349b03f026b5259704))
+
 ## [0.18.0](https://github.com/cteic/simply-fpl/compare/v0.17.0...v0.18.0) (2026-12-12)
 
 
