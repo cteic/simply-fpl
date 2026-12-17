@@ -33,6 +33,28 @@ interface CacheTarget {
   ttl: number;
 }
 
+// LiveGwDO writes each changed /event/{gw}/live/ snapshot to `live:gw:{gw}`
+// (RFC 001 section 4). The HTTP fallback serves that mirror first, so polling
+// clients see the DO's latest poll instead of a proxy copy up to a minute old.
+function liveMirrorKey(pathname: string): string | null {
+  const match = /^\/event\/(\d+)\/live\/?$/.exec(pathname);
+  return match?.[1] ? `live:gw:${match[1]}` : null;
+}
+
+async function readLiveMirror(env: FplProxyEnv, pathname: string): Promise<Response | null> {
+  const key = liveMirrorKey(pathname);
+  if (key === null) return null;
+  const mirrored = await env.FPL_CACHE.get(key, 'text').catch(() => null);
+  if (!mirrored) return null;
+  return new Response(mirrored, {
+    headers: {
+      ...CORS_HEADERS,
+      'Content-Type': 'application/json',
+      'X-Cache': 'MIRROR',
+    },
+  });
+}
+
 async function fetchWithCache(
   env: FplProxyEnv,
   ctx: FplProxyContext,
@@ -107,6 +129,9 @@ export async function handleFplProxy(
     fplPath,
     url.search
   );
+  const mirrored = await readLiveMirror(env, fplPath);
+  if (mirrored) return mirrored;
+
   const ttl = getTtl(fplPath);
 
   return fetchWithCache(env, ctx, { cacheKey, upstreamUrl, ttl });
