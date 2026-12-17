@@ -91,7 +91,7 @@ function RivalsWindowRow({
   if (!isPro) return null;
   return (
     <XStack alignItems="center" gap={8} marginBottom={12}>
-      <Text fontFamily="$body" fontSize="$4" color="$colorSubtle">
+      <Text fontFamily="body" fontSize="4" color="colorSubtle">
         Window
       </Text>
       <RivalsWindowSelector
@@ -169,7 +169,7 @@ function RivalBoardRow({ orderedRow, userEntryId, picksErrors, lookups }: RivalB
 function LiveLoadingCard() {
   return (
     <Card paddingHorizontal={16} paddingVertical={14} marginBottom={16}>
-      <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+      <Text fontFamily="body" fontSize={12} color="colorSubtle">
         {t('rivals.loading_live')}
       </Text>
     </Card>
@@ -196,7 +196,7 @@ function RivalsBoardList({
       <YStack gap={10} marginBottom={20}>
         {orderedRows.length === 0 ? (
           <Card paddingHorizontal={16} paddingVertical={14}>
-            <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+            <Text fontFamily="body" fontSize={13} color="colorMuted">
               {t('rivals.no_rival_data')}
             </Text>
           </Card>

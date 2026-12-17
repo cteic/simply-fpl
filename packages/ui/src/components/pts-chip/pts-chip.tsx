@@ -8,16 +8,16 @@ const Chip = styled(XStack, {
 });
 
 const Label = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10.5,
-  color: '$colorMuted',
+  color: 'colorMuted',
 });
 
 const Value = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 11.5,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 interface PtsChipProps {

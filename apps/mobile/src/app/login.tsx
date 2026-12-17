@@ -35,19 +35,19 @@ function LoginForm({ email, onChangeEmail, status, errorMessage, onSubmit }: Log
           keyboardType="email-address"
           autoCapitalize="none"
           autoComplete="email"
-          borderColor="$borderStrong"
-          backgroundColor="$background"
+          borderColor="borderStrong"
+          backgroundColor="background"
         />
         <Button tone="primary" size="md" onPress={onSubmit}>
           {status === 'sending' ? 'Sending…' : 'Send magic link'}
         </Button>
         {status === 'sent' ? (
-          <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+          <Text fontFamily="body" fontSize={13} color="colorMuted">
             Check your inbox — click the link to finish signing in.
           </Text>
         ) : null}
         {status === 'error' && errorMessage ? (
-          <Text fontFamily="$body" fontSize={13} color="$danger">
+          <Text fontFamily="body" fontSize={13} color="danger">
             {errorMessage}
           </Text>
         ) : null}
@@ -83,10 +83,10 @@ export default function LoginScreen() {
   return (
     <Screen testID="screen-login">
       <YStack>
-        <Text fontFamily="$body" fontSize={21} fontWeight="600" letterSpacing={-0.4} color="$color">
+        <Text fontFamily="body" fontSize={21} fontWeight="600" letterSpacing={-0.4} color="color">
           Sign in
         </Text>
-        <Text fontFamily="$body" fontSize={12} color="$colorMuted" marginTop={4}>
+        <Text fontFamily="body" fontSize={12} color="colorMuted" marginTop={4}>
           Magic link via email
         </Text>
       </YStack>

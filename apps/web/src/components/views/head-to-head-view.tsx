@@ -64,7 +64,7 @@ export function HeadToHeadView() {
     <PageShell>
       <YStack data-h2h-branch="invalid">
         <PageHeader title={t('h2h.title')} meta={t('h2h.meta_invalid')} />
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           {t('h2h.invalid_body')}
         </Text>
       </YStack>

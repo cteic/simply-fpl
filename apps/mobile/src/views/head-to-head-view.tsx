@@ -52,16 +52,16 @@ function PickTeamsForm({ savedId, onSubmit }: PickTeamsFormProps) {
           onChangeText={setYourInput}
           placeholder={savedId ? `Your team (${savedId})` : 'Your team ID'}
           keyboardType="number-pad"
-          backgroundColor="$background"
-          borderColor="$borderStrong"
+          backgroundColor="background"
+          borderColor="borderStrong"
         />
         <Input
           value={theirInput}
           onChangeText={setTheirInput}
           placeholder="Rival team ID"
           keyboardType="number-pad"
-          backgroundColor="$background"
-          borderColor="$borderStrong"
+          backgroundColor="background"
+          borderColor="borderStrong"
         />
         <XStack>
           <Button
@@ -184,7 +184,7 @@ const RowBox = styled(XStack, {
   paddingVertical: 9,
   alignItems: 'center',
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   variants: {
     last: { true: { borderBottomWidth: 0 } },
   } as const,
@@ -192,24 +192,24 @@ const RowBox = styled(XStack, {
 
 const RowName = styled(Text, {
   flex: 1,
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12.5,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 const RowMeta = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   marginLeft: 8,
 });
 
 const RowPts = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 12.5,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
   marginLeft: 12,
 });
 
@@ -240,7 +240,7 @@ function DifferentialBlock({
       </YStack>
       {players.length === 0 ? (
         <YStack paddingHorizontal={16} paddingVertical={12}>
-          <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+          <Text fontFamily="body" fontSize={12} color="colorSubtle">
             {empty}
           </Text>
         </YStack>

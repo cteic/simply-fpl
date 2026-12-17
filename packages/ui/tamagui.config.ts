@@ -124,18 +124,6 @@ const dmMono = createFont({
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Tokens
-// ─────────────────────────────────────────────────────────────────────────────
-
-const tokens = createTokens({
-  color: colors,
-  space,
-  size,
-  radius,
-  zIndex,
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
 // Themes
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -253,6 +241,42 @@ const quiet = {
   stadiumDanger: colors.red,
   stadium3: colors.white,
 };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tokens
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Tamagui 3 reads a colour token before a theme value of the same name. A token
+ * that shares a theme role's name would pin that role and stop a theme such as
+ * `quiet` from changing it, so those names live in the themes only.
+ */
+function withoutThemeRoles<T extends Record<string, string>>(
+  palette: T,
+  theme: Record<string, string>
+): Partial<T> {
+  const tokens: Partial<T> = {};
+  for (const name in palette) {
+    if (!(name in theme)) {
+      tokens[name] = palette[name];
+    }
+  }
+  return tokens;
+}
+
+// `transparent` is a CSS keyword, which Tamagui 3 refuses as a token name.
+// Tamagui 3 also keeps theme values in root CSS variables named --t0, --t1 and
+// so on, and writes each colour token to a root variable of the same name. The
+// text tokens t1 to t3 would overwrite those values, so they get longer names.
+const { transparent: _cssKeyword, t1: text1, t2: text2, t3: text3, ...palette } = colors;
+
+const tokens = createTokens({
+  color: { ...withoutThemeRoles(palette, stadium), text1, text2, text3 },
+  space,
+  size,
+  radius,
+  zIndex,
+});
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Config

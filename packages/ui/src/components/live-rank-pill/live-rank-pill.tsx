@@ -9,45 +9,44 @@ import { t } from '@simplyfpl/i18n';
 const Pill = styled(XStack, {
   alignItems: 'center',
   gap: 7,
-  backgroundColor: '$surface',
-  borderColor: '$borderStrong',
+  backgroundColor: 'surface hover:border',
+  borderColor: 'borderStrong',
   borderWidth: 1,
   paddingHorizontal: 11,
   paddingVertical: 3,
-  borderRadius: '$7',
+  borderRadius: '7',
   cursor: 'pointer',
-  hoverStyle: { backgroundColor: '$border' },
   transition: 'fast',
 });
 
 const ANCHOR_STYLE = { textDecoration: 'none' as const };
 
 const Label = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9.5,
   fontWeight: '500',
-  letterSpacing: '$9',
+  letterSpacing: '9',
   textTransform: 'uppercase',
-  color: '$colorMuted',
+  color: 'colorMuted',
 });
 
 const Value = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 13.5,
   fontWeight: '500',
-  color: '$color',
-  letterSpacing: '$1',
+  color: 'color',
+  letterSpacing: '1',
 });
 
 const Move = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 10.5,
   fontWeight: '500',
   variants: {
     move: {
-      up: { color: '$positive' },
-      down: { color: '$negative' },
-      flat: { color: '$colorSubtle' },
+      up: { color: 'positive' },
+      down: { color: 'negative' },
+      flat: { color: 'colorSubtle' },
     },
   } as const,
 });
@@ -115,7 +114,7 @@ export function LiveRankPill({ rank, movement, direction, href }: LiveRankPillPr
         key={pulseKey}
         {...PULSE_HOLD}
         borderRadius={999}
-        backgroundColor={dir === 'down' ? '$negative' : '$positive'}
+        backgroundColor={dir === 'down' ? 'negative' : 'positive'}
         style={pulseKey > 0 ? PULSE_STYLE : undefined}
       />
       <Label>{t('shared.rank')}</Label>

@@ -24,7 +24,7 @@ function ScoutInbox({ isLoading, rows }: ScoutInboxProps) {
       <Card marginBottom={20}>
         {isLoading ? (
           <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
-            <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+            <Text fontFamily="body" fontSize={12} color="colorSubtle">
               {t('common.loading')}
             </Text>
           </YStack>
@@ -32,9 +32,9 @@ function ScoutInbox({ isLoading, rows }: ScoutInboxProps) {
         {!isLoading && rows.length === 0 ? (
           <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
             <Text
-              fontFamily="$body"
+              fontFamily="body"
               fontSize={12}
-              color="$colorSubtle"
+              color="colorSubtle"
               textAlign="center"
               maxWidth={420}
             >
@@ -85,7 +85,7 @@ export function ScoutView() {
 
       {entryId === null ? (
         <Card paddingHorizontal={16} paddingVertical={28} alignItems="center" marginBottom={20}>
-          <Text fontFamily="$body" fontSize={12} color="$colorSubtle" textAlign="center">
+          <Text fontFamily="body" fontSize={12} color="colorSubtle" textAlign="center">
             {t('scout.link_body')}
           </Text>
         </Card>

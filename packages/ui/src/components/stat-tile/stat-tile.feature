@@ -8,28 +8,28 @@ Feature: Stat tile vibrant-stadium tone tokens
 
   Scenario: Positive tiles get the positive tint and accent
     When the tile tone is "positive"
-    Then the tile surface is "$positiveBg"
-    And the tile accent border is "$positive"
+    Then the tile surface is "positiveBg"
+    And the tile accent border is "positive"
 
   Scenario: Brand tiles get the brand tint and accent
     When the tile tone is "brand"
-    Then the tile surface is "$brandBg"
-    And the tile accent border is "$brand"
+    Then the tile surface is "brandBg"
+    And the tile accent border is "brand"
 
   Scenario: Warning tiles get the warning tint and accent
     When the tile tone is "warning"
-    Then the tile surface is "$warningBg"
-    And the tile accent border is "$warning"
+    Then the tile surface is "warningBg"
+    And the tile accent border is "warning"
 
   Scenario: Neutral tiles stay on surface with a strong border
     When the tile tone is "neutral"
-    Then the tile surface is "$surface"
-    And the tile accent border is "$borderStrong"
+    Then the tile surface is "surface"
+    And the tile accent border is "borderStrong"
 
   Scenario: Negative tiles stay on surface to avoid reading as an error
     When the tile tone is "negative"
-    Then the tile surface is "$surface"
-    And the tile accent border is "$negative"
+    Then the tile surface is "surface"
+    And the tile accent border is "negative"
 
   Scenario: Every tile uses tokenised colours only
     When every tile tone is mapped

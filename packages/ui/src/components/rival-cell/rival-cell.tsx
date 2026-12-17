@@ -12,45 +12,45 @@ const Wrap = styled(Card, {
   variants: {
     you: {
       true: {
-        backgroundColor: '$brandBg',
-        borderColor: '$brand',
+        backgroundColor: 'brandBg',
+        borderColor: 'brand',
       },
     },
   } as const,
 });
 
 const Rank = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 13,
   fontWeight: '500',
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   minWidth: 28,
 });
 
 const Manager = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 13,
   fontWeight: '500',
-  letterSpacing: '$5',
-  color: '$color',
+  letterSpacing: '5',
+  color: 'color',
 });
 
 const TeamName = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   marginTop: 1,
 });
 
 const YouTag = styled(Text, {
   alignSelf: 'flex-start',
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$8',
+  letterSpacing: '8',
   color: '#FFFFFF',
-  backgroundColor: '$brand',
+  backgroundColor: 'brand',
   paddingHorizontal: 5,
   paddingVertical: 2,
   borderRadius: 3,
@@ -59,15 +59,15 @@ const YouTag = styled(Text, {
 
 const ChipBadge = styled(Text, {
   alignSelf: 'flex-start',
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9.5,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$8',
-  color: '$warning',
-  backgroundColor: '$warningBg',
+  letterSpacing: '8',
+  color: 'warning',
+  backgroundColor: 'warningBg',
   borderWidth: 1,
-  borderColor: '$warningBorder',
+  borderColor: 'warningBorder',
   paddingHorizontal: 5,
   paddingVertical: 2,
   borderRadius: 3,
@@ -76,11 +76,11 @@ const ChipBadge = styled(Text, {
 
 const HitBadge = styled(Text, {
   alignSelf: 'flex-start',
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 10,
   fontWeight: '500',
-  color: '$negative',
-  backgroundColor: '$negativeBg',
+  color: 'negative',
+  backgroundColor: 'negativeBg',
   paddingHorizontal: 5,
   paddingVertical: 2,
   borderRadius: 3,
@@ -88,10 +88,10 @@ const HitBadge = styled(Text, {
 });
 
 const Points = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 18,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 const MetaRow = styled(XStack, {
@@ -101,15 +101,15 @@ const MetaRow = styled(XStack, {
 });
 
 const MetaLabel = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10.5,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
 });
 
 const MetaValue = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 11,
-  color: '$colorMuted',
+  color: 'colorMuted',
   marginLeft: 4,
 });
 
@@ -203,7 +203,7 @@ export function RivalCell({
     <Wrap
       you={isYou}
       {...(onPress !== undefined && !isYou
-        ? { onPress, cursor: 'pointer', hoverStyle: { borderColor: '$borderStrong' } }
+        ? { onPress, cursor: 'pointer', borderColor: 'hover:borderStrong' }
         : {})}
     >
       <XStack alignItems="center" gap={10}>
