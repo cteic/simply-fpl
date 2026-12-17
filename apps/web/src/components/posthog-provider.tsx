@@ -10,7 +10,7 @@ import { PostHogProvider as PHProvider } from 'posthog-js/react';
 import { auth } from '@simplyfpl/features';
 import { AnalyticsConsentBanner } from '@simplyfpl/ui';
 
-import { ANALYTICS_EVENT, sanitizePath } from '@/lib/analytics';
+import { ANALYTICS_EVENT, sanitizeCaptureResult, sanitizePath } from '@/lib/analytics';
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com';
@@ -54,16 +54,13 @@ function initPostHog(key: string) {
     person_profiles: 'identified_only',
     // Manual capture only — prevents URL-embedded IDs reaching PostHog via autocapture.
     autocapture: false,
+    // Rewrites URL properties ($current_url, $referrer, ...) so FPL IDs never leave the browser.
+    before_send: sanitizeCaptureResult,
     session_recording: {
+      // Mask every text node and input so replays never show manager or team names.
+      maskTextSelector: '*',
       maskAllInputs: true,
       blockSelector: '[data-private]',
-      maskTextFn: (text: string) => {
-        // Strip email-shaped strings
-        let masked = text.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '***@***.***');
-        // Strip 4+ digit numbers (covers FPL entry IDs, league IDs, etc.)
-        masked = masked.replace(/\b\d{4,}\b/g, '****');
-        return masked;
-      },
       // 10% of free-tier sessions are sampled. Pro sessions that touch a Pro
       // feature are force-started below (100%) so subscriber pain is always
       // visible without recording the full free cohort.

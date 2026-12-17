@@ -1,12 +1,8 @@
 import type { ReactNode } from 'react';
 
-import { StyleSheet } from 'react-native';
-
-import { LinearGradient } from 'expo-linear-gradient';
-
 import { styled, Text, XStack, YStack } from 'tamagui';
 
-import { colors } from '../../theme/colors';
+import { FeatureSurface } from '../feature-surface';
 
 const Header = styled(XStack, {
   alignItems: 'flex-start',
@@ -43,9 +39,6 @@ interface PageHeaderProps {
   compact?: boolean;
 }
 
-const STADIUM_STOPS = [colors.stadium1, colors.stadium2, colors.stadium3] as const;
-const STADIUM_LOCATIONS = [0, 0.45, 1] as const;
-
 function stadiumFrameProps(compact: boolean) {
   return compact
     ? { borderRadius: 12, marginBottom: 0, paddingHorizontal: 14, paddingVertical: 10 }
@@ -65,7 +58,7 @@ function StadiumTitle({ title, compact }: StadiumTitleProps) {
       fontSize={compact ? 17 : '$13'}
       fontWeight="600"
       letterSpacing="$2"
-      color="#FFFFFF"
+      color="$inverse"
     >
       {title}
     </Text>
@@ -84,7 +77,7 @@ function StadiumMeta({ meta, compact }: StadiumMetaProps) {
       fontSize={compact ? 11.5 : '$4'}
       {...(compact ? { numberOfLines: 2 } : {})}
       letterSpacing="$6"
-      color="rgba(255,255,255,0.72)"
+      color="$inverseMuted"
       marginTop={5}
     >
       {meta}
@@ -101,14 +94,7 @@ interface StadiumPageHeaderProps {
 
 function StadiumPageHeader({ title, meta, right, compact }: StadiumPageHeaderProps) {
   return (
-    <YStack {...stadiumFrameProps(compact)} overflow="hidden" backgroundColor="$brand">
-      <LinearGradient
-        colors={STADIUM_STOPS}
-        locations={STADIUM_LOCATIONS}
-        start={{ x: 0.9, y: 0 }}
-        end={{ x: 0.1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
+    <FeatureSurface {...stadiumFrameProps(compact)}>
       <XStack alignItems="center" justifyContent="space-between" gap={12} flexWrap="wrap">
         <YStack flexShrink={1}>
           <StadiumTitle title={title} compact={compact} />
@@ -116,7 +102,7 @@ function StadiumPageHeader({ title, meta, right, compact }: StadiumPageHeaderPro
         </YStack>
         {right ? <YStack>{right}</YStack> : null}
       </XStack>
-    </YStack>
+    </FeatureSurface>
   );
 }
 

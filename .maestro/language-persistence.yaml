@@ -1,0 +1,61 @@
+# Maestro E2E: the chosen language survives an app restart
+# Source feature: apps/mobile/src/lib/secure-store-keys.feature
+#
+# Guards: the language was saved under a key with a colon, which SecureStore
+# rejects without an error, so every launch reset it to English. This flow
+# chooses Deutsch, restarts the app without clearing its data, and checks
+# Deutsch is still chosen.
+# Data: scripts/fpl-stub.mjs behind the worker, team 1 ("FPL Test FC").
+
+appId: com.simplyfpl.app
+tags:
+  - pr
+---
+- runFlow: subflows/fresh-launch.yaml
+- runFlow: subflows/save-team.yaml
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: 'Profile'
+      SCREEN: 'screen-profile'
+- scrollUntilVisible:
+    element:
+      id: 'locale-option-de(-selected)?'
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+# A chosen option's testID ends in "-selected", because iOS does not report a
+# radio button's checked state to Maestro. A tap that lands while the tab
+# change still animates can be dropped, so tap again when it is not chosen.
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn:
+          id: 'locale-option-de(-selected)?'
+      - extendedWaitUntil:
+          visible:
+            id: 'locale-option-de-selected'
+          timeout: 5000
+
+# Restart. launchApp stops the app first and keeps its data.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: 'screen-home'
+    timeout: 60000
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: 'Profile'
+      SCREEN: 'screen-profile'
+- scrollUntilVisible:
+    element:
+      id: 'locale-option-de(-selected)?'
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- assertVisible:
+    id: 'locale-option-de-selected'
+- assertNotVisible:
+    id: 'locale-option-en-selected'

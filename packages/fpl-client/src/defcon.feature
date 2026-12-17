@@ -40,3 +40,12 @@ Feature: DefCon progress computation
     And the current is 0 and threshold is 10
     And the percentage is 0
     And awarded is false
+
+  Scenario: Live stats without CBIT fields count as zero
+    Given a midfielder whose live stats have no clearances-blocks-interceptions or tackles
+    When I compute DefCon progress
+    Then the progress is eligible
+    And the current is 0 and threshold is 12
+    And the percentage is 0
+    And awarded is false
+    And the breakdown counts are 0

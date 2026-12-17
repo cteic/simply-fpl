@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react';
 
+import { useThemeName } from 'tamagui';
+
 import type { UseLiveRankEstimateResult } from '@simplyfpl/features/live-rank';
 import { formatCompactRank } from '@simplyfpl/fpl-client';
 import type { SeasonStory } from '@simplyfpl/types';
-import { Logo, NumberTicker, TeamPill, Text, XStack, YStack } from '@simplyfpl/ui';
+import {
+  FeatureSurface,
+  Logo,
+  NumberTicker,
+  resolveThemeName,
+  TeamPill,
+  Text,
+  XStack,
+  YStack,
+} from '@simplyfpl/ui';
 
 import { RankSparkline } from '@/components/rank-sparkline';
 import { RefreshBar } from '@/components/refresh-bar';
-import { StadiumGradient } from '@/components/stadium-gradient';
 import type { HeroStatus } from '@/views/live-rank-summary';
 
 export type SubsMode = 'pre' | 'post';
@@ -61,7 +71,7 @@ function LiveDot() {
       width={6}
       height={6}
       borderRadius={99}
-      backgroundColor="#34D399"
+      backgroundColor="$stadiumAccent"
       opacity={isBright ? 1 : 0.3}
     />
   );
@@ -82,8 +92,8 @@ function SubsToggleButton({ label, active, onPress }: SubsToggleButtonProps) {
       fontWeight="600"
       paddingHorizontal={11}
       paddingVertical={4}
-      color={active ? '#0B4F49' : 'rgba(255,255,255,0.78)'}
-      backgroundColor={active ? '#34D399' : 'transparent'}
+      color={active ? '$stadium3' : '$inverseStrong'}
+      backgroundColor={active ? '$stadiumAccent' : 'transparent'}
       pressStyle={{ opacity: 0.7 }}
     >
       {label}
@@ -107,7 +117,7 @@ function HeroLabelRow({ heroLabel, hasAutosubs, subsMode, onChangeSubsMode }: He
         fontWeight="600"
         textTransform="uppercase"
         letterSpacing={1.4}
-        color="#34D399"
+        color="$stadiumAccent"
       >
         {heroLabel}
       </Text>
@@ -115,7 +125,7 @@ function HeroLabelRow({ heroLabel, hasAutosubs, subsMode, onChangeSubsMode }: He
         <XStack
           alignItems="center"
           borderWidth={1}
-          borderColor="rgba(255,255,255,0.28)"
+          borderColor="$overlay5"
           borderRadius={99}
           overflow="hidden"
         >
@@ -139,12 +149,12 @@ function MovedBadge({ movementLabel }: { movementLabel: string | null }) {
   return (
     <XStack
       alignItems="center"
-      backgroundColor="#34D399"
+      backgroundColor="$stadiumAccent"
       paddingHorizontal={9}
       paddingVertical={2}
       borderRadius={99}
     >
-      <Text fontFamily="$mono" fontSize={12.5} fontWeight="500" color="#0B4F49">
+      <Text fontFamily="$mono" fontSize={12.5} fontWeight="500" color="$stadium3">
         {movementLabel}
       </Text>
     </XStack>
@@ -157,13 +167,13 @@ function LiveBadge() {
       alignItems="center"
       gap={6}
       borderWidth={1}
-      borderColor="rgba(255,255,255,0.3)"
+      borderColor="$overlay5"
       paddingHorizontal={9}
       paddingVertical={2}
       borderRadius={99}
     >
       <LiveDot />
-      <Text fontFamily="$body" fontSize={12} color="rgba(255,255,255,0.85)">
+      <Text fontFamily="$body" fontSize={12} color="$inverseStrong">
         live
       </Text>
     </XStack>
@@ -185,23 +195,23 @@ function HeroStatusRow(props: HeroStatusRowProps) {
   return (
     <XStack alignItems="center" gap={8} marginTop={2} flexWrap="wrap">
       {heroStatus === 'final' ? (
-        <Text fontFamily="$body" fontSize={12} color="rgba(255,255,255,0.8)">
+        <Text fontFamily="$body" fontSize={12} color="$inverseStrong">
           {`final after GW${currentGw ?? ''}`}
         </Text>
       ) : null}
       {heroStatus === 'moved' ? <MovedBadge movementLabel={movementLabel} /> : null}
       {heroStatus === 'live' ? <LiveBadge /> : null}
       {heroStatus === 'final' ? null : (
-        <Text fontFamily="$body" fontSize={12} color="rgba(255,255,255,0.6)">
+        <Text fontFamily="$body" fontSize={12} color="$inverseSoft">
           {`was ${preGwRank.toLocaleString()}`}
         </Text>
       )}
       {subsAltLabel ? (
-        <Text fontFamily="$mono" fontSize={12} color="rgba(255,255,255,0.85)">
+        <Text fontFamily="$mono" fontSize={12} color="$inverseStrong">
           {subsAltLabel}
         </Text>
       ) : null}
-      <Text fontFamily="$body" fontSize={10.5} color="rgba(255,255,255,0.6)" marginLeft="auto">
+      <Text fontFamily="$body" fontSize={10.5} color="$inverseSoft" marginLeft="auto">
         {isLoading ? 'updating…' : `updated ${formatLiveAgo(agoMs)}`}
       </Text>
     </XStack>
@@ -215,11 +225,11 @@ function RankTargetsRow({
 }) {
   return (
     <XStack alignItems="center" gap={10} marginTop={6} flexWrap="wrap" testID="rank-targets">
-      <Text fontFamily="$mono" fontSize={12.5} color="rgba(255,255,255,0.85)">
+      <Text fontFamily="$mono" fontSize={12.5} color="$inverseStrong">
         {describeHold(targets.holdFromHere)}
       </Text>
       {targets.nextTarget ? (
-        <Text fontFamily="$mono" fontSize={12.5} color="rgba(255,255,255,0.55)">
+        <Text fontFamily="$mono" fontSize={12.5} color="$inverseSoft">
           {`top ${formatCompactRank(targets.nextTarget.rank)} needs ${targets.nextTarget.pointsFromHere} more`}
         </Text>
       ) : null}
@@ -232,7 +242,7 @@ function SeasonLine({ seasonLine }: { seasonLine: string }) {
     <Text
       fontFamily="$body"
       fontSize={11}
-      color="rgba(255,255,255,0.72)"
+      color="$inverseMuted"
       marginTop={4}
       numberOfLines={1}
       testID="season-line"
@@ -253,10 +263,19 @@ export interface HeroCardProps extends HeroStatusRowProps, HeroLabelRowProps {
 
 export function HeroCard(props: HeroCardProps) {
   const { entryId, onChangeTeam, heroRank, targets, sparkPoints, seasonLine, isLoading } = props;
+  // Quiet puts the hero on a light surface, where the white stadium lockup
+  // would vanish.
+  const themeName = resolveThemeName(useThemeName());
+  const logoTone = themeName === 'quiet' ? 'default' : 'stadium';
   return (
-    <StadiumGradient borderRadius={12} paddingHorizontal={14} paddingVertical={10}>
+    <FeatureSurface
+      borderRadius={12}
+      paddingHorizontal={14}
+      paddingVertical={10}
+      testID={`hero-surface-${themeName}`}
+    >
       <XStack alignItems="center" justifyContent="space-between" gap={8} marginBottom={4}>
-        <Logo variant="lockup" tone="stadium" size="sm" />
+        <Logo variant="lockup" tone={logoTone} size="sm" />
         <TeamPill teamId={entryId} onPress={onChangeTeam} />
       </XStack>
       <HeroLabelRow {...props} />
@@ -270,7 +289,7 @@ export function HeroCard(props: HeroCardProps) {
         lineHeight={38}
         fontWeight="400"
         letterSpacing={-1.5}
-        color="#FFFFFF"
+        color="$inverse"
         marginTop={0}
       />
 
@@ -284,6 +303,6 @@ export function HeroCard(props: HeroCardProps) {
       <XStack marginTop={6}>
         <RefreshBar paused={isLoading} />
       </XStack>
-    </StadiumGradient>
+    </FeatureSurface>
   );
 }

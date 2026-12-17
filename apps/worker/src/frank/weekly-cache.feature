@@ -25,6 +25,13 @@ Feature: Frank weekly cache handler
     Then the FRANK_WEEKLY_CACHE contains a weekly payload for GW10
     And the stored payload has captainCandidates and transferTargets
 
+  Scenario: Weekly cron asks for low effort and marks nothing for the prompt cache
+    Given a valid FPL bootstrap in FPL_CACHE for GW10
+    And the Anthropic API returns a valid Frank payload
+    When the Frank weekly cron runs
+    Then the model request sets effort to low
+    And no system block carries cache_control
+
   Scenario: Free and Pro tiers are both served the cached weekly payload
     Given the FRANK_WEEKLY_CACHE contains a valid weekly payload for GW10
     When a GET request is made to /frank/weekly

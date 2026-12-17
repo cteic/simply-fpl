@@ -119,8 +119,9 @@ export interface FplLiveElement {
     bonus: number;
     bps: number;
     total_points: number;
-    clearances_blocks_interceptions: number;
-    tackles: number;
+    // FPL leaves both out of some live responses, so treat them as optional.
+    clearances_blocks_interceptions?: number;
+    tackles?: number;
   };
   explain: FplExplain[];
 }
