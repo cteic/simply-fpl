@@ -4,11 +4,7 @@ import { expect, vi } from 'vitest';
 
 import type { RateLimitBindings } from './env';
 import { enforceRateLimit, RATE_LIMITS } from './rate-limit';
-import {
-  makeFakeRateLimiter,
-  makeThrowingRateLimiter,
-  type FakeRateLimiter,
-} from './test-support/fake-rate-limiter';
+import { makeFakeRateLimiter, makeThrowingRateLimiter } from './test-support/fake-rate-limiter';
 
 const CLIENT_IP = '203.0.113.7';
 
@@ -88,11 +84,11 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
   );
 
   Scenario('Routes that share a binding keep separate counters', ({ Given, When, Then, And }) => {
-    let slim: FakeRateLimiter;
-    Given('the client IP has used its prices allowance for this minute', () => {
-      slim = makeFakeRateLimiter(60);
-      slim.seed(`prices:${CLIENT_IP}`, 60);
-      env = { RL_SLIM: slim };
+    Given('the client IP has used its prices allowance for this minute', async () => {
+      env = { RL_SLIM: makeFakeRateLimiter(60) };
+      for (let i = 0; i < 60; i += 1) {
+        await enforceRateLimit(env, CLIENT_IP, RATE_LIMITS.prices);
+      }
     });
     When('the client IP requests the slim bootstrap', async () => {
       response = await enforceRateLimit(env, CLIENT_IP, RATE_LIMITS.bootstrapSlim);
@@ -100,8 +96,9 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     Then('the request is not rate limited', () => {
       expect(response).toBeNull();
     });
-    And('the slim limiter was asked about key "bootstrap-slim:203.0.113.7"', () => {
-      expect(slim.keys).toEqual(['bootstrap-slim:203.0.113.7']);
+    And('a further prices request gets a 429', async () => {
+      const prices = await enforceRateLimit(env, CLIENT_IP, RATE_LIMITS.prices);
+      expect(prices?.status).toBe(429);
     });
   });
 
