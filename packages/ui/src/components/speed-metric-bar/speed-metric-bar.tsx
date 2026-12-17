@@ -11,21 +11,21 @@ interface MetricRowProps {
 
 function MetricRow({ siteLabel, fill, formattedValue, accent }: MetricRowProps) {
   const fillClamped = Math.max(0.04, Math.min(1, fill));
-  const barColor = accent === 'brand' ? '$brand' : '$colorSubtle';
+  const barColor = accent === 'brand' ? 'brand' : 'colorSubtle';
 
   return (
     <YStack gap={5}>
       <XStack justifyContent="space-between" alignItems="center">
-        <Text fontFamily="$body" fontSize={11} color="$colorMuted">
+        <Text fontFamily="body" fontSize={11} color="colorMuted">
           {siteLabel}
         </Text>
-        <Text fontFamily="$mono" fontSize={12} color="$color">
+        <Text fontFamily="mono" fontSize={12} color="color">
           {formattedValue}
         </Text>
       </XStack>
       <XStack height={6} borderRadius={3} overflow="hidden">
         <YStack height={6} flexGrow={fillClamped} backgroundColor={barColor} />
-        <YStack height={6} flexGrow={1 - fillClamped} backgroundColor="$border" />
+        <YStack height={6} flexGrow={1 - fillClamped} backgroundColor="border" />
       </XStack>
     </YStack>
   );
@@ -51,12 +51,12 @@ export function SpeedMetricBar({ label, a, b }: SpeedMetricBarProps) {
   return (
     <YStack gap={10}>
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={10}
         fontWeight="600"
         textTransform="uppercase"
         letterSpacing={1.5}
-        color="$colorSubtle"
+        color="colorSubtle"
       >
         {label}
       </Text>

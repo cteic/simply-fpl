@@ -8,7 +8,7 @@ const Row = styled(XStack, {
   paddingHorizontal: 16,
   paddingVertical: 13,
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   borderStyle: 'solid',
   variants: {
     last: {
@@ -25,9 +25,9 @@ const Dot = styled(YStack, {
   flexShrink: 0,
   variants: {
     tone: {
-      bad: { backgroundColor: '$negative' },
-      warn: { backgroundColor: '$warning' },
-      good: { backgroundColor: '$positive' },
+      bad: { backgroundColor: 'negative' },
+      warn: { backgroundColor: 'warning' },
+      good: { backgroundColor: 'positive' },
     },
   } as const,
   defaultVariants: { tone: 'warn' },
@@ -35,7 +35,7 @@ const Dot = styled(YStack, {
 
 const Chip = styled(Text, {
   alignSelf: 'flex-start',
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9,
   fontWeight: '600',
   textTransform: 'uppercase',
@@ -45,9 +45,9 @@ const Chip = styled(Text, {
   borderRadius: 3,
   variants: {
     tone: {
-      bad: { color: '$negative', backgroundColor: '$negativeBg' },
-      warn: { color: '$warning', backgroundColor: '$warningBg' },
-      good: { color: '$positive', backgroundColor: '$positiveBg' },
+      bad: { color: 'negative', backgroundColor: 'negativeBg' },
+      warn: { color: 'warning', backgroundColor: 'warningBg' },
+      good: { color: 'positive', backgroundColor: 'positiveBg' },
     },
   } as const,
   defaultVariants: { tone: 'warn' },
@@ -71,11 +71,11 @@ export function ScoutEventRow({ tone, chipLabel, title, meta, last = false }: Sc
         <XStack alignItems="center" gap={8}>
           <Chip tone={tone}>{chipLabel}</Chip>
         </XStack>
-        <Text fontFamily="$body" fontSize={13} fontWeight="600" letterSpacing={-0.2} color="$color">
+        <Text fontFamily="body" fontSize={13} fontWeight="600" letterSpacing={-0.2} color="color">
           {title}
         </Text>
         {meta ? (
-          <Text fontFamily="$mono" fontSize={10} color="$colorSubtle">
+          <Text fontFamily="mono" fontSize={10} color="colorSubtle">
             {meta}
           </Text>
         ) : null}
