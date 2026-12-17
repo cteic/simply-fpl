@@ -14,8 +14,8 @@ These cover score arithmetic, captain and vice-captain, transfer hits, Triple Ca
 ## Compare a live or final capture
 
 1. Use a consented test league or your own view and an agreed sample. Record official FPL first and SimplyFPL immediately after. An external site can be a third **observation**, not the authority. Observe it manually or use an authorised feed. Do not scrape, load-test or share private transfers/chat, names or entry IDs.
-2. Use the same season, gameweek, league/sample and aliases on both sides. Take snapshots during a quiet interval and again after a visible change. If events happened between observations, mark that pair inconclusive and capture a fresh pair even if it is inside 60 seconds. Compare net gameweek points (after hits), season points, and the same Classic league table's rank, not overall rank or a single-gameweek sort. Preserve tied ranks.
-3. For each file mark the state `live`, `stale`, or `final` only if that source actually shows it. Mark `complete` false if any agreed sample member or metric was missing or if pagination/access prevented verifying membership. Do not fill blanks with zero. Keep note of where you observed the numbers, the known source timestamp if available and any stat revision, privately and outside the repo.
+2. Use the same season, gameweek, league/sample and aliases on both sides. Take snapshots during a quiet interval and again after a visible change. If a known scoring change happened between observations, add `--intervening-change` before the file paths and capture a fresh pair even if it is inside 60 seconds. Compare net gameweek points (after hits), season points, and the same Classic league table's rank, not overall rank or a single-gameweek sort. Preserve tied ranks.
+3. For each file mark the state `live`, `stale`, or `final` only if that source actually shows it. Mark `complete` false if any agreed sample member or metric was missing or if pagination/access prevented verifying membership. Do not fill blanks with zero. Keep the source and known source timestamp privately and outside the repo. Use the optional `scoringRevision` alias only for a comparable upstream scoring revision. Use the same alias for the same revision, not a local poll ID, and omit it when unknown.
 4. Save both files outside the repo with the following shape. Use matching aliases unrelated to account IDs or names. This is a fictional example:
 
 ```json
@@ -26,6 +26,7 @@ These cover score arithmetic, captain and vice-captain, transfer hits, Triple Ca
   "phase": "live",
   "complete": true,
   "observedAt": "2026-12-26T17:00:00Z",
+  "scoringRevision": "rev-a",
   "entries": [{ "id": "entry-a", "eventPoints": 32, "totalPoints": 942, "rank": 3 }]
 }
 ```
@@ -34,7 +35,7 @@ These cover score arithmetic, captain and vice-captain, transfer hits, Triple Ca
 node scripts/compare-matchday-snapshots.mjs /path/to/official.json /path/to/simplyfpl.json
 ```
 
-Exit 0 = identical observed fields. Exit 1 = comparable pair with differences; inspect the JSON and re-check stable data before filing a live discrepancy. Exit 2 = invalid or inconclusive. The 60-second limit is observer skew, not a guarantee of upstream freshness, common revision or pitch-to-screen latency. A live match is not final parity.
+Exit 0 = identical observed fields. Exit 1 = comparable pair with differences; inspect the JSON and re-check stable data before filing a live discrepancy. Exit 2 = invalid or inconclusive, including different revisions, a revision recorded on only one side, or a known intervening change. When neither capture has a revision, the script can compare the displayed numbers but cannot confirm the source revision. The 60-second limit is observer skew, not a guarantee of upstream freshness, common revision or pitch-to-screen latency. A live match is not final parity.
 
 ## Where to spend the manual checks
 

@@ -23,6 +23,13 @@ function parseSnapshot(input, side) {
   }
   if (!PHASES.includes(input.phase)) invalid(`${side}: phase must be live, final or stale`);
   if (typeof input.complete !== 'boolean') invalid(`${side}: complete must be a boolean`);
+  if (
+    input.scoringRevision !== undefined &&
+    (typeof input.scoringRevision !== 'string' ||
+      !/^[a-z0-9][a-z0-9-]{0,63}$/.test(input.scoringRevision))
+  ) {
+    invalid(`${side}: use a short scoring revision alias`);
+  }
   const timestamp = input.observedAt;
   const observedMs = Date.parse(timestamp);
   if (
@@ -53,7 +60,11 @@ function parseSnapshot(input, side) {
 }
 
 /** Compare manually observed snapshots. Standings are observed ranks, not inferred from a subset. */
-export function compareSnapshots(referenceInput, candidateInput) {
+export function compareSnapshots(
+  referenceInput,
+  candidateInput,
+  { interveningChange = false } = {}
+) {
   const reference = parseSnapshot(referenceInput, 'reference');
   const candidate = parseSnapshot(candidateInput, 'candidate');
   const reasons = [];
@@ -64,6 +75,14 @@ export function compareSnapshots(referenceInput, candidateInput) {
   if (reference.phase !== candidate.phase) reasons.push('Different scoring phases.');
   if ([reference.phase, candidate.phase].includes('stale')) reasons.push('A source is stale.');
   if (!reference.complete || !candidate.complete) reasons.push('A sample capture is incomplete.');
+  if (interveningChange) reasons.push('A known scoring change occurred between the observations.');
+  if (reference.scoringRevision !== candidate.scoringRevision) {
+    if (reference.scoringRevision === undefined || candidate.scoringRevision === undefined) {
+      reasons.push('Only one observation has a known scoring revision.');
+    } else {
+      reasons.push('Different scoring revisions.');
+    }
+  }
   const skewMs = Math.abs(reference.observedMs - candidate.observedMs);
   if (reference.phase === 'live' && skewMs > LIVE_SKEW_MS) {
     reasons.push('Live observations are more than 60 seconds apart.');
@@ -97,13 +116,17 @@ export function compareSnapshots(referenceInput, candidateInput) {
 }
 
 async function main(args) {
-  if (args.length !== 2) {
-    invalid('Usage: node scripts/compare-matchday-snapshots.mjs reference.json candidate.json');
+  const interveningChange = args[0] === '--intervening-change';
+  const files = interveningChange ? args.slice(1) : args;
+  if (files.length !== 2 || files.some((file) => file.startsWith('--'))) {
+    invalid(
+      'Usage: node scripts/compare-matchday-snapshots.mjs [--intervening-change] reference.json candidate.json'
+    );
   }
   const [reference, candidate] = await Promise.all(
-    args.map(async (file) => JSON.parse(await readFile(file, 'utf8')))
+    files.map(async (file) => JSON.parse(await readFile(file, 'utf8')))
   );
-  const result = compareSnapshots(reference, candidate);
+  const result = compareSnapshots(reference, candidate, { interveningChange });
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   if (result.status === 'different') process.exitCode = 1;
   if (result.status === 'not-comparable') process.exitCode = 2;
