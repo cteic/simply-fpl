@@ -1,6 +1,6 @@
 import type { Env } from '../env';
 import { CORS_HEADERS, jsonResponse } from '../http';
-import { enforceRateLimit, LIVE_WS_RATE_LIMIT } from '../rate-limit';
+import { enforceRateLimit, RATE_LIMITS } from '../rate-limit';
 import { isValidRecordingId } from '../replay';
 import { isInternalLiveRequest, parseGameweek, parseReplaySpeed } from './guard';
 
@@ -35,11 +35,7 @@ async function resolveLiveDoName({
     return jsonResponse({ error: 'Missing or invalid ?gw=' }, 400);
   }
 
-  const rateLimited = await enforceRateLimit(env, clientIp, {
-    limit: LIVE_WS_RATE_LIMIT,
-    bucket: 'live-ws',
-    failOpen: true,
-  });
+  const rateLimited = await enforceRateLimit(env, clientIp, RATE_LIMITS.liveWs);
   if (rateLimited) return rateLimited;
 
   const replay = url.searchParams.get('replay');
