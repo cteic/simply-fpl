@@ -35,6 +35,14 @@ describe('buildNavLinks', () => {
       'Deadline',
     ]);
   });
+
+  it('appends Settings last only when asked', () => {
+    expect(labels({ hasEntry: true, prices: false, planner: false })).not.toContain('Settings');
+    expect(labels({ hasEntry: true, prices: false, planner: false, settings: true })).toEqual([
+      'Leagues',
+      'Settings',
+    ]);
+  });
 });
 
 describe('buildLiveLabel', () => {
