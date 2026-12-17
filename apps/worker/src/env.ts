@@ -24,4 +24,5 @@ export interface Env {
   VAPID_SUBJECT?: string;
   NOTIFY_DISPATCH_SECRET?: string;
   FRANK_CACHE_WRITE_SECRET?: string;
+  LIVE_INTERNAL_SECRET?: string;
 }
