@@ -130,11 +130,11 @@ export function useSquadAlerts(
       )
     );
   };
-  const { events: squadEvents } = useLiveSquadEvents({
+  const { events: squadEvents, log: squadLog } = useLiveSquadEvents({
     picks: dataOverride ? null : snapshot?.picks,
     liveGw: dataOverride ? undefined : liveGw,
     bootstrap: dataOverride ? undefined : snapshot?.bootstrap,
     onDetected: handleDetected,
   });
-  return { eventAlerts, squadEvents };
+  return { eventAlerts, squadEvents, squadLog };
 }
