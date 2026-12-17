@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 
 import { rivals } from '@simplyfpl/features';
+import type { DifferentialsTarget } from '@simplyfpl/features/rivals';
 import type {
   FplBootstrapStatic,
   FplEntryGameweekPicks,
@@ -13,7 +14,7 @@ import type { DifferentialPlayer } from '@simplyfpl/ui';
 
 import { useFlipAnimation } from '@/hooks/use-flip-animation';
 
-const { computeDifferentials, computeRivalsBoard } = rivals;
+const { computeDifferentials, computeRivalsBoard, selectDifferentialsTarget } = rivals;
 
 export type RivalsBoardRow = ReturnType<typeof computeRivalsBoard>[number];
 
@@ -129,18 +130,17 @@ export function useOrderedRivalRows({
   }, [board, includedEntryIds, standingsByEntry]);
 }
 
-export function useRivalAbove(
+export function useRivalStandings(
   rivalEntryIds: number[],
-  standingsByEntry: Map<number, FplLeagueStanding>,
-  userRank: number
-): FplLeagueStanding | undefined {
-  return useMemo(() => {
-    return [...rivalEntryIds]
-      .map((id) => standingsByEntry.get(id))
-      .filter((s): s is FplLeagueStanding => s !== undefined)
-      .filter((s) => s.rank < userRank)
-      .sort((a, b) => b.rank - a.rank)[0];
-  }, [rivalEntryIds, standingsByEntry, userRank]);
+  standingsByEntry: Map<number, FplLeagueStanding>
+): FplLeagueStanding[] {
+  return useMemo(
+    () =>
+      rivalEntryIds
+        .map((id) => standingsByEntry.get(id))
+        .filter((s): s is FplLeagueStanding => s !== undefined),
+    [rivalEntryIds, standingsByEntry]
+  );
 }
 
 function lookupPlayer(elementId: number, lookups: RivalLookups): DifferentialPlayer | null {
@@ -174,25 +174,12 @@ export function captainName(
   return playerLookup.get(cap.element)?.web_name ?? null;
 }
 
-interface DifferentialsInput {
-  userPicks: FplEntryGameweekPicks | null;
-  rivalAbove: FplLeagueStanding | undefined;
-  picksMap: Map<number, FplEntryGameweekPicks>;
-  lookups: RivalLookups;
-}
-
-export function buildDifferentialsView({
-  userPicks,
-  rivalAbove,
-  picksMap,
-  lookups,
-}: DifferentialsInput) {
-  const rivalAbovePicks = rivalAbove ? picksMap.get(rivalAbove.entry) : undefined;
+export function buildDifferentialsView(target: DifferentialsTarget, lookups: RivalLookups) {
   const differentials =
-    userPicks && rivalAbovePicks ? computeDifferentials(userPicks, rivalAbovePicks) : null;
+    target.kind === 'compare' ? computeDifferentials(target.userPicks, target.rivalPicks) : null;
   const yoursOnly = toDifferentialPlayers(differentials?.yoursOnly ?? [], lookups);
   const theirsOnly = toDifferentialPlayers(differentials?.theirsOnly ?? [], lookups);
-  return { rivalAbovePicks, differentials, yoursOnly, theirsOnly };
+  return { differentialsTarget: target, differentials, yoursOnly, theirsOnly };
 }
 
 export interface RivalsBoardData {
@@ -220,6 +207,7 @@ export function useRivalsBoardModel({
   standings,
   rivalEntryIds,
   picksMap,
+  picksErrors,
   userPicks,
   liveGw,
   bootstrap,
@@ -244,8 +232,16 @@ export function useRivalsBoardModel({
   });
   const orderedKeys = useMemo(() => orderedRows.map((r) => r.entryId), [orderedRows]);
   const boardRef = useFlipAnimation(orderedKeys);
-  const rivalAbove = useRivalAbove(rivalEntryIds, standingsByEntry, userStanding.rank);
-  const differentialsView = buildDifferentialsView({ userPicks, rivalAbove, picksMap, lookups });
+  const rivalStandings = useRivalStandings(rivalEntryIds, standingsByEntry);
+  const target = selectDifferentialsTarget({
+    userEntryId,
+    userRank: userStanding.rank,
+    rivalStandings,
+    picksMap,
+    picksErrors,
+    userPicks,
+  });
+  const differentialsView = buildDifferentialsView(target, lookups);
 
-  return { lookups, meta, isReady, orderedRows, boardRef, rivalAbove, ...differentialsView };
+  return { lookups, meta, isReady, orderedRows, boardRef, ...differentialsView };
 }
