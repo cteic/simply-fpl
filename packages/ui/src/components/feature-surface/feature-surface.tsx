@@ -22,11 +22,11 @@ export function FeatureSurface({ children, variant = 'panel', ...rest }: Feature
   return (
     <YStack
       overflow="hidden"
-      backgroundColor="$featureSurface"
+      backgroundColor="featureSurface"
       borderWidth={surface.borderWidth}
-      borderColor="$featureBorder"
-      style={{ backgroundImage: surface.backgroundImage }}
+      borderColor="featureBorder"
       {...rest}
+      style={{ backgroundImage: surface.backgroundImage }}
     >
       {children}
     </YStack>

@@ -31,7 +31,6 @@ export const space = {
   '-2': -6,
   '-3': -8,
   '-4': -10,
-  true: 10, // default
 } as const;
 
 export const size = {
@@ -52,7 +51,6 @@ export const radius = {
   5: 9, // shirt
   6: 10, // --r — cards, panels
   7: 20, // pills
-  true: 6,
 } as const;
 
 export const zIndex = {

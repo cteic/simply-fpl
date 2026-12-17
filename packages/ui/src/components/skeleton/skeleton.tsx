@@ -16,8 +16,8 @@ import { SHIMMER } from './shimmer';
  */
 
 export const Skeleton = styled(YStack, {
-  backgroundColor: '$border',
-  borderRadius: '$2',
+  backgroundColor: 'border',
+  borderRadius: '2',
   style: SHIMMER,
 });
 
@@ -27,7 +27,7 @@ const TableRow = styled(XStack, {
   paddingHorizontal: 16,
   paddingVertical: 11,
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   variants: {
     last: { true: { borderBottomWidth: 0 } },
   } as const,
@@ -86,12 +86,12 @@ export function SkeletonCohortTable() {
   const headerWidths = [20, 16, 28, 32, 24];
   const rowLabelWidths = [40, 72, 64, 56];
   return (
-    <YStack borderTopWidth={1} borderBottomWidth={1} borderColor="$border">
+    <YStack borderTopWidth={1} borderBottomWidth={1} borderColor="border">
       <XStack
         paddingHorizontal={12}
         paddingVertical={10}
         borderBottomWidth={1}
-        borderBottomColor="$border"
+        borderBottomColor="border"
         alignItems="center"
       >
         <YStack flex={1.4}>
@@ -109,7 +109,7 @@ export function SkeletonCohortTable() {
           paddingHorizontal={12}
           paddingVertical={10}
           borderBottomWidth={i < rowLabelWidths.length - 1 ? 1 : 0}
-          borderBottomColor="$border"
+          borderBottomColor="border"
           alignItems="center"
         >
           <YStack flex={1.4}>

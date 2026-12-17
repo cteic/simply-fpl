@@ -37,7 +37,7 @@ export function RefreshBar({ paused = false }: RefreshBarProps) {
   });
 
   return (
-    <YStack flex={1} height={4} borderRadius={2} backgroundColor="$overlay4" overflow="hidden">
+    <YStack flex={1} height={4} borderRadius={2} backgroundColor="overlay4" overflow="hidden">
       <Animated.View
         style={{
           height: 4,

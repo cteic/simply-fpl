@@ -7,8 +7,8 @@ import { t } from '@simplyfpl/i18n';
 const TableRoot = styled(YStack, {
   width: '100%',
   borderWidth: 1,
-  borderColor: '$border',
-  borderRadius: '$6',
+  borderColor: 'border',
+  borderRadius: '6',
   overflow: 'hidden',
 });
 
@@ -16,8 +16,8 @@ const HeaderRow = styled(XStack, {
   paddingHorizontal: 12,
   paddingVertical: 10,
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
-  backgroundColor: '$background',
+  borderBottomColor: 'border',
+  backgroundColor: 'background',
   alignItems: 'center',
 });
 
@@ -25,11 +25,11 @@ const Row = styled(XStack, {
   paddingHorizontal: 12,
   paddingVertical: 10,
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   alignItems: 'center',
   variants: {
     even: {
-      true: { backgroundColor: '$background' },
+      true: { backgroundColor: 'background' },
     },
     last: {
       true: { borderBottomWidth: 0 },
@@ -38,43 +38,43 @@ const Row = styled(XStack, {
 });
 
 const HeaderCell = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9.5,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$10',
-  color: '$colorSubtle',
+  letterSpacing: '10',
+  color: 'colorSubtle',
   variants: {
     you: {
-      true: { color: '$brand' },
+      true: { color: 'brand' },
     },
   } as const,
 });
 
 const RowLabel = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11.5,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 const NumberCell = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 12.5,
-  color: '$color',
+  color: 'color',
   textAlign: 'right',
   variants: {
     look: {
-      you: { fontWeight: '600', color: '$brand' },
-      muted: { color: '$colorMuted' },
+      you: { fontWeight: '600', color: 'brand' },
+      muted: { color: 'colorMuted' },
     },
   } as const,
 });
 
 const Footer = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10.5,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   marginTop: 8,
   paddingHorizontal: 12,
 });

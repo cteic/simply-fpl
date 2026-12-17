@@ -9,7 +9,7 @@
 
 body {
   background-color: var(--c-bg);
-  color: var(--c-t1);
+  color: var(--c-text1);
 }
 
 button {

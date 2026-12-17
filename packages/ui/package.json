@@ -18,12 +18,14 @@
     "test:unit": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@cteic/tokens": "^1.0.0",
     "@simplyfpl/i18n": "workspace:*",
     "@simplyfpl/types": "workspace:*",
-    "@tamagui/animations-css": "2.4.0",
-    "@tamagui/animations-react-native": "2.4.0",
-    "@tamagui/shorthands": "2.4.0",
-    "tamagui": "2.4.0"
+    "@tamagui/animations-css": "3.3.3",
+    "@tamagui/animations-react-native": "3.3.3",
+    "@tamagui/input": "3.3.3",
+    "@tamagui/shorthands": "3.3.3",
+    "tamagui": "3.3.3"
   },
   "peerDependencies": {
     "expo-linear-gradient": "*",

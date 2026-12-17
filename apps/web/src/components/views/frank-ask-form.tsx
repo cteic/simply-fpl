@@ -20,23 +20,17 @@ function AskFrankUpgradeCard({ upgradeTo }: { upgradeTo: FrankAccess['upgradeTo'
   const upgradeLabel = TIER_LABELS[upgradeTo ?? 'ultimate'];
   return (
     <Card paddingHorizontal={16} paddingVertical={20} alignItems="center" marginBottom={20}>
-      <Text fontFamily="$body" fontSize={13} fontWeight="600" color="$color" marginBottom={6}>
+      <Text fontFamily="body" fontSize={13} fontWeight="600" color="color" marginBottom={6}>
         Ask Frank anything
       </Text>
-      <Text
-        fontFamily="$body"
-        fontSize={12}
-        color="$colorMuted"
-        textAlign="center"
-        marginBottom={10}
-      >
+      <Text fontFamily="body" fontSize={12} color="colorMuted" textAlign="center" marginBottom={10}>
         On-demand questions are an {upgradeLabel} feature. Your weekly advice above is included on
         every plan.
       </Text>
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={12}
-        color="$brand"
+        color="brand"
         textDecorationLine="underline"
         cursor="pointer"
         onPress={() => router.push('/upgrade')}
@@ -176,7 +170,7 @@ function AdviceBox({ answer, streamingAdvice, isStreaming, onSelectFollowUp }: A
   const finalAnswer = isStreaming ? null : answer;
   return (
     <YStack
-      backgroundColor="$brandBg"
+      backgroundColor="brandBg"
       borderRadius={8}
       paddingHorizontal={14}
       paddingVertical={12}
@@ -186,7 +180,7 @@ function AdviceBox({ answer, streamingAdvice, isStreaming, onSelectFollowUp }: A
         <AiChip />
         {finalAnswer ? <ShareButton advice={finalAnswer.advice} /> : null}
       </XStack>
-      <Text fontFamily="$body" fontSize={12} color="$color" lineHeight={20}>
+      <Text fontFamily="body" fontSize={12} color="color" lineHeight="20px">
         {displayAdvice}
         {isStreaming ? <StreamingCursor /> : null}
       </Text>
@@ -207,7 +201,7 @@ function QuotaFooter({ quotaStatus, period, error }: QuotaFooterProps) {
   return (
     <>
       {isAtSoftCap && !error ? (
-        <Text fontFamily="$body" fontSize={11} color="$colorSubtle">
+        <Text fontFamily="body" fontSize={11} color="colorSubtle">
           You've used {quotaUsed} of {hardCap} questions this {period}.
         </Text>
       ) : null}
@@ -223,15 +217,15 @@ function HistoryItem({ query }: { query: FrankQueryRow }) {
   const resp = query.response as { advice?: string } | null;
   return (
     <YStack gap={4}>
-      <Text fontFamily="$body" fontSize={12} fontWeight="600" color="$color">
+      <Text fontFamily="body" fontSize={12} fontWeight="600" color="color">
         {query.question}
       </Text>
       {resp?.advice ? (
-        <Text fontFamily="$body" fontSize={12} color="$colorMuted" lineHeight={18}>
+        <Text fontFamily="body" fontSize={12} color="colorMuted" lineHeight="18px">
           {resp.advice}
         </Text>
       ) : null}
-      <Text fontFamily="$mono" fontSize={10} color="$colorSubtle">
+      <Text fontFamily="mono" fontSize={10} color="colorSubtle">
         {new Date(query.created_at).toLocaleDateString()}
       </Text>
     </YStack>
@@ -244,7 +238,7 @@ function HistoryPanel({ history }: { history: FrankQueryRow[] | undefined }) {
   return (
     <YStack
       borderTopWidth={1}
-      borderTopColor="$border"
+      borderTopColor="border"
       borderStyle="solid"
       paddingHorizontal={16}
       paddingVertical={12}
@@ -298,7 +292,7 @@ export function AskFrankForm() {
             isStreaming={ask.isStreaming}
           />
           {ask.error ? (
-            <Text fontFamily="$body" fontSize={12} color="$negative">
+            <Text fontFamily="body" fontSize={12} color="negative">
               {ask.error}
             </Text>
           ) : null}

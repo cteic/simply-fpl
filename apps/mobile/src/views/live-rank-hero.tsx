@@ -71,7 +71,7 @@ function LiveDot() {
       width={6}
       height={6}
       borderRadius={99}
-      backgroundColor="$stadiumAccent"
+      backgroundColor="stadiumAccent"
       opacity={isBright ? 1 : 0.3}
     />
   );
@@ -87,14 +87,14 @@ function SubsToggleButton({ label, active, onPress }: SubsToggleButtonProps) {
   return (
     <Text
       onPress={onPress}
-      fontFamily="$body"
+      fontFamily="body"
       fontSize={11}
       fontWeight="600"
       paddingHorizontal={11}
       paddingVertical={4}
-      color={active ? '$stadium3' : '$inverseStrong'}
-      backgroundColor={active ? '$stadiumAccent' : 'transparent'}
-      pressStyle={{ opacity: 0.7 }}
+      color={active ? 'stadium3' : 'inverseStrong'}
+      backgroundColor={active ? 'stadiumAccent' : 'transparent'}
+      opacity="press:0.7"
     >
       {label}
     </Text>
@@ -112,12 +112,12 @@ function HeroLabelRow({ heroLabel, hasAutosubs, subsMode, onChangeSubsMode }: He
   return (
     <XStack alignItems="center" justifyContent="space-between" gap={8} flexWrap="wrap">
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={10}
         fontWeight="600"
         textTransform="uppercase"
         letterSpacing={1.4}
-        color="$stadiumAccent"
+        color="stadiumAccent"
       >
         {heroLabel}
       </Text>
@@ -125,7 +125,7 @@ function HeroLabelRow({ heroLabel, hasAutosubs, subsMode, onChangeSubsMode }: He
         <XStack
           alignItems="center"
           borderWidth={1}
-          borderColor="$overlay5"
+          borderColor="overlay5"
           borderRadius={99}
           overflow="hidden"
         >
@@ -149,12 +149,12 @@ function MovedBadge({ movementLabel }: { movementLabel: string | null }) {
   return (
     <XStack
       alignItems="center"
-      backgroundColor="$stadiumAccent"
+      backgroundColor="stadiumAccent"
       paddingHorizontal={9}
       paddingVertical={2}
       borderRadius={99}
     >
-      <Text fontFamily="$mono" fontSize={12.5} fontWeight="500" color="$stadium3">
+      <Text fontFamily="mono" fontSize={12.5} fontWeight="500" color="stadium3">
         {movementLabel}
       </Text>
     </XStack>
@@ -167,13 +167,13 @@ function LiveBadge() {
       alignItems="center"
       gap={6}
       borderWidth={1}
-      borderColor="$overlay5"
+      borderColor="overlay5"
       paddingHorizontal={9}
       paddingVertical={2}
       borderRadius={99}
     >
       <LiveDot />
-      <Text fontFamily="$body" fontSize={12} color="$inverseStrong">
+      <Text fontFamily="body" fontSize={12} color="inverseStrong">
         live
       </Text>
     </XStack>
@@ -195,23 +195,23 @@ function HeroStatusRow(props: HeroStatusRowProps) {
   return (
     <XStack alignItems="center" gap={8} marginTop={2} flexWrap="wrap">
       {heroStatus === 'final' ? (
-        <Text fontFamily="$body" fontSize={12} color="$inverseStrong">
+        <Text fontFamily="body" fontSize={12} color="inverseStrong">
           {`final after GW${currentGw ?? ''}`}
         </Text>
       ) : null}
       {heroStatus === 'moved' ? <MovedBadge movementLabel={movementLabel} /> : null}
       {heroStatus === 'live' ? <LiveBadge /> : null}
       {heroStatus === 'final' ? null : (
-        <Text fontFamily="$body" fontSize={12} color="$inverseSoft">
+        <Text fontFamily="body" fontSize={12} color="inverseSoft">
           {`was ${preGwRank.toLocaleString()}`}
         </Text>
       )}
       {subsAltLabel ? (
-        <Text fontFamily="$mono" fontSize={12} color="$inverseStrong">
+        <Text fontFamily="mono" fontSize={12} color="inverseStrong">
           {subsAltLabel}
         </Text>
       ) : null}
-      <Text fontFamily="$body" fontSize={10.5} color="$inverseSoft" marginLeft="auto">
+      <Text fontFamily="body" fontSize={10.5} color="inverseSoft" marginLeft="auto">
         {isLoading ? 'updating…' : `updated ${formatLiveAgo(agoMs)}`}
       </Text>
     </XStack>
@@ -225,11 +225,11 @@ function RankTargetsRow({
 }) {
   return (
     <XStack alignItems="center" gap={10} marginTop={6} flexWrap="wrap" testID="rank-targets">
-      <Text fontFamily="$mono" fontSize={12.5} color="$inverseStrong">
+      <Text fontFamily="mono" fontSize={12.5} color="inverseStrong">
         {describeHold(targets.holdFromHere)}
       </Text>
       {targets.nextTarget ? (
-        <Text fontFamily="$mono" fontSize={12.5} color="$inverseSoft">
+        <Text fontFamily="mono" fontSize={12.5} color="inverseSoft">
           {`top ${formatCompactRank(targets.nextTarget.rank)} needs ${targets.nextTarget.pointsFromHere} more`}
         </Text>
       ) : null}
@@ -240,9 +240,9 @@ function RankTargetsRow({
 function SeasonLine({ seasonLine }: { seasonLine: string }) {
   return (
     <Text
-      fontFamily="$body"
+      fontFamily="body"
       fontSize={11}
-      color="$inverseMuted"
+      color="inverseMuted"
       marginTop={4}
       numberOfLines={1}
       testID="season-line"
@@ -284,12 +284,12 @@ export function HeroCard(props: HeroCardProps) {
         testID="live-rank-value"
         value={heroRank}
         format={(n) => n.toLocaleString()}
-        fontFamily="$mono"
+        fontFamily="mono"
         fontSize={36}
-        lineHeight={38}
+        lineHeight="38px"
         fontWeight="400"
         letterSpacing={-1.5}
-        color="$inverse"
+        color="inverse"
         marginTop={0}
       />
 

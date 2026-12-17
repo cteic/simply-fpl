@@ -1,6 +1,24 @@
 import type { BrowserWorker } from '@cloudflare/puppeteer';
 
-export interface Env {
+/**
+ * The part of the Workers Rate Limiting binding this worker uses. Each binding
+ * carries a fixed limit and period, set in wrangler.toml.
+ */
+export interface RateLimiter {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
+}
+
+/** One binding per rate-limit rule; see the [[ratelimits]] blocks in wrangler.toml. */
+export interface RateLimitBindings {
+  RL_PUBLIC: RateLimiter;
+  RL_STATUS: RateLimiter;
+  RL_SNAPSHOT: RateLimiter;
+  RL_SLIM: RateLimiter;
+  RL_FRANK_WEEKLY: RateLimiter;
+  RL_LIVE_WS: RateLimiter;
+}
+
+export interface Env extends RateLimitBindings {
   FPL_CACHE: KVNamespace;
   FRANK_WEEKLY_CACHE: KVNamespace;
   LIVE_GW: DurableObjectNamespace;
