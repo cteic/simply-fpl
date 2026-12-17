@@ -66,6 +66,10 @@ jobs:
     # A production push adds a staged rollout (dark soak, optional canary
     # watch) after the build. See docs/deploy-rollout.md.
     timeout-minutes: 30
+    # PR previews upload a version of the production Worker, which shares its
+    # secrets and bindings. The preview environment holds the job until a
+    # required reviewer approves the run.
+    environment: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
     permissions:
       contents: read
       deployments: write
