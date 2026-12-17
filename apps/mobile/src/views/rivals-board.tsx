@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 
 import { rivals } from '@simplyfpl/features';
 import type { RivalRow } from '@simplyfpl/features/rivals';
+import { useLocale } from '@simplyfpl/i18n';
 import type {
   FplBootstrapStatic,
   FplEntryGameweekPicks,
@@ -232,18 +233,22 @@ function useDifferentialsPanelState(
   standingsByEntry: Map<number, FplLeagueStanding>
 ): DifferentialsPanelState {
   const { userEntryId, rivalEntryIds, userStanding, picksMap, picksErrors, userPicks } = props;
+  const { locale } = useLocale();
   return useMemo(() => {
     const rivalStandings = rivalEntryIds
       .map((id) => standingsByEntry.get(id))
       .filter((s): s is FplLeagueStanding => s !== undefined);
-    return selectDifferentialsPanelState({
-      userEntryId,
-      userRank: userStanding.rank,
-      rivalStandings,
-      picksMap,
-      picksErrors,
-      userPicks,
-    });
+    return selectDifferentialsPanelState(
+      {
+        userEntryId,
+        userRank: userStanding.rank,
+        rivalStandings,
+        picksMap,
+        picksErrors,
+        userPicks,
+      },
+      locale
+    );
   }, [
     userEntryId,
     rivalEntryIds,
@@ -252,6 +257,7 @@ function useDifferentialsPanelState(
     picksMap,
     picksErrors,
     userPicks,
+    locale,
   ]);
 }
 

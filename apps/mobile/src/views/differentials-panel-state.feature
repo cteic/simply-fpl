@@ -52,3 +52,9 @@ Feature: Differentials panel when rival picks fail to load
     And the picks of entry 300 have loaded
     When the differentials panel state is selected
     Then the panel shows the error "Couldn't load picks right now. Try again in a moment."
+
+  Scenario: The panel follows the selected language
+    Given the selected language is German
+    And my picks failed
+    When the differentials panel state is selected
+    Then the panel shows the error in German

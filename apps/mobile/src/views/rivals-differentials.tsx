@@ -1,5 +1,5 @@
 import { rivals } from '@simplyfpl/features';
-import { t } from '@simplyfpl/i18n';
+import { useTranslation } from '@simplyfpl/i18n';
 import type { FplEntryGameweekPicks, FplLiveElement, FplPlayer, FplTeam } from '@simplyfpl/types';
 import { Card, DifferentialsPanel, SectionHeader, Text, YStack } from '@simplyfpl/ui';
 import type { DifferentialPlayer } from '@simplyfpl/ui';
@@ -51,6 +51,7 @@ interface DifferentialsSectionProps {
 }
 
 export function DifferentialsSection({ state, lookups }: DifferentialsSectionProps) {
+  const { t } = useTranslation();
   if (state.kind === 'compare') {
     const differentials = computeDifferentials(state.userPicks, state.rivalPicks);
     return (
