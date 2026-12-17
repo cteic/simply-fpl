@@ -19,45 +19,42 @@ const Head = styled(YStack, {
 });
 
 const SubTitle = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  color: '$colorMuted',
+  color: 'colorMuted',
   marginTop: 2,
 });
 
 const Cols = styled(XStack, {
   gap: 0,
   borderTopWidth: 1,
-  borderTopColor: '$border',
-  $sm: { flexDirection: 'column' },
+  borderTopColor: 'border',
+  flexDirection: 'sm:column',
 });
 
 const Col = styled(YStack, {
   flex: 1,
   minWidth: 0,
-  borderRightWidth: 1,
-  borderRightColor: '$border',
+  borderRightWidth: '1px sm:0px',
+  borderRightColor: 'border',
+  borderBottomWidth: 'sm:1px',
+  borderBottomColor: 'sm:border',
   variants: {
     last: { true: { borderRightWidth: 0 } },
   } as const,
-  $sm: {
-    borderRightWidth: 0,
-    borderBottomWidth: 1,
-    borderBottomColor: '$border',
-  },
 });
 
 const ColHead = styled(Text, {
   paddingHorizontal: 16,
   paddingVertical: 10,
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$10',
-  color: '$colorSubtle',
+  letterSpacing: '10',
+  color: 'colorSubtle',
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
 });
 
 const Row = styled(XStack, {
@@ -65,7 +62,7 @@ const Row = styled(XStack, {
   paddingVertical: 9,
   alignItems: 'center',
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   variants: {
     last: { true: { borderBottomWidth: 0 } },
   } as const,
@@ -73,71 +70,71 @@ const Row = styled(XStack, {
 
 const PlayerName = styled(Text, {
   flex: 1,
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12.5,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 const TeamShort = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   marginLeft: 8,
 });
 
 const PointsCell = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 12.5,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
   marginLeft: 12,
 });
 
 const EmptyText = styled(Text, {
   paddingHorizontal: 16,
   paddingVertical: 14,
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
 });
 
 const CapCard = styled(XStack, {
   paddingHorizontal: 16,
   paddingVertical: 12,
   borderTopWidth: 1,
-  borderTopColor: '$border',
+  borderTopColor: 'border',
   alignItems: 'center',
   justifyContent: 'space-between',
 });
 
 const CapLabel = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$10',
-  color: '$colorSubtle',
+  letterSpacing: '10',
+  color: 'colorSubtle',
 });
 
 const CapValue = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12.5,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 const CapSameBadge = styled(Text, {
   alignSelf: 'flex-start',
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$8',
-  color: '$positive',
-  backgroundColor: '$positiveBg',
+  letterSpacing: '8',
+  color: 'positive',
+  backgroundColor: 'positiveBg',
   borderWidth: 1,
-  borderColor: '$positiveBorder',
+  borderColor: 'positiveBorder',
   paddingHorizontal: 6,
   paddingVertical: 2,
   borderRadius: 3,

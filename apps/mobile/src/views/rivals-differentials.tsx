@@ -67,7 +67,7 @@ export function DifferentialsSection({ state, lookups }: DifferentialsSectionPro
           }}
         />
         {state.notice ? (
-          <Text fontFamily="$body" fontSize={11} color="$danger" marginTop={4}>
+          <Text fontFamily="body" fontSize={11} color="danger" marginTop={4}>
             {state.notice}
           </Text>
         ) : null}
@@ -79,9 +79,9 @@ export function DifferentialsSection({ state, lookups }: DifferentialsSectionPro
     <Card paddingHorizontal={16} paddingVertical={14}>
       <SectionHeader title={t('differentials.section_title')} />
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={12}
-        color={state.tone === 'danger' ? '$danger' : '$colorMuted'}
+        color={state.tone === 'danger' ? 'danger' : 'colorMuted'}
         marginTop={6}
       >
         {state.message}

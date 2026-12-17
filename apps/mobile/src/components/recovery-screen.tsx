@@ -25,10 +25,10 @@ export function RecoveryScreen({ testID, title, message, actions }: RecoveryScre
     <Screen testID={testID}>
       <Card paddingHorizontal={20} paddingVertical={20}>
         <YStack gap={12}>
-          <Text fontFamily="$body" fontSize={19} fontWeight="600" color="$color">
+          <Text fontFamily="body" fontSize={19} fontWeight="600" color="color">
             {title}
           </Text>
-          <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+          <Text fontFamily="body" fontSize={13} color="colorMuted">
             {message}
           </Text>
           <XStack gap={8} flexWrap="wrap">

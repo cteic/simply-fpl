@@ -5,7 +5,8 @@ import { GW38_CAPTURE_CRON } from './gw38-capture';
 import worker, { type Env } from './index';
 import { LiveGwDO } from './live-gw-do';
 import { LIVE_INTERNAL_SECRET_HEADER } from './live-gw/guard';
-import { LIVE_WS_RATE_LIMIT } from './rate-limit';
+import { RATE_LIMITS, rateLimitKey } from './rate-limit';
+import { makeFakeRateLimitBindings } from './test-support/fake-rate-limiter';
 
 const TEST_SECRET = 'test-internal-secret';
 const CLIENT_IP = '203.0.113.7';
@@ -72,7 +73,7 @@ interface RouterHarness {
   calls: DoCall[];
 }
 
-function makeRouterHarness(kvSeed: Record<string, string> = {}): RouterHarness {
+function makeRouterHarness(limiters = makeFakeRateLimitBindings()): RouterHarness {
   const calls: DoCall[] = [];
   const liveGw = {
     idFromName: (name: string) => ({ name }),
@@ -85,7 +86,8 @@ function makeRouterHarness(kvSeed: Record<string, string> = {}): RouterHarness {
     }),
   };
   const env = {
-    FPL_CACHE: makeKvNamespace(kvSeed),
+    FPL_CACHE: makeKvNamespace(),
+    ...limiters,
     FPL_BASE_URL: 'https://fpl.example/api',
     LIVE_GW: liveGw,
     LIVE_INTERNAL_SECRET: TEST_SECRET,
@@ -428,12 +430,9 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
 
   Scenario('Live socket opens are rate limited per IP', ({ Given, When, Then, And }) => {
     Given('the client IP has used its live socket allowance for this minute', () => {
-      router = makeRouterHarness({
-        [`vs:rl:rl:live-ws:${LIVE_WS_RATE_LIMIT}:${CLIENT_IP}`]: JSON.stringify({
-          count: LIVE_WS_RATE_LIMIT,
-          windowStart: Date.now(),
-        }),
-      });
+      const limiters = makeFakeRateLimitBindings();
+      limiters.RL_LIVE_WS.seed(rateLimitKey(RATE_LIMITS.liveWs, CLIENT_IP), 60);
+      router = makeRouterHarness(limiters);
     });
     When('a client opens a live socket with gw "12"', async () => {
       response = await worker.fetch(liveRequest('gw=12', UPGRADE), router.env, makeCtx());

@@ -70,7 +70,7 @@ export function LiveRankEventToasts({ toasts }: LiveRankEventToastsProps) {
       {eventAlerts.offer ? (
         <Card pointerEvents="auto" data-testid="event-alerts-offer">
           <YStack gap={8} padding={12}>
-            <Text fontSize={12} color="$colorMuted">
+            <Text fontSize={12} color="colorMuted">
               {t('live_event.alerts_offer')}
             </Text>
             <XStack gap={8}>
@@ -98,16 +98,16 @@ function LiveRankStatTileValue({ tile }: LiveRankStatTileProps) {
       <NumberTicker
         value={tile.tick}
         format={(n) => n.toLocaleString()}
-        fontFamily="$mono"
+        fontFamily="mono"
         fontSize={26}
-        lineHeight={28}
+        lineHeight="28px"
         fontWeight="400"
-        color="$color"
+        color="color"
       />
     );
   }
   return (
-    <Text fontFamily="$mono" fontSize={26} lineHeight={28} fontWeight="400" color="$color">
+    <Text fontFamily="mono" fontSize={26} lineHeight="28px" fontWeight="400" color="color">
       {tile.value}
     </Text>
   );
@@ -126,13 +126,13 @@ function LiveRankStatTile({ tile }: LiveRankStatTileProps) {
         <Text
           render="button"
           role="button"
-          fontFamily="$body"
+          fontFamily="body"
           fontSize={9.5}
           fontWeight="600"
-          color="$brand"
+          color="brand hover:brandHover"
           cursor="pointer"
           marginTop={6}
-          hoverStyle={{ color: '$brandHover' }}
+          data-testid="captain-what-if"
           onPress={tile.whatIfButton}
         >
           What if?
@@ -174,7 +174,7 @@ export function LiveRankCohortCard({ cohort }: LiveRankCohortCardProps) {
         />
       )}
       {!shouldShowCohortLoading && !hasCohortData && (
-        <Text fontFamily="$body" fontSize={12.5} color="$colorMuted" lineHeight={18}>
+        <Text fontFamily="body" fontSize={12.5} color="colorMuted" lineHeight="18px">
           {cohortFallbackText}
         </Text>
       )}
@@ -230,15 +230,15 @@ export function LiveRankBattle({ battle }: LiveRankBattleProps) {
 export function LiveRankFooterLinks() {
   return (
     <XStack marginTop={4} marginBottom={8} justifyContent="center" gap={10}>
-      <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+      <Text fontFamily="body" fontSize={12} color="colorSubtle">
         Not your team?{' '}
-        <Text render={<a href="/?change=1" />} color="$color" fontSize={12} fontFamily="$body">
+        <Text render={<a href="/?change=1" />} color="color" fontSize={12} fontFamily="body">
           Search again →
         </Text>
       </Text>
-      <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+      <Text fontFamily="body" fontSize={12} color="colorSubtle">
         ·{' '}
-        <Text render={<a href="/?clear=1" />} color="$color" fontSize={12} fontFamily="$body">
+        <Text render={<a href="/?clear=1" />} color="color" fontSize={12} fontFamily="body">
           Deselect team
         </Text>
       </Text>

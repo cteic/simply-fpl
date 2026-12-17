@@ -45,20 +45,20 @@ const Wrap = styled(XStack, {
 });
 
 const Glyph = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontWeight: '500',
   letterSpacing: -0.5,
 });
 
 const WordGlyph = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontWeight: '700',
   letterSpacing: -0.3,
 });
 
 function baseColorForTone(tone: LogoTone): string {
   if (tone === 'inverse' || tone === 'stadium') return '#FFFFFF';
-  return '$color';
+  return 'color';
 }
 
 interface WordmarkGlyphsProps {
@@ -70,10 +70,10 @@ interface WordmarkGlyphsProps {
 function WordmarkGlyphs({ px, wordColor, tldColor }: WordmarkGlyphsProps) {
   return (
     <>
-      <WordGlyph fontSize={px} lineHeight={px} color={wordColor}>
+      <WordGlyph fontSize={px} lineHeight={`${px}px`} color={wordColor}>
         simplyfpl
       </WordGlyph>
-      <WordGlyph fontSize={px} lineHeight={px} color={tldColor}>
+      <WordGlyph fontSize={px} lineHeight={`${px}px`} color={tldColor}>
         .com
       </WordGlyph>
     </>
@@ -125,10 +125,10 @@ export function Logo({ variant = 'wordmark', size = 'md', tone = 'default', href
     const px = MARK_SIZE[size];
     return (
       <Wrap {...linkProps}>
-        <Glyph fontSize={px} lineHeight={px} color={baseColor}>
+        <Glyph fontSize={px} lineHeight={`${px}px`} color={baseColor}>
           s
         </Glyph>
-        <Glyph fontSize={px} lineHeight={px} color={tldColor}>
+        <Glyph fontSize={px} lineHeight={`${px}px`} color={tldColor}>
           .
         </Glyph>
       </Wrap>

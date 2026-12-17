@@ -190,10 +190,10 @@ function deriveLiveRankView(sources: LiveRankSources, subsMode: SubsMode) {
 function LoadError({ onChangeTeam }: { onChangeTeam: () => void }) {
   return (
     <Screen testID="screen-home">
-      <Text fontFamily="$body" fontSize={14} color="$danger" marginTop={40}>
+      <Text fontFamily="body" fontSize={14} color="danger" marginTop={40}>
         Couldn't load this team. Check the team ID and try again.
       </Text>
-      <Text onPress={onChangeTeam} fontFamily="$body" fontSize={13} color="$brand" marginTop={12}>
+      <Text onPress={onChangeTeam} fontFamily="body" fontSize={13} color="brand" marginTop={12}>
         Search again →
       </Text>
     </Screen>
@@ -204,9 +204,9 @@ function DashboardFooter({ onChangeTeam }: { onChangeTeam: () => void }) {
   return (
     <>
       <XStack justifyContent="center">
-        <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+        <Text fontFamily="body" fontSize={12} color="colorSubtle">
           Not your team?{' '}
-          <Text onPress={onChangeTeam} color="$color" fontSize={12} fontFamily="$body">
+          <Text onPress={onChangeTeam} color="color" fontSize={12} fontFamily="body">
             Search again →
           </Text>
         </Text>

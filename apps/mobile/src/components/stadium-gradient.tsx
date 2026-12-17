@@ -18,7 +18,7 @@ interface StadiumGradientProps extends ComponentProps<typeof YStack> {
 
 export function StadiumGradient({ children, ...rest }: StadiumGradientProps) {
   return (
-    <YStack overflow="hidden" backgroundColor="$brand" {...rest}>
+    <YStack overflow="hidden" backgroundColor="brand" {...rest}>
       <LinearGradient
         colors={STADIUM_COLORS}
         locations={STADIUM_LOCATIONS}

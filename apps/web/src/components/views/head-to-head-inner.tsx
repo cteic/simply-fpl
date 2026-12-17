@@ -101,7 +101,7 @@ export default function HeadToHeadInner({ yourEntryId, theirEntryId }: InnerProp
     return (
       <PageShell>
         <PageHeader title={t('h2h.title')} meta={t('h2h.error_meta')} />
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           We couldn't load one or both managers' live data. Check the team IDs and refresh to try
           again.
         </Text>

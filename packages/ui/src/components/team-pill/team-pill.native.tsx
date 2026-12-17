@@ -10,16 +10,16 @@ const PillBase = styled(XStack, {
   paddingVertical: 5,
   borderRadius: 20,
   borderWidth: 1,
-  borderColor: '$borderStrong',
-  backgroundColor: '$surface',
-  pressStyle: { opacity: 0.7 },
+  borderColor: 'borderStrong',
+  backgroundColor: 'surface',
+  opacity: 'press:0.7',
 });
 
 const Label = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
   fontWeight: '500',
-  color: '$colorMuted',
+  color: 'colorMuted',
 });
 
 interface TeamPillProps {

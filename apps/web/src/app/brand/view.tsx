@@ -20,7 +20,7 @@ interface BrandSectionProps {
 function BrandSection({ label, children }: BrandSectionProps) {
   return (
     <YStack gap={16}>
-      <Text fontFamily="$body" fontSize={11} fontWeight="600" color="$colorMuted">
+      <Text fontFamily="body" fontSize={11} fontWeight="600" color="colorMuted">
         {label}
       </Text>
       {children}
@@ -42,12 +42,12 @@ function SwatchTile({ name, hex }: SwatchTileProps) {
         backgroundColor={hex}
         borderRadius={8}
         borderWidth={1}
-        borderColor="$border"
+        borderColor="border"
       />
-      <Text fontFamily="$mono" fontSize={11} color="$colorMuted">
+      <Text fontFamily="mono" fontSize={11} color="colorMuted">
         {name}
       </Text>
-      <Text fontFamily="$mono" fontSize={10} color="$colorSubtle">
+      <Text fontFamily="mono" fontSize={10} color="colorSubtle">
         {hex}
       </Text>
     </YStack>
@@ -57,10 +57,10 @@ function SwatchTile({ name, hex }: SwatchTileProps) {
 function BrandHeader() {
   return (
     <YStack gap={8}>
-      <Text fontFamily="$body" fontSize={28} fontWeight="600" color="$color">
+      <Text fontFamily="body" fontSize={28} fontWeight="600" color="color">
         Brand smoke test
       </Text>
-      <Text fontFamily="$body" fontSize={14} color="$colorMuted">
+      <Text fontFamily="body" fontSize={14} color="colorMuted">
         Eyeball check: does the brand accent coexist with the position-shirt palette on the warm
         neutral bg?
       </Text>
@@ -86,7 +86,7 @@ function IllustrativeMarks() {
 
 export function BrandSmokeTestView() {
   return (
-    <YStack padding={48} gap={48} backgroundColor="$background" minHeight="100vh">
+    <YStack padding={48} gap={48} backgroundColor="background" minHeight="100vh">
       <BrandHeader />
 
       <BrandSection label="WORDMARK">
@@ -120,7 +120,7 @@ export function BrandSmokeTestView() {
       <BrandSection label="INVERSE TONE (DARK SURFACE)">
         <YStack
           padding={32}
-          backgroundColor="$color"
+          backgroundColor="color"
           borderRadius={12}
           gap={16}
           alignItems="flex-start"

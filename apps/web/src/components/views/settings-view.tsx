@@ -32,16 +32,16 @@ function TierChip({ tier }: { tier: string }) {
   if (tier === 'free') return null;
   return (
     <XStack
-      backgroundColor="$brandBg"
+      backgroundColor="brandBg"
       borderWidth={1}
       borderStyle="solid"
-      borderColor="$brand"
+      borderColor="brand"
       borderRadius={4}
       paddingHorizontal={6}
       paddingVertical={2}
       alignItems="center"
     >
-      <Text fontFamily="$body" fontSize={9} fontWeight="700" color="$brand" letterSpacing={0.8}>
+      <Text fontFamily="body" fontSize={9} fontWeight="700" color="brand" letterSpacing={0.8}>
         {tier.toUpperCase()}
       </Text>
     </XStack>
@@ -85,11 +85,11 @@ function PlanRow({ tier }: { tier: Tier }) {
 
   return (
     <XStack justifyContent="space-between" alignItems="center">
-      <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+      <Text fontFamily="body" fontSize={12} color="colorSubtle">
         {t('settings.label_plan')}
       </Text>
       <XStack gap={8} alignItems="center">
-        <Text fontFamily="$body" fontSize={13} color="$color">
+        <Text fontFamily="body" fontSize={13} color="color">
           {planLabel}
         </Text>
         <TierChip tier={tier} />
@@ -132,7 +132,7 @@ function AccountCard({ email, tier }: { email: string | undefined; tier: Tier })
           </XStack>
         ) : null}
         {portalError ? (
-          <Text fontFamily="$body" fontSize={12} color="$negative">
+          <Text fontFamily="body" fontSize={12} color="negative">
             {portalError}
           </Text>
         ) : null}
@@ -151,7 +151,7 @@ function PreferencesCards() {
       <Card paddingHorizontal={24} paddingVertical={20} marginBottom={20}>
         <SectionHeader title={t('settings.section_appearance')} />
         <YStack gap={12} marginTop={8}>
-          <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+          <Text fontFamily="body" fontSize={13} color="colorMuted">
             {t('settings.appearance_description')}
           </Text>
           <ThemePicker value={activeTheme} onSelect={setTheme} />
@@ -161,7 +161,7 @@ function PreferencesCards() {
       <Card paddingHorizontal={24} paddingVertical={20} marginBottom={20}>
         <SectionHeader title={t('settings.section_language')} />
         <YStack gap={12} marginTop={8}>
-          <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+          <Text fontFamily="body" fontSize={13} color="colorMuted">
             {t('settings.language_description')}
           </Text>
           <LocaleSwitcher value={locale} onSelect={setLocale} />
@@ -177,7 +177,7 @@ function SessionCard({ onSignOut }: { onSignOut: () => void }) {
     <Card paddingHorizontal={24} paddingVertical={20} marginBottom={20}>
       <SectionHeader title={t('settings.section_session')} />
       <YStack gap={10} marginTop={8}>
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           {t('settings.session_description')}
         </Text>
         <XStack>
@@ -284,10 +284,10 @@ interface RowProps {
 function Row({ label, value }: RowProps) {
   return (
     <XStack justifyContent="space-between" alignItems="center">
-      <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+      <Text fontFamily="body" fontSize={12} color="colorSubtle">
         {label}
       </Text>
-      <Text fontFamily="$body" fontSize={13} color="$color">
+      <Text fontFamily="body" fontSize={13} color="color">
         {value}
       </Text>
     </XStack>

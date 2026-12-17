@@ -14,14 +14,14 @@ const Toast = styled(XStack, {
   borderRadius: 12,
   borderWidth: 1,
   borderLeftWidth: 4,
-  backgroundColor: '$surface',
-  borderColor: '$border',
+  backgroundColor: 'surface',
+  borderColor: 'border',
   overflow: 'hidden',
   variants: {
     tone: {
-      positive: { borderLeftColor: '$positive' },
-      negative: { borderLeftColor: '$negative' },
-      neutral: { borderLeftColor: '$borderStrong' },
+      positive: { borderLeftColor: 'positive' },
+      negative: { borderLeftColor: 'negative' },
+      neutral: { borderLeftColor: 'borderStrong' },
     },
   } as const,
   defaultVariants: { tone: 'neutral' },
@@ -36,39 +36,39 @@ const Flash = styled(YStack, {
   pointerEvents: 'none',
   variants: {
     tone: {
-      positive: { backgroundColor: '$positive' },
-      negative: { backgroundColor: '$negative' },
-      neutral: { backgroundColor: '$borderStrong' },
+      positive: { backgroundColor: 'positive' },
+      negative: { backgroundColor: 'negative' },
+      neutral: { backgroundColor: 'borderStrong' },
     },
   } as const,
   defaultVariants: { tone: 'neutral' },
 });
 
 const Kind = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9.5,
   fontWeight: '700',
   textTransform: 'uppercase',
   letterSpacing: 1,
   variants: {
     tone: {
-      positive: { color: '$positive' },
-      negative: { color: '$negative' },
-      neutral: { color: '$colorSubtle' },
+      positive: { color: 'positive' },
+      negative: { color: 'negative' },
+      neutral: { color: 'colorSubtle' },
     },
   } as const,
   defaultVariants: { tone: 'neutral' },
 });
 
 const Points = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 18,
   fontWeight: '500',
   variants: {
     tone: {
-      positive: { color: '$positive' },
-      negative: { color: '$negative' },
-      neutral: { color: '$colorMuted' },
+      positive: { color: 'positive' },
+      negative: { color: 'negative' },
+      neutral: { color: 'colorMuted' },
     },
   } as const,
   defaultVariants: { tone: 'neutral' },
@@ -113,11 +113,11 @@ export function LiveEventToast({
       <Flash tone={tone} opacity={(1 - progress) * 0.28} />
       <YStack flex={1} minWidth={0}>
         <Kind tone={tone}>{kind}</Kind>
-        <Text fontFamily="$body" fontSize={14} fontWeight="600" color="$color" numberOfLines={1}>
+        <Text fontFamily="body" fontSize={14} fontWeight="600" color="color" numberOfLines={1}>
           {title}
         </Text>
         {detail ? (
-          <Text fontFamily="$body" fontSize={11} color="$colorSubtle" numberOfLines={1}>
+          <Text fontFamily="body" fontSize={11} color="colorSubtle" numberOfLines={1}>
             {detail}
           </Text>
         ) : null}

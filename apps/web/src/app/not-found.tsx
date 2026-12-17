@@ -10,7 +10,7 @@ export default function NotFound() {
     <PageShell>
       <PageHeader title={t('not_found.title')} meta="404" />
       <YStack gap={12} marginBottom={20}>
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           {t('not_found.body')}
         </Text>
         <XStack>
