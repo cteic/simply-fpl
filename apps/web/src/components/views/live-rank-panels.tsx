@@ -2,11 +2,12 @@
 
 import dynamic from 'next/dynamic';
 
-import { t } from '@simplyfpl/i18n';
+import { t, useTranslation } from '@simplyfpl/i18n';
 import {
   Button,
   Card,
   CohortTable,
+  GameweekLog,
   LiveEventToast,
   NumberTicker,
   SectionHeader,
@@ -17,7 +18,13 @@ import {
   YStack,
 } from '@simplyfpl/ui';
 
-import { EVENT_LABEL_KEY, EVENT_TONE, eventDetail, eventPoints } from './live-rank-copy';
+import {
+  EVENT_LABEL_KEY,
+  EVENT_TONE,
+  eventDetail,
+  eventPoints,
+  gameweekLogItems,
+} from './live-rank-copy';
 import type { LiveRankTile } from './live-rank-tiles';
 import type { LiveRankCohortModel, LiveRankModel } from './use-live-rank-model';
 
@@ -172,6 +179,20 @@ export function LiveRankCohortCard({ cohort }: LiveRankCohortCardProps) {
           {cohortFallbackText}
         </Text>
       )}
+    </Card>
+  );
+}
+
+interface LiveRankGameweekLogProps {
+  log: LiveRankModel['toasts']['squadLog'];
+}
+
+export function LiveRankGameweekLog({ log }: LiveRankGameweekLogProps) {
+  const { locale } = useTranslation();
+  return (
+    <Card paddingHorizontal={20} paddingVertical={16} gap={4} data-testid="match-day-log">
+      <SectionHeader title={t('live_log.title')} />
+      <GameweekLog items={gameweekLogItems(log, locale)} emptyText={t('live_log.empty')} />
     </Card>
   );
 }
