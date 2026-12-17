@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { t } from '@simplyfpl/i18n';
 import type { ComparisonSiteEntry, ComparisonSnapshot } from '@simplyfpl/types';
@@ -36,6 +36,34 @@ function formatWeek(isoWeek: string): string {
   return `${isoWeek} (Monday morning, automated)`;
 }
 
+interface ScreenshotImageProps {
+  src: string;
+  alt: string;
+  onMissing: () => void;
+}
+
+/**
+ * The page is server-rendered, so the browser can fail to load the image
+ * before React hydrates and attaches `onError`. Check the element once on
+ * mount as well, or a missing screenshot shows as a broken image.
+ */
+function ScreenshotImage({ src, alt, onMissing }: ScreenshotImageProps) {
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = ref.current;
+    if (img?.complete && img.naturalWidth === 0) onMissing();
+  }, [onMissing]);
+  return (
+    <img
+      ref={ref}
+      src={src}
+      alt={alt}
+      style={{ width: '100%', display: 'block' }}
+      onError={onMissing}
+    />
+  );
+}
+
 interface ScreenshotPairProps {
   week: string;
   sites: ComparisonSiteEntry[];
@@ -63,12 +91,12 @@ function ScreenshotPair({ week, sites }: ScreenshotPairProps) {
               borderStyle="solid"
               borderColor="border"
             >
-              <img
+              <ScreenshotImage
                 src={`${WORKER_URL}/vs/screenshot/${week}/${site.slug}`}
                 alt={`${site.label} screenshot`}
-                style={{ width: '100%', display: 'block' }}
-                onError={() =>
+                onMissing={() =>
                   setHiddenSlugs((prev) => {
+                    if (prev.has(site.slug)) return prev;
                     const next = new Set(prev);
                     next.add(site.slug);
                     return next;
