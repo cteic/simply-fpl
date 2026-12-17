@@ -1,6 +1,6 @@
 {
   "analytics_consent.aria_label": "分析同意",
-  "analytics_consent.body": "我们使用匿名分析数据改进 SimplyFPL。不会发送任何个人数据。",
+  "analytics_consent.body": "匿名使用统计：浏览的页面、使用的功能，以及部分隐藏所有文字的屏幕录像。球队和联赛编号会被移除，不保存姓名、电子邮件或 IP 地址。",
   "analytics_consent.cta_accept": "接受",
   "analytics_consent.cta_decline": "拒绝",
   "cohort.col_overall": "总体",
@@ -151,6 +151,7 @@
   "login.signed_in_title": "已登录",
   "login.title": "登录",
   "logo.aria_label": "SimplyFPL 首页",
+  "nav.more": "更多",
   "nav.sign_in": "登录",
   "nav.sign_out": "退出",
   "not_found.body": "我们找不到该页面。它可能已移动，或链接有误。",
