@@ -24,12 +24,12 @@ export function AdSlot({ placement: _placement, minHeight, adFree = false }: AdS
       minHeight={minHeight}
       backgroundColor="#F7F7F5"
       borderWidth={1}
-      borderColor="$border"
+      borderColor="border"
       borderRadius={12}
       paddingHorizontal={14}
       paddingVertical={10}
     >
-      <Text fontFamily="$body" fontSize={11} color="$colorSubtle">
+      <Text fontFamily="body" fontSize={11} color="colorSubtle">
         Sponsored
       </Text>
     </YStack>

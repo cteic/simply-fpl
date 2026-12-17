@@ -88,7 +88,7 @@ function HeroHeadline() {
   return (
     <>
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={11}
         fontWeight="600"
         textTransform="uppercase"
@@ -99,10 +99,10 @@ function HeroHeadline() {
       </Text>
 
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontWeight="700"
         fontSize={40}
-        lineHeight={42}
+        lineHeight="42px"
         letterSpacing={-1.4}
         textAlign="center"
         color="#FFFFFF"
@@ -112,9 +112,9 @@ function HeroHeadline() {
       </Text>
 
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={15}
-        lineHeight={22}
+        lineHeight="22px"
         textAlign="center"
         color="rgba(255,255,255,0.78)"
       >
@@ -143,19 +143,18 @@ function TeamIdForm({ input, onChangeInput, error, isChecking, onSubmit }: TeamI
           void onSubmit();
         }}
         placeholder={HERO_COPY.inputPlaceholder}
-        fontFamily="$mono"
+        fontFamily="mono"
         fontSize={15}
         minHeight={48}
         backgroundColor="rgba(255,255,255,0.1)"
-        borderColor="rgba(255,255,255,0.28)"
+        borderColor="rgba(255,255,255,0.28) focus:#34D399"
         color="#FFFFFF"
-        focusStyle={{ borderColor: '#34D399' }}
       />
       <Text
         testID="search-button"
         onPress={onSubmit}
         textAlign="center"
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={15}
         fontWeight="700"
         color="#0B4F49"
@@ -163,13 +162,12 @@ function TeamIdForm({ input, onChangeInput, error, isChecking, onSubmit }: TeamI
         paddingHorizontal={24}
         paddingVertical={14}
         borderRadius={8}
-        opacity={isChecking ? 0.7 : 1}
-        pressStyle={{ opacity: 0.85 }}
+        opacity={`${isChecking ? 0.7 : 1} press:0.85`}
       >
         {isChecking ? HERO_COPY.ctaLabelChecking : `${HERO_COPY.ctaLabel} →`}
       </Text>
       {error ? (
-        <Text fontFamily="$body" fontSize={12} color="#FCA5A5" textAlign="center">
+        <Text fontFamily="body" fontSize={12} color="#FCA5A5" textAlign="center">
           {error}
         </Text>
       ) : null}
@@ -185,7 +183,7 @@ function HeroFeatures() {
       flexWrap="wrap"
       justifyContent="center"
       marginTop={8}
-      $sm={{ flexDirection: 'column' }}
+      flexDirection="sm:column"
     >
       {HERO_FEATURES.map((feature) => (
         <YStack
@@ -199,10 +197,10 @@ function HeroFeatures() {
           paddingVertical={14}
           gap={5}
         >
-          <Text fontFamily="$body" fontSize={13} fontWeight="600" color="#FFFFFF">
+          <Text fontFamily="body" fontSize={13} fontWeight="600" color="#FFFFFF">
             {feature.title}
           </Text>
-          <Text fontFamily="$body" fontSize={12} lineHeight={17} color="rgba(255,255,255,0.6)">
+          <Text fontFamily="body" fontSize={12} lineHeight="17px" color="rgba(255,255,255,0.6)">
             {feature.body}
           </Text>
         </YStack>
@@ -214,7 +212,7 @@ function HeroFeatures() {
 function HeroFooter() {
   return (
     <>
-      <Text fontFamily="$body" fontSize={13} color="rgba(255,255,255,0.55)" textAlign="center">
+      <Text fontFamily="body" fontSize={13} color="rgba(255,255,255,0.55)" textAlign="center">
         {HERO_COPY.note}
       </Text>
 
@@ -223,7 +221,7 @@ function HeroFooter() {
       <HeroFeatures />
 
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={11}
         color="rgba(255,255,255,0.4)"
         textAlign="center"

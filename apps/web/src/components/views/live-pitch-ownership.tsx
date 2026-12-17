@@ -81,12 +81,12 @@ export function OwnershipToggle({ ownershipMode, onChange, ownershipNote }: Owne
     <YStack gap={6}>
       <XStack alignItems="center" justifyContent="space-between" gap={8} flexWrap="wrap">
         <Text
-          fontFamily="$body"
+          fontFamily="body"
           fontSize={9.5}
           fontWeight="600"
           textTransform="uppercase"
           letterSpacing={0.6}
-          color="$colorSubtle"
+          color="colorSubtle"
         >
           Ownership
         </Text>
@@ -100,7 +100,7 @@ export function OwnershipToggle({ ownershipMode, onChange, ownershipNote }: Owne
         </XStack>
       </XStack>
       {ownershipNote ? (
-        <Text fontFamily="$body" fontSize={10.5} color="$colorMuted">
+        <Text fontFamily="body" fontSize={10.5} color="colorMuted">
           {ownershipNote}
         </Text>
       ) : null}

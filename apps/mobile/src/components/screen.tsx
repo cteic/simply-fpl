@@ -26,7 +26,7 @@ export function Screen({ children, gap = 12, topInset = false, testID }: ScreenP
   const insets = useSafeAreaInsets();
   const padding = screenPadding(topInset, insets.top);
   return (
-    <YStack flex={1} backgroundColor="$background" paddingTop={padding.frameTop}>
+    <YStack flex={1} backgroundColor="background" paddingTop={padding.frameTop}>
       <ScrollView flex={1} testID={testID} keyboardShouldPersistTaps="handled">
         <YStack paddingHorizontal={12} paddingTop={padding.contentTop} paddingBottom={48} gap={gap}>
           {children}

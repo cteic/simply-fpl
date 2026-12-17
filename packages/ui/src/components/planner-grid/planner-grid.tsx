@@ -7,33 +7,32 @@ import type { PlannerGwCell } from './planner-grid.types';
 
 const Grid = styled(XStack, {
   display: 'grid' as never,
-  gridTemplateColumns: 'repeat(5, 1fr)' as never,
+  gridTemplateColumns: 'repeat(5, 1fr) sm:repeat(3, 1fr)',
   gap: 1,
-  backgroundColor: '$border',
+  backgroundColor: 'border',
   borderWidth: 1,
-  borderColor: '$border',
-  borderRadius: '$6',
+  borderColor: 'border',
+  borderRadius: '6',
   overflow: 'hidden',
   shadowColor: '#000',
   shadowOffset: { width: 0, height: 1 },
   shadowOpacity: 0.05,
   shadowRadius: 3,
-  $sm: { gridTemplateColumns: 'repeat(3, 1fr)' },
 });
 
 const Cell = styled(YStack, {
-  backgroundColor: '$surface',
+  backgroundColor: 'surface',
   paddingHorizontal: 12,
   paddingVertical: 14,
 });
 
 const Head = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9.5,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$10',
-  color: '$colorSubtle',
+  letterSpacing: '10',
+  color: 'colorSubtle',
   marginBottom: 10,
 });
 
@@ -42,7 +41,7 @@ const PlayerRow = styled(XStack, {
   gap: 8,
   paddingVertical: 6,
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   variants: {
     last: { true: { borderBottomWidth: 0 } },
   } as const,
@@ -55,22 +54,22 @@ const Dot = styled(YStack, {
   flexShrink: 0,
   variants: {
     form: {
-      good: { backgroundColor: '$positive' },
-      avg: { backgroundColor: '$info' },
-      warning: { backgroundColor: '$warning' },
-      bad: { backgroundColor: '$negative' },
-      none: { backgroundColor: '$borderStrong' },
+      good: { backgroundColor: 'positive' },
+      avg: { backgroundColor: 'info' },
+      warning: { backgroundColor: 'warning' },
+      bad: { backgroundColor: 'negative' },
+      none: { backgroundColor: 'borderStrong' },
     },
   } as const,
 });
 
 const Name = styled(Text, {
   flex: 1,
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
   fontWeight: '500',
-  letterSpacing: '$6',
-  color: '$color',
+  letterSpacing: '6',
+  color: 'color',
   numberOfLines: 1,
 });
 

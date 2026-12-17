@@ -23,7 +23,7 @@ The stadium look is **fully tokenised** (see below): there are no bespoke hex va
 
 ## Token reference
 
-All tokens are defined in `packages/ui/src/theme/`. In Tamagui components, reference them via `$` prefix.
+All tokens are defined in `packages/ui/src/theme/`. The list below uses the old `$` spelling. Since Tamagui 3, components reference them by bare name: `$surface` is written `surface`, and the `$t1` to `$t3` aliases are the `text1` to `text3` tokens.
 
 ### Colours
 

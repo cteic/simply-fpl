@@ -53,21 +53,21 @@ function TileValue({ tile }: { tile: Tile }) {
       <NumberTicker
         value={tile.tick}
         format={(n) => n.toLocaleString()}
-        fontFamily="$mono"
+        fontFamily="mono"
         fontSize={18}
-        lineHeight={20}
+        lineHeight="20px"
         fontWeight="500"
-        color="$color"
+        color="color"
       />
     );
   }
   return (
     <Text
-      fontFamily="$mono"
+      fontFamily="mono"
       fontSize={13}
-      lineHeight={20}
+      lineHeight="20px"
       fontWeight="500"
-      color="$color"
+      color="color"
       numberOfLines={1}
     >
       {tile.value}
@@ -113,9 +113,9 @@ function PitchPlayerView({ player: p, isBench }: { player: PitchPlayer; isBench:
 
 function ProvisionalBonusNote({ total }: { total: number }) {
   return (
-    <Text fontFamily="$body" fontSize={10.5} color="$colorMuted" marginTop={8}>
+    <Text fontFamily="body" fontSize={10.5} color="colorMuted" marginTop={8}>
       Includes provisional bonus (
-      <Text fontFamily="$mono" fontSize={10.5} color="$colorMuted">
+      <Text fontFamily="mono" fontSize={10.5} color="colorMuted">
         +{total}b?
       </Text>
       ) — not yet confirmed by FPL
@@ -168,7 +168,7 @@ export function LivePitch(props: LivePitchProps) {
 
 export function CohortSection({ rows }: { rows: CohortTableRow[] }) {
   return (
-    <YStack backgroundColor="$surface" paddingHorizontal={16} paddingVertical={12} gap={6}>
+    <YStack backgroundColor="surface" paddingHorizontal={16} paddingVertical={12} gap={6}>
       <SectionHeader title="Cohort comparison" />
       {rows.length > 0 ? (
         <CohortTable
@@ -176,7 +176,7 @@ export function CohortSection({ rows }: { rows: CohortTableRow[] }) {
           footer="Live cohort data refreshes every 60s · more breakdowns coming soon"
         />
       ) : (
-        <Text fontFamily="$body" fontSize={12.5} color="$colorMuted">
+        <Text fontFamily="body" fontSize={12.5} color="colorMuted">
           Cohort benchmarks loading…
         </Text>
       )}

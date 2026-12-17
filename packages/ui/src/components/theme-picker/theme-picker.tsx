@@ -15,16 +15,14 @@ const Option = styled(YStack, {
   padding: 14,
   gap: 12,
   cursor: 'pointer',
-  backgroundColor: '$surface',
-  borderColor: '$border',
+  backgroundColor: 'surface',
+  borderColor: 'border hover:borderStrong',
   transition: 'medium',
-  hoverStyle: { borderColor: '$borderStrong' },
   variants: {
     selected: {
       true: {
-        borderColor: '$brand',
-        backgroundColor: '$brandBg',
-        hoverStyle: { borderColor: '$brand' },
+        borderColor: 'brand hover:brand',
+        backgroundColor: 'brandBg',
       },
     },
   } as const,
@@ -54,7 +52,7 @@ export function ThemePicker({ value, onSelect }: ThemePickerProps) {
             }}
           >
             <XStack alignItems="center" justifyContent="space-between">
-              <XStack borderRadius={8} overflow="hidden" borderWidth={1} borderColor="$border">
+              <XStack borderRadius={8} overflow="hidden" borderWidth={1} borderColor="border">
                 {option.swatch.map((color) => (
                   <YStack key={color} width={20} height={26} backgroundColor={color} />
                 ))}
@@ -63,16 +61,16 @@ export function ThemePicker({ value, onSelect }: ThemePickerProps) {
                 width={10}
                 height={10}
                 borderRadius={99}
-                backgroundColor={isSelected ? '$brand' : 'transparent'}
+                backgroundColor={isSelected ? 'brand' : 'transparent'}
                 borderWidth={isSelected ? 0 : 1}
-                borderColor="$borderStrong"
+                borderColor="borderStrong"
               />
             </XStack>
             <YStack gap={3}>
-              <Text fontFamily="$body" fontSize={13} fontWeight="600" color="$color">
+              <Text fontFamily="body" fontSize={13} fontWeight="600" color="color">
                 {option.label}
               </Text>
-              <Text fontFamily="$body" fontSize={11} lineHeight={15} color="$colorMuted">
+              <Text fontFamily="body" fontSize={11} lineHeight="15px" color="colorMuted">
                 {option.description}
               </Text>
             </YStack>

@@ -11,7 +11,7 @@ export function LiveDataNotice({ isFailed, onRetry }: LiveDataNoticeProps) {
   if (!isFailed) {
     return (
       <Card paddingHorizontal={16} paddingVertical={14}>
-        <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+        <Text fontFamily="body" fontSize={12} color="colorSubtle">
           Loading live data…
         </Text>
       </Card>
@@ -20,7 +20,7 @@ export function LiveDataNotice({ isFailed, onRetry }: LiveDataNoticeProps) {
   return (
     <Card paddingHorizontal={16} paddingVertical={14}>
       <YStack gap={10}>
-        <Text fontFamily="$body" fontSize={12} color="$danger">
+        <Text fontFamily="body" fontSize={12} color="danger">
           Live points didn&apos;t load, so the scores below may be out of date.
         </Text>
         <XStack>

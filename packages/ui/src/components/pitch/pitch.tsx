@@ -12,35 +12,35 @@ const Head = styled(XStack, {
   paddingHorizontal: 18,
   paddingVertical: 13,
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
 });
 
 const Label = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$11',
-  color: '$colorSubtle',
+  letterSpacing: '11',
+  color: 'colorSubtle',
   marginBottom: 3,
 });
 
 const Title = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12.5,
   fontWeight: '500',
-  letterSpacing: '$5',
-  color: '$color',
+  letterSpacing: '5',
+  color: 'color',
 });
 
 const FormationTag = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 11,
   fontWeight: '500',
-  color: '$colorMuted',
-  backgroundColor: '$background',
+  color: 'colorMuted',
+  backgroundColor: 'background',
   borderWidth: 1,
-  borderColor: '$borderStrong',
+  borderColor: 'borderStrong',
   paddingHorizontal: 8,
   paddingVertical: 3,
   borderRadius: 4,

@@ -8,7 +8,7 @@ export default function HomeScreen() {
   const { entryId, hydrated, save, clear } = useSavedEntryId();
 
   if (!hydrated) {
-    return <YStack flex={1} backgroundColor="$background" />;
+    return <YStack flex={1} backgroundColor="background" />;
   }
 
   if (entryId === null) {

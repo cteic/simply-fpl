@@ -24,14 +24,14 @@ const MenuPanel = styled(YStack, {
   padding: 4,
   gap: 1,
   zIndex: 300,
-  backgroundColor: '$surface',
+  backgroundColor: 'surface',
   borderWidth: 1,
-  borderColor: '$border',
-  borderRadius: '$6',
+  borderColor: 'border',
+  borderRadius: '6',
 });
 
 const Chevron = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9,
 });
 
@@ -145,7 +145,7 @@ function MoreButton({ open, active, menuId, buttonId, onToggle }: MoreButtonProp
       }
       active={active}
       onPress={onToggle}
-      backgroundColor={active ? '$border' : 'transparent'}
+      backgroundColor={active ? 'border' : 'transparent'}
       borderWidth={0}
       display="flex"
       alignItems="center"

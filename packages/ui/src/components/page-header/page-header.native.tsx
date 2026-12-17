@@ -8,22 +8,23 @@ const Header = styled(XStack, {
   alignItems: 'flex-start',
   justifyContent: 'space-between',
   marginBottom: 24,
-  $sm: { flexDirection: 'column', gap: 12 },
+  flexDirection: 'sm:column',
+  gap: 'sm:12px',
 });
 
 const Title = styled(Text, {
-  fontFamily: '$body',
-  fontSize: '$13',
+  fontFamily: 'body',
+  fontSize: '13',
   fontWeight: '600',
-  letterSpacing: '$2',
-  color: '$color',
+  letterSpacing: '2',
+  color: 'color',
 });
 
 const Meta = styled(Text, {
-  fontFamily: '$body',
-  fontSize: '$4',
-  letterSpacing: '$6',
-  color: '$colorMuted',
+  fontFamily: 'body',
+  fontSize: '4',
+  letterSpacing: '6',
+  color: 'colorMuted',
   marginTop: 5,
 });
 
@@ -54,11 +55,11 @@ function StadiumTitle({ title, compact }: StadiumTitleProps) {
   if (typeof title !== 'string') return title;
   return (
     <Text
-      fontFamily="$body"
-      fontSize={compact ? 17 : '$13'}
+      fontFamily="body"
+      fontSize={compact ? 17 : '13'}
       fontWeight="600"
-      letterSpacing="$2"
-      color="$inverse"
+      letterSpacing="2"
+      color="inverse"
     >
       {title}
     </Text>
@@ -73,11 +74,11 @@ interface StadiumMetaProps {
 function StadiumMeta({ meta, compact }: StadiumMetaProps) {
   return (
     <Text
-      fontFamily="$body"
-      fontSize={compact ? 11.5 : '$4'}
+      fontFamily="body"
+      fontSize={compact ? 11.5 : '4'}
       {...(compact ? { numberOfLines: 2 } : {})}
-      letterSpacing="$6"
-      color="$inverseMuted"
+      letterSpacing="6"
+      color="inverseMuted"
       marginTop={5}
     >
       {meta}

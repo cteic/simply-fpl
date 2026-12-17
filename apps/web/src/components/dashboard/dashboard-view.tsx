@@ -21,7 +21,7 @@ const NewsSection = lazy(() =>
 
 function SectionFallback() {
   return (
-    <YStack paddingHorizontal={28} paddingVertical={32} $sm={{ paddingHorizontal: 16 }}>
+    <YStack paddingHorizontal="28px sm:16px" paddingVertical={32}>
       <SkeletonLeagueTable />
     </YStack>
   );
@@ -29,7 +29,7 @@ function SectionFallback() {
 
 function NewsSectionFallback() {
   return (
-    <YStack paddingHorizontal={28} paddingVertical={16} $sm={{ paddingHorizontal: 16 }}>
+    <YStack paddingHorizontal="28px sm:16px" paddingVertical={16}>
       <TeamNewsCardSkeleton />
     </YStack>
   );

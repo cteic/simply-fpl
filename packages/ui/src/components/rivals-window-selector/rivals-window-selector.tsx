@@ -16,7 +16,7 @@ export function RivalsWindowSelector({ options, selected, onSelect }: RivalsWind
       {options.map((size, i) => (
         <XStack key={size} alignItems="center" gap={2}>
           {i > 0 && (
-            <Text fontFamily="$body" fontSize="$4" color="$borderStrong" paddingHorizontal={2}>
+            <Text fontFamily="body" fontSize="4" color="borderStrong" paddingHorizontal={2}>
               │
             </Text>
           )}

@@ -53,15 +53,15 @@ function ScreenshotPair({ week, sites }: ScreenshotPairProps) {
       <XStack gap={16} flexWrap="wrap">
         {visible.map((site) => (
           <YStack key={site.slug} flexGrow={1} flexBasis={280} gap={8}>
-            <Text fontFamily="$body" fontSize={12} fontWeight="600" color="$colorMuted">
+            <Text fontFamily="body" fontSize={12} fontWeight="600" color="colorMuted">
               {site.label}
             </Text>
             <YStack
-              borderRadius="$6"
+              borderRadius="6"
               overflow="hidden"
               borderWidth={1}
               borderStyle="solid"
-              borderColor="$border"
+              borderColor="border"
             >
               <img
                 src={`${WORKER_URL}/vs/screenshot/${week}/${site.slug}`}
@@ -130,7 +130,7 @@ function MetricCards({ a, b }: MetricCardsProps) {
 function EmptyState() {
   return (
     <Card padding={32} alignItems="center">
-      <Text fontFamily="$body" fontSize={13} color="$colorMuted" textAlign="center">
+      <Text fontFamily="body" fontSize={13} color="colorMuted" textAlign="center">
         Measurement runs weekly. Check back after the next Monday at 06:00 UTC.
       </Text>
     </Card>
@@ -143,29 +143,29 @@ function Methodology() {
       <SectionHeader title={t('vs_livefpl.methodology_title')} />
       <Card padding={20}>
         <YStack gap={10}>
-          <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
+          <Text fontFamily="body" fontSize={13} lineHeight="20px" color="colorMuted">
             Measured weekly via headless Chrome (Cloudflare Browser Rendering). Both sites are
             loaded from the same Cloudflare edge location at 06:00 UTC every Monday.
           </Text>
-          <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
-            <Text fontFamily="$body" fontWeight="600" color="$color">
+          <Text fontFamily="body" fontSize={13} lineHeight="20px" color="colorMuted">
+            <Text fontFamily="body" fontWeight="600" color="color">
               Time to first data:
             </Text>{' '}
             time from navigation start until the live-points element contains non-empty text.
           </Text>
-          <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
-            <Text fontFamily="$body" fontWeight="600" color="$color">
+          <Text fontFamily="body" fontSize={13} lineHeight="20px" color="colorMuted">
+            <Text fontFamily="body" fontWeight="600" color="color">
               Page weight:
             </Text>{' '}
             sum of all network transfer sizes within 10 seconds of navigation start.
           </Text>
-          <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
-            <Text fontFamily="$body" fontWeight="600" color="$color">
+          <Text fontFamily="body" fontSize={13} lineHeight="20px" color="colorMuted">
+            <Text fontFamily="body" fontWeight="600" color="color">
               Third-party requests:
             </Text>{' '}
             count of distinct hostnames loaded that are not the page&apos;s own origin.
           </Text>
-          <Text fontFamily="$body" fontSize={12} lineHeight={18} color="$colorSubtle">
+          <Text fontFamily="body" fontSize={12} lineHeight="18px" color="colorSubtle">
             livefpl.net has been the community standard for years. These numbers are published to
             inform — not to disparage. We will keep this page current even when our own numbers
             worsen.

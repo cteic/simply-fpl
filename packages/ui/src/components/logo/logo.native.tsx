@@ -36,13 +36,13 @@ const Wrap = styled(XStack, {
 });
 
 const Glyph = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontWeight: '500',
   letterSpacing: -0.5,
 });
 
 const WordGlyph = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontWeight: '700',
   letterSpacing: -0.3,
 });
@@ -121,7 +121,7 @@ function LockupMark({ size, inverse }: LockupMarkProps) {
 export function Logo({ variant = 'wordmark', size = 'md', tone = 'default' }: LogoProps) {
   const { word: wordColor, tld: tldColor } = wordmarkColors(tone);
   const isInverse = tone === 'inverse' || tone === 'stadium';
-  const monoColor = isInverse ? '#FFFFFF' : '$color';
+  const monoColor = isInverse ? '#FFFFFF' : 'color';
 
   if (variant === 'lockup') {
     const px = WORDMARK_SIZE[size];
@@ -130,10 +130,10 @@ export function Logo({ variant = 'wordmark', size = 'md', tone = 'default' }: Lo
       <Wrap gap={9}>
         <LockupMark size={markPx} inverse={isInverse} />
         <XStack alignItems="center" gap={0}>
-          <WordGlyph fontSize={px} lineHeight={px} color={wordColor}>
+          <WordGlyph fontSize={px} lineHeight={`${px}px`} color={wordColor}>
             simplyfpl
           </WordGlyph>
-          <WordGlyph fontSize={px} lineHeight={px} color={tldColor}>
+          <WordGlyph fontSize={px} lineHeight={`${px}px`} color={tldColor}>
             .com
           </WordGlyph>
         </XStack>
@@ -145,10 +145,10 @@ export function Logo({ variant = 'wordmark', size = 'md', tone = 'default' }: Lo
     const px = MARK_SIZE[size];
     return (
       <Wrap>
-        <Glyph fontSize={px} lineHeight={px} color={monoColor}>
+        <Glyph fontSize={px} lineHeight={`${px}px`} color={monoColor}>
           s
         </Glyph>
-        <Glyph fontSize={px} lineHeight={px} color={tldColor}>
+        <Glyph fontSize={px} lineHeight={`${px}px`} color={tldColor}>
           .
         </Glyph>
       </Wrap>
@@ -158,10 +158,10 @@ export function Logo({ variant = 'wordmark', size = 'md', tone = 'default' }: Lo
   const px = WORDMARK_SIZE[size];
   return (
     <Wrap>
-      <WordGlyph fontSize={px} lineHeight={px} color={wordColor}>
+      <WordGlyph fontSize={px} lineHeight={`${px}px`} color={wordColor}>
         simplyfpl
       </WordGlyph>
-      <WordGlyph fontSize={px} lineHeight={px} color={tldColor}>
+      <WordGlyph fontSize={px} lineHeight={`${px}px`} color={tldColor}>
         .com
       </WordGlyph>
     </Wrap>

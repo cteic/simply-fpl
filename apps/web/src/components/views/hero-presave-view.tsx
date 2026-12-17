@@ -88,7 +88,7 @@ function HeroHeadline() {
   return (
     <>
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={11}
         fontWeight="600"
         textTransform="uppercase"
@@ -100,23 +100,22 @@ function HeroHeadline() {
 
       <Text
         render="h1"
-        fontFamily="$body"
+        fontFamily="body"
         fontWeight="700"
-        fontSize={56}
-        lineHeight={56}
+        fontSize="56px sm:36px"
+        lineHeight="56px sm:38px"
         letterSpacing={-1.8}
         textAlign="center"
         color="#FFFFFF"
-        $sm={{ fontSize: 36, lineHeight: 38 }}
       >
         {t('hero.headline_lead')}
         <Text color="#34D399">{t('hero.headline_accent')}</Text>
       </Text>
 
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={16}
-        lineHeight={24}
+        lineHeight="24px"
         textAlign="center"
         color="rgba(255,255,255,0.8)"
         maxWidth={520}
@@ -139,19 +138,17 @@ function HeroSubmitButton({ isChecking, onPress }: HeroSubmitButtonProps) {
       role="button"
       aria-busy={isChecking}
       onPress={onPress}
-      fontFamily="$body"
+      fontFamily="body"
       fontSize={15}
       fontWeight="700"
       color="#0B4F49"
-      backgroundColor="#34D399"
+      backgroundColor="#34D399 hover:#38E4A5"
       paddingHorizontal={24}
       paddingVertical={14}
       borderRadius={8}
       cursor={isChecking ? 'default' : 'pointer'}
-      opacity={isChecking ? 0.7 : 1}
+      opacity={`${isChecking ? 0.7 : 1} press:0.85`}
       whiteSpace="nowrap"
-      hoverStyle={{ backgroundColor: '#38E4A5' }}
-      pressStyle={{ opacity: 0.85 }}
     >
       {isChecking ? t('hero.cta_checking') : `${t('hero.cta')} →`}
     </Text>
@@ -173,24 +170,22 @@ function HeroSearchForm({ onSave }: HeroSearchFormProps) {
           flexBasis={240}
           minWidth={200}
           minHeight={48}
+          fontFamily="mono"
+          fontSize={15}
+          backgroundColor="rgba(255,255,255,0.1)"
+          borderColor="rgba(255,255,255,0.28) hover:rgba(255,255,255,0.45) focus:#34D399"
+          color="#FFFFFF"
           value={input}
           onChangeText={setInput}
           onSubmitEditing={() => {
             void handleSubmit();
           }}
           placeholder={t('hero.input_placeholder')}
-          fontFamily="$mono"
-          fontSize={15}
-          backgroundColor="rgba(255,255,255,0.1)"
-          borderColor="rgba(255,255,255,0.28)"
-          color="#FFFFFF"
-          hoverStyle={{ borderColor: 'rgba(255,255,255,0.45)' }}
-          focusStyle={{ borderColor: '#34D399' }}
         />
         <HeroSubmitButton isChecking={isChecking} onPress={handleSubmit} />
       </XStack>
       {error ? (
-        <Text fontFamily="$body" fontSize={12} color="#FCA5A5" textAlign="center">
+        <Text fontFamily="body" fontSize={12} color="#FCA5A5" textAlign="center">
           {error}
         </Text>
       ) : null}
@@ -201,7 +196,7 @@ function HeroSearchForm({ onSave }: HeroSearchFormProps) {
 function HeroNote() {
   return (
     <>
-      <Text fontFamily="$body" fontSize={13} color="rgba(255,255,255,0.55)" textAlign="center">
+      <Text fontFamily="body" fontSize={13} color="rgba(255,255,255,0.55)" textAlign="center">
         {t('hero.note')}
       </Text>
 
@@ -227,10 +222,10 @@ function HeroFeatureList() {
           paddingVertical={14}
           gap={5}
         >
-          <Text fontFamily="$body" fontSize={13} fontWeight="600" color="#FFFFFF">
+          <Text fontFamily="body" fontSize={13} fontWeight="600" color="#FFFFFF">
             {feature.title}
           </Text>
-          <Text fontFamily="$body" fontSize={12} lineHeight={17} color="rgba(255,255,255,0.55)">
+          <Text fontFamily="body" fontSize={12} lineHeight="17px" color="rgba(255,255,255,0.55)">
             {feature.body}
           </Text>
         </YStack>
@@ -255,9 +250,9 @@ export function HeroPreSaveView({ onSave }: HeroPreSaveViewProps = {}) {
       justifyContent="center"
       paddingHorizontal={20}
       paddingVertical={56}
-      backgroundColor="$featureSurface"
+      backgroundColor="featureSurface"
       borderWidth={surface.borderWidth}
-      borderColor="$featureBorder"
+      borderColor="featureBorder"
       style={{
         minHeight: 'calc(100dvh - 54px)',
         backgroundImage: surface.backgroundImage,
@@ -284,7 +279,7 @@ export function HeroPreSaveView({ onSave }: HeroPreSaveViewProps = {}) {
         <HeroFeatureList />
 
         <Text
-          fontFamily="$body"
+          fontFamily="body"
           fontSize={11}
           color="rgba(255,255,255,0.4)"
           textAlign="center"

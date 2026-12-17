@@ -14,11 +14,11 @@ const Box = styled(YStack, {
   position: 'relative',
   variants: {
     kind: {
-      gk: { backgroundColor: '$shirtGk' },
-      def: { backgroundColor: '$shirtDef' },
-      mid: { backgroundColor: '$shirtMid' },
-      fwd: { backgroundColor: '$shirtFwd' },
-      bch: { backgroundColor: '$shirtBch' },
+      gk: { backgroundColor: 'shirtGk' },
+      def: { backgroundColor: 'shirtDef' },
+      mid: { backgroundColor: 'shirtMid' },
+      fwd: { backgroundColor: 'shirtFwd' },
+      bch: { backgroundColor: 'shirtBch' },
     },
   } as const,
 });

@@ -6,20 +6,19 @@ import { styled, XStack } from 'tamagui';
 
 const Row = styled(XStack, {
   display: 'grid' as never,
-  gridTemplateColumns: 'repeat(3, 1fr)' as never,
+  gridTemplateColumns: 'repeat(3, 1fr) sm:1fr',
   gap: 1,
-  backgroundColor: '$border',
+  backgroundColor: 'border',
   borderWidth: 1,
   borderStyle: 'solid',
-  borderColor: '$border',
-  borderRadius: '$6',
+  borderColor: 'border',
+  borderRadius: '6',
   overflow: 'hidden',
   marginBottom: 20,
   shadowColor: '#000',
   shadowOffset: { width: 0, height: 1 },
   shadowOpacity: 0.05,
   shadowRadius: 3,
-  $sm: { gridTemplateColumns: '1fr' },
 });
 
 interface StatRowProps {

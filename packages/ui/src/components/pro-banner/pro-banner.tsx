@@ -10,25 +10,25 @@ const Banner = styled(XStack, {
   paddingHorizontal: 20,
   paddingVertical: 16,
   marginTop: 16,
-  backgroundColor: '$warningBg',
+  backgroundColor: 'warningBg',
   borderWidth: 1,
-  borderColor: '$warningBorder',
-  borderRadius: '$6',
+  borderColor: 'warningBorder',
+  borderRadius: '6',
   gap: 16,
 });
 
 const Title = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 13,
   fontWeight: '600',
-  letterSpacing: '$4',
-  color: '$warning',
+  letterSpacing: '4',
+  color: 'warning',
 });
 
 const Body = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  color: '$colorMuted',
+  color: 'colorMuted',
   marginTop: 3,
 });
 

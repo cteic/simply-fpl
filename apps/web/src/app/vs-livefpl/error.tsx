@@ -13,7 +13,7 @@ export default function VsLivefplError({ error, reset }: ErrorBoundaryProps) {
     <PageShell>
       <PageHeader title={t('vs_livefpl.error_title')} meta={t('vs_livefpl.error_meta')} />
       <YStack gap={12} marginBottom={20}>
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           {error.message}
         </Text>
         <YStack alignItems="flex-start">

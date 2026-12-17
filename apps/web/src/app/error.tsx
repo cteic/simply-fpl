@@ -40,11 +40,11 @@ export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
     <PageShell>
       <PageHeader title={t('error.title')} meta={t('error.meta')} />
       <YStack gap={12} marginBottom={20}>
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           {t('error.body')}
         </Text>
         {error.message ? (
-          <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+          <Text fontFamily="body" fontSize={12} color="colorSubtle">
             {error.message}
           </Text>
         ) : null}
