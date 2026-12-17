@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import worker, { type Env } from './index';
+import {
+  makeFakeRateLimitBindings,
+  makeThrowingRateLimiter,
+} from './test-support/fake-rate-limiter';
 
 function makeKvNamespace(initial: Record<string, string> = {}): KVNamespace {
   const store = new Map(Object.entries(initial));
@@ -30,11 +34,15 @@ function makeCtx(): ExecutionContext {
   } as unknown as ExecutionContext;
 }
 
-function makeEnv(kv: KVNamespace): Env {
+function makeBaseEnv(kv: KVNamespace): Env {
   return {
     FPL_CACHE: kv,
     FPL_BASE_URL: 'https://fpl.example/api',
   } as unknown as Env;
+}
+
+function makeEnv(kv: KVNamespace, limiters = makeFakeRateLimitBindings()): Env {
+  return Object.assign(makeBaseEnv(kv), limiters);
 }
 
 const ORIGINAL_FETCH = globalThis.fetch;
@@ -46,21 +54,21 @@ function snapshotRequest(): Request {
   });
 }
 
-describe('enforceRateLimit uses the per-route limit, not a shared constant', () => {
+describe('enforceRateLimit uses the per-route binding, not a shared one', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('/status enforces STATUS_RATE_LIMIT=10: allows request 10, rejects request 11', async () => {
-    const kv = makeKvNamespace({
-      [`vs:rl:rl:10:${CLIENT_IP}`]: JSON.stringify({ count: 10, windowStart: Date.now() }),
-    });
+  it('/status enforces its limit of 10: rejects request 11', async () => {
+    const kv = makeKvNamespace();
+    const limiters = makeFakeRateLimitBindings();
+    limiters.RL_STATUS.seed(`status:${CLIENT_IP}`, 10);
     const req = new Request('https://worker.example/status', {
       headers: { 'CF-Connecting-IP': CLIENT_IP },
     });
 
     globalThis.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
-    const env = makeEnv(kv);
+    const env = makeEnv(kv, limiters);
     (env as Env & { LIVE_GW: unknown }).LIVE_GW = {
       idFromName: () => ({ toString: () => 'stub-id' }),
       get: () => null,
@@ -71,16 +79,16 @@ describe('enforceRateLimit uses the per-route limit, not a shared constant', () 
     expect(res.headers.get('Retry-After')).not.toBeNull();
   });
 
-  it('/status does NOT rate-limit at 30: a count of 30 under the limit-10 key is still blocked', async () => {
-    const kv = makeKvNamespace({
-      [`vs:rl:rl:10:${CLIENT_IP}`]: JSON.stringify({ count: 10, windowStart: Date.now() }),
-    });
+  it('/status uses its own limit of 10: a count of 10 on the status binding is blocked', async () => {
+    const kv = makeKvNamespace();
+    const limiters = makeFakeRateLimitBindings();
+    limiters.RL_STATUS.seed(`status:${CLIENT_IP}`, 10);
     const req = new Request('https://worker.example/status', {
       headers: { 'CF-Connecting-IP': CLIENT_IP },
     });
 
     globalThis.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
-    const env = makeEnv(kv);
+    const env = makeEnv(kv, limiters);
     (env as Env & { LIVE_GW: unknown }).LIVE_GW = {
       idFromName: () => ({ toString: () => 'stub-id' }),
       get: () => null,
@@ -90,45 +98,45 @@ describe('enforceRateLimit uses the per-route limit, not a shared constant', () 
     expect(res.status).toBe(429);
   });
 
-  it('/fpl/* enforces PUBLIC_RATE_LIMIT=120: count of 30 is still allowed', async () => {
-    const kv = makeKvNamespace({
-      [`vs:rl:rl:120:${CLIENT_IP}`]: JSON.stringify({ count: 30, windowStart: Date.now() }),
-    });
+  it('/fpl/* enforces its limit of 120: a count of 30 is still allowed', async () => {
+    const kv = makeKvNamespace();
+    const limiters = makeFakeRateLimitBindings();
+    limiters.RL_PUBLIC.seed(`public:${CLIENT_IP}`, 30);
     const req = new Request('https://worker.example/fpl/bootstrap-static/', {
       headers: { 'CF-Connecting-IP': CLIENT_IP },
     });
 
     globalThis.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
-    const res = await worker.fetch(req, makeEnv(kv), makeCtx());
+    const res = await worker.fetch(req, makeEnv(kv, limiters), makeCtx());
 
     expect(res.status).not.toBe(429);
   });
 
-  it('/fpl/* enforces PUBLIC_RATE_LIMIT=120: count of 120 is blocked', async () => {
-    const kv = makeKvNamespace({
-      [`vs:rl:rl:120:${CLIENT_IP}`]: JSON.stringify({ count: 120, windowStart: Date.now() }),
-    });
+  it('/fpl/* enforces its limit of 120: a count of 120 is blocked', async () => {
+    const kv = makeKvNamespace();
+    const limiters = makeFakeRateLimitBindings();
+    limiters.RL_PUBLIC.seed(`public:${CLIENT_IP}`, 120);
     const req = new Request('https://worker.example/fpl/bootstrap-static/', {
       headers: { 'CF-Connecting-IP': CLIENT_IP },
     });
 
     globalThis.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
-    const res = await worker.fetch(req, makeEnv(kv), makeCtx());
+    const res = await worker.fetch(req, makeEnv(kv, limiters), makeCtx());
 
     expect(res.status).toBe(429);
     expect(res.headers.get('Retry-After')).not.toBeNull();
   });
 
-  it('/fpl/* and /status use different KV key namespaces (no cross-limit contamination)', async () => {
-    const kv = makeKvNamespace({
-      [`vs:rl:rl:10:${CLIENT_IP}`]: JSON.stringify({ count: 10, windowStart: Date.now() }),
-    });
+  it('/fpl/* and /status use different bindings (no cross-limit contamination)', async () => {
+    const kv = makeKvNamespace();
+    const limiters = makeFakeRateLimitBindings();
+    limiters.RL_STATUS.seed(`status:${CLIENT_IP}`, 10);
     const req = new Request('https://worker.example/fpl/bootstrap-static/', {
       headers: { 'CF-Connecting-IP': CLIENT_IP },
     });
 
     globalThis.fetch = vi.fn(async () => new Response('{}', { status: 200 }));
-    const res = await worker.fetch(req, makeEnv(kv), makeCtx());
+    const res = await worker.fetch(req, makeEnv(kv, limiters), makeCtx());
 
     expect(res.status).not.toBe(429);
   });
@@ -160,11 +168,11 @@ describe('GET /snapshot/entry/:id rate limiting', () => {
   });
 
   it('does not share its window with the /fpl/* passthrough', async () => {
-    const kv = makeKvNamespace({
-      [`vs:rl:rl:120:${CLIENT_IP}`]: JSON.stringify({ count: 120, windowStart: Date.now() }),
-    });
+    const kv = makeKvNamespace();
+    const limiters = makeFakeRateLimitBindings();
+    limiters.RL_PUBLIC.seed(`public:${CLIENT_IP}`, 120);
 
-    const res = await worker.fetch(snapshotRequest(), makeEnv(kv), makeCtx());
+    const res = await worker.fetch(snapshotRequest(), makeEnv(kv, limiters), makeCtx());
 
     expect(res.status).not.toBe(429);
   });
@@ -197,11 +205,11 @@ describe('GET /rival-profile/:id routing', () => {
   });
 
   it('returns 429 once the per-ip window is exhausted', async () => {
-    const kv = makeKvNamespace({
-      [`vs:rl:rl:120:${CLIENT_IP}`]: JSON.stringify({ count: 120, windowStart: Date.now() }),
-    });
+    const kv = makeKvNamespace();
+    const limiters = makeFakeRateLimitBindings();
+    limiters.RL_PUBLIC.seed(`public:${CLIENT_IP}`, 120);
 
-    const res = await worker.fetch(rivalProfileRequest(), makeEnv(kv), makeCtx());
+    const res = await worker.fetch(rivalProfileRequest(), makeEnv(kv, limiters), makeCtx());
 
     expect(res.status).toBe(429);
   });
@@ -303,26 +311,26 @@ describe('slim, league-summary and Frank weekly routes are rate limited at 60/mi
     expect(otherIpBlocked.status).toBe(429);
   });
 
-  it.each(ROUTES_AT_60)('%s still answers when the KV counter write fails', async (path) => {
+  it.each(ROUTES_AT_60)('%s still answers when its rate limiter throws', async (path) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const healthy = await worker.fetch(routeRequestFor(path), makeRouteEnv(), makeCtx());
     const env = makeRouteEnv();
-    vi.spyOn(env.FPL_CACHE, 'put').mockRejectedValue(
-      new Error('KV PUT failed: 429 Too Many Requests')
-    );
+    env.RL_SLIM = makeThrowingRateLimiter();
+    env.RL_FRANK_WEEKLY = makeThrowingRateLimiter();
 
     const res = await worker.fetch(routeRequestFor(path), env, makeCtx());
 
     expect(res.status).toBe(healthy.status);
   });
 
-  it('keeps failing the snapshot route when the KV counter write fails', async () => {
+  it('lets the snapshot route through when its rate limiter throws', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const env = makeRouteEnv();
-    vi.spyOn(env.FPL_CACHE, 'put').mockRejectedValue(
-      new Error('KV PUT failed: 429 Too Many Requests')
-    );
+    env.RL_SNAPSHOT = makeThrowingRateLimiter();
 
-    await expect(
-      worker.fetch(routeRequestFor('/snapshot/entry/123'), env, makeCtx())
-    ).rejects.toThrow('KV PUT failed');
+    const res = await worker.fetch(routeRequestFor('/snapshot/entry/123'), env, makeCtx());
+
+    expect(res.status).not.toBe(429);
+    expect(res.status).toBe(502);
   });
 });
