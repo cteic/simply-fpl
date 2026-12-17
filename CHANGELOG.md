@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.19.0](https://github.com/cteic/simply-fpl/compare/v0.18.1...v0.19.0) (2026-12-17)
+
+
+### Features
+
+* **ui:** fold overflowing header links into a More menu ([8d7b3fa](https://github.com/cteic/simply-fpl/commit/8d7b3fa90ce4149319246b674bca5aac83d32aef))
+* **ui:** fold overflowing header links into a More menu ([379c5fd](https://github.com/cteic/simply-fpl/commit/379c5fd5f8c7ac1658b4d5cd6973404feaa1c8e4))
+
+
+### Bug Fixes
+
+* **mobile:** show differentials panel text in the selected language ([c69e73e](https://github.com/cteic/simply-fpl/commit/c69e73e526e1813e24eb63e563d445632ab62d4a))
+* **mobile:** stop the differentials panel loading forever when a rival's picks fail ([86b9769](https://github.com/cteic/simply-fpl/commit/86b97691d516c7b4c4da8f6818564aeb90780e31))
+* **mobile:** stop the differentials panel loading forever when a rival's picks fail ([6b486de](https://github.com/cteic/simply-fpl/commit/6b486de6c5e76fa76518af147ab281f6bf105489))
+* **ui:** drop aria-haspopup from the More button ([0f1a697](https://github.com/cteic/simply-fpl/commit/0f1a697872d5ea7d790d699146d308e3e395ebd2))
+* **web:** disclose session replays and IP handling in analytics consent ([efa42c4](https://github.com/cteic/simply-fpl/commit/efa42c4acca1cb59ff4d1cf1e5ac56be18eca8b1))
+* **web:** send HSTS on production responses ([5ecb9ad](https://github.com/cteic/simply-fpl/commit/5ecb9adc3a99c9c332581b5073a057a176077e5f))
+* **web:** send HSTS on production responses ([0466c1f](https://github.com/cteic/simply-fpl/commit/0466c1fab1a96e52774ab1173decb906b4149aa7))
+* **web:** strip FPL IDs from PostHog URLs and make the consent banner accurate ([7766b11](https://github.com/cteic/simply-fpl/commit/7766b11d16ebb2d5b711db166e4068dbf7cc4383))
+* **web:** strip FPL IDs from PostHog URLs and make the consent banner accurate ([00bd1f4](https://github.com/cteic/simply-fpl/commit/00bd1f475adfb7f8395e8084a793e1c9adce3bb7))
+* **worker:** validate live socket parameters and require internal auth for capture ([3fb0888](https://github.com/cteic/simply-fpl/commit/3fb08882dadf20950f369dd0072b9e713b25ecfb))
+* **worker:** validate live socket parameters and require internal auth for capture ([3344fa1](https://github.com/cteic/simply-fpl/commit/3344fa1b3c79c40b9161a509b34a7398a037ae85))
+
 ## [0.18.1](https://github.com/cteic/simply-fpl/compare/v0.18.0...v0.18.1) (2026-12-16)
 
 
