@@ -24,15 +24,14 @@ export function SupportView() {
       <Card paddingHorizontal={24} paddingVertical={20} marginBottom={28}>
         <SectionHeader title={t('support.section_contact')} />
         <YStack gap={10} marginTop={8}>
-          <Text fontFamily="$body" fontSize={13} lineHeight={21} color="$color">
+          <Text fontFamily="body" fontSize={13} lineHeight="21px" color="color">
             {SUPPORT_CONTACT_BODY}
           </Text>
           <Text
             render={<a href={`mailto:${SUPPORT_EMAIL}`} />}
-            fontFamily="$mono"
+            fontFamily="mono"
             fontSize={13}
-            color="$brand"
-            hoverStyle={{ color: '$brandHover' }}
+            color="brand hover:brandHover"
           >
             {SUPPORT_EMAIL}
           </Text>

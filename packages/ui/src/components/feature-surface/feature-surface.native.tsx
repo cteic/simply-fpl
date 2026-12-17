@@ -25,9 +25,9 @@ export function FeatureSurface({ children, variant = 'panel', ...rest }: Feature
   return (
     <YStack
       overflow="hidden"
-      backgroundColor="$featureSurface"
+      backgroundColor="featureSurface"
       borderWidth={surface.borderWidth}
-      borderColor="$featureBorder"
+      borderColor="featureBorder"
       {...rest}
     >
       {stops ? (

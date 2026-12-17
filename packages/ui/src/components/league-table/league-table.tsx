@@ -14,16 +14,16 @@ const HeaderRow = styled(XStack, {
   paddingHorizontal: 16,
   paddingVertical: 10,
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
 });
 
 const HeaderCell = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9.5,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$10',
-  color: '$colorSubtle',
+  letterSpacing: '10',
+  color: 'colorSubtle',
 });
 
 const Row = styled(XStack, {
@@ -31,17 +31,16 @@ const Row = styled(XStack, {
   paddingVertical: 10,
   alignItems: 'center',
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   cursor: 'pointer',
   transition: 'fast',
-  hoverStyle: { backgroundColor: '$background' },
+  backgroundColor: 'hover:background',
   variants: {
     you: {
       true: {
-        backgroundColor: '$brandBg',
+        backgroundColor: 'brandBg hover:brandBg',
         ...YOU_ROW_INSET,
-        borderLeftColor: '$brand',
-        hoverStyle: { backgroundColor: '$brandBg' },
+        borderLeftColor: 'brand',
       },
     },
     last: {
@@ -51,35 +50,35 @@ const Row = styled(XStack, {
 });
 
 const Position = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 11,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
 });
 
 const Manager = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12,
   fontWeight: '500',
-  letterSpacing: '$5',
-  color: '$color',
+  letterSpacing: '5',
+  color: 'color',
 });
 
 const TeamName = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10.5,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   marginTop: 1,
 });
 
 const YouTag = styled(Text, {
   alignSelf: 'flex-start',
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$8',
+  letterSpacing: '8',
   color: '#FFFFFF',
-  backgroundColor: '$brand',
+  backgroundColor: 'brand',
   paddingHorizontal: 5,
   paddingVertical: 2,
   borderRadius: 3,
@@ -87,16 +86,16 @@ const YouTag = styled(Text, {
 });
 
 const MonoCell = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 12.5,
-  color: '$color',
+  color: 'color',
   textAlign: 'right',
   variants: {
     look: {
-      muted: { color: '$colorMuted' },
+      muted: { color: 'colorMuted' },
       strong: { fontWeight: '500' },
-      amber: { color: '$warning' },
-      subtle: { color: '$colorSubtle' },
+      amber: { color: 'warning' },
+      subtle: { color: 'colorSubtle' },
     },
   } as const,
 });
@@ -126,7 +125,7 @@ function LeagueTableBodyRow({ row, isLast, onRowClick }: LeagueTableBodyRowProps
   const canClick = onRowClick !== undefined && row.entryId !== undefined && !row.isYou;
   return (
     <Row
-      you={row.isYou}
+      you={row.isYou === true}
       last={isLast}
       onPress={
         canClick

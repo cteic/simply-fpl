@@ -12,18 +12,18 @@ const TileBase = styled(YStack, {
   flexBasis: 120,
   minWidth: 120,
   borderWidth: 1,
-  borderColor: '$border',
+  borderColor: 'border',
   borderLeftWidth: 3,
-  borderRadius: '$6',
+  borderRadius: '6',
   paddingHorizontal: 16,
   paddingVertical: 14,
   variants: {
     tone: {
-      positive: { backgroundColor: '$positiveBg', borderLeftColor: '$positive' },
-      brand: { backgroundColor: '$brandBg', borderLeftColor: '$brand' },
-      warning: { backgroundColor: '$warningBg', borderLeftColor: '$warning' },
-      neutral: { backgroundColor: '$surface', borderLeftColor: '$borderStrong' },
-      negative: { backgroundColor: '$surface', borderLeftColor: '$negative' },
+      positive: { backgroundColor: 'positiveBg', borderLeftColor: 'positive' },
+      brand: { backgroundColor: 'brandBg', borderLeftColor: 'brand' },
+      warning: { backgroundColor: 'warningBg', borderLeftColor: 'warning' },
+      neutral: { backgroundColor: 'surface', borderLeftColor: 'borderStrong' },
+      negative: { backgroundColor: 'surface', borderLeftColor: 'negative' },
     },
     // Phone density: four tiles share one row instead of a 2x2 block, which
     // gives back most of a screen's height above the fold.
@@ -41,12 +41,12 @@ const TileBase = styled(YStack, {
 });
 
 const Label = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9.5,
   fontWeight: '600',
   textTransform: 'uppercase',
   letterSpacing: 0.6,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   marginBottom: 8,
   variants: {
     compact: { true: { fontSize: 8.5, letterSpacing: 0.4, marginBottom: 3 } },
@@ -54,9 +54,9 @@ const Label = styled(Text, {
 });
 
 const Sub = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10.5,
-  color: '$colorMuted',
+  color: 'colorMuted',
   marginTop: 6,
   variants: {
     compact: { true: { fontSize: 9.5, marginTop: 2 } },
@@ -69,15 +69,15 @@ const PulseOverlay = styled(YStack, {
   left: 0,
   right: 0,
   bottom: 0,
-  borderRadius: '$6',
+  borderRadius: '6',
   pointerEvents: 'none',
   variants: {
     tone: {
-      positive: { backgroundColor: '$positive' },
-      brand: { backgroundColor: '$brand' },
-      warning: { backgroundColor: '$warning' },
-      neutral: { backgroundColor: '$borderStrong' },
-      negative: { backgroundColor: '$negative' },
+      positive: { backgroundColor: 'positive' },
+      brand: { backgroundColor: 'brand' },
+      warning: { backgroundColor: 'warning' },
+      neutral: { backgroundColor: 'borderStrong' },
+      negative: { backgroundColor: 'negative' },
     },
   } as const,
   defaultVariants: { tone: 'neutral' },

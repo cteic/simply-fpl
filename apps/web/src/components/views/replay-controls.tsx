@@ -29,18 +29,18 @@ function ReplayTitle({ state }: { state: ReplayClockState }) {
   return (
     <YStack gap={2}>
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={10}
         fontWeight="600"
         textTransform="uppercase"
         letterSpacing={1.4}
-        color="$colorSubtle"
+        color="colorSubtle"
       >
         Season Replay · 2025–26
       </Text>
-      <Text fontFamily="$mono" fontSize={18} fontWeight="500" color="$color">
+      <Text fontFamily="mono" fontSize={18} fontWeight="500" color="color">
         GW{state.gw}
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           {' '}
           of GW{state.endGw}
         </Text>
@@ -77,12 +77,12 @@ function ReplayHeader({ state, onPlay, onPause, onRestart }: ReplayHeaderProps) 
             else onPlay();
           }}
         >
-          <Text fontFamily="$body" fontSize={12} fontWeight="600">
+          <Text fontFamily="body" fontSize={12} fontWeight="600">
             {playLabel}
           </Text>
         </FilterButton>
         <FilterButton onPress={onRestart}>
-          <Text fontFamily="$body" fontSize={12} fontWeight="600">
+          <Text fontFamily="body" fontSize={12} fontWeight="600">
             Restart
           </Text>
         </FilterButton>
@@ -110,16 +110,16 @@ function ReplaySpeedPicker({
     <YStack gap={6}>
       <XStack alignItems="center" justifyContent="space-between" gap={10}>
         <Text
-          fontFamily="$body"
+          fontFamily="body"
           fontSize={10}
           fontWeight="600"
           textTransform="uppercase"
           letterSpacing={1.4}
-          color="$colorSubtle"
+          color="colorSubtle"
         >
           Speed
         </Text>
-        <Text fontFamily="$body" fontSize={11} color="$colorMuted">
+        <Text fontFamily="body" fontSize={11} color="colorMuted">
           {formatStatus(state)} ·{' '}
           {isFullyLoaded ? 'all data ready' : `loading ${loadedGameweeks}/${totalGameweeks}`}
         </Text>
@@ -127,7 +127,7 @@ function ReplaySpeedPicker({
       <XStack gap={6} flexWrap="wrap">
         {REPLAY_SPEEDS.map((s) => (
           <FilterButton key={s} active={state.speed === s} onPress={() => onSetSpeed(s)}>
-            <Text fontFamily="$mono" fontSize={12} fontWeight="600">
+            <Text fontFamily="mono" fontSize={12} fontWeight="600">
               {s}x
             </Text>
           </FilterButton>
@@ -147,16 +147,16 @@ function ReplaySeek({ state, onSeek }: ReplaySeekProps) {
     <YStack gap={6}>
       <XStack alignItems="center" justifyContent="space-between" gap={10}>
         <Text
-          fontFamily="$body"
+          fontFamily="body"
           fontSize={10}
           fontWeight="600"
           textTransform="uppercase"
           letterSpacing={1.4}
-          color="$colorSubtle"
+          color="colorSubtle"
         >
           Jump to GW
         </Text>
-        <Text fontFamily="$mono" fontSize={11} color="$colorMuted">
+        <Text fontFamily="mono" fontSize={11} color="colorMuted">
           {state.startGw}–{state.endGw}
         </Text>
       </XStack>
@@ -190,8 +190,8 @@ export function ReplayControls({
       data-testid="replay-controls"
       borderRadius={12}
       borderWidth={1}
-      borderColor="$border"
-      backgroundColor="$surface"
+      borderColor="border"
+      backgroundColor="surface"
       paddingHorizontal={20}
       paddingVertical={14}
       gap={12}

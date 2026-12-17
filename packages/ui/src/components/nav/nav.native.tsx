@@ -7,9 +7,9 @@ import { LivePill } from '../live-pill';
 import { Logo } from '../logo';
 
 const Bar = styled(XStack, {
-  backgroundColor: '$background',
+  backgroundColor: 'background',
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   alignItems: 'center',
   justifyContent: 'space-between',
   paddingHorizontal: 16,
@@ -27,17 +27,17 @@ const Right = styled(XStack, {
 });
 
 const NavLinkBase = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12,
-  letterSpacing: '$6',
+  letterSpacing: '6',
   paddingHorizontal: 11,
   paddingVertical: 5,
-  borderRadius: '$3',
-  pressStyle: { opacity: 0.7 },
+  borderRadius: '3',
+  opacity: 'press:0.7',
   variants: {
     active: {
-      true: { color: '$color', backgroundColor: '$border', fontWeight: '500' },
-      false: { color: '$colorMuted', fontWeight: '400' },
+      true: { color: 'color', backgroundColor: 'border', fontWeight: '500' },
+      false: { color: 'colorMuted', fontWeight: '400' },
     },
   } as const,
 });

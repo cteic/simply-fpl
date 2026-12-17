@@ -21,25 +21,13 @@ function FooterLinks() {
   return (
     <XStack gap={16} alignItems="center" flexWrap="wrap">
       <Link href="/vs-livefpl">
-        <Text
-          fontFamily="$body"
-          fontSize={11}
-          color="$colorMuted"
-          hoverStyle={{ color: '$color' }}
-          cursor="pointer"
-        >
+        <Text fontFamily="body" fontSize={11} color="colorMuted hover:color" cursor="pointer">
           SimplyFPL vs livefpl.net
         </Text>
       </Link>
       {LEGAL_LINKS.map((link) => (
         <Link key={link.href} href={link.href}>
-          <Text
-            fontFamily="$body"
-            fontSize={11}
-            color="$colorMuted"
-            hoverStyle={{ color: '$color' }}
-            cursor="pointer"
-          >
+          <Text fontFamily="body" fontSize={11} color="colorMuted hover:color" cursor="pointer">
             {t(link.labelKey)}
           </Text>
         </Link>
@@ -53,11 +41,10 @@ export function AppFooter() {
     <YStack
       render="footer"
       borderTopWidth={1}
-      borderTopColor="$border"
+      borderTopColor="border"
       borderStyle="solid"
       paddingVertical={24}
-      paddingHorizontal={28}
-      $sm={{ paddingHorizontal: 16 }}
+      paddingHorizontal="28px sm:16px"
     >
       <XStack
         maxWidth={960}
@@ -68,7 +55,7 @@ export function AppFooter() {
         flexWrap="wrap"
         gap={12}
       >
-        <Text fontFamily="$body" fontSize={11} color="$colorSubtle">
+        <Text fontFamily="body" fontSize={11} color="colorSubtle">
           SimplyFPL is not affiliated with the Premier League or Fantasy Premier League.
         </Text>
         <FooterLinks />

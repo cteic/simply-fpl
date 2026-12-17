@@ -12,21 +12,21 @@ const LabelRow = styled(XStack, {
 });
 
 const Label = styled(Text, {
-  fontFamily: '$body',
-  fontSize: '$1',
-  color: '$colorSubtle',
+  fontFamily: 'body',
+  fontSize: '1',
+  color: 'colorSubtle',
 });
 
 const Track = styled(YStack, {
   height: 3,
-  backgroundColor: '$border',
+  backgroundColor: 'border',
   borderRadius: 2,
   overflow: 'hidden',
 });
 
 const Fill = styled(YStack, {
   height: '100%',
-  backgroundColor: '$color',
+  backgroundColor: 'color',
   borderRadius: 2,
   transition: 'bar',
 });

@@ -1,21 +1,21 @@
 import { styled, Text } from 'tamagui';
 
 export const NavLinkBase = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12,
-  letterSpacing: '$6',
+  letterSpacing: '6',
   paddingHorizontal: 11,
   paddingVertical: 5,
-  borderRadius: '$3',
+  borderRadius: '3',
   cursor: 'pointer',
   transition: 'fast',
   variants: {
     active: {
-      true: { color: '$color', backgroundColor: '$border', fontWeight: '500' },
+      true: { color: 'color', backgroundColor: 'border', fontWeight: '500' },
       false: {
-        color: '$colorMuted',
+        color: 'colorMuted hover:color',
         fontWeight: '400',
-        hoverStyle: { color: '$color', backgroundColor: '$border' },
+        backgroundColor: 'hover:border',
       },
     },
   } as const,

@@ -61,7 +61,7 @@ export function LiveRankRealView({
     return (
       <PageShell>
         <PageHeader title={t('live_rank.title')} meta={t('live_rank.no_team_meta')} />
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           Enter your FPL team ID on the home page to see your live rank.
         </Text>
       </PageShell>
@@ -83,7 +83,7 @@ function LiveRankErrorShell() {
   return (
     <PageShell>
       <PageHeader title={t('live_rank.title')} meta={t('live_rank.error_meta')} />
-      <Text fontFamily="$body" fontSize={12} color="$colorMuted">
+      <Text fontFamily="body" fontSize={12} color="colorMuted">
         Check the team ID and try again.
       </Text>
     </PageShell>
@@ -100,10 +100,10 @@ function LiveRankNoPicksShell({ teamName, currentGw }: LiveRankNoPicksShellProps
     <PageShell>
       <PageHeader title={t('live_rank.title')} meta={`${teamName} · GW${currentGw ?? '—'}`} />
       <YStack gap={10}>
-        <Text fontFamily="$body" fontSize={14} fontWeight="500" color="$color">
+        <Text fontFamily="body" fontSize={14} fontWeight="500" color="color">
           No picks yet for this gameweek
         </Text>
-        <Text fontFamily="$body" fontSize={12.5} color="$colorMuted">
+        <Text fontFamily="body" fontSize={12.5} color="colorMuted">
           Your team and live rank will appear here once your squad is confirmed for the gameweek.
           Check back after the deadline.
         </Text>
@@ -121,20 +121,14 @@ function LiveRankLayout({ model, isAdFree }: LiveRankLayoutProps) {
   return (
     <PageShell>
       <LiveRankEventToasts toasts={model.toasts} />
-      <XStack
-        gap={16}
-        alignItems="flex-start"
-        marginBottom={16}
-        flexDirection="row"
-        $md={{ flexDirection: 'column' }}
-      >
+      <XStack gap={16} alignItems="flex-start" marginBottom={16} flexDirection="row md:column">
         <YStack
-          flexGrow={1.2}
+          flexGrow="1.2 md:0"
           flexShrink={1}
-          flexBasis={0}
+          flexBasis="0px md:auto"
           minWidth={0}
           gap={16}
-          $md={{ flexGrow: 0, flexBasis: 'auto', width: '100%' }}
+          width="md:100%"
         >
           <LiveRankHero hero={model.hero} />
 
@@ -148,11 +142,11 @@ function LiveRankLayout({ model, isAdFree }: LiveRankLayoutProps) {
         </YStack>
 
         <YStack
-          flexGrow={1}
+          flexGrow="1 md:0"
           flexShrink={1}
-          flexBasis={0}
+          flexBasis="0px md:auto"
           minWidth={0}
-          $md={{ flexGrow: 0, flexBasis: 'auto', width: '100%' }}
+          width="md:100%"
         >
           <LivePitchColumn {...model.pitchProps} />
         </YStack>

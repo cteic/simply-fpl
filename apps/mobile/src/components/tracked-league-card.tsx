@@ -55,7 +55,7 @@ interface LeagueMessageCardProps {
 function LeagueMessageCard({ children, fontSize, color }: LeagueMessageCardProps) {
   return (
     <Card paddingHorizontal={16} paddingVertical={13}>
-      <Text fontFamily="$body" fontSize={fontSize} color={color}>
+      <Text fontFamily="body" fontSize={fontSize} color={color}>
         {children}
       </Text>
     </Card>
@@ -140,7 +140,7 @@ export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProp
 
   if (isLoading) {
     return (
-      <LeagueMessageCard fontSize={12} color="$colorSubtle">
+      <LeagueMessageCard fontSize={12} color="colorSubtle">
         Loading league {leagueId}…
       </LeagueMessageCard>
     );
@@ -148,7 +148,7 @@ export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProp
 
   if (error || !data) {
     return (
-      <LeagueMessageCard fontSize={13} color="$danger">
+      <LeagueMessageCard fontSize={13} color="danger">
         Couldn't load league {leagueId}
       </LeagueMessageCard>
     );
