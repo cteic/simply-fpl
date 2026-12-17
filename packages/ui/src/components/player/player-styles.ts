@@ -17,26 +17,26 @@ export const ShirtWrap = styled(YStack, {
 });
 
 export const Name = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9.5,
   fontWeight: '500',
   textAlign: 'center',
-  letterSpacing: '$6',
-  lineHeight: 11,
+  letterSpacing: '6',
+  lineHeight: '11px',
   maxWidth: 68,
   numberOfLines: 1,
   variants: {
     bench: {
-      true: { color: '$colorSubtle' },
-      false: { color: '$color' },
+      true: { color: 'colorSubtle' },
+      false: { color: 'color' },
     },
   } as const,
 });
 
 export const Detail = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   textAlign: 'center',
 });
 
@@ -48,14 +48,14 @@ export const ClubDot = styled(YStack, {
 });
 
 export const Ownership = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 8.5,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   textAlign: 'center',
   letterSpacing: 0,
   variants: {
     partial: {
-      true: { fontStyle: 'italic', color: '$colorMuted' },
+      true: { fontStyle: 'italic', color: 'colorMuted' },
     },
   } as const,
 });
