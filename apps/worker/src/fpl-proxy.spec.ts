@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { handleFplProxy, type FplCache, type FplProxyContext, type FplProxyEnv } from './fpl-proxy';
+import { makeFakeRateLimiter } from './test-support/fake-rate-limiter';
 
 // Honours the read format, as KV does: the rate limiter reads its record with
 // get(key, 'json') and rejects a raw string.
@@ -24,7 +25,7 @@ class MemoryKv implements FplCache {
 }
 
 function makeEnv(baseUrl: string): FplProxyEnv {
-  return { FPL_CACHE: new MemoryKv(), FPL_BASE_URL: baseUrl };
+  return { FPL_CACHE: new MemoryKv(), FPL_BASE_URL: baseUrl, RL_PUBLIC: makeFakeRateLimiter(120) };
 }
 
 const ctx: FplProxyContext = { waitUntil: () => undefined };
