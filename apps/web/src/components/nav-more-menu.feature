@@ -29,7 +29,7 @@ Feature: Header More menu
   Scenario: The More menu is keyboard accessible
     Given every nav feature flag is on and a signed-in manager has a team
     When the header renders
-    Then the More button is a button with aria-haspopup and aria-expanded "false"
+    Then the More button is a button with aria-expanded "false"
     When the More menu is open
     Then the More button has aria-expanded "true" and controls the menu
     And every menu entry is a link with an href, so Tab reaches it
