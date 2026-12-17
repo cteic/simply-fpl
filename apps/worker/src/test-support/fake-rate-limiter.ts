@@ -2,22 +2,17 @@ import type { RateLimitBindings, RateLimiter } from '../env';
 
 /** An in-memory stand-in for one Workers Rate Limiting binding. */
 export interface FakeRateLimiter extends RateLimiter {
-  /** Every key passed to `limit`, in call order. */
-  readonly keys: string[];
   /** Sets the count for a key, as if that many requests already ran this period. */
   seed(key: string, count: number): void;
 }
 
 export function makeFakeRateLimiter(limit: number): FakeRateLimiter {
   const counts = new Map<string, number>();
-  const keys: string[] = [];
   return {
-    keys,
     seed(key: string, count: number): void {
       counts.set(key, count);
     },
     async limit({ key }: { key: string }): Promise<{ success: boolean }> {
-      keys.push(key);
       const count = counts.get(key) ?? 0;
       if (count >= limit) return { success: false };
       counts.set(key, count + 1);

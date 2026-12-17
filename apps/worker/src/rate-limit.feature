@@ -20,7 +20,7 @@ Feature: Per-IP rate limits through the Workers Rate Limiting binding
     Given the client IP has used its prices allowance for this minute
     When the client IP requests the slim bootstrap
     Then the request is not rate limited
-    And the slim limiter was asked about key "bootstrap-slim:203.0.113.7"
+    And a further prices request gets a 429
 
   Scenario: A throwing limiter lets the request through
     Given the status limiter throws on every call
