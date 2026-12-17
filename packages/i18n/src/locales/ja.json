@@ -117,6 +117,8 @@
   "live_event.goal": "ゴール",
   "live_event.on_bench": "ベンチ",
   "live_event.red_card": "レッドカード",
+  "live_log.empty": "あなたのチームのゴール、アシスト、ボーナスがリアルタイムでここに表示されます。記録はこのページを開いた時点から始まります。",
+  "live_log.title": "マッチデー",
   "live_rank.arrows_tally": "上昇{{green}}回、下降{{red}}回",
   "live_rank.autosubs_toggle_aria": "オートサブ切替",
   "live_rank.best_rank": "今季最高 {{rank}}（GW{{gw}}）",
