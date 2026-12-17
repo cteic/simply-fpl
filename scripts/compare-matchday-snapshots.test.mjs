@@ -36,10 +36,11 @@ test('preserves an observed tie without depending on display order', () => {
   });
 });
 
-test('reports points and rank changes separately when a correction settles', () => {
-  const candidate = example();
+test('reports points and rank differences within one scoring revision', () => {
+  const reference = example({ scoringRevision: 'rev-a' });
+  const candidate = example({ scoringRevision: 'rev-a' });
   Object.assign(candidate.entries[0], { eventPoints: 49, totalPoints: 999, rank: 2 });
-  assert.deepEqual(compareSnapshots(example(), candidate).differences, [
+  assert.deepEqual(compareSnapshots(reference, candidate).differences, [
     { id: 'entry-a', metric: 'eventPoints', reference: 52, candidate: 49 },
     { id: 'entry-a', metric: 'totalPoints', reference: 1002, candidate: 999 },
     { id: 'entry-a', metric: 'rank', reference: 1, candidate: 2 },
@@ -70,13 +71,58 @@ test('rejects stale, mixed-phase, delayed, partial and unaligned captures', () =
   );
 });
 
-test('rejects duplicate aliases, malformed time and invalid metrics', () => {
+test('does not score captures from different or only partially known scoring revisions', () => {
+  const reference = example({ phase: 'live', scoringRevision: 'rev-a' });
+  const corrected = example({ phase: 'live', observedAt: '2026-12-29T10:00:15Z' });
+  corrected.entries[0].eventPoints = 49;
+  assert.deepEqual(compareSnapshots(reference, { ...corrected, scoringRevision: 'rev-b' }), {
+    status: 'not-comparable',
+    skewMs: 15_000,
+    reasons: ['Different scoring revisions.'],
+  });
+  assert.deepEqual(compareSnapshots(reference, corrected).reasons, [
+    'Only one observation has a known scoring revision.',
+  ]);
+  assert.deepEqual(compareSnapshots(corrected, reference).reasons, [
+    'Only one observation has a known scoring revision.',
+  ]);
+  assert.equal(
+    compareSnapshots(reference, { ...corrected, scoringRevision: 'rev-a' }).status,
+    'different'
+  );
+  assert.equal(
+    compareSnapshots(example({ scoringRevision: 'rev-a' }), example({ scoringRevision: 'rev-b' }))
+      .status,
+    'not-comparable'
+  );
+});
+
+test('a known intervening change takes precedence over matching revision labels', () => {
+  const reference = example({ phase: 'live', scoringRevision: 'rev-a' });
+  const candidate = example({
+    phase: 'live',
+    scoringRevision: 'rev-a',
+    observedAt: '2026-12-29T10:00:15Z',
+  });
+  assert.deepEqual(compareSnapshots(reference, candidate, { interveningChange: true }), {
+    status: 'not-comparable',
+    skewMs: 15_000,
+    reasons: ['A known scoring change occurred between the observations.'],
+  });
+});
+
+test('rejects duplicate aliases, malformed time, invalid metrics and invalid revisions', () => {
   const row = example().entries[0];
   const cases = [
     { entries: [row, row] },
     { entries: [{ ...row, rank: 0 }] },
     { entries: [{ ...row, eventPoints: '52' }] },
     { observedAt: '2026-02-31T10:00:00Z' },
+    { scoringRevision: '' },
+    { scoringRevision: null },
+    { scoringRevision: 7 },
+    { scoringRevision: 'not an alias' },
+    { scoringRevision: 'r'.repeat(65) },
   ];
   for (const change of cases) assert.throws(() => compareSnapshots(example(), example(change)));
 });
@@ -97,6 +143,27 @@ test('CLI reports pass, mismatch and unusable input with distinct exit codes', (
     assert.equal(result.status, expected, result.stderr);
     assert.ok(JSON.parse(result.stdout).status);
   }
+  writeFileSync(files[0], JSON.stringify(example({ phase: 'live', scoringRevision: 'rev-a' })));
+  const corrected = example({
+    phase: 'live',
+    scoringRevision: 'rev-b',
+    observedAt: '2026-12-29T10:00:10Z',
+  });
+  corrected.entries[0].eventPoints = 49;
+  writeFileSync(files[1], JSON.stringify(corrected));
+  const revised = spawnSync(process.execPath, [script, ...files], { encoding: 'utf8' });
+  assert.equal(revised.status, 2, revised.stderr);
+  assert.deepEqual(JSON.parse(revised.stdout).reasons, ['Different scoring revisions.']);
+
+  writeFileSync(files[1], JSON.stringify({ ...corrected, scoringRevision: 'rev-a' }));
+  const intervening = spawnSync(process.execPath, [script, '--intervening-change', ...files], {
+    encoding: 'utf8',
+  });
+  assert.equal(intervening.status, 2, intervening.stderr);
+  assert.deepEqual(JSON.parse(intervening.stdout).reasons, [
+    'A known scoring change occurred between the observations.',
+  ]);
+
   writeFileSync(files[1], '{');
   const malformed = spawnSync(process.execPath, [script, ...files], { encoding: 'utf8' });
   assert.equal(malformed.status, 2);
