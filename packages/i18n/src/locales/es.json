@@ -254,6 +254,8 @@
   "rivals.no_rival_data": "Aún no hay datos de rivales — las alineaciones aún se están cargando.",
   "rivals.no_team_body": "Cargamos los managers más cercanos de tu mini-liga cuando conozcamos tu ID de equipo.",
   "rivals.not_in_league": "El equipo {{entryId}} no está en esta liga. Elige una liga a la que te hayas unido.",
+  "rivals.picks_error": "No se pudieron cargar las alineaciones. Inténtalo de nuevo en un momento.",
+  "rivals.picks_error_named": "No se pudo cargar la alineación de {{names}}.",
   "rivals.pro_banner_title": "Sigue varias ligas",
   "rivals.title": "Rivales",
   "rivals.top_of_window": "Estás en lo alto de la ventana de rivales — no hay ningún manager por encima con quien compararte.",

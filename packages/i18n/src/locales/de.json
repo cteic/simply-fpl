@@ -254,6 +254,8 @@
   "rivals.no_rival_data": "Noch keine Rivalen-Daten — die Aufstellungen werden noch geladen.",
   "rivals.no_team_body": "Wir laden die nächsten Manager aus deiner Mini-Liga, sobald wir deine Team-ID kennen.",
   "rivals.not_in_league": "Team {{entryId}} ist nicht in dieser Liga. Wähle eine Liga, der du beigetreten bist.",
+  "rivals.picks_error": "Aufstellungen konnten gerade nicht geladen werden. Versuche es gleich noch einmal.",
+  "rivals.picks_error_named": "Aufstellung von {{names}} konnte nicht geladen werden.",
   "rivals.pro_banner_title": "Mehrere Ligen verfolgen",
   "rivals.title": "Rivalen",
   "rivals.top_of_window": "Du bist an der Spitze des Rivalen-Fensters — kein Manager über dir zum Vergleichen.",
