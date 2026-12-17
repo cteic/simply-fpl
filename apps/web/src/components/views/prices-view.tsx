@@ -82,7 +82,7 @@ function PriceList({ visibleRows }: { visibleRows: PriceRowModel[] }) {
     <Card>
       {visibleRows.length === 0 ? (
         <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
-          <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+          <Text fontFamily="body" fontSize={12} color="colorSubtle">
             {t('prices.empty')}
           </Text>
         </YStack>
@@ -141,7 +141,7 @@ export function PricesView() {
       {hasFailed ? (
         <Card>
           <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
-            <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+            <Text fontFamily="body" fontSize={12} color="colorSubtle">
               {t('prices.error')}
             </Text>
           </YStack>
