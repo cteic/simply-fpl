@@ -52,6 +52,13 @@ export interface LiveSquadEvent {
   pointsDelta: number;
 }
 
+/** A squad event kept for the rest of the gameweek, with the time it was seen. */
+export interface LiveLogEntry {
+  event: LiveSquadEvent;
+  /** When this device detected the event, in epoch milliseconds. */
+  detectedAt: number;
+}
+
 export type SeasonArrow = 'green' | 'red' | 'flat';
 
 export interface SeasonStoryPoint {

@@ -62,6 +62,7 @@ export * from './components/skeleton';
 export * from './components/stat-card';
 export * from './components/stat-row';
 export * from './components/stat-tile';
+export * from './components/gameweek-log';
 export * from './components/live-event-toast';
 export * from './components/team-id-help';
 export * from './components/team-pill';

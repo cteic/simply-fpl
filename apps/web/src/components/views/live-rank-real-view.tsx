@@ -17,6 +17,8 @@ import {
   YStack,
 } from '@simplyfpl/ui';
 
+import { IS_MATCH_DAY_LOG_ENABLED } from '@/lib/feature-flags';
+
 import { parseEntryIdParam } from './live-rank-copy';
 import { LiveRankHero } from './live-rank-hero';
 import {
@@ -24,6 +26,7 @@ import {
   LiveRankCohortCard,
   LiveRankEventToasts,
   LiveRankFooterLinks,
+  LiveRankGameweekLog,
   LiveRankStatTiles,
 } from './live-rank-panels';
 import type { LiveRankDataOverride } from './live-rank-types';
@@ -140,6 +143,8 @@ function LiveRankLayout({ model, isAdFree }: LiveRankLayoutProps) {
           <LiveRankStatTiles tiles={model.tiles} />
 
           <LiveRankCohortCard cohort={model.cohort} />
+
+          {IS_MATCH_DAY_LOG_ENABLED && <LiveRankGameweekLog log={model.toasts.squadLog} />}
         </YStack>
 
         <YStack
