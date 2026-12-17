@@ -2,6 +2,7 @@ import { runScheduled } from './cohort/cohort';
 import type { Env } from './env';
 import { FRANK_WEEKLY_CRON, runFrankWeekly } from './frank/weekly-cache';
 import { GW38_CAPTURE_CRON, GW38_CAPTURE_GW, isWithinGw38CaptureWindow } from './gw38-capture';
+import { LIVE_INTERNAL_SECRET_HEADER } from './live-gw/guard';
 import { warmNewsCache } from './news';
 import { runCaptainScoredCheck } from './notify/captain-scored';
 import { runDeadlineReminder } from './notify/deadline-reminder';
@@ -31,7 +32,9 @@ export default {
         const id = env.LIVE_GW.idFromName(`gw:${GW38_CAPTURE_GW}`);
         const stub = env.LIVE_GW.get(id);
         await stub
-          .fetch(`https://capture.internal/live/ws?gw=${GW38_CAPTURE_GW}&capture-tick=1`)
+          .fetch(`https://capture.internal/live/ws?gw=${GW38_CAPTURE_GW}&capture-tick=1`, {
+            headers: { [LIVE_INTERNAL_SECRET_HEADER]: env.LIVE_INTERNAL_SECRET ?? '' },
+          })
           .catch(() => undefined);
       }
       return;
