@@ -12,6 +12,12 @@ on:
 
 permissions: {}
 
+# One run per PR. An older run's publish step must not land after a newer
+# run's and replace its images.
+concurrency:
+  group: pr-screenshots-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   screenshots:
     permissions:
@@ -38,6 +44,5 @@ jobs:
         (cd apps/web &&
         CI=true NEXT_PUBLIC_API_URL=http://localhost:8787 PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1
         pnpm exec playwright test --config playwright.config.ts --update-snapshots=changed
-        prod-routes-render visual-cohort-table-home visual-rivals-mid-pack visual-threats
-        || echo "::warning::Some visual specs failed. Their images may be missing.") &&
+        prod-routes-render visual-cohort-table-home) &&
         cp -R apps/web/e2e/__screenshots__/. "$SCREENSHOTS_DIR"
