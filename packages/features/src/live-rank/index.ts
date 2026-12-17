@@ -1,3 +1,4 @@
+export * from './gameweek-log';
 export * from './live-activity';
 export * from './use-countdown';
 export * from './use-live-rank-estimate';

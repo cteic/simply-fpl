@@ -51,16 +51,16 @@ interface ThreatRowProps {
 function StatCell({ value, label }: { value: string; label: string }) {
   return (
     <YStack alignItems="flex-end" width={46}>
-      <Text fontFamily="$mono" fontSize={13} fontWeight="500" color="$color" numberOfLines={1}>
+      <Text fontFamily="mono" fontSize={13} fontWeight="500" color="color" numberOfLines={1}>
         {value}
       </Text>
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={8.5}
         fontWeight="600"
         textTransform="uppercase"
         letterSpacing={0.6}
-        color="$colorSubtle"
+        color="colorSubtle"
         numberOfLines={1}
       >
         {label}
@@ -87,11 +87,11 @@ function ThreatRow({ threat, last }: ThreatRowProps) {
       alignItems="center"
       gap={8}
       borderBottomWidth={last ? 0 : 1}
-      borderBottomColor="$border"
+      borderBottomColor="border"
     >
       <Shirt kind={POSITION_TO_SHIRT[threat.position]} kitUrl={kitUrl} />
       <YStack flex={1} minWidth={96}>
-        <Text fontFamily="$body" fontSize={13} fontWeight="500" color="$color" numberOfLines={1}>
+        <Text fontFamily="body" fontSize={13} fontWeight="500" color="color" numberOfLines={1}>
           {threat.name}
         </Text>
         <XStack alignItems="center" gap={4}>
@@ -104,7 +104,7 @@ function ThreatRow({ threat, last }: ThreatRowProps) {
               flexShrink={0}
             />
           ) : null}
-          <Text fontFamily="$body" fontSize={11} color="$colorSubtle" numberOfLines={1}>
+          <Text fontFamily="body" fontSize={11} color="colorSubtle" numberOfLines={1}>
             {`${threat.teamShort} \u00b7 ${threat.position.toUpperCase()} \u00b7 ${threat.livePoints} pts`}
           </Text>
         </XStack>
@@ -232,7 +232,7 @@ function ThreatsCard({ visibleRows, emptyMessage }: ThreatsCardProps) {
       </YStack>
       {visibleRows.length === 0 ? (
         <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
-          <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+          <Text fontFamily="body" fontSize={12} color="colorSubtle">
             {emptyMessage}
           </Text>
         </YStack>

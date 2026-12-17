@@ -49,13 +49,18 @@ interface PlayerColors {
   ownershipColor: string | undefined;
 }
 
+/** Tamagui 3 style props reject `undefined`, so an unset colour adds no prop. */
+function colorProp(color: string | undefined): { color?: string } {
+  return color === undefined ? {} : { color };
+}
+
 function playerColors(onPitch: boolean, bench: boolean): PlayerColors {
   let nameColor: string | undefined;
   if (onPitch) {
-    nameColor = bench ? '$inverseSoft' : '$inverse';
+    nameColor = bench ? 'inverseSoft' : 'inverse';
   }
-  const detailColor = onPitch ? '$inverseMuted' : undefined;
-  const ownershipColor = onPitch ? '$inverseSoft' : undefined;
+  const detailColor = onPitch ? 'inverseMuted' : undefined;
+  const ownershipColor = onPitch ? 'inverseSoft' : undefined;
   return { nameColor, detailColor, ownershipColor };
 }
 
@@ -109,14 +114,14 @@ function DensePlayer({
   return (
     <Wrap width={DENSE_PLAYER_WIDTH} gap={2}>
       <PlayerShirt {...shirt} size={34} />
-      <Name bench={shirt.bench} maxWidth={DENSE_PLAYER_WIDTH - 2} color={colors.nameColor}>
+      <Name bench={shirt.bench} maxWidth={DENSE_PLAYER_WIDTH - 2} {...colorProp(colors.nameColor)}>
         {name}
       </Name>
       {caption.detail ? (
         <XStack alignItems="center" justifyContent="center" gap={3} maxWidth={DENSE_PLAYER_WIDTH}>
           {accentColor ? <ClubDot backgroundColor={accentColor} /> : null}
           <Detail
-            color={colors.detailColor}
+            {...colorProp(colors.detailColor)}
             numberOfLines={1}
             flexShrink={1}
             testID="player-caption-detail"
@@ -128,7 +133,7 @@ function DensePlayer({
       {caption.ownership ? (
         <Ownership
           partial={ownershipPartial}
-          color={colors.ownershipColor}
+          {...colorProp(colors.ownershipColor)}
           numberOfLines={1}
           testID="player-caption-ownership"
         >
@@ -149,7 +154,7 @@ function PlayerOwnership({ ownershipPercent, ownershipPartial, color }: PlayerOw
   const hasOwnership = ownershipPercent !== undefined && Number.isFinite(ownershipPercent);
   if (!hasOwnership) return null;
   return (
-    <Ownership partial={ownershipPartial} color={color}>
+    <Ownership partial={ownershipPartial} {...colorProp(color)}>
       {ownershipPartial ? '~' : ''}
       {ownershipPercent.toFixed(1)}%
     </Ownership>
@@ -182,14 +187,13 @@ function WhatIfButton({ onPitch, onWhatIf }: WhatIfButtonProps) {
     <Text
       render="button"
       role="button"
-      fontFamily="$body"
+      fontFamily="body"
       fontSize={8}
       fontWeight="600"
       letterSpacing={0.2}
-      color={onPitch ? '$stadiumAccent' : '$brand'}
+      color={`${onPitch ? 'stadiumAccent' : 'brand'} hover:${onPitch ? 'stadiumAccentStrong' : 'brandHover'}`}
       cursor="pointer"
       textAlign="center"
-      hoverStyle={{ color: onPitch ? '$stadiumAccentStrong' : '$brandHover' }}
       onPress={onWhatIf}
     >
       What if?
@@ -207,7 +211,7 @@ function PlayerDetailLine({ detail, accentColor, color }: PlayerDetailLineProps)
   return (
     <XStack alignItems="center" justifyContent="center" gap={4}>
       {accentColor ? <ClubDot backgroundColor={accentColor} /> : null}
-      <Detail color={color}>{detail}</Detail>
+      <Detail {...colorProp(color)}>{detail}</Detail>
     </XStack>
   );
 }
@@ -242,7 +246,11 @@ function FullPlayer({
   return (
     <Wrap width={compact ? 56 : undefined}>
       <PlayerShirt {...shirt} size={compact ? 36 : 44} />
-      <Name bench={shirt.bench} maxWidth={compact ? 54 : undefined} color={colors.nameColor}>
+      <Name
+        bench={shirt.bench}
+        {...(compact ? { maxWidth: 54 } : {})}
+        {...colorProp(colors.nameColor)}
+      >
         {name}
       </Name>
       {detail ? (

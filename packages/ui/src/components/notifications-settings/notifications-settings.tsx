@@ -58,7 +58,7 @@ interface SubscribePromptProps {
 function SubscribePrompt({ isLoading, onSubscribe }: SubscribePromptProps) {
   return (
     <YStack gap={8}>
-      <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+      <Text fontFamily="body" fontSize={13} color="colorMuted">
         {t('notifications.subscribe_body')}
       </Text>
       <XStack>
@@ -196,7 +196,7 @@ export function NotificationsSettings({
   const blockedKey = blockedMessageKey(isPro, permission);
   if (blockedKey !== null) {
     return (
-      <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+      <Text fontFamily="body" fontSize={13} color="colorMuted">
         {t(blockedKey)}
       </Text>
     );
@@ -218,7 +218,7 @@ export function NotificationsSettings({
         />
       )}
       {error ? (
-        <Text fontFamily="$body" fontSize={12} color="$colorError">
+        <Text fontFamily="body" fontSize={12} color="colorError">
           {error}
         </Text>
       ) : null}
@@ -233,9 +233,9 @@ interface SectionLabelProps {
 function SectionLabel({ children }: SectionLabelProps) {
   return (
     <Text
-      fontFamily="$body"
+      fontFamily="body"
       fontSize={11}
-      color="$colorSubtle"
+      color="colorSubtle"
       textTransform="uppercase"
       letterSpacing={0.8}
     >
@@ -255,10 +255,10 @@ function PrefToggle({ label, description, enabled, onToggle }: PrefToggleProps) 
   return (
     <XStack justifyContent="space-between" alignItems="center" gap={12}>
       <YStack flex={1} gap={2}>
-        <Text fontFamily="$body" fontSize={13} color="$color">
+        <Text fontFamily="body" fontSize={13} color="color">
           {label}
         </Text>
-        <Text fontFamily="$body" fontSize={11} color="$colorSubtle">
+        <Text fontFamily="body" fontSize={11} color="colorSubtle">
           {description}
         </Text>
       </YStack>
@@ -282,10 +282,10 @@ function QuietHoursControl({ start, end, onUpdate }: QuietHoursControlProps) {
     <YStack gap={8}>
       <XStack justifyContent="space-between" alignItems="center">
         <YStack gap={2}>
-          <Text fontFamily="$body" fontSize={13} color="$color">
+          <Text fontFamily="body" fontSize={13} color="color">
             {t('notifications.quiet_hours_label')}
           </Text>
-          <Text fontFamily="$body" fontSize={11} color="$colorSubtle">
+          <Text fontFamily="body" fontSize={11} color="colorSubtle">
             {isEnabled
               ? `${String(start).padStart(2, '0')}:00 – ${String(end).padStart(2, '0')}:00 UTC`
               : t('notifications.quiet_hours_disabled')}

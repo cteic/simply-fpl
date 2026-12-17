@@ -5,7 +5,7 @@ import { styled, Text, XStack } from 'tamagui';
 import { t } from '@simplyfpl/i18n';
 
 const Bar = styled(XStack, {
-  backgroundColor: '$color',
+  backgroundColor: 'color',
   paddingHorizontal: 28,
   paddingVertical: 9,
   alignItems: 'center',
@@ -14,12 +14,12 @@ const Bar = styled(XStack, {
 });
 
 const Badge = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10,
   fontWeight: '600',
-  letterSpacing: '$8',
+  letterSpacing: '8',
   textTransform: 'uppercase',
-  color: '$surface',
+  color: 'surface',
   backgroundColor: 'rgba(255,255,255,0.15)',
   paddingHorizontal: 8,
   paddingVertical: 2,
@@ -27,10 +27,10 @@ const Badge = styled(Text, {
 });
 
 const Message = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  letterSpacing: '$6',
-  color: '$surface',
+  letterSpacing: '6',
+  color: 'surface',
   textAlign: 'center',
 });
 
