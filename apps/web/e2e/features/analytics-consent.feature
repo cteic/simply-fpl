@@ -10,6 +10,11 @@ Feature: Analytics consent
     Then the analytics consent banner is visible
     And the ph_consent cookie is not set
 
+  Scenario: The consent banner links to the privacy policy
+    Given I have no analytics consent cookie
+    When I visit the home page
+    Then the consent banner links "Privacy" to "/privacy"
+
   Scenario: Accepting consent dismisses the banner and records the decision
     Given I have no analytics consent cookie
     When I visit the home page
