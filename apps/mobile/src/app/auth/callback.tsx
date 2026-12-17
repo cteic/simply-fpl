@@ -39,7 +39,7 @@ export default function AuthCallback() {
   return (
     <Screen>
       <YStack flex={1} alignItems="center" justifyContent="center" paddingVertical={60}>
-        <Text fontFamily="$body" fontSize={13} color={isFailed ? '$danger' : '$colorMuted'}>
+        <Text fontFamily="body" fontSize={13} color={isFailed ? 'danger' : 'colorMuted'}>
           {isFailed ? 'Sign in failed. Please try again.' : 'Finishing sign in…'}
         </Text>
       </YStack>

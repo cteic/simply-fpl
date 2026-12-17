@@ -27,10 +27,10 @@ interface HeaderProps {
 export function Header({ title, meta }: HeaderProps) {
   return (
     <YStack>
-      <Text fontFamily="$body" fontSize={21} fontWeight="600" letterSpacing={-0.4} color="$color">
+      <Text fontFamily="body" fontSize={21} fontWeight="600" letterSpacing={-0.4} color="color">
         {title}
       </Text>
-      <Text fontFamily="$body" fontSize={12} color="$colorMuted" marginTop={4}>
+      <Text fontFamily="body" fontSize={12} color="colorMuted" marginTop={4}>
         {meta}
       </Text>
     </YStack>
@@ -206,7 +206,7 @@ function RivalRows({ orderedRows, userEntryId, picksErrors, lookups }: RivalRows
     <YStack gap={10}>
       {orderedRows.length === 0 ? (
         <Card paddingHorizontal={16} paddingVertical={14}>
-          <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+          <Text fontFamily="body" fontSize={13} color="colorMuted">
             No rival data yet — picks are still loading.
           </Text>
         </Card>
