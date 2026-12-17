@@ -2,69 +2,69 @@ import type { H2hPlayer, H2hSide } from '@simplyfpl/features/h2h';
 import { Card, styled, Text, XStack, YStack } from '@simplyfpl/ui';
 
 const ScoreNumber = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 30,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 const ScoreLabel = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10,
   fontWeight: '500',
-  letterSpacing: '$10',
+  letterSpacing: '10',
   textTransform: 'uppercase',
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   marginBottom: 4,
 });
 
 const ScoreSub = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  color: '$colorMuted',
+  color: 'colorMuted',
   marginTop: 2,
 });
 
 const DeltaBadge = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 14,
   fontWeight: '500',
   paddingHorizontal: 10,
   paddingVertical: 4,
-  borderRadius: '$3',
+  borderRadius: '3',
   variants: {
     tone: {
-      ahead: { color: '$positive', backgroundColor: '$positiveBg' },
-      behind: { color: '$negative', backgroundColor: '$negativeBg' },
-      level: { color: '$colorMuted', backgroundColor: '$border' },
+      ahead: { color: 'positive', backgroundColor: 'positiveBg' },
+      behind: { color: 'negative', backgroundColor: 'negativeBg' },
+      level: { color: 'colorMuted', backgroundColor: 'border' },
     },
   } as const,
 });
 
 const SummaryDivider = styled(YStack, {
   height: 1,
-  backgroundColor: '$border',
+  backgroundColor: 'border',
   marginVertical: 12,
 });
 
 const CapName = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 13,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 const CapPoints = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 14,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 const CapMeta = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
 });
 
 export function Scoreboard({

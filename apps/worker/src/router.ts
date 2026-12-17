@@ -13,14 +13,7 @@ import { handleEntryNews, handleNewsTeams } from './news';
 import { handleNotifyDispatch } from './notify-route';
 import { handlePrices } from './prices';
 import { handleRankCurve } from './rank-curve';
-import {
-  enforceRateLimit,
-  FRANK_WEEKLY_RATE_LIMIT,
-  PUBLIC_RATE_LIMIT,
-  SLIM_RATE_LIMIT,
-  SNAPSHOT_RATE_LIMIT,
-  STATUS_RATE_LIMIT,
-} from './rate-limit';
+import { enforceRateLimit, RATE_LIMITS } from './rate-limit';
 import { handleRetrievalSearch } from './retrieval/serve';
 import { handleRivalProfile } from './rival-profile';
 import { handleEntrySnapshot } from './snapshot';
@@ -75,7 +68,7 @@ function routeMethodNotAllowed({ request }: RouteContext): Response | null {
 // Route: /status → health check (uptime monitor target)
 async function routeStatus({ env, url, clientIp }: RouteContext): Promise<Response | null> {
   if (!isPath(url, '/status')) return null;
-  const rlStatus = await enforceRateLimit(env, clientIp, STATUS_RATE_LIMIT);
+  const rlStatus = await enforceRateLimit(env, clientIp, RATE_LIMITS.status);
   if (rlStatus) return rlStatus;
   return handleStatus(env);
 }
@@ -124,10 +117,7 @@ async function routeEntrySnapshot({
 }: RouteContext): Promise<Response | null> {
   const snapshotMatch = /^\/snapshot\/entry\/(\d+)\/?$/.exec(url.pathname);
   if (!snapshotMatch?.[1]) return null;
-  const rlSnapshot = await enforceRateLimit(env, clientIp, {
-    limit: SNAPSHOT_RATE_LIMIT,
-    bucket: 'snapshot',
-  });
+  const rlSnapshot = await enforceRateLimit(env, clientIp, RATE_LIMITS.snapshot);
   if (rlSnapshot) return rlSnapshot;
   const entryId = Number(snapshotMatch[1]);
   const result = await handleEntrySnapshot(env, ctx, entryId);
@@ -145,7 +135,7 @@ async function routeRivalProfile({
 }: RouteContext): Promise<Response | null> {
   const profileMatch = /^\/rival-profile\/(\d+)\/?$/.exec(url.pathname);
   if (!profileMatch?.[1]) return null;
-  const rlProfile = await enforceRateLimit(env, clientIp, PUBLIC_RATE_LIMIT);
+  const rlProfile = await enforceRateLimit(env, clientIp, RATE_LIMITS.public);
   if (rlProfile) return rlProfile;
   const entryId = Number(profileMatch[1]);
   const userEntryId = parseNumericParam(url, 'user');
@@ -168,7 +158,7 @@ async function routeNewsTeams({ env, ctx, url }: RouteContext): Promise<Response
 async function routeEntryNews({ env, ctx, url, clientIp }: RouteContext): Promise<Response | null> {
   const entryNewsMatch = /^\/news\/entry\/(\d+)\/?$/.exec(url.pathname);
   if (!entryNewsMatch?.[1]) return null;
-  const rlNews = await enforceRateLimit(env, clientIp, PUBLIC_RATE_LIMIT);
+  const rlNews = await enforceRateLimit(env, clientIp, RATE_LIMITS.public);
   if (rlNews) return rlNews;
   const entryId = Number(entryNewsMatch[1]);
   return cachedResultResponse(await handleEntryNews(env, ctx, entryId));
@@ -178,11 +168,7 @@ async function routeEntryNews({ env, ctx, url, clientIp }: RouteContext): Promis
 // Returns ~5KB instead of shipping the full 200KB bootstrap to the client.
 async function routePrices({ env, ctx, url, clientIp }: RouteContext): Promise<Response | null> {
   if (!isPath(url, '/fpl/prices')) return null;
-  const rlPrices = await enforceRateLimit(env, clientIp, {
-    limit: SLIM_RATE_LIMIT,
-    bucket: 'prices',
-    failOpen: true,
-  });
+  const rlPrices = await enforceRateLimit(env, clientIp, RATE_LIMITS.prices);
   if (rlPrices) return rlPrices;
   return cachedResultResponse(await handlePrices(env, ctx));
 }
@@ -205,11 +191,7 @@ async function routeBootstrapSlim({
   clientIp,
 }: RouteContext): Promise<Response | null> {
   if (!isPath(url, '/fpl/bootstrap-static-slim')) return null;
-  const rlBootstrap = await enforceRateLimit(env, clientIp, {
-    limit: SLIM_RATE_LIMIT,
-    bucket: 'bootstrap-slim',
-    failOpen: true,
-  });
+  const rlBootstrap = await enforceRateLimit(env, clientIp, RATE_LIMITS.bootstrapSlim);
   if (rlBootstrap) return rlBootstrap;
   return cachedResultResponse(await handleBootstrapSlim(env, ctx));
 }
@@ -228,11 +210,7 @@ async function routeFixturesSlim({
   clientIp,
 }: RouteContext): Promise<Response | null> {
   if (!isPath(url, '/fpl/fixtures-slim')) return null;
-  const rlFixtures = await enforceRateLimit(env, clientIp, {
-    limit: SLIM_RATE_LIMIT,
-    bucket: 'fixtures-slim',
-    failOpen: true,
-  });
+  const rlFixtures = await enforceRateLimit(env, clientIp, RATE_LIMITS.fixturesSlim);
   if (rlFixtures) return rlFixtures;
   const eventId = parseNumericParam(url, 'event');
   return cachedResultResponse(await handleFixturesSlim(env, ctx, eventId));
@@ -248,11 +226,7 @@ async function routeLeagueSummary({
 }: RouteContext): Promise<Response | null> {
   const leagueSummaryMatch = /^\/fpl\/leagues\/(\d+)\/summary\/?$/.exec(url.pathname);
   if (!leagueSummaryMatch?.[1]) return null;
-  const rlLeague = await enforceRateLimit(env, clientIp, {
-    limit: SLIM_RATE_LIMIT,
-    bucket: 'league-summary',
-    failOpen: true,
-  });
+  const rlLeague = await enforceRateLimit(env, clientIp, RATE_LIMITS.leagueSummary);
   if (rlLeague) return rlLeague;
   const leagueId = Number(leagueSummaryMatch[1]);
   const page = parseNumericParam(url, 'page') ?? 1;
@@ -268,11 +242,7 @@ async function routeFrank({ env, url, clientIp }: RouteContext): Promise<Respons
 
   // Route: /frank/weekly → cached AI weekly advice
   if (isPath(url, '/frank/weekly')) {
-    const rlWeekly = await enforceRateLimit(env, clientIp, {
-      limit: FRANK_WEEKLY_RATE_LIMIT,
-      bucket: 'frank-weekly',
-      failOpen: true,
-    });
+    const rlWeekly = await enforceRateLimit(env, clientIp, RATE_LIMITS.frankWeekly);
     if (rlWeekly) return rlWeekly;
     return handleFrankWeekly(env);
   }

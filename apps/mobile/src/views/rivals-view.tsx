@@ -31,7 +31,7 @@ export function RivalsView() {
     return (
       <RivalsMessage
         meta="Invalid league ID"
-        color="$colorMuted"
+        color="colorMuted"
         message="That link doesn't point to a league. Open one of your mini-leagues to see your rivals."
         actions={[leaguesExit]}
       />
@@ -58,7 +58,7 @@ function NoTeamView() {
   return (
     <RivalsMessage
       meta="Tell us your team ID to see your rivals"
-      color="$colorMuted"
+      color="colorMuted"
       message="We pull the closest managers from your mini-league once we know your team ID."
       actions={[{ label: 'Enter team ID', tone: 'primary', onPress: () => router.navigate('/') }]}
     />
@@ -142,7 +142,7 @@ function LeagueErrorView({ leagueId, error, onRetry }: LeagueErrorViewProps) {
     return (
       <RivalsMessage
         meta={`League ${leagueId}`}
-        color="$danger"
+        color="danger"
         message="We couldn't find this league. It may have been deleted, or the link is wrong."
         actions={[leaguesExit]}
       />
@@ -151,7 +151,7 @@ function LeagueErrorView({ leagueId, error, onRetry }: LeagueErrorViewProps) {
   return (
     <RivalsMessage
       meta={`League ${leagueId}`}
-      color="$danger"
+      color="danger"
       message="Couldn't load this league right now. Check your connection and try again."
       actions={[{ label: 'Try again', tone: 'primary', onPress: onRetry }, leaguesExit]}
     />
@@ -181,7 +181,7 @@ function RivalsInner({ leagueId, userEntryId }: RivalsInnerProps) {
     return (
       <RivalsMessage
         meta={league.league.name}
-        color="$colorMuted"
+        color="colorMuted"
         message={`Team ${userEntryId} isn't in this league. Pick a league you've joined.`}
         actions={[leaguesExit]}
       />

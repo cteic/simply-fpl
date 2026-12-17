@@ -91,7 +91,7 @@ function EntryLeaguesView({ entryId, signedIn }: { entryId: number; signedIn: bo
 
       {IS_AUTH_ENABLED && !signedIn ? (
         <Card paddingHorizontal={20} paddingVertical={16} marginTop={20}>
-          <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+          <Text fontFamily="body" fontSize={12} color="colorSubtle">
             {t('leagues.sign_in_note')}
           </Text>
           <XStack marginTop={8}>
@@ -121,7 +121,7 @@ function NoTeamView({ signedIn }: { signedIn: boolean }) {
       <Card paddingHorizontal={24} paddingVertical={24} marginBottom={20}>
         <SectionHeader title={t('leagues.section_link_team')} />
         <YStack gap={10} marginTop={4}>
-          <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+          <Text fontFamily="body" fontSize={13} color="colorMuted">
             {t('leagues.link_body')}
           </Text>
           <XStack gap={10}>
@@ -171,14 +171,14 @@ function LeagueTabPicker({ leagues, activeId, onSelect }: LeagueTabPickerProps) 
       gap={6}
       flexWrap="wrap"
       alignItems="center"
-      role="group"
-      aria-label={t('leagues.aria_mini_leagues')}
-      backgroundColor="$surface"
+      backgroundColor="surface"
       borderWidth={1}
-      borderColor="$border"
-      borderRadius="$7"
+      borderColor="border"
+      borderRadius="7"
       paddingHorizontal={6}
       paddingVertical={6}
+      role="group"
+      aria-label={t('leagues.aria_mini_leagues')}
     >
       {leagues.map((league) => (
         <FilterButton
@@ -219,7 +219,7 @@ function LeagueTabsBody({
   if (isError) {
     return (
       <Card paddingHorizontal={16} paddingVertical={13}>
-        <Text fontFamily="$body" fontSize={13} color="$danger">
+        <Text fontFamily="body" fontSize={13} color="danger">
           {t('leagues.error_load_team')}
         </Text>
       </Card>
@@ -229,7 +229,7 @@ function LeagueTabsBody({
   if (leagues.length === 0) {
     return (
       <Card paddingHorizontal={16} paddingVertical={13}>
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           {t('leagues.empty_leagues')}
         </Text>
       </Card>

@@ -104,8 +104,8 @@ describeFeature(feature, (f) => {
     let background = '';
 
     Given('the locked price badge colours', () => {
-      text = LOCKED_BADGE.color.slice(1);
-      background = LOCKED_BADGE.backgroundColor.slice(1);
+      text = LOCKED_BADGE.color;
+      background = LOCKED_BADGE.backgroundColor;
     });
 
     Then('its text meets AA on its background in every theme', () => {

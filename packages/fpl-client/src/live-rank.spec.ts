@@ -83,6 +83,44 @@ function makeLive(scores: Record<number, number>): FplLiveGameweek {
 }
 
 describeFeature(feature, ({ Scenario }) => {
+  Scenario(
+    "A captain's revised bonus and the final feed are not counted twice",
+    ({ Given, When, Then, And }) => {
+      let picks: FplEntryGameweekPicks;
+      const totals: number[] = [];
+      const before = makeLive({ 1: 8 });
+
+      Given('a captain with 8 live points and a 4-point transfer hit', () => {
+        picks = makePicks(null, 4, [makeCaptain(1, 1, 2)]);
+      });
+
+      When('provisional bonus is corrected from 3 to 1', () => {
+        for (const bonus of [3, 1]) {
+          totals.push(
+            calculateLivePoints(picks, before, new Map([[1, { bonus, provisional: true }]]))
+          );
+        }
+      });
+
+      And('the official score then includes that 1 bonus point', () => {
+        totals.push(
+          calculateLivePoints(
+            picks,
+            makeLive({ 1: 9 }),
+            new Map([[1, { bonus: 1, provisional: false }]])
+          )
+        );
+      });
+
+      Then(
+        'the net totals are 18 before correction, 14 after correction and 14 when settled',
+        () => {
+          expect(totals).toEqual([18, 14, 14]);
+        }
+      );
+    }
+  );
+
   Scenario('Captain scores double in a standard squad', ({ Given, When, Then }) => {
     let picks: FplEntryGameweekPicks;
     let liveData: FplLiveGameweek;

@@ -119,16 +119,16 @@ function ReplayIntro({ replayLabel, hasStarted }: { replayLabel: string; hasStar
   return (
     <>
       <Text
-        fontFamily="$mono"
+        fontFamily="mono"
         fontSize={11}
-        color="$colorMuted"
+        color="colorMuted"
         marginBottom={8}
         data-testid="replay-progress-label"
       >
         {replayLabel}
       </Text>
       {!hasStarted ? (
-        <Text fontFamily="$body" fontSize={12.5} color="$colorMuted" marginBottom={12}>
+        <Text fontFamily="body" fontSize={12.5} color="colorMuted" marginBottom={12}>
           Press Play to replay the 2025–26 season. Default 1 gameweek per minute — switch to 60x for
           a full season in 38 seconds.
         </Text>
@@ -144,7 +144,7 @@ export function ReplayView() {
   if (manifestError) {
     return (
       <YStack padding={32}>
-        <Text fontFamily="$body" fontSize={14} color="$negative">
+        <Text fontFamily="body" fontSize={14} color="negative">
           Failed to load replay bundle: {manifestError.message}
         </Text>
       </YStack>
@@ -154,7 +154,7 @@ export function ReplayView() {
   if (session.isLoading || !bundle) {
     return (
       <YStack padding={32}>
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           Loading replay bundle ({loadedCount}/{totalCount} GWs)…
         </Text>
       </YStack>
@@ -162,12 +162,7 @@ export function ReplayView() {
   }
 
   return (
-    <YStack
-      data-testid="replay-view"
-      paddingHorizontal={28}
-      paddingTop={20}
-      $sm={{ paddingHorizontal: 12 }}
-    >
+    <YStack data-testid="replay-view" paddingHorizontal="28px sm:12px" paddingTop={20}>
       <ReplayControls
         state={session.state}
         totalGameweeks={session.totalGameweeks}

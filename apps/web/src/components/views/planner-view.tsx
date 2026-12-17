@@ -118,7 +118,7 @@ function RealPlannerView({ entryId }: { entryId: number }) {
 
       {isLoading || uiCells.length === 0 ? (
         <Card paddingHorizontal={20} paddingVertical={20} marginBottom={20}>
-          <Text fontFamily="$body" fontSize={13} color="$colorSubtle">
+          <Text fontFamily="body" fontSize={13} color="colorSubtle">
             {isLoading ? t('planner.loading_body') : t('planner.no_fixture_data')}
           </Text>
         </Card>
@@ -138,7 +138,7 @@ function NoTeamView() {
       <Card paddingHorizontal={24} paddingVertical={24} marginBottom={20}>
         <SectionHeader title={t('planner.section_link_team')} />
         <YStack gap={10} marginTop={4}>
-          <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+          <Text fontFamily="body" fontSize={13} color="colorMuted">
             {t('planner.link_body')}
           </Text>
           <XStack>
