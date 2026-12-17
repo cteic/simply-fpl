@@ -45,16 +45,13 @@ function buildDeadlineProps({ isMounted, nextDeadline, countdown }: DeadlineInpu
 
 function useNavLinks(entryId: number | null, hasSession: boolean) {
   const pathname = usePathname() ?? '/';
-  const baseLinks = buildNavLinks({
+  const allLinks = buildNavLinks({
     hasEntry: entryId !== null,
     prices: IS_PRICES_ENABLED,
     planner: IS_PLANNER_ENABLED,
     scout: IS_SCOUT_ENABLED,
+    settings: IS_AUTH_ENABLED && hasSession,
   });
-  const allLinks =
-    IS_AUTH_ENABLED && hasSession
-      ? [...baseLinks, { label: 'Settings', href: '/settings' }]
-      : baseLinks;
 
   return allLinks.map((link) => {
     const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
