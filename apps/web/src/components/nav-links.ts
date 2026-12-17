@@ -10,6 +10,7 @@ export interface NavLinkOptions {
   prices: boolean;
   planner: boolean;
   scout?: boolean;
+  settings?: boolean;
 }
 
 /**
@@ -21,6 +22,7 @@ export function buildNavLinks({
   prices,
   planner,
   scout = false,
+  settings = false,
 }: NavLinkOptions): NavLinkItem[] {
   const links: NavLinkItem[] = [];
   if (hasEntry) links.push({ label: 'Leagues', href: '/leagues' });
@@ -30,6 +32,7 @@ export function buildNavLinks({
     links.push({ label: 'Scout', href: '/scout' });
     links.push({ label: 'Deadline', href: '/deadline' });
   }
+  if (settings) links.push({ label: 'Settings', href: '/settings' });
   return links;
 }
 
