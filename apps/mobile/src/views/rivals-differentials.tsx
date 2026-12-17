@@ -82,7 +82,7 @@ export function DifferentialsSection({
   return (
     <Card paddingHorizontal={16} paddingVertical={14}>
       <SectionHeader title="Differentials" />
-      <Text fontFamily="$body" fontSize={12} color="$colorMuted" marginTop={6}>
+      <Text fontFamily="body" fontSize={12} color="colorMuted" marginTop={6}>
         {rivalAbove
           ? 'Loading rival picks…'
           : "You're top of the rivals window — no manager above to compare against."}

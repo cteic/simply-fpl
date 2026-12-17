@@ -24,7 +24,7 @@ export function RivalsMessage({ meta, color, message, actions = [] }: RivalsMess
       <Header title="Rivals" meta={meta} />
       <Card paddingHorizontal={16} paddingVertical={14}>
         <YStack gap={12}>
-          <Text fontFamily="$body" fontSize={13} color={color}>
+          <Text fontFamily="body" fontSize={13} color={color}>
             {message}
           </Text>
           {actions.length > 0 ? (

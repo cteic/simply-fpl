@@ -35,7 +35,7 @@ export function PlannerView() {
   if (!hydrated) {
     return (
       <Screen testID="screen-planner" topInset>
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           Loading…
         </Text>
       </Screen>
@@ -110,17 +110,17 @@ function RealPlannerView({ entryId }: { entryId: number }) {
   return (
     <Screen testID="screen-planner" topInset>
       <YStack>
-        <Text fontFamily="$body" fontSize={21} fontWeight="600" letterSpacing={-0.4} color="$color">
+        <Text fontFamily="body" fontSize={21} fontWeight="600" letterSpacing={-0.4} color="color">
           Transfer Planner
         </Text>
-        <Text fontFamily="$body" fontSize={12} color="$colorMuted" marginTop={4}>
+        <Text fontFamily="body" fontSize={12} color="colorMuted" marginTop={4}>
           {isLoading ? 'Loading…' : `Your XI · ${describeSpan(firstGw)}`}
         </Text>
       </YStack>
 
       {isLoading || uiCells.length === 0 ? (
         <Card paddingHorizontal={20} paddingVertical={20}>
-          <Text fontFamily="$body" fontSize={13} color="$colorSubtle">
+          <Text fontFamily="body" fontSize={13} color="colorSubtle">
             {isLoading
               ? 'Loading fixtures and your XI…'
               : 'No fixture data yet for the next 5 GWs.'}
@@ -141,17 +141,17 @@ function NoTeamView() {
   return (
     <Screen testID="screen-planner" topInset>
       <YStack>
-        <Text fontFamily="$body" fontSize={21} fontWeight="600" letterSpacing={-0.4} color="$color">
+        <Text fontFamily="body" fontSize={21} fontWeight="600" letterSpacing={-0.4} color="color">
           Transfer Planner
         </Text>
-        <Text fontFamily="$body" fontSize={12} color="$colorMuted" marginTop={4}>
+        <Text fontFamily="body" fontSize={12} color="colorMuted" marginTop={4}>
           Enter your FPL team ID to start
         </Text>
       </YStack>
       <Card paddingHorizontal={20} paddingVertical={20}>
         <SectionHeader title="Link your FPL team" />
         <YStack gap={10} marginTop={4}>
-          <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+          <Text fontFamily="body" fontSize={13} color="colorMuted">
             We need your FPL team ID to load your XI and compute fixture difficulty across the next
             5 gameweeks.
           </Text>
