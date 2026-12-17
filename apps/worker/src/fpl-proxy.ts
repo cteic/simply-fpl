@@ -1,6 +1,7 @@
+import type { RateLimitBindings } from './env';
 import { CORS_HEADERS, jsonResponse } from './http';
 import { buildFplPassthroughTarget, matchFplRoute } from './passthrough';
-import { enforceRateLimit, PUBLIC_RATE_LIMIT } from './rate-limit';
+import { enforceRateLimit, RATE_LIMITS } from './rate-limit';
 import type { KvStore } from './vs/timed-fetch';
 
 export interface FplCache extends KvStore {
@@ -8,7 +9,7 @@ export interface FplCache extends KvStore {
   get(key: string, type: 'json'): Promise<unknown>;
 }
 
-export interface FplProxyEnv {
+export interface FplProxyEnv extends Pick<RateLimitBindings, 'RL_PUBLIC'> {
   FPL_CACHE: FplCache;
   FPL_BASE_URL: string;
 }
@@ -98,7 +99,7 @@ export async function handleFplProxy(
     return jsonResponse({ error: 'Not found', path: url.pathname }, 404);
   }
 
-  const rlFpl = await enforceRateLimit(env, clientIp, PUBLIC_RATE_LIMIT);
+  const rlFpl = await enforceRateLimit(env, clientIp, RATE_LIMITS.public);
   if (rlFpl) return rlFpl;
 
   const { upstreamUrl, cacheKey } = buildFplPassthroughTarget(

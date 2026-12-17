@@ -132,6 +132,7 @@ function LiveRankStatTile({ tile }: LiveRankStatTileProps) {
           color="brand hover:brandHover"
           cursor="pointer"
           marginTop={6}
+          data-testid="captain-what-if"
           onPress={tile.whatIfButton}
         >
           What if?
