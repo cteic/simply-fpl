@@ -10,6 +10,7 @@ import { fplClient, parseEntryId } from '@simplyfpl/fpl-client';
 import { Input, Logo, PitchBackground, TeamIdHelp, Text, XStack, YStack } from '@simplyfpl/ui';
 
 import { StadiumGradient } from '@/components/stadium-gradient';
+import { HERO_FEATURE_CARD } from '@/views/hero-feature-layout';
 
 const HERO_COPY = {
   eyebrow: 'Live FPL companion',
@@ -189,9 +190,7 @@ function HeroFeatures() {
       {HERO_FEATURES.map((feature) => (
         <YStack
           key={feature.title}
-          flexGrow={1}
-          flexBasis={180}
-          maxWidth={240}
+          {...HERO_FEATURE_CARD}
           backgroundColor="rgba(255,255,255,0.06)"
           borderWidth={1}
           borderColor="rgba(255,255,255,0.12)"

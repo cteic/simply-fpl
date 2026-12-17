@@ -3,10 +3,8 @@
 import type { RefObject } from 'react';
 
 import { t } from '@simplyfpl/i18n';
-import type { FplEntryGameweekPicks, FplLeagueStanding } from '@simplyfpl/types';
 import {
   Card,
-  DifferentialsPanel,
   FNote,
   LeagueSwitcher,
   PageHeader,
@@ -14,20 +12,19 @@ import {
   ProBanner,
   RivalCell,
   RivalsWindowSelector,
-  SectionHeader,
   Text,
   XStack,
   YStack,
 } from '@simplyfpl/ui';
-import type { DifferentialPlayer } from '@simplyfpl/ui';
 
-import { captainName, useRivalsBoardModel } from './rivals-board-model';
+import { useRivalsBoardModel } from './rivals-board-model';
 import type {
   OrderedRivalRow,
   RivalLookups,
   RivalsBoardData,
   RivalsBoardRow,
 } from './rivals-board-model';
+import { RivalsDifferentials } from './rivals-differentials';
 
 export interface RivalsBoardProps extends RivalsBoardData {
   activeLeagueId: number;
@@ -219,53 +216,6 @@ function RivalsBoardList({
   );
 }
 
-interface RivalsDifferentialsProps {
-  differentials: { captaincyDiff: { same: boolean } } | null;
-  rivalAbove: FplLeagueStanding | undefined;
-  yoursOnly: DifferentialPlayer[];
-  theirsOnly: DifferentialPlayer[];
-  userPicks: FplEntryGameweekPicks | null;
-  rivalAbovePicks: FplEntryGameweekPicks | undefined;
-  lookups: RivalLookups;
-}
-
-function RivalsDifferentials({
-  differentials,
-  rivalAbove,
-  yoursOnly,
-  theirsOnly,
-  userPicks,
-  rivalAbovePicks,
-  lookups,
-}: RivalsDifferentialsProps) {
-  if (differentials && rivalAbove) {
-    return (
-      <YStack marginBottom={20}>
-        <DifferentialsPanel
-          rivalLabel={rivalAbove.player_name}
-          yoursOnly={yoursOnly}
-          theirsOnly={theirsOnly}
-          captain={{
-            yoursName: captainName(userPicks ?? undefined, lookups.playerLookup),
-            theirsName: captainName(rivalAbovePicks, lookups.playerLookup),
-            same: differentials.captaincyDiff.same,
-          }}
-        />
-      </YStack>
-    );
-  }
-  return (
-    <YStack marginBottom={20}>
-      <Card paddingHorizontal={16} paddingVertical={14}>
-        <SectionHeader title={t('differentials.section_title')} />
-        <Text fontFamily="$body" fontSize={12} color="$colorMuted" marginTop={6}>
-          {rivalAbove ? t('rivals.loading_rival_picks') : t('rivals.top_of_window')}
-        </Text>
-      </Card>
-    </YStack>
-  );
-}
-
 export function RivalsBoardSection({
   activeLeagueId,
   isPro,
@@ -308,12 +258,10 @@ export function RivalsBoardSection({
       />
 
       <RivalsDifferentials
+        target={model.differentialsTarget}
         differentials={model.differentials}
-        rivalAbove={model.rivalAbove}
         yoursOnly={model.yoursOnly}
         theirsOnly={model.theirsOnly}
-        userPicks={boardData.userPicks}
-        rivalAbovePicks={model.rivalAbovePicks}
         lookups={model.lookups}
       />
 
