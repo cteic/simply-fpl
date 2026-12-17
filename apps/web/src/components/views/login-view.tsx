@@ -45,19 +45,19 @@ function LoginFormCard({
           keyboardType="email-address"
           autoCapitalize="none"
           autoComplete="email"
-          borderColor="$borderStrong"
-          backgroundColor="$background"
+          borderColor="borderStrong"
+          backgroundColor="background"
         />
         <Button tone="primary" size="md" onPress={onSubmit}>
           {status === 'sending' ? t('login.cta_sending') : t('login.cta_send')}
         </Button>
         {status === 'sent' ? (
-          <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+          <Text fontFamily="body" fontSize={13} color="colorMuted">
             {t('login.sent_body')}
           </Text>
         ) : null}
         {status === 'error' && errorMessage ? (
-          <Text fontFamily="$body" fontSize={13} color="$danger">
+          <Text fontFamily="body" fontSize={13} color="danger">
             {errorMessage}
           </Text>
         ) : null}
@@ -92,7 +92,7 @@ export function LoginView() {
       <PageShell>
         <PageHeader title={t('login.signed_in_title')} meta={session.user.email ?? ''} />
         <Card paddingHorizontal={24} paddingVertical={24}>
-          <Text fontFamily="$body" fontSize={14} color="$colorMuted">
+          <Text fontFamily="body" fontSize={14} color="colorMuted">
             {t('login.already_signed_in_prefix')}
             <a href="/leagues">{t('login.already_signed_in_link')}</a>
             {t('login.already_signed_in_suffix')}

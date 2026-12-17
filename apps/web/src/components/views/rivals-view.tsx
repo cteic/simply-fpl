@@ -53,7 +53,7 @@ export function RivalsView() {
     return (
       <PageShell>
         <PageHeader title={t('rivals.title')} meta={t('rivals.meta_invalid_id')} />
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           {t('rivals.invalid_id_body')}
         </Text>
       </PageShell>
@@ -81,7 +81,7 @@ function NoTeamView() {
       <PageHeader title={t('rivals.title')} meta={t('rivals.meta_no_team')} />
       <Card paddingHorizontal={20} paddingVertical={20}>
         <YStack gap={10}>
-          <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+          <Text fontFamily="body" fontSize={13} color="colorMuted">
             {t('rivals.no_team_body')}
           </Text>
           <XStack>
@@ -189,7 +189,7 @@ function LeagueStatusCard({ title, meta, body, color }: LeagueStatusCardProps) {
     <PageShell>
       <PageHeader title={title} meta={meta} />
       <Card paddingHorizontal={16} paddingVertical={14}>
-        <Text fontFamily="$body" fontSize={13} color={color}>
+        <Text fontFamily="body" fontSize={13} color={color}>
           {body}
         </Text>
       </Card>
@@ -201,7 +201,7 @@ interface LeagueStatusCardProps {
   title: string;
   meta: string;
   body: string;
-  color: '$danger' | '$colorMuted';
+  color: 'danger' | 'colorMuted';
 }
 
 export function RivalsInner({ leagueId, userEntryId }: RivalsInnerProps) {
@@ -226,7 +226,7 @@ export function RivalsInner({ leagueId, userEntryId }: RivalsInnerProps) {
         title={t('rivals.title')}
         meta={`League ${leagueId}`}
         body={t('rivals.load_error')}
-        color="$danger"
+        color="danger"
       />
     );
   }
@@ -237,7 +237,7 @@ export function RivalsInner({ leagueId, userEntryId }: RivalsInnerProps) {
         title={t('rivals.title')}
         meta={league.league.name}
         body={t('rivals.not_in_league', { entryId: userEntryId })}
-        color="$colorMuted"
+        color="colorMuted"
       />
     );
   }

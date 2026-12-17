@@ -12,35 +12,35 @@ const Head = styled(XStack, {
   paddingHorizontal: 16,
   paddingVertical: 13,
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
 });
 
 const Name = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 13,
   fontWeight: '600',
-  letterSpacing: '$4',
-  color: '$color',
+  letterSpacing: '4',
+  color: 'color',
 });
 
 const Meta = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   marginTop: 1,
 });
 
 const Badge = styled(Text, {
   alignSelf: 'flex-start',
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$8',
-  color: '$positive',
-  backgroundColor: '$positiveBg',
+  letterSpacing: '8',
+  color: 'positive',
+  backgroundColor: 'positiveBg',
   borderWidth: 1,
-  borderColor: '$positiveBorder',
+  borderColor: 'positiveBorder',
   paddingHorizontal: 8,
   paddingVertical: 3,
   borderRadius: 20,
@@ -61,14 +61,14 @@ interface LeagueCardProps {
 }
 
 const Summary = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12,
-  color: '$color',
+  color: 'color',
   paddingHorizontal: 16,
   paddingVertical: 9,
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
-  backgroundColor: '$brandBg',
+  borderBottomColor: 'border',
+  backgroundColor: 'brandBg',
 });
 
 export function LeagueCard({ name, meta, rows, badge, summary, onRowClick }: LeagueCardProps) {

@@ -26,4 +26,6 @@ export const IS_FRANK_FREE_TIER_ENABLED =
 export const IS_WEB_PUSH_ENABLED = process.env.NEXT_PUBLIC_FEATURE_WEB_PUSH === 'true';
 export const IS_NEWS_ENABLED = process.env.NEXT_PUBLIC_FEATURE_NEWS === 'true';
 export const IS_SCOUT_ENABLED = process.env.NEXT_PUBLIC_FEATURE_SCOUT === 'true';
+// The match-day log on the live-rank page: every squad event this gameweek.
+export const IS_MATCH_DAY_LOG_ENABLED = process.env.NEXT_PUBLIC_FEATURE_MATCH_DAY_LOG === 'true';
 export const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? '';

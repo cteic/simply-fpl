@@ -13,7 +13,7 @@ export function LeagueInput({ value, placeholder, onChange }: LeagueInputProps) 
       placeholder={placeholder}
       onChangeText={onChange}
       inputMode="numeric"
-      fontFamily="$mono"
+      fontFamily="mono"
     />
   );
 }

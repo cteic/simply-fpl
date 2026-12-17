@@ -39,7 +39,7 @@ export function LeaguesView() {
         />
         <Card paddingHorizontal={20} paddingVertical={20}>
           <SectionHeader title="Link your FPL team" />
-          <Text fontFamily="$body" fontSize={13} color="$colorMuted" marginTop={4}>
+          <Text fontFamily="body" fontSize={13} color="colorMuted" marginTop={4}>
             Enter your FPL team ID on the Home tab to see your live mini-league standings.
           </Text>
         </Card>
@@ -105,7 +105,7 @@ interface StatusCardProps {
 function StatusCard({ fontSize, color, message }: StatusCardProps) {
   return (
     <Card paddingHorizontal={16} paddingVertical={13}>
-      <Text fontFamily="$body" fontSize={fontSize} color={color}>
+      <Text fontFamily="body" fontSize={fontSize} color={color}>
         {message}
       </Text>
     </Card>
@@ -122,13 +122,13 @@ function EntryLeaguesStatus({ isLoading, isError, hasLeagues }: EntryLeaguesStat
   return (
     <>
       {isLoading ? (
-        <StatusCard fontSize={12} color="$colorSubtle" message="Loading your leagues…" />
+        <StatusCard fontSize={12} color="colorSubtle" message="Loading your leagues…" />
       ) : null}
 
       {isError ? (
         <StatusCard
           fontSize={13}
-          color="$danger"
+          color="danger"
           message="Couldn't load this team. Check the team ID and try again."
         />
       ) : null}
@@ -136,7 +136,7 @@ function EntryLeaguesStatus({ isLoading, isError, hasLeagues }: EntryLeaguesStat
       {!isLoading && !isError && !hasLeagues ? (
         <StatusCard
           fontSize={13}
-          color="$colorMuted"
+          color="colorMuted"
           message="No mini-leagues found for this team yet."
         />
       ) : null}

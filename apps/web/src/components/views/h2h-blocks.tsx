@@ -12,46 +12,46 @@ const ScoreCard = styled(Card, {
 
 const SummaryDivider = styled(YStack, {
   height: 1,
-  backgroundColor: '$border',
+  backgroundColor: 'border',
   marginVertical: 12,
 });
 
 const ScoreNumber = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 30,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 const ScoreLabel = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10,
   fontWeight: '500',
-  letterSpacing: '$10',
+  letterSpacing: '10',
   textTransform: 'uppercase',
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   marginBottom: 4,
 });
 
 const ScoreSub = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  color: '$colorMuted',
+  color: 'colorMuted',
   marginTop: 2,
 });
 
 const DeltaBadge = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 14,
   fontWeight: '500',
   paddingHorizontal: 10,
   paddingVertical: 4,
-  borderRadius: '$3',
+  borderRadius: '3',
   variants: {
     tone: {
-      ahead: { color: '$positive', backgroundColor: '$positiveBg' },
-      behind: { color: '$negative', backgroundColor: '$negativeBg' },
-      level: { color: '$colorMuted', backgroundColor: '$border' },
+      ahead: { color: 'positive', backgroundColor: 'positiveBg' },
+      behind: { color: 'negative', backgroundColor: 'negativeBg' },
+      level: { color: 'colorMuted', backgroundColor: 'border' },
     },
   } as const,
 });
@@ -108,23 +108,23 @@ function SideStat({ label, side, alignRight }: SideStatProps) {
 }
 
 const CapName = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 13,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 const CapPoints = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 14,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 const CapMeta = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
 });
 
 function CaptainCell({ side, alignRight }: { side: H2hPlayer | null; alignRight: boolean }) {
@@ -159,7 +159,7 @@ export function DifferentialBlock({ title, players, empty }: DifferentialBlockPr
       </YStack>
       {players.length === 0 ? (
         <YStack paddingHorizontal={16} paddingVertical={12}>
-          <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+          <Text fontFamily="body" fontSize={12} color="colorSubtle">
             {empty}
           </Text>
         </YStack>
@@ -195,7 +195,7 @@ const RowBox = styled(XStack, {
   paddingVertical: 7,
   alignItems: 'center',
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   variants: {
     last: { true: { borderBottomWidth: 0 } },
   } as const,
@@ -203,24 +203,24 @@ const RowBox = styled(XStack, {
 
 const RowName = styled(Text, {
   flex: 1,
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12.5,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 const RowMeta = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   marginLeft: 8,
 });
 
 const RowPts = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 12.5,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
   marginLeft: 12,
 });
 

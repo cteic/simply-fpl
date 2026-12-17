@@ -10,7 +10,7 @@ import { SectionHeader } from '../section-header';
 import { Skeleton } from '../skeleton';
 
 const StatusPill = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9,
   fontWeight: '600',
   textTransform: 'uppercase',
@@ -20,35 +20,35 @@ const StatusPill = styled(Text, {
   borderRadius: 3,
   variants: {
     tone: {
-      doubt: { backgroundColor: '$warningBg', color: '$warning' },
-      suspended: { backgroundColor: '$infoBg', color: '$info' },
-      injured: { backgroundColor: '$negativeBg', color: '$negative' },
-      unavailable: { backgroundColor: '$backgroundStrong', color: '$colorSubtle' },
+      doubt: { backgroundColor: 'warningBg', color: 'warning' },
+      suspended: { backgroundColor: 'infoBg', color: 'info' },
+      injured: { backgroundColor: 'negativeBg', color: 'negative' },
+      unavailable: { backgroundColor: 'backgroundStrong', color: 'colorSubtle' },
     },
   } as const,
   defaultVariants: { tone: 'doubt' },
 });
 
 const PlayerName = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
   flex: 1,
 });
 
 const NewsText = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   flex: 1,
   marginTop: 1,
 });
 
 const CopText = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 10,
-  color: '$colorMuted',
+  color: 'colorMuted',
   marginTop: 2,
 });
 
@@ -57,13 +57,13 @@ const Row = styled(XStack, {
   paddingVertical: 10,
   alignItems: 'flex-start',
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
 });
 
 const EmptyText = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
   paddingHorizontal: 16,
   paddingVertical: 14,
   textAlign: 'center',

@@ -119,14 +119,14 @@ function BenchPlayers({
 function ProvisionalBonusNote({ provisionalBonusTotal }: { provisionalBonusTotal: number }) {
   return (
     <Text
-      fontFamily="$body"
+      fontFamily="body"
       fontSize={10.5}
-      color="$colorMuted"
+      color="colorMuted"
       marginTop={8}
       aria-label={t('live_rank.provisional_bonus_aria')}
     >
       Includes provisional bonus (
-      <Text fontFamily="$mono" fontSize={10.5} color="$colorMuted">
+      <Text fontFamily="mono" fontSize={10.5} color="colorMuted">
         +{provisionalBonusTotal}b?
       </Text>
       ) — not yet confirmed by FPL

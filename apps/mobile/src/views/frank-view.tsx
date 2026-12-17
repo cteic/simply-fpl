@@ -19,18 +19,18 @@ function CandidateRow({ name, team, reason, last }: CandidateRowProps) {
       paddingHorizontal={16}
       paddingVertical={14}
       borderBottomWidth={last ? 0 : 1}
-      borderBottomColor="$border"
+      borderBottomColor="border"
       borderStyle="solid"
     >
       <XStack alignItems="center" gap={8} marginBottom={4}>
-        <Text fontFamily="$body" fontSize={13} fontWeight="600" color="$color">
+        <Text fontFamily="body" fontSize={13} fontWeight="600" color="color">
           {name}
         </Text>
-        <Text fontFamily="$mono" fontSize={10} color="$colorSubtle">
+        <Text fontFamily="mono" fontSize={10} color="colorSubtle">
           {team}
         </Text>
       </XStack>
-      <Text fontFamily="$body" fontSize={12} color="$colorMuted" lineHeight={18}>
+      <Text fontFamily="body" fontSize={12} color="colorMuted" lineHeight="18px">
         {reason}
       </Text>
     </YStack>
@@ -40,16 +40,16 @@ function CandidateRow({ name, team, reason, last }: CandidateRowProps) {
 function AiChip() {
   return (
     <XStack
-      backgroundColor="$brandBg"
+      backgroundColor="brandBg"
       borderWidth={1}
       borderStyle="solid"
-      borderColor="$brand"
+      borderColor="brand"
       borderRadius={4}
       paddingHorizontal={6}
       paddingVertical={2}
       alignItems="center"
     >
-      <Text fontFamily="$body" fontSize={9} fontWeight="700" color="$brand" letterSpacing={0.8}>
+      <Text fontFamily="body" fontSize={9} fontWeight="700" color="brand" letterSpacing={0.8}>
         AI-POWERED
       </Text>
     </XStack>
@@ -60,20 +60,20 @@ function ProGate() {
   return (
     <Card paddingHorizontal={20} paddingVertical={24} gap={10} alignItems="center">
       <Text
-        fontFamily="$body"
+        fontFamily="body"
         fontSize={15}
         fontWeight="600"
-        color="$color"
+        color="color"
         textAlign="center"
         marginTop={4}
       >
         Frank — AI Coach
       </Text>
-      <Text fontFamily="$body" fontSize={13} color="$colorMuted" textAlign="center" lineHeight={20}>
+      <Text fontFamily="body" fontSize={13} color="colorMuted" textAlign="center" lineHeight="20px">
         Weekly captain picks, transfer targets, and chip advice powered by AI. Available on Pro and
         above.
       </Text>
-      <Text fontFamily="$body" fontSize={13} color="$brand" marginTop={4}>
+      <Text fontFamily="body" fontSize={13} color="brand" marginTop={4}>
         Subscribe at simplyfpl.com
       </Text>
     </Card>
@@ -90,7 +90,7 @@ function ChipWatch({ note }: ChipWatchProps) {
       <SectionHeader title="Chip Watch" />
       <Card>
         <YStack paddingHorizontal={16} paddingVertical={14}>
-          <Text fontFamily="$body" fontSize={12} color="$colorMuted" lineHeight={18}>
+          <Text fontFamily="body" fontSize={12} color="colorMuted" lineHeight="18px">
             {note}
           </Text>
         </YStack>
@@ -148,7 +148,7 @@ function WeeklyContent() {
   if (isError || !data) {
     return (
       <Card paddingHorizontal={16} paddingVertical={28} alignItems="center">
-        <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+        <Text fontFamily="body" fontSize={12} color="colorSubtle">
           Frank's advice isn't ready yet. Check back after the next deadline.
         </Text>
       </Card>
@@ -180,7 +180,7 @@ export function FrankView() {
   return (
     <Screen testID="screen-frank" topInset>
       <XStack alignItems="center" gap={10} marginBottom={4}>
-        <Text fontFamily="$body" fontSize={21} fontWeight="600" color="$color">
+        <Text fontFamily="body" fontSize={21} fontWeight="600" color="color">
           Frank
         </Text>
         <AiChip />

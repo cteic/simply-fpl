@@ -34,10 +34,10 @@ interface AccountRowProps {
 function AccountRow({ label, value }: AccountRowProps) {
   return (
     <XStack justifyContent="space-between" alignItems="center">
-      <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+      <Text fontFamily="body" fontSize={12} color="colorSubtle">
         {label}
       </Text>
-      <Text fontFamily="$body" fontSize={13} color="$color">
+      <Text fontFamily="body" fontSize={13} color="color">
         {value}
       </Text>
     </XStack>
@@ -53,7 +53,7 @@ function AccountSection() {
 
   if (isLoading) {
     return (
-      <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+      <Text fontFamily="body" fontSize={13} color="colorMuted">
         Loading…
       </Text>
     );
@@ -79,7 +79,7 @@ function AccountSection() {
   }
   return (
     <YStack gap={10}>
-      <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+      <Text fontFamily="body" fontSize={13} color="colorMuted">
         Sign in to sync your team and unlock Pro features.
       </Text>
       <XStack>
@@ -103,12 +103,12 @@ function YourTeamCard() {
     <Card paddingHorizontal={20} paddingVertical={18} gap={10}>
       <SectionHeader title="Your Team" />
       {entryId === null ? (
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           No team linked yet. Add your FPL team ID on the Home tab.
         </Text>
       ) : (
         <YStack gap={10}>
-          <Text fontFamily="$mono" fontSize={20} color="$color">
+          <Text fontFamily="mono" fontSize={20} color="color">
             Team {entryId}
           </Text>
           <XStack>
@@ -129,19 +129,19 @@ function ProFeaturesCard() {
       <YStack gap={8}>
         {PRO_FEATURES.map((feature) => (
           <XStack key={feature} gap={8} alignItems="center">
-            <Text fontFamily="$body" fontWeight="700" color="$positive">
+            <Text fontFamily="body" fontWeight="700" color="positive">
               ✓
             </Text>
-            <Text fontFamily="$body" fontSize={14} color="$color" flex={1}>
+            <Text fontFamily="body" fontSize={14} color="color" flex={1}>
               {feature}
             </Text>
           </XStack>
         ))}
       </YStack>
-      <Text fontFamily="$body" fontSize={15} fontWeight="700" color="$brand">
+      <Text fontFamily="body" fontSize={15} fontWeight="700" color="brand">
         €4 / month · €25 / year
       </Text>
-      <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+      <Text fontFamily="body" fontSize={13} color="colorMuted">
         Subscribe via simplyfpl.com
       </Text>
     </Card>
@@ -163,7 +163,7 @@ export default function ProfileScreen() {
 
       <Card paddingHorizontal={20} paddingVertical={18} gap={10}>
         <SectionHeader title="Appearance" />
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           Choose your preferred theme.
         </Text>
         <ThemePicker value={theme} onSelect={setTheme} />
@@ -171,7 +171,7 @@ export default function ProfileScreen() {
 
       <Card paddingHorizontal={20} paddingVertical={18} gap={10}>
         <SectionHeader title="Language" />
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           Choose your preferred language.
         </Text>
         <LocaleSwitcher value={locale} onSelect={setLocale} />
@@ -181,7 +181,7 @@ export default function ProfileScreen() {
 
       <Card paddingHorizontal={20} paddingVertical={6}>
         <SectionHeader title="About" />
-        <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+        <Text fontFamily="body" fontSize={13} color="colorMuted">
           SimplyFPL · Data refreshes every 60 seconds during live gameweeks.
         </Text>
       </Card>
