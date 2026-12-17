@@ -1,6 +1,6 @@
 {
   "analytics_consent.aria_label": "Analytics consent",
-  "analytics_consent.body": "We use anonymous analytics to make SimplyFPL better. No personal data is sent.",
+  "analytics_consent.body": "Anonymous usage stats: pages viewed, features used and some screen recordings with all text hidden. Team and league numbers are removed, and no names, emails or IP addresses are kept.",
   "analytics_consent.cta_accept": "Accept",
   "analytics_consent.cta_decline": "Decline",
   "cohort.col_overall": "Overall",
@@ -151,6 +151,7 @@
   "login.signed_in_title": "Signed in",
   "login.title": "Sign in",
   "logo.aria_label": "SimplyFPL home",
+  "nav.more": "More",
   "nav.sign_in": "Sign in",
   "nav.sign_out": "Sign out",
   "not_found.body": "We couldn't find that page. It may have moved, or the link could be wrong.",
