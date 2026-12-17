@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.20.0](https://github.com/cteic/simply-fpl/compare/v0.19.0...v0.20.0) (2026-12-17)
+
+
+### Features
+
+* **ui:** read theme colours from @cteic/tokens roles ([16e1249](https://github.com/cteic/simply-fpl/commit/16e1249d9ea22722f08cf00b214a69d0f50e014a))
+* **web:** add match-day log of squad events on live rank ([abecc0d](https://github.com/cteic/simply-fpl/commit/abecc0dd322fb1839e48c24cdcbc884fd8bc7148))
+* **worker:** use the Workers Rate Limiting binding for per-IP limits ([3c771eb](https://github.com/cteic/simply-fpl/commit/3c771ebf5a5e6951a468ac96f4e0e6c7a152e156))
+* **worker:** use the Workers Rate Limiting binding for per-IP limits ([d880582](https://github.com/cteic/simply-fpl/commit/d880582a0e37f2bc1c2a4d82fd33b7549899e475))
+
+
+### Bug Fixes
+
+* **test:** flag mismatched matchday scoring revisions ([e9b130b](https://github.com/cteic/simply-fpl/commit/e9b130b3b44233f10925829a48bf3952c8a663cf))
+
 ## [0.19.0](https://github.com/cteic/simply-fpl/compare/v0.18.1...v0.19.0) (2026-12-17)
 
 
