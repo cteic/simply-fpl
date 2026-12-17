@@ -9,6 +9,7 @@ export interface LiveGwEnv {
   FPL_BASE_URL: string;
   FPL_CACHE: KVNamespace;
   RECORDINGS_R2?: R2Bucket;
+  LIVE_INTERNAL_SECRET?: string;
 }
 
 export interface LiveGwContext {
