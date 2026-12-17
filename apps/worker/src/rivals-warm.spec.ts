@@ -4,6 +4,7 @@ import { expect, vi, type Mock } from 'vitest';
 import {
   LEAGUES_PER_TICK,
   PICKS_CONCURRENCY,
+  PICKS_PRE_DEADLINE_TTL_SECONDS,
   runRivalsWarm,
   type RivalsWarmEnv,
 } from './rivals-warm';
@@ -17,27 +18,33 @@ const GW = 7;
 interface FakeKv {
   kv: RivalsWarmEnv['FPL_CACHE'];
   store: Map<string, string>;
+  ttls: Map<string, number | undefined>;
   ops: { count: number };
 }
 
 function makeKv(initial: Record<string, string> = {}): FakeKv {
   const store = new Map(Object.entries(initial));
+  const ttls = new Map<string, number | undefined>();
   const ops = { count: 0 };
   const kv: RivalsWarmEnv['FPL_CACHE'] = {
     get: async (key) => {
       ops.count += 1;
       return store.get(key) ?? null;
     },
-    put: async (key, value) => {
+    put: async (key, value, options) => {
       ops.count += 1;
       store.set(key, value);
+      ttls.set(key, options?.expirationTtl);
     },
   };
-  return { kv, store, ops };
+  return { kv, store, ttls, ops };
 }
 
-function bootstrapJson(): string {
-  return JSON.stringify({ events: [{ id: GW, is_current: true }] });
+const HOURLY_CRON_SECONDS = 3600;
+const PAST_DEADLINE = '2026-12-12T11:00:00Z';
+
+function bootstrapJson(deadlineTime: string): string {
+  return JSON.stringify({ events: [{ id: GW, is_current: true, deadline_time: deadlineTime }] });
 }
 
 interface FakeUpstream {
@@ -48,6 +55,7 @@ interface FakeUpstream {
   picksWarmed: Set<number>;
   maxPicksInFlight: number;
   bootstrapFailures: number;
+  deadlineTime: string;
 }
 
 function makeUpstream(leagueIds: number[], entriesPerLeague: number): FakeUpstream {
@@ -59,6 +67,7 @@ function makeUpstream(leagueIds: number[], entriesPerLeague: number): FakeUpstre
     picksWarmed: new Set(),
     maxPicksInFlight: 0,
     bootstrapFailures: 0,
+    deadlineTime: PAST_DEADLINE,
   };
 }
 
@@ -94,7 +103,7 @@ function installFetch(upstream: FakeUpstream): Mock<typeof fetch> {
         upstream.bootstrapFailures -= 1;
         return new Response('Unavailable', { status: 503 });
       }
-      return new Response(bootstrapJson());
+      return new Response(bootstrapJson(upstream.deadlineTime));
     }
     const standings = /\/leagues-classic\/(\d+)\/standings\/$/.exec(url.pathname);
     if (standings) {
@@ -133,6 +142,12 @@ function cachedPicksCount(kv: FakeKv, leagueId: number, entries: number): number
   return Array.from({ length: entries }, (_, i) =>
     kv.store.get(`fpl:/entry/${leagueId * 1000 + i}/event/${GW}/picks/`)
   ).filter((body) => body !== undefined).length;
+}
+
+function cachedPicksTtls(kv: FakeKv, leagueId: number, entries: number): (number | undefined)[] {
+  return Array.from({ length: entries }, (_, i) =>
+    kv.ttls.get(`fpl:/entry/${leagueId * 1000 + i}/event/${GW}/picks/`)
+  );
 }
 
 function leagueRange(count: number): number[] {
@@ -312,6 +327,65 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
         expect(upstream.picksWarmed.size).toBe(LEAGUES_PER_TICK * 50);
         const subrequests = fetchMock.mock.calls.length + kv.ops.count;
         expect(subrequests).toBeLessThanOrEqual(5000);
+      });
+    }
+  );
+
+  Scenario(
+    'Picks warmed after the deadline outlive the hourly cadence',
+    ({ Given, And, When, Then }) => {
+      let upstream: FakeUpstream;
+      let kv: FakeKv;
+
+      Given('1 tracked league with 50 entries', () => {
+        upstream = makeUpstream([314], 50);
+        kv = makeKv();
+        installFetch(upstream);
+      });
+
+      And('the current gameweek deadline has passed', () => {
+        upstream.deadlineTime = PAST_DEADLINE;
+      });
+
+      When('the rivals warm cron runs once', async () => {
+        await runRivalsWarm(makeEnv(kv));
+      });
+
+      Then('every warmed picks entry lives longer than one cron interval', () => {
+        const ttls = cachedPicksTtls(kv, 314, 50);
+        expect(ttls).toHaveLength(50);
+        for (const ttl of ttls) {
+          expect(ttl).toBeGreaterThan(HOURLY_CRON_SECONDS);
+        }
+      });
+    }
+  );
+
+  Scenario(
+    'Picks warmed before the deadline keep the short proxy TTL',
+    ({ Given, And, When, Then }) => {
+      let upstream: FakeUpstream;
+      let kv: FakeKv;
+
+      Given('1 tracked league with 50 entries', () => {
+        upstream = makeUpstream([314], 50);
+        kv = makeKv();
+        installFetch(upstream);
+      });
+
+      And('the current gameweek deadline is still ahead', () => {
+        upstream.deadlineTime = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+      });
+
+      When('the rivals warm cron runs once', async () => {
+        await runRivalsWarm(makeEnv(kv));
+      });
+
+      Then('every warmed picks entry expires after 60 seconds', () => {
+        expect(PICKS_PRE_DEADLINE_TTL_SECONDS).toBe(60);
+        for (const ttl of cachedPicksTtls(kv, 314, 50)) {
+          expect(ttl).toBe(PICKS_PRE_DEADLINE_TTL_SECONDS);
+        }
       });
     }
   );
