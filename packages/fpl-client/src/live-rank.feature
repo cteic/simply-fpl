@@ -69,3 +69,9 @@ Feature: Live points calculation
     Given the deadline has already passed
     When I format the time remaining
     Then it should read "closed"
+
+  Scenario: A captain's revised bonus and the final feed are not counted twice
+    Given a captain with 8 live points and a 4-point transfer hit
+    When provisional bonus is corrected from 3 to 1
+    And the official score then includes that 1 bonus point
+    Then the net totals are 18 before correction, 14 after correction and 14 when settled
