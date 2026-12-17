@@ -114,7 +114,7 @@ describeFeature(feature, (f) => {
       });
       And('the header shows a More button', () => {
         expect(stripTags(header)).toContain('More');
-        expect(readButtonTag(header)).toContain('aria-haspopup="true"');
+        expect(readButtonTag(header)).toContain('aria-expanded="false"');
       });
       And('"Deadline" and "Settings" are not inline links', () => {
         expect(linkByLabel(header, 'Deadline')).toBeUndefined();
@@ -140,7 +140,7 @@ describeFeature(feature, (f) => {
       expect(labelsOf(header)).toBe('Leagues');
     });
     And('the header shows no More button', () => {
-      expect(header).not.toContain('aria-haspopup');
+      expect(header).not.toContain('aria-expanded');
       expect(stripTags(header)).not.toContain('More');
     });
   });
@@ -181,10 +181,10 @@ describeFeature(feature, (f) => {
     When('the header renders', () => {
       header = renderHeader(links);
     });
-    Then('the More button is a button with aria-haspopup and aria-expanded "false"', () => {
+    Then('the More button is a button with aria-expanded "false"', () => {
       const button = readButtonTag(header);
       expect(button).toContain('type="button"');
-      expect(button).toContain('aria-haspopup="true"');
+      expect(button).not.toContain('aria-haspopup');
       expect(button).toContain('aria-expanded="false"');
     });
     When('the More menu is open', () => {

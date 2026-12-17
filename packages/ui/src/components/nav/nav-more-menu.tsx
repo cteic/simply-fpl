@@ -139,7 +139,6 @@ function MoreButton({ open, active, menuId, buttonId, onToggle }: MoreButtonProp
         <button
           type="button"
           id={buttonId}
-          aria-haspopup="true"
           aria-expanded={open}
           aria-controls={open ? menuId : undefined}
         />
