@@ -9,16 +9,19 @@ import { t } from '@simplyfpl/i18n';
 
 import { Button } from '../button';
 
+const FOCUSABLE_SELECTOR = 'a[href], button';
+const PRIVACY_HREF = '/privacy';
+
 interface AnalyticsConsentBannerProps {
   onAccept: () => void;
   onDecline: () => void;
 }
 
 function wrapTarget(
-  focusable: HTMLButtonElement[],
+  focusable: HTMLElement[],
   idx: number,
   isBackward: boolean
-): HTMLButtonElement | undefined {
+): HTMLElement | undefined {
   if (isBackward) {
     return idx <= 0 ? focusable[focusable.length - 1] : undefined;
   }
@@ -26,7 +29,7 @@ function wrapTarget(
 }
 
 function wrapTabFocus(event: KeyboardEvent, container: HTMLDivElement | null): void {
-  const focusable = Array.from(container?.querySelectorAll('button') ?? []);
+  const focusable = Array.from(container?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR) ?? []);
   if (focusable.length === 0) return;
 
   const idx = focusable.findIndex((button) => button === document.activeElement);
@@ -73,7 +76,17 @@ function ConsentBannerContent({ onAccept, onDecline }: AnalyticsConsentBannerPro
     >
       <YStack flex={1} gap={2}>
         <Text fontFamily="$body" fontSize={12} color="$colorMuted" lineHeight={18}>
-          {t('analytics_consent.body')}
+          {t('analytics_consent.body')}{' '}
+          <Text
+            render={<a href={PRIVACY_HREF} />}
+            fontFamily="$body"
+            fontSize={12}
+            color="$colorMuted"
+            textDecorationLine="underline"
+            cursor="pointer"
+          >
+            {t('footer.privacy')}
+          </Text>
         </Text>
       </YStack>
       <XStack gap={8} flexShrink={0}>
