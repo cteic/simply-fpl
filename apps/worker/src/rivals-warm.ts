@@ -1,6 +1,13 @@
 export const RIVALS_WARM_CRON = '0 * * * *';
 
-const PICKS_TTL_SECONDS = 60;
+/**
+ * A gameweek's picks are fixed once its deadline passes, so a warmed entry
+ * lives until the next hourly tick plus a five-minute margin. Before the
+ * deadline (or when the deadline is unknown) the proxy's 60 s picks TTL
+ * applies, as picks can still change.
+ */
+export const PICKS_WARM_TTL_SECONDS = 3600 + 300;
+export const PICKS_PRE_DEADLINE_TTL_SECONDS = 60;
 const MARKER_TTL_SECONDS = 3600;
 const TOP_ENTRIES_PER_LEAGUE = 50;
 
@@ -98,15 +105,40 @@ async function nextTrackedLeagueIds(env: RivalsWarmEnv): Promise<number[]> {
   return page.leagueIds;
 }
 
-async function fetchCurrentGw(env: RivalsWarmEnv): Promise<number | null> {
+interface CurrentGw {
+  id: number;
+  picksTtlSeconds: number;
+}
+
+interface BootstrapEvent {
+  id: number;
+  is_current?: boolean;
+  deadline_time?: string;
+}
+
+function isBootstrapEvent(value: unknown): value is BootstrapEvent {
+  return (
+    typeof value === 'object' && value !== null && 'id' in value && typeof value.id === 'number'
+  );
+}
+
+function picksTtlFor(event: BootstrapEvent, now: number): number {
+  const deadline = event.deadline_time ? Date.parse(event.deadline_time) : Number.NaN;
+  if (Number.isFinite(deadline) && deadline <= now) return PICKS_WARM_TTL_SECONDS;
+  return PICKS_PRE_DEADLINE_TTL_SECONDS;
+}
+
+async function fetchCurrentGw(env: RivalsWarmEnv): Promise<CurrentGw | null> {
   const cached = await env.FPL_CACHE.get('fpl:/bootstrap-static/');
   const text = cached ?? (await fetchBootstrapText(env));
   if (!text) return null;
   try {
-    const data = JSON.parse(text) as {
-      events?: { id: number; is_current?: boolean }[];
-    };
-    return data.events?.find((e) => e.is_current)?.id ?? null;
+    const data: unknown = JSON.parse(text);
+    if (typeof data !== 'object' || data === null || !('events' in data)) return null;
+    if (!Array.isArray(data.events)) return null;
+    const current = data.events.filter(isBootstrapEvent).find((e) => e.is_current);
+    if (!current) return null;
+    return { id: current.id, picksTtlSeconds: picksTtlFor(current, Date.now()) };
   } catch {
     return null;
   }
@@ -142,7 +174,11 @@ function warmMarkerKey(gw: number, leagueId: number): string {
   return `picks:warm:${gw}:${leagueId}`;
 }
 
-async function warmLeaguePicks(env: RivalsWarmEnv, leagueId: number, gw: number): Promise<void> {
+async function warmLeaguePicks(
+  env: RivalsWarmEnv,
+  leagueId: number,
+  { id: gw, picksTtlSeconds }: CurrentGw
+): Promise<void> {
   const standingsUrl = `${env.FPL_BASE_URL}/leagues-classic/${leagueId}/standings/`;
   const standingsRes = await fetch(standingsUrl, {
     headers: { 'User-Agent': 'SimplyFPL/1.0', Accept: 'application/json' },
@@ -163,7 +199,7 @@ async function warmLeaguePicks(env: RivalsWarmEnv, leagueId: number, gw: number)
     });
     if (!picksRes.ok) return;
     const body = await picksRes.text();
-    await env.FPL_CACHE.put(cacheKey, body, { expirationTtl: PICKS_TTL_SECONDS });
+    await env.FPL_CACHE.put(cacheKey, body, { expirationTtl: picksTtlSeconds });
   });
 
   await env.FPL_CACHE.put(warmMarkerKey(gw, leagueId), new Date().toISOString(), {
