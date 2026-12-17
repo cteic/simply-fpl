@@ -1,6 +1,6 @@
 {
   "analytics_consent.aria_label": "Consentimiento de análisis",
-  "analytics_consent.body": "Usamos análisis anónimos para mejorar SimplyFPL. No se envían datos personales.",
+  "analytics_consent.body": "Estadísticas de uso anónimas: páginas vistas, funciones usadas y algunas grabaciones de pantalla con todo el texto oculto. Se eliminan los números de equipo y de liga, y no se guardan nombres, correos electrónicos ni direcciones IP.",
   "analytics_consent.cta_accept": "Aceptar",
   "analytics_consent.cta_decline": "Rechazar",
   "cohort.col_overall": "General",
@@ -151,6 +151,7 @@
   "login.signed_in_title": "Sesión iniciada",
   "login.title": "Iniciar sesión",
   "logo.aria_label": "Inicio de SimplyFPL",
+  "nav.more": "Más",
   "nav.sign_in": "Iniciar sesión",
   "nav.sign_out": "Cerrar sesión",
   "not_found.body": "No encontramos esa página. Es posible que se haya movido o que el enlace sea incorrecto.",

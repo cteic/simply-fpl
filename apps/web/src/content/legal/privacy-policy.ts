@@ -21,7 +21,7 @@ export const PRIVACY_POLICY_SECTIONS: LegalSection[] = [
       'With an account: your email address (used to send sign-in links), your FPL team ID, the mini-leagues you track, your subscription tier, and a reference to your Stripe customer record.',
       'Frank, the AI coach: the questions you ask and the answers you receive are stored against your account, so you can see your history and so we can apply fair-use limits.',
       'Notifications: if you turn on push notifications, we store the push subscription your browser gives us (an endpoint URL and encryption keys), your notification preferences, and a log of the notifications we sent you.',
-      'Analytics: only after you accept the analytics banner, we collect anonymous product analytics (pages viewed, features used). We send a hashed identifier, never your email, team ID or league IDs.',
+      'Analytics: only after you accept the analytics banner, we collect anonymous usage stats: pages viewed and features used, with team and league numbers removed from page addresses. We send a hashed identifier, never your name, email, team ID or league ID. Your IP address reaches PostHog with each request, and PostHog is set to discard it instead of storing it. A sample of sessions, plus every session where a Pro member uses a Pro feature, is recorded as a screen replay with all text and typing hidden.',
       'Technical logs: our hosting providers record requests (IP address, browser type, page requested) for security and debugging. These logs are kept for 30 days.',
     ],
   },
@@ -51,7 +51,7 @@ export const PRIVACY_POLICY_SECTIONS: LegalSection[] = [
     bullets: [
       'Supabase (EU region): sign-in, the database that stores your account, leagues, entitlements, Frank history and notification settings.',
       'Stripe: payment processing and subscription billing. Your card details go directly to Stripe and never touch SimplyFPL servers. Stripe also acts as an independent controller for payment records under its own privacy policy.',
-      'PostHog (EU region): product analytics, only after you consent. No email, team ID or league ID is sent.',
+      'PostHog (EU region): product analytics, only after you consent. Team and league numbers are removed from page addresses before anything is sent, and session replays hide all text and typing. Your IP address reaches PostHog with each request, and PostHog is set to discard it instead of storing it. No name, email, team ID or league ID is sent.',
       'Anthropic: powers Frank. When you ask Frank a question, we send your question together with an anonymised squad context (your current picks, upcoming fixtures and price-change data). We do not send your email, name or team ID.',
       'Cloudflare: hosts the website and the Worker that fetches FPL data, and provides edge caching and a cookieless page-view beacon.',
       'Push providers (Google, Apple, Mozilla): deliver push notifications. They receive an encrypted payload they cannot read, along with the endpoint URL your browser assigned.',
