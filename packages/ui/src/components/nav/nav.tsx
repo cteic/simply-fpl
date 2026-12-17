@@ -14,7 +14,7 @@ const Bar = styled(XStack, {
   backgroundColor: 'rgba(246,247,244,0.86)',
   backdropFilter: 'blur(18px)',
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   alignItems: 'center',
   justifyContent: 'center',
   height: 54,
@@ -29,14 +29,12 @@ const Inner = styled(XStack, {
   height: '100%',
   alignItems: 'center',
   justifyContent: 'space-between',
-  paddingHorizontal: 28,
-  $sm: { paddingHorizontal: 16 },
+  paddingHorizontal: '28px sm:16px',
 });
 
 const Left = styled(XStack, {
   alignItems: 'center',
-  gap: 26,
-  $sm: { gap: 14 },
+  gap: '26px sm:14px',
 });
 
 const Right = styled(XStack, {
@@ -49,33 +47,32 @@ const NavLinks = styled(XStack, {
 });
 
 const NavLinkBase = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 12,
-  letterSpacing: '$6',
+  letterSpacing: '6',
   paddingHorizontal: 11,
   paddingVertical: 5,
-  borderRadius: '$3',
+  borderRadius: '3',
   cursor: 'pointer',
   transition: 'fast',
   variants: {
     active: {
-      true: { color: '$color', backgroundColor: '$border', fontWeight: '500' },
+      true: { color: 'color', backgroundColor: 'border', fontWeight: '500' },
       false: {
-        color: '$colorMuted',
+        color: 'colorMuted hover:color',
         fontWeight: '400',
-        hoverStyle: { color: '$color', backgroundColor: '$border' },
+        backgroundColor: 'hover:border',
       },
     },
   } as const,
 });
 
 const HideOnMobile = styled(XStack, {
-  $sm: { display: 'none' },
+  display: 'sm:none',
 });
 
 const ShowOnMobile = styled(XStack, {
-  display: 'none',
-  $sm: { display: 'flex' },
+  display: 'none sm:flex',
 });
 
 const STICKY_STYLE = { position: 'sticky' as const, top: 0 };
