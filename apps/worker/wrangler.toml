@@ -72,6 +72,10 @@ VAPID_SUBJECT = "mailto:pete@cteic.ie"
 #   wrangler secret put VAPID_PUBLIC_KEY
 #   wrangler secret put VAPID_PRIVATE_KEY
 #   wrangler secret put NOTIFY_DISPATCH_SECRET
+#
+# Internal live-socket secret: the gw38 capture tick and recording replay on
+# /live/ws need it in the X-Live-Internal-Secret header. Unset = both refused.
+#   wrangler secret put LIVE_INTERNAL_SECRET
 [triggers]
 crons = [
   "*/10 * * * *",  # live-GW cadence + captain-scored check
