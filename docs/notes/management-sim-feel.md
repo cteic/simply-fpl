@@ -24,7 +24,7 @@ Most of the surfaces already exist. The work is one new surface, the match-day f
 | ---- | ------------------- | -------------------------------------------------------------------------------------------------------- | ---- | --------------------------------- |
 | 1    | Match-day feed      | "62' Saka scores. Three of your rivals own him. You drop 1,204 places."                                  | Free | Goal toasts, RFC 001 live fan-out |
 | 2    | A league that moves | Rows slide when points change. A badge marks the moment you pass a rival: "You overtook Dave"            | Free | League-table design, Rivals       |
-| 3    | Deadline trade-offs | "A −4 hit for Haaland gains 3.1 expected points over three gameweeks. It pays back by GW24."             | Pro  | Deadline Day, Planner             |
+| 3    | Deadline trade-offs | "Haaland is projected to add 3.1 points over three gameweeks, or −0.9 after the four-point hit."         | Pro  | Deadline Day, Planner             |
 | 4    | Rivalry history     | "You lead Dave 9–6 on gameweek wins this season. He has beaten you three weeks running."                 | Pro  | Rivals, Head to Head              |
 | 5    | Season arc          | A recap card after each gameweek, and milestones such as "First top-100k finish" that Press can write up | Free | Press awards                      |
 
