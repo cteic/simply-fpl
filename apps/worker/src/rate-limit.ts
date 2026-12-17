@@ -6,6 +6,11 @@ export const STATUS_RATE_LIMIT = 10;
 export const SNAPSHOT_RATE_LIMIT = 30;
 export const SLIM_RATE_LIMIT = 60;
 export const FRANK_WEEKLY_RATE_LIMIT = 60;
+/**
+ * Live socket opens per IP per minute. A failing client reconnects at most every
+ * 4 s (15 a minute), so 60 leaves room for a few users behind one shared IP.
+ */
+export const LIVE_WS_RATE_LIMIT = 60;
 const RL_KEY_PREFIX = 'rl:';
 
 /** A limit with its own named window, so the route does not share a counter. */
