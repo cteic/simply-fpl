@@ -1,13 +1,10 @@
 import { rivals } from '@simplyfpl/features';
-import type {
-  FplEntryGameweekPicks,
-  FplLeagueStanding,
-  FplLiveElement,
-  FplPlayer,
-  FplTeam,
-} from '@simplyfpl/types';
-import { Card, DifferentialsPanel, SectionHeader, Text } from '@simplyfpl/ui';
+import { useTranslation } from '@simplyfpl/i18n';
+import type { FplEntryGameweekPicks, FplLiveElement, FplPlayer, FplTeam } from '@simplyfpl/types';
+import { Card, DifferentialsPanel, SectionHeader, Text, YStack } from '@simplyfpl/ui';
 import type { DifferentialPlayer } from '@simplyfpl/ui';
+
+import type { DifferentialsPanelState } from '@/views/differentials-panel-state';
 
 const { computeDifferentials } = rivals;
 
@@ -49,43 +46,45 @@ function captainName(
 }
 
 interface DifferentialsSectionProps {
-  userPicks: FplEntryGameweekPicks | null;
-  rivalAbove: FplLeagueStanding | undefined;
-  rivalAbovePicks: FplEntryGameweekPicks | undefined;
+  state: DifferentialsPanelState;
   lookups: BoardLookups;
 }
 
-export function DifferentialsSection({
-  userPicks,
-  rivalAbove,
-  rivalAbovePicks,
-  lookups,
-}: DifferentialsSectionProps) {
-  const differentials =
-    userPicks && rivalAbovePicks ? computeDifferentials(userPicks, rivalAbovePicks) : null;
-
-  if (differentials && rivalAbove) {
+export function DifferentialsSection({ state, lookups }: DifferentialsSectionProps) {
+  const { t } = useTranslation();
+  if (state.kind === 'compare') {
+    const differentials = computeDifferentials(state.userPicks, state.rivalPicks);
     return (
-      <DifferentialsPanel
-        rivalLabel={rivalAbove.player_name}
-        yoursOnly={lookupPlayers(lookups, differentials.yoursOnly)}
-        theirsOnly={lookupPlayers(lookups, differentials.theirsOnly)}
-        captain={{
-          yoursName: captainName(lookups.playerLookup, userPicks ?? undefined),
-          theirsName: captainName(lookups.playerLookup, rivalAbovePicks),
-          same: differentials.captaincyDiff.same,
-        }}
-      />
+      <YStack>
+        <DifferentialsPanel
+          rivalLabel={state.rival.player_name}
+          yoursOnly={lookupPlayers(lookups, differentials.yoursOnly)}
+          theirsOnly={lookupPlayers(lookups, differentials.theirsOnly)}
+          captain={{
+            yoursName: captainName(lookups.playerLookup, state.userPicks),
+            theirsName: captainName(lookups.playerLookup, state.rivalPicks),
+            same: differentials.captaincyDiff.same,
+          }}
+        />
+        {state.notice ? (
+          <Text fontFamily="body" fontSize={11} color="danger" marginTop={4}>
+            {state.notice}
+          </Text>
+        ) : null}
+      </YStack>
     );
   }
 
   return (
     <Card paddingHorizontal={16} paddingVertical={14}>
-      <SectionHeader title="Differentials" />
-      <Text fontFamily="body" fontSize={12} color="colorMuted" marginTop={6}>
-        {rivalAbove
-          ? 'Loading rival picks…'
-          : "You're top of the rivals window — no manager above to compare against."}
+      <SectionHeader title={t('differentials.section_title')} />
+      <Text
+        fontFamily="body"
+        fontSize={12}
+        color={state.tone === 'danger' ? 'danger' : 'colorMuted'}
+        marginTop={6}
+      >
+        {state.message}
       </Text>
     </Card>
   );
