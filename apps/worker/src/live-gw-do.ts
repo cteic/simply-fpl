@@ -2,6 +2,7 @@ import type { FplEvent, FplFixture, FplLiveGameweek } from '@simplyfpl/types';
 
 import { isGameweekFinishedAndBonusLocked, pickCadenceMs } from './cadence';
 import { captureSnapshotToR2 } from './gw38-capture';
+import { isInternalLiveRequest, parseGameweek } from './live-gw/guard';
 import { connectReplay, runReplayAlarm } from './live-gw/replay';
 import {
   BACKOFF_INITIAL_MS,
@@ -49,7 +50,10 @@ export class LiveGwDO {
     const url = new URL(request.url);
     const gw = url.searchParams.get('gw') ?? 'unknown';
 
-    if (url.searchParams.get('capture-tick') === '1') {
+    if (url.searchParams.has('capture-tick')) {
+      if (!isInternalLiveRequest(request, this.env)) {
+        return new Response('Forbidden', { status: 403 });
+      }
       return this.handleCaptureTick(gw);
     }
 
@@ -251,8 +255,8 @@ export class LiveGwDO {
   }
 
   private async handleCaptureTick(gw: string): Promise<Response> {
-    const gwNumber = Number(gw);
-    if (!Number.isFinite(gwNumber)) {
+    const gwNumber = parseGameweek(gw);
+    if (gwNumber === null) {
       return new Response('invalid gw', { status: 400 });
     }
     await this.state.storage.put(STORAGE_KEY_GW, gwNumber);
