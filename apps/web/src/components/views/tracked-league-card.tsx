@@ -55,7 +55,7 @@ function LeagueStatusCard({ leagueId, isLoading, error, data }: LeagueStatusCard
   if (isLoading) {
     return (
       <Card paddingHorizontal={16} paddingVertical={13}>
-        <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+        <Text fontFamily="body" fontSize={12} color="colorSubtle">
           {t('league_card.loading', { leagueId })}
         </Text>
       </Card>
@@ -66,10 +66,10 @@ function LeagueStatusCard({ leagueId, isLoading, error, data }: LeagueStatusCard
     return (
       <Card paddingHorizontal={16} paddingVertical={13}>
         <YStack gap={4}>
-          <Text fontFamily="$body" fontSize={13} color="$danger">
+          <Text fontFamily="body" fontSize={13} color="danger">
             {t('league_card.error', { leagueId })}
           </Text>
-          <Text fontFamily="$body" fontSize={11} color="$colorSubtle">
+          <Text fontFamily="body" fontSize={11} color="colorSubtle">
             {error instanceof Error ? error.message : 'Unknown error'}
           </Text>
         </YStack>
@@ -80,10 +80,10 @@ function LeagueStatusCard({ leagueId, isLoading, error, data }: LeagueStatusCard
   return (
     <Card paddingHorizontal={16} paddingVertical={13}>
       <YStack gap={4}>
-        <Text fontFamily="$body" fontSize={13} fontWeight="600" color="$color">
+        <Text fontFamily="body" fontSize={13} fontWeight="600" color="color">
           {data.league.name}
         </Text>
-        <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+        <Text fontFamily="body" fontSize={12} color="colorSubtle">
           {t('league_card.empty')}
         </Text>
       </YStack>

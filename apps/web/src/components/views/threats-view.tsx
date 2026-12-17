@@ -122,7 +122,7 @@ function ThreatsList({ visibleRows, emptyMessage }: ThreatsListProps) {
       </YStack>
       {visibleRows.length === 0 ? (
         <YStack paddingHorizontal={16} paddingVertical={28} alignItems="center">
-          <Text fontFamily="$body" fontSize={12} color="$colorSubtle">
+          <Text fontFamily="body" fontSize={12} color="colorSubtle">
             {emptyMessage}
           </Text>
         </YStack>
@@ -189,23 +189,23 @@ const Row = styled(XStack, {
   alignItems: 'center',
   gap: 12,
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   variants: {
     last: { true: { borderBottomWidth: 0 } },
   } as const,
 });
 
 const NameText = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 13,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 const TeamMeta = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 11,
-  color: '$colorSubtle',
+  color: 'colorSubtle',
 });
 
 const ClubDot = styled(YStack, {
@@ -221,19 +221,19 @@ const StatBlock = styled(YStack, {
 });
 
 const StatNumber = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 13,
   fontWeight: '500',
-  color: '$color',
+  color: 'color',
 });
 
 const StatLabel = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$11',
-  color: '$colorSubtle',
+  letterSpacing: '11',
+  color: 'colorSubtle',
 });
 
 interface ThreatRowProps {

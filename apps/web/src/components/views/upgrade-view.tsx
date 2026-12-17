@@ -72,18 +72,18 @@ function BillingToggle({ options, selected, onSelect }: BillingToggleProps) {
           cursor="pointer"
           paddingHorizontal={10}
           paddingVertical={6}
-          borderRadius="$7"
+          borderRadius="7"
           borderWidth={1}
           borderStyle="solid"
-          borderColor={selected === opt.cycle ? '$brand' : '$border'}
-          backgroundColor={selected === opt.cycle ? '$brandBg' : '$surface'}
+          borderColor={selected === opt.cycle ? 'brand' : 'border'}
+          backgroundColor={selected === opt.cycle ? 'brandBg' : 'surface'}
           alignItems="center"
         >
           <Text
-            fontFamily="$body"
+            fontFamily="body"
             fontSize={11}
             fontWeight={selected === opt.cycle ? '600' : '400'}
-            color={selected === opt.cycle ? '$brand' : '$colorMuted'}
+            color={selected === opt.cycle ? 'brand' : 'colorMuted'}
           >
             {opt.label}
           </Text>
@@ -140,20 +140,20 @@ function usePlanCheckout(tier: PlanTier, selected: BillingCycle) {
 function PlanTitle({ title, isUltimate }: { title: string; isUltimate: boolean }) {
   return (
     <XStack alignItems="center" gap={8} marginBottom={4}>
-      <Text fontFamily="$body" fontSize={16} fontWeight="700" color="$color">
+      <Text fontFamily="body" fontSize={16} fontWeight="700" color="color">
         {title}
       </Text>
       {isUltimate ? (
         <XStack
-          backgroundColor="$brandBg"
+          backgroundColor="brandBg"
           borderWidth={1}
           borderStyle="solid"
-          borderColor="$brand"
+          borderColor="brand"
           borderRadius={4}
           paddingHorizontal={6}
           paddingVertical={2}
         >
-          <Text fontFamily="$body" fontSize={9} fontWeight="700" color="$brand" letterSpacing={0.8}>
+          <Text fontFamily="body" fontSize={9} fontWeight="700" color="brand" letterSpacing={0.8}>
             BEST VALUE
           </Text>
         </XStack>
@@ -167,10 +167,10 @@ function PlanFeatures({ features }: { features: string[] }) {
     <YStack gap={6} marginTop={8} marginBottom={4}>
       {features.map((f) => (
         <XStack key={f} gap={6} alignItems="flex-start">
-          <Text fontFamily="$body" fontSize={12} color="$brand" marginTop={1}>
+          <Text fontFamily="body" fontSize={12} color="brand" marginTop={1}>
             ✓
           </Text>
-          <Text fontFamily="$body" fontSize={12} color="$colorMuted">
+          <Text fontFamily="body" fontSize={12} color="colorMuted">
             {f}
           </Text>
         </XStack>
@@ -182,11 +182,11 @@ function PlanFeatures({ features }: { features: string[] }) {
 function PlanPrice({ selectedOption }: { selectedOption: PlanOption | undefined }) {
   return (
     <YStack gap={4} marginBottom={16}>
-      <Text fontFamily="$mono" fontSize={21} fontWeight="600" color="$color">
+      <Text fontFamily="mono" fontSize={21} fontWeight="600" color="color">
         {selectedOption?.price}
       </Text>
       {selectedOption?.note ? (
-        <Text fontFamily="$body" fontSize={11} color="$colorSubtle">
+        <Text fontFamily="body" fontSize={11} color="colorSubtle">
           {selectedOption.note}
         </Text>
       ) : null}
@@ -207,14 +207,14 @@ function PlanAction({ title, isOwned, tier, selected }: PlanActionProps) {
   if (isOwned) {
     return (
       <XStack
-        backgroundColor="$positiveBg"
-        borderRadius="$3"
+        backgroundColor="positiveBg"
+        borderRadius="3"
         paddingHorizontal={12}
         paddingVertical={8}
         alignItems="center"
         justifyContent="center"
       >
-        <Text fontFamily="$body" fontSize={12} fontWeight="600" color="$positive">
+        <Text fontFamily="body" fontSize={12} fontWeight="600" color="positive">
           Current plan
         </Text>
       </XStack>
@@ -233,7 +233,7 @@ function PlanAction({ title, isOwned, tier, selected }: PlanActionProps) {
         {isLoading ? 'Redirecting…' : `Get ${title}`}
       </Button>
       {error ? (
-        <Text fontFamily="$body" fontSize={12} color="$negative" marginTop={8}>
+        <Text fontFamily="body" fontSize={12} color="negative" marginTop={8}>
           {error}
         </Text>
       ) : null}
@@ -253,7 +253,7 @@ function PlanCard({ tier, title, features, options, currentTier }: PlanCardProps
       flex={1}
       paddingHorizontal={20}
       paddingVertical={20}
-      borderColor={isUltimate ? '$stadiumAccent' : '$brand'}
+      borderColor={isUltimate ? 'stadiumAccent' : 'brand'}
       borderWidth={isUltimate ? 2 : 1}
     >
       <PlanTitle title={title} isUltimate={isUltimate} />
