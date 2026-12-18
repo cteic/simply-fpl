@@ -4,6 +4,7 @@ import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { expect } from 'vitest';
 
 import { replay } from '@simplyfpl/features';
+import type { LiveRankEstimate } from '@simplyfpl/fpl-client';
 import type { FplBootstrapStatic } from '@simplyfpl/types';
 
 import { derivePoints } from '@/components/views/live-rank-derive';
@@ -22,6 +23,8 @@ interface ReplayFrame {
   postSubsRank: number | undefined;
   livePoints: number;
   postSubsPoints: number;
+  /** What if?'s price for the post-subs points. */
+  pricedPostSubs: LiveRankEstimate | null | undefined;
 }
 
 function readJson(file: string): unknown {
@@ -90,6 +93,7 @@ function frameAt(bundle: replay.ReplayBundle, gw: number, progress: number): Rep
     postSubsRank: data.postSubsEstimate?.liveRank,
     livePoints: points.livePoints,
     postSubsPoints: points.postSubsPoints,
+    pricedPostSubs: data.rankForPoints?.(points.postSubsPoints),
   };
 }
 
@@ -184,6 +188,35 @@ describeFeature(feature, (f) => {
           .filter((frame) => (frame.postSubsRank ?? 0) > (frame.headlineRank ?? 0))
           .map((frame) => `GW${frame.gw}@${frame.progress}`);
         expect(worse).toEqual([]);
+      });
+    }
+  );
+
+  f.Scenario(
+    "What if? prices a change with the replay's own estimator",
+    ({ Given, When, Then, And }) => {
+      let bundle: replay.ReplayBundle;
+      let frames: ReplayFrame[] = [];
+
+      Given('the committed replay bundle', () => {
+        bundle = loadBundle();
+      });
+      When('each gameweek is replayed at half time', () => {
+        frames = bundle.manifest.gameweeks.map((gw) => frameAt(bundle, gw, 0.5));
+      });
+      Then('pricing the post-subs points gives the post-subs rank', () => {
+        const mismatches = frames
+          .filter((frame) => frame.pricedPostSubs?.liveRank !== frame.postSubsRank)
+          .map(
+            (frame) => `GW${frame.gw}: ${frame.pricedPostSubs?.liveRank} / ${frame.postSubsRank}`
+          );
+        expect(mismatches).toEqual([]);
+      });
+      And('the price comes from the rank curve, not the flat model', () => {
+        const flat = frames
+          .filter((frame) => frame.pricedPostSubs?.source !== 'official-curve')
+          .map((frame) => `GW${frame.gw}: ${frame.pricedPostSubs?.source}`);
+        expect(flat).toEqual([]);
       });
     }
   );

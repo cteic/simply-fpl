@@ -19,3 +19,9 @@ Feature: Replay rank consistency
     When each gameweek is replayed at a quarter, half, three quarters and full time
     Then the two ranks are equal whenever no substitution changes the points
     And the post-subs rank is never worse when the substitutes add points
+
+  Scenario: What if? prices a change with the replay's own estimator
+    Given the committed replay bundle
+    When each gameweek is replayed at half time
+    Then pricing the post-subs points gives the post-subs rank
+    And the price comes from the rank curve, not the flat model
