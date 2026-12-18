@@ -68,3 +68,4 @@ Feature: Rivals pre-warm cron pages through tracked leagues
     When the rivals warm cron runs once
     Then every warmed picks entry expires after 60 seconds
     And no fixed picks are stored
+    And the gameweek is marked retired for fixed picks

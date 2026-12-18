@@ -148,5 +148,23 @@ describe('handleFplProxy', () => {
       expect(response.headers.get('X-Cache')).toBe('MISS');
       expect(fetchMock.mock.calls[0]?.[0]).toBe('http://localhost:8788/entry/42/event/16/picks/');
     });
+
+    it('stops serving fixed copies once the gameweek is retired, so automatic subs show', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn<typeof fetch>(() => Promise.resolve(new Response('{"source":"fpl"}')))
+      );
+      const env = makeEnv('http://localhost:8788');
+      await env.FPL_CACHE.put('picks:fixed:16:42', '{"source":"fixed"}');
+      await env.FPL_CACHE.put('picks:fixed:retired:16', '1');
+
+      const response = await handleFplProxy(env, ctx, {
+        url: new URL(`${PICKS_URL}?fixed=1`),
+        clientIp: '9.9.9.9',
+      });
+
+      expect(response.headers.get('X-Cache')).toBe('MISS');
+      expect(await response.text()).toBe('{"source":"fpl"}');
+    });
   });
 });
