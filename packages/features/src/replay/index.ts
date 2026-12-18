@@ -33,9 +33,13 @@ export type {
   UseReplayLiveRankInput,
 } from './use-replay-live-rank';
 
+export { curveOffset, normalFieldCurve, replayFieldAt } from './replay-field';
+export type { ReplayFieldInput, ReplayFieldState } from './replay-field';
+
 export { DEFAULT_GW_DURATION_MS, REPLAY_SPEEDS } from './types';
 export type {
   ReplayBundle,
+  ReplayField,
   ReplayGameweekFile,
   ReplayHistoryRow,
   ReplayManifest,

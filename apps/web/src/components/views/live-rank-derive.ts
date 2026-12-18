@@ -1,9 +1,4 @@
-import {
-  applyAutosubs,
-  calculateLivePoints,
-  computeRankDetails,
-  predictBonusPoints,
-} from '@simplyfpl/fpl-client';
+import { applyAutosubs, calculateLivePoints, predictBonusPoints } from '@simplyfpl/fpl-client';
 import type { BonusPrediction, LiveRankEstimate, RankDetails } from '@simplyfpl/fpl-client';
 import type { FplBootstrapStatic, FplFixture } from '@simplyfpl/types';
 import type { CohortTableRow } from '@simplyfpl/ui';
@@ -18,7 +13,6 @@ export interface LiveRankPoints {
   avgEntryScore: number;
   postSubsPoints: number;
   preGwRank: number;
-  replayRankDetails: RankDetails | null;
   isAutosubsApplied: boolean;
   shouldShowPostSubs: boolean;
   displayedPoints: number;
@@ -73,15 +67,6 @@ export function derivePoints(input: PointsInput): LiveRankPoints {
   const avgEntryScore = avgEntryScoreFor(bootstrap, currentGw);
   const postSubsPoints = postSubsPointsFor(ready, bonusMap, livePoints);
   const preGwRank = ready?.entry.summary_overall_rank ?? 0;
-  const replayRankDetails = ready
-    ? computeRankDetails({
-        preGwRank,
-        livePoints,
-        postSubsPoints,
-        avgEntryScore,
-        gw: currentGw ?? undefined,
-      })
-    : null;
   const isAutosubsApplied = postSubsPoints !== livePoints;
   const shouldShowPostSubs = isAutosubsApplied && subsMode === 'post';
   const displayedPoints = shouldShowPostSubs ? postSubsPoints : livePoints;
@@ -91,7 +76,6 @@ export function derivePoints(input: PointsInput): LiveRankPoints {
     avgEntryScore,
     postSubsPoints,
     preGwRank,
-    replayRankDetails,
     isAutosubsApplied,
     shouldShowPostSubs,
     displayedPoints,
@@ -99,29 +83,24 @@ export function derivePoints(input: PointsInput): LiveRankPoints {
 }
 
 interface RankDetailsInput {
-  isOverride: boolean;
   estimate: LiveRankEstimate | null;
   postSubsEstimate: LiveRankEstimate | null;
   points: LiveRankPoints;
 }
 
 export function rankDetailsFor({
-  isOverride,
   estimate,
   postSubsEstimate,
   points,
 }: RankDetailsInput): RankDetails | null {
-  const { preGwRank, replayRankDetails } = points;
-  let rankDetails: typeof replayRankDetails = isOverride ? replayRankDetails : null;
-  if (!isOverride && estimate && postSubsEstimate && preGwRank > 0) {
-    rankDetails = {
-      oldRank: preGwRank,
-      preSubsRank: estimate.liveRank,
-      postSubsRank: postSubsEstimate.liveRank,
-      changePct: (postSubsEstimate.movement / preGwRank) * 100,
-    };
-  }
-  return rankDetails;
+  const { preGwRank } = points;
+  if (!estimate || !postSubsEstimate || preGwRank <= 0) return null;
+  return {
+    oldRank: preGwRank,
+    preSubsRank: estimate.liveRank,
+    postSubsRank: postSubsEstimate.liveRank,
+    changePct: (postSubsEstimate.movement / preGwRank) * 100,
+  };
 }
 
 export function movementLabelFor(activeEstimate: LiveRankEstimate | null): string | null {
