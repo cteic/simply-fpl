@@ -96,4 +96,57 @@ describe('handleFplProxy', () => {
 
     expect(response.headers.get('X-Cache')).toBe('MISS');
   });
+
+  describe('fixed picks (?fixed=1)', () => {
+    const PICKS_URL = 'https://worker.example/fpl/entry/42/event/16/picks/';
+
+    it('serves the warmed fixed copy without calling FPL', async () => {
+      const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(new Response('{}')));
+      vi.stubGlobal('fetch', fetchMock);
+      const env = makeEnv('http://localhost:8788');
+      await env.FPL_CACHE.put('picks:fixed:16:42', '{"source":"fixed"}');
+
+      const response = await handleFplProxy(env, ctx, {
+        url: new URL(`${PICKS_URL}?fixed=1`),
+        clientIp: '9.9.9.9',
+      });
+
+      expect(response.headers.get('X-Cache')).toBe('FIXED');
+      expect(await response.text()).toBe('{"source":"fixed"}');
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('never serves the fixed copy to a plain picks request, whose points move live', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn<typeof fetch>(() => Promise.resolve(new Response('{"source":"fpl"}')))
+      );
+      const env = makeEnv('http://localhost:8788');
+      await env.FPL_CACHE.put('picks:fixed:16:42', '{"source":"fixed"}');
+
+      const response = await handleFplProxy(env, ctx, {
+        url: new URL(PICKS_URL),
+        clientIp: '9.9.9.9',
+      });
+
+      expect(response.headers.get('X-Cache')).toBe('MISS');
+      expect(await response.text()).toBe('{"source":"fpl"}');
+    });
+
+    it('falls back to the picks proxy, without passing the parameter to FPL', async () => {
+      const fetchMock = vi.fn<typeof fetch>(() =>
+        Promise.resolve(new Response('{"source":"fpl"}'))
+      );
+      vi.stubGlobal('fetch', fetchMock);
+      const env = makeEnv('http://localhost:8788');
+
+      const response = await handleFplProxy(env, ctx, {
+        url: new URL(`${PICKS_URL}?fixed=1`),
+        clientIp: '9.9.9.9',
+      });
+
+      expect(response.headers.get('X-Cache')).toBe('MISS');
+      expect(fetchMock.mock.calls[0]?.[0]).toBe('http://localhost:8788/entry/42/event/16/picks/');
+    });
+  });
 });

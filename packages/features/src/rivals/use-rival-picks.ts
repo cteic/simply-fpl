@@ -32,14 +32,30 @@ export function partitionResults(
   return { data, errors };
 }
 
+export type RivalPicksClient = Pick<typeof fplClient, 'getEntryPicks'>;
+
+/**
+ * The rivals board reads only picks, captaincy, chip and transfer cost. Those
+ * are fixed while a gameweek is live, so it reads the worker's warmed copy.
+ * Once the gameweek finishes FPL applies automatic substitutions, which change
+ * multipliers, so it reads the live picks response instead.
+ */
+export function fetchRivalPicks(
+  client: RivalPicksClient,
+  { entryId, gw, isGwFinished }: { entryId: number; gw: number; isGwFinished: boolean }
+): Promise<FplEntryGameweekPicks> {
+  return client.getEntryPicks(entryId, gw, { fixed: !isGwFinished });
+}
+
 export function useRivalPicks(
   entryIds: number[],
-  gw: number | null
+  gw: number | null,
+  isGwFinished = false
 ): { data: Map<number, FplEntryGameweekPicks>; isLoading: boolean; errors: Map<number, Error> } {
   const results = useQueries({
     queries: entryIds.map((entryId) => ({
-      queryKey: ['entry-picks', entryId, gw],
-      queryFn: () => fplClient.getEntryPicks(entryId, gw as number),
+      queryKey: ['rival-picks', entryId, gw, isGwFinished],
+      queryFn: () => fetchRivalPicks(fplClient, { entryId, gw: gw ?? 0, isGwFinished }),
       enabled: gw !== null,
       refetchInterval: 60_000,
     })),
