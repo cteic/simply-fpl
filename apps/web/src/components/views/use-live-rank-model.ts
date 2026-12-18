@@ -110,7 +110,6 @@ interface HeroStatusInput {
   snapshot: FplEntrySnapshot | undefined;
   estimates: RankEstimates;
   points: LiveRankPoints;
-  isOverride: boolean;
 }
 
 function settledStateFor(snapshot: FplEntrySnapshot | undefined, currentGw: number | null) {
@@ -137,11 +136,11 @@ function heroRankFor(input: HeroRankInput): number | null {
     : (estimate?.liveRank ?? (isGwFinished ? settledRank : null));
 }
 
-function heroStatusFor({ snapshot, estimates, points, isOverride }: HeroStatusInput) {
+function heroStatusFor({ snapshot, estimates, points }: HeroStatusInput) {
   const { estimate, postSubsEstimate } = estimates;
   const { shouldShowPostSubs } = points;
   const currentGw = snapshot?.gw ?? null;
-  const rankDetails = rankDetailsFor({ isOverride, estimate, postSubsEstimate, points });
+  const rankDetails = rankDetailsFor({ estimate, postSubsEstimate, points });
   const { isGwFinished, settledRank } = settledStateFor(snapshot, currentGw);
   const heroRank = heroRankFor({
     estimate,
@@ -265,7 +264,7 @@ function useHeroModel(
   const estimates = useRankEstimates(entryId, dataOverride);
   const season = useSeasonLine(entryId, dataOverride);
   const agoMs = useAgoMs(dataOverride);
-  const status = heroStatusFor({ snapshot, estimates, points, isOverride: !!dataOverride });
+  const status = heroStatusFor({ snapshot, estimates, points });
   return {
     ...status,
     ...season,
