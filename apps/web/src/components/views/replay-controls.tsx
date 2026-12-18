@@ -77,15 +77,9 @@ function ReplayHeader({ state, onPlay, onPause, onRestart }: ReplayHeaderProps) 
             else onPlay();
           }}
         >
-          <Text fontFamily="body" fontSize={12} fontWeight="600">
-            {playLabel}
-          </Text>
+          {playLabel}
         </FilterButton>
-        <FilterButton onPress={onRestart}>
-          <Text fontFamily="body" fontSize={12} fontWeight="600">
-            Restart
-          </Text>
-        </FilterButton>
+        <FilterButton onPress={onRestart}>Restart</FilterButton>
       </XStack>
     </XStack>
   );
@@ -127,9 +121,7 @@ function ReplaySpeedPicker({
       <XStack gap={6} flexWrap="wrap">
         {REPLAY_SPEEDS.map((s) => (
           <FilterButton key={s} active={state.speed === s} onPress={() => onSetSpeed(s)}>
-            <Text fontFamily="mono" fontSize={12} fontWeight="600">
-              {s}x
-            </Text>
+            {`${s}x`}
           </FilterButton>
         ))}
       </XStack>
