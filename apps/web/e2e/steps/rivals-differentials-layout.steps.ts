@@ -2,6 +2,9 @@ import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 
+import type { Box } from '../support/layout-overlap';
+import { BORDER_TOLERANCE_PX, collisions, overlaps, textBoxes } from '../support/layout-overlap';
+
 const { Given, When, Then } = createBdd();
 
 const WORKER_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:8787';
@@ -16,20 +19,6 @@ const SECTION_IDS = [
   'differentials-theirs',
   'differentials-captaincy',
 ];
-
-// Overlap smaller than this is a shared border, not two sections colliding.
-const BORDER_TOLERANCE_PX = 1.5;
-
-interface Box {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-interface TextBox extends Box {
-  text: string;
-}
 
 // Element ids follow the picks fixture in rivals.steps.ts: entry * 100 + slot.
 function pickedElement(entry: number, slot: number) {
@@ -56,18 +45,6 @@ function pickedElements() {
   return entries.flatMap((entry) =>
     Array.from({ length: SQUAD_SIZE }, (_, i) => pickedElement(entry, i + 1))
   );
-}
-
-function overlapArea(a: Box, b: Box): { width: number; height: number } {
-  return {
-    width: Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x),
-    height: Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y),
-  };
-}
-
-function overlaps(a: Box, b: Box): boolean {
-  const area = overlapArea(a, b);
-  return area.width > BORDER_TOLERANCE_PX && area.height > BORDER_TOLERANCE_PX;
 }
 
 function panel(page: Page): Locator {
@@ -125,40 +102,21 @@ Then('the differentials panel shows both pick lists and the captaincy row', asyn
 });
 
 Then('no two pieces of text in the differentials panel overlap', async ({ page }) => {
-  const boxes: TextBox[] = await panel(page).evaluate((root) => {
-    const out: { text: string; x: number; y: number; width: number; height: number }[] = [];
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const text = node.textContent?.trim() ?? '';
-      if (!text) continue;
-      const range = document.createRange();
-      range.selectNodeContents(node);
-      const rect = range.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) continue;
-      out.push({ text, x: rect.x, y: rect.y, width: rect.width, height: rect.height });
-    }
-    return out;
-  });
+  const boxes = await textBoxes(panel(page));
   expect(boxes.length).toBeGreaterThan(4);
-  const collisions: string[] = [];
-  boxes.forEach((a, i) => {
-    boxes.slice(i + 1).forEach((b) => {
-      if (overlaps(a, b)) collisions.push(`"${a.text}" overlaps "${b.text}"`);
-    });
-  });
-  expect(collisions).toEqual([]);
+  expect(collisions(boxes)).toEqual([]);
 });
 
 Then('the differentials sections do not overlap one another', async ({ page }) => {
   const boxes = await Promise.all(SECTION_IDS.map((id) => sectionBox(page, id)));
-  const collisions: string[] = [];
+  const collided: string[] = [];
   boxes.forEach((a, i) => {
     expect(a.height, `${SECTION_IDS[i]} has no height`).toBeGreaterThan(0);
     boxes.slice(i + 1).forEach((b, j) => {
-      if (overlaps(a, b)) collisions.push(`${SECTION_IDS[i]} overlaps ${SECTION_IDS[i + j + 1]}`);
+      if (overlaps(a, b)) collided.push(`${SECTION_IDS[i]} overlaps ${SECTION_IDS[i + j + 1]}`);
     });
   });
-  expect(collisions).toEqual([]);
+  expect(collided).toEqual([]);
   // Each section holds its own content rather than letting it spill out.
   for (const id of SECTION_IDS) {
     const spill = await panel(page)

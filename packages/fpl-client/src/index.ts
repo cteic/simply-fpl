@@ -88,6 +88,8 @@ export { getClubColor } from './club-colors';
 export { predictBonusPoints } from './bonus-points';
 export type { BonusPrediction } from './bonus-points';
 export { applyAutosubs } from './autosubs';
+export { projectPostSubsPicks } from './head-to-head-projection';
+export type { PostSubsPicksInput } from './head-to-head-projection';
 export { computeHeadToHead } from './head-to-head';
 export type {
   ComputeHeadToHeadArgs,

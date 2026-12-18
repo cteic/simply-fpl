@@ -8,7 +8,7 @@ import type {
 
 import { predictBonusPoints } from './bonus-points';
 import type { BonusPrediction } from './bonus-points';
-import { projectMultipliers } from './head-to-head-projection';
+import { buildNextFixtureByTeam, kickoffMs, projectMultipliers } from './head-to-head-projection';
 import type { GameweekState } from './head-to-head-projection';
 
 export type HeadToHeadPosition = 'gk' | 'def' | 'mid' | 'fwd';
@@ -92,30 +92,6 @@ const UNKNOWN_TEAM: TeamRef = { shortName: '', code: 0 };
 interface HeadToHeadContext extends GameweekState {
   teamsById: Map<number, TeamRef>;
   bonus: Map<number, BonusPrediction>;
-}
-
-function isFixtureOver(fixture: FplFixture): boolean {
-  return fixture.finished || fixture.finished_provisional === true;
-}
-
-function kickoffMs(kickoffTime: string | null): number {
-  if (kickoffTime === null) return Number.POSITIVE_INFINITY;
-  const parsed = Date.parse(kickoffTime);
-  return Number.isNaN(parsed) ? Number.POSITIVE_INFINITY : parsed;
-}
-
-function buildNextFixtureByTeam(fixtures: FplFixture[], gameweek: number): Map<number, FplFixture> {
-  const unfinished = fixtures
-    .filter((f) => f.event === gameweek && !isFixtureOver(f))
-    .sort((a, b) => kickoffMs(a.kickoff_time) - kickoffMs(b.kickoff_time) || a.id - b.id);
-
-  const next = new Map<number, FplFixture>();
-  for (const fixture of unfinished) {
-    for (const teamId of [fixture.team_h, fixture.team_a]) {
-      if (!next.has(teamId)) next.set(teamId, fixture);
-    }
-  }
-  return next;
 }
 
 function buildContext(args: ComputeHeadToHeadArgs): HeadToHeadContext {

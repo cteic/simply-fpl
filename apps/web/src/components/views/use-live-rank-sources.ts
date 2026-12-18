@@ -89,7 +89,7 @@ export function useRankEstimates(
     return {
       estimate: dataOverride.estimate,
       targets: null,
-      postSubsEstimate: null,
+      postSubsEstimate: dataOverride.postSubsEstimate,
       rankForPoints: null,
     };
   }
@@ -99,7 +99,7 @@ export function useRankEstimates(
   // They used to be worked out separately with the flat model and FPL's raw
   // average, which is zero until a gameweek settles, so the two numbers on one
   // screen were not comparable, and they were still shown after full time.
-  // Replay keeps the old path because it has no live hook to read.
+  // Replay hands over its own pair, worked out the same way.
   const postSubsEstimate = liveEstimate.postSubsEstimate;
   return { estimate, targets, postSubsEstimate, rankForPoints: liveEstimate.rankForPoints };
 }
