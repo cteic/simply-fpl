@@ -3,8 +3,8 @@
   "joined_time": "2025-08-10T17:40:05.302725Z",
   "started_event": 1,
   "favourite_team": 19,
-  "player_first_name": "John",
-  "player_last_name": "Ormond",
+  "player_first_name": "Manager",
+  "player_last_name": "5346303",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -609,7 +609,7 @@
     ],
     "event": []
   },
-  "name": "Muck Ball Rovers",
+  "name": "Team 5346303",
   "name_change_blocked": false,
   "entered_events": [
     1,

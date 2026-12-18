@@ -3,8 +3,8 @@
   "joined_time": "2025-07-27T14:47:13.770366Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "Radek",
-  "player_last_name": "Tyburczy",
+  "player_first_name": "Manager",
+  "player_last_name": "2447912",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -636,7 +636,7 @@
     ],
     "event": []
   },
-  "name": "Benjamin Tesco FC",
+  "name": "Team 2447912",
   "name_change_blocked": false,
   "entered_events": [
     1,

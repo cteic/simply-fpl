@@ -3,8 +3,8 @@
   "joined_time": "2025-08-15T10:32:07.942066Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "Arran",
-  "player_last_name": "Flynn",
+  "player_first_name": "Manager",
+  "player_last_name": "8408052",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -417,7 +417,7 @@
     ],
     "event": []
   },
-  "name": "De Allardyce's Right",
+  "name": "Team 8408052",
   "name_change_blocked": false,
   "entered_events": [
     1,

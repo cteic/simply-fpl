@@ -3,8 +3,8 @@
   "joined_time": "2025-08-08T07:44:52.684781Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "Philip",
-  "player_last_name": "Hynes",
+  "player_first_name": "Manager",
+  "player_last_name": "4586906",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -516,7 +516,7 @@
     ],
     "event": []
   },
-  "name": "Team of Gary Breens",
+  "name": "Team 4586906",
   "name_change_blocked": false,
   "entered_events": [
     1,

@@ -3,8 +3,8 @@
   "joined_time": "2025-07-22T22:36:07.605557Z",
   "started_event": 1,
   "favourite_team": 7,
-  "player_first_name": "Darragh",
-  "player_last_name": "Walsh",
+  "player_first_name": "Manager",
+  "player_last_name": "1330826",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -563,7 +563,7 @@
     ],
     "event": []
   },
-  "name": "Executioner’s Bong",
+  "name": "Team 1330826",
   "name_change_blocked": false,
   "entered_events": [
     1,

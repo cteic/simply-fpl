@@ -3,8 +3,8 @@
   "joined_time": "2025-08-01T15:00:45.305084Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "Jimmy",
-  "player_last_name": "Flattery",
+  "player_first_name": "Manager",
+  "player_last_name": "3355886",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -906,7 +906,7 @@
     ],
     "event": []
   },
-  "name": "Shels FC",
+  "name": "Team 3355886",
   "name_change_blocked": false,
   "entered_events": [
     1,

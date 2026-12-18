@@ -3,8 +3,8 @@
   "joined_time": "2025-07-21T12:20:23.453626Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "Kevin",
-  "player_last_name": "O Callaghan",
+  "player_first_name": "Manager",
+  "player_last_name": "113765",
   "player_region_id": 128,
   "player_region_name": "Madagascar",
   "player_region_iso_code_short": "MG",
@@ -1365,7 +1365,7 @@
     ],
     "event": []
   },
-  "name": "K O SIIUU FC",
+  "name": "Team 113765",
   "name_change_blocked": false,
   "entered_events": [
     1,

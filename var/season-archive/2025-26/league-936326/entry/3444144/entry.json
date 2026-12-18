@@ -3,8 +3,8 @@
   "joined_time": "2025-08-02T05:11:17.828265Z",
   "started_event": 1,
   "favourite_team": 11,
-  "player_first_name": "Adam",
-  "player_last_name": "Mcavinue",
+  "player_first_name": "Manager",
+  "player_last_name": "3444144",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -490,7 +490,7 @@
     ],
     "event": []
   },
-  "name": "Change Name",
+  "name": "Team 3444144",
   "name_change_blocked": false,
   "entered_events": [
     1,

@@ -3,8 +3,8 @@
   "joined_time": "2025-07-21T13:13:15.790882Z",
   "started_event": 1,
   "favourite_team": 7,
-  "player_first_name": "Senan",
-  "player_last_name": "Mc Cague",
+  "player_first_name": "Manager",
+  "player_last_name": "229101",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -1000,7 +1000,7 @@
     ],
     "event": []
   },
-  "name": "Cunha Get Any Worse",
+  "name": "Team 229101",
   "name_change_blocked": false,
   "entered_events": [
     1,

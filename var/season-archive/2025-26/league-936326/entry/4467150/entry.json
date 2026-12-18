@@ -3,8 +3,8 @@
   "joined_time": "2025-08-07T15:47:50.349493Z",
   "started_event": 1,
   "favourite_team": 7,
-  "player_first_name": "Ciaran",
-  "player_last_name": "McGrath",
+  "player_first_name": "Manager",
+  "player_last_name": "4467150",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -928,7 +928,7 @@
     ],
     "event": []
   },
-  "name": "Delapidated",
+  "name": "Team 4467150",
   "name_change_blocked": false,
   "entered_events": [
     1,

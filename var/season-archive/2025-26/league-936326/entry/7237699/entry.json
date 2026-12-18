@@ -3,8 +3,8 @@
   "joined_time": "2025-08-14T12:50:53.255110Z",
   "started_event": 1,
   "favourite_team": null,
-  "player_first_name": "Sean",
-  "player_last_name": "Hever",
+  "player_first_name": "Manager",
+  "player_last_name": "7237699",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -709,7 +709,7 @@
     ],
     "event": []
   },
-  "name": "Boys inThe Beto Land",
+  "name": "Team 7237699",
   "name_change_blocked": false,
   "entered_events": [
     1,

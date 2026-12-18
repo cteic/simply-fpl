@@ -3,8 +3,8 @@
   "joined_time": "2025-08-14T09:45:32.172395Z",
   "started_event": 1,
   "favourite_team": 12,
-  "player_first_name": "Adam",
-  "player_last_name": "Leonard",
+  "player_first_name": "Manager",
+  "player_last_name": "7092521",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -1001,7 +1001,7 @@
     ],
     "event": []
   },
-  "name": "H0rny Slots",
+  "name": "Team 7092521",
   "name_change_blocked": false,
   "entered_events": [
     1,

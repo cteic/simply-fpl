@@ -3,8 +3,8 @@
   "joined_time": "2025-08-04T11:33:58.417865Z",
   "started_event": 1,
   "favourite_team": 2,
-  "player_first_name": "Chris",
-  "player_last_name": "Canning",
+  "player_first_name": "Manager",
+  "player_last_name": "3829176",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -560,7 +560,7 @@
     ],
     "event": []
   },
-  "name": "GameisGone11",
+  "name": "Team 3829176",
   "name_change_blocked": false,
   "entered_events": [
     1,

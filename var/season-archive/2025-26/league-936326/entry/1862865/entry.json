@@ -3,8 +3,8 @@
   "joined_time": "2025-07-24T17:32:13.129282Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "David",
-  "player_last_name": "Condon",
+  "player_first_name": "Manager",
+  "player_last_name": "1862865",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -709,7 +709,7 @@
     ],
     "event": []
   },
-  "name": "Kobbie Mainooth",
+  "name": "Team 1862865",
   "name_change_blocked": false,
   "entered_events": [
     1,
