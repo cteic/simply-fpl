@@ -183,7 +183,7 @@ function HeroFeatures() {
       flexWrap="wrap"
       justifyContent="center"
       marginTop={8}
-      flexDirection="sm:column"
+      flexDirection="row sm:column"
     >
       {HERO_FEATURES.map((feature) => (
         <YStack

@@ -8,7 +8,7 @@ const Header = styled(XStack, {
   alignItems: 'flex-start',
   justifyContent: 'space-between',
   marginBottom: 24,
-  flexDirection: 'sm:column',
+  flexDirection: 'row sm:column',
   gap: 'sm:12px',
 });
 
