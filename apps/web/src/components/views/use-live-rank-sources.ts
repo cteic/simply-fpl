@@ -2,7 +2,7 @@
 
 import { liveRank } from '@simplyfpl/features';
 import { seasonSparklinePoints } from '@simplyfpl/fpl-client';
-import type { LiveRankEstimate } from '@simplyfpl/fpl-client';
+import type { LiveRankEstimate, RankForPoints } from '@simplyfpl/fpl-client';
 import { t } from '@simplyfpl/i18n';
 import type { FplEntrySnapshot, LiveSquadEvent } from '@simplyfpl/types';
 
@@ -76,6 +76,8 @@ interface RankEstimates {
   estimate: LiveRankEstimate | null;
   postSubsEstimate: LiveRankEstimate | null;
   targets: RankTargets;
+  /** The same estimator for any score. Null until it has what it needs; What if? then uses the flat model. */
+  rankForPoints: RankForPoints | null;
 }
 
 export function useRankEstimates(
@@ -88,6 +90,7 @@ export function useRankEstimates(
       estimate: dataOverride.estimate,
       targets: null,
       postSubsEstimate: dataOverride.postSubsEstimate,
+      rankForPoints: dataOverride.rankForPoints ?? null,
     };
   }
   const estimate = liveEstimate.estimate;
@@ -98,7 +101,7 @@ export function useRankEstimates(
   // screen were not comparable, and they were still shown after full time.
   // Replay hands over its own pair, worked out the same way.
   const postSubsEstimate = liveEstimate.postSubsEstimate;
-  return { estimate, targets, postSubsEstimate };
+  return { estimate, targets, postSubsEstimate, rankForPoints: liveEstimate.rankForPoints };
 }
 
 export function useSeasonLine(entryId: number, dataOverride: LiveRankDataOverride | undefined) {

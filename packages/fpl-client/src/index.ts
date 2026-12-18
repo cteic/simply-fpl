@@ -122,7 +122,13 @@ export {
 } from './rival-profile';
 export type { BuildRivalProfileOptions, CaptainField } from './rival-profile';
 export { simulateWhatIf } from './what-if-simulator';
-export type { WhatIfInput, WhatIfResult, WhatIfSwap, WhatIfSwapType } from './what-if-simulator';
+export type {
+  RankForPoints,
+  WhatIfInput,
+  WhatIfResult,
+  WhatIfSwap,
+  WhatIfSwapType,
+} from './what-if-simulator';
 export {
   buildSamples,
   buildSamplesForEntry,
