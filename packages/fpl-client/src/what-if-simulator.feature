@@ -37,3 +37,15 @@ Feature: What-If Simulator
     Given a live gameweek where no player has scored any points yet and Salah is captain
     When I simulate a captain swap from Salah to a different XI player who also has 0 points
     Then the delta points is 0
+
+  Scenario: A captain change is priced by the live-rank curve when one is supplied
+    Given Salah is captain on 4 points and Haaland is in the XI on 12 points
+    And the live rank comes from a points-to-rank curve where 8 points is worth 40000 places
+    When I simulate a captain swap from Salah to Haaland with that curve
+    Then the estimated rank improves by 40000 places, not the flat 5600
+
+  Scenario: The flat model prices the change when the curve has nothing to say
+    Given Salah is captain on 4 points and Haaland is in the XI on 12 points
+    And the live-rank estimator returns no estimate
+    When I simulate a captain swap from Salah to Haaland with that estimator
+    Then the estimated rank improves by the flat 5600 places
