@@ -15,7 +15,7 @@ Feature: Live Battle PTS column and autosubs toggle
     And the Live Battle panel shows a per-column Total and an overall Net
 
   Scenario: The autosubs toggle switches GW points between pre and post subs
-    Given Liverpool's match is over, with Robertson on 0 minutes
+    Given Robertson's club have finished their match without him
     When I visit the live-battle dashboard
     Then the autosubs toggle is visible
     And switching to Post subs changes the displayed GW points
