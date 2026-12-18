@@ -259,6 +259,7 @@
   "rivals.not_in_league": "球队 {{entryId}} 不在此联赛中。请选择您加入的联赛。",
   "rivals.picks_error": "暂时无法加载阵容。请稍后再试。",
   "rivals.picks_error_named": "无法加载 {{names}} 的阵容。",
+  "rivals.picks_unavailable_row": "阵容不可用",
   "rivals.pro_banner_title": "追踪多个联赛",
   "rivals.title": "对手",
   "rivals.top_of_window": "您已在对手窗口顶部 — 没有可比较的上方管理者。",

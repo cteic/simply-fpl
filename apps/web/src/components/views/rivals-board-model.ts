@@ -119,15 +119,36 @@ export function useOrderedRivalRows({
     });
   }, [userEntryId, standings, rivalsData, liveGw, bootstrap]);
 
-  return useMemo(() => {
-    const rowByEntry = new Map(board.map((r) => [r.entryId, r]));
-    const orderedIds = board.length > 0 ? board.map((r) => r.entryId) : includedEntryIds;
-    return orderedIds.flatMap((entryId) => {
-      const standing = standingsByEntry.get(entryId);
-      if (!standing) return [];
-      return [{ entryId, standing, row: rowByEntry.get(entryId) }];
-    });
-  }, [board, includedEntryIds, standingsByEntry]);
+  return useMemo(
+    () => orderRivalRows({ board, includedEntryIds, standingsByEntry }),
+    [board, includedEntryIds, standingsByEntry]
+  );
+}
+
+interface OrderRivalRowsInput {
+  board: RivalsBoardRow[];
+  includedEntryIds: number[];
+  standingsByEntry: Map<number, FplLeagueStanding>;
+}
+
+/**
+ * Every included manager keeps a row. Managers with live figures come first,
+ * in the board's live-points order. Managers whose picks are still loading or
+ * failed follow in standings order, with no live figures.
+ */
+export function orderRivalRows({
+  board,
+  includedEntryIds,
+  standingsByEntry,
+}: OrderRivalRowsInput): OrderedRivalRow[] {
+  const rowByEntry = new Map(board.map((r) => [r.entryId, r]));
+  const withoutPicks = includedEntryIds.filter((entryId) => !rowByEntry.has(entryId));
+  const orderedIds = [...board.map((r) => r.entryId), ...withoutPicks];
+  return orderedIds.flatMap((entryId) => {
+    const standing = standingsByEntry.get(entryId);
+    if (!standing) return [];
+    return [{ entryId, standing, row: rowByEntry.get(entryId) }];
+  });
 }
 
 export function useRivalStandings(

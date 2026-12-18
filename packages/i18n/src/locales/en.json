@@ -259,6 +259,7 @@
   "rivals.not_in_league": "Team {{entryId}} isn't in this league. Pick a league you've joined.",
   "rivals.picks_error": "Couldn't load picks right now. Try again in a moment.",
   "rivals.picks_error_named": "Couldn't load picks for {{names}}.",
+  "rivals.picks_unavailable_row": "Picks unavailable",
   "rivals.pro_banner_title": "Track multiple leagues",
   "rivals.title": "Rivals",
   "rivals.top_of_window": "You're top of the rivals window — no manager above to compare against.",

@@ -26,3 +26,15 @@ Feature: Cohort sampler builds a usable sample within a gameweek
     Then top_10k completed within a gameweek's worth of ticks
     And the final top_10k snapshot is flushed with is_complete true and a full sample
     And partial top_10k snapshots were flushed before completion
+
+  Scenario: a tier that finished its pass keeps serving after its snapshot expires
+    Given a live gameweek with the FPL standings and picks endpoints mocked
+    And the cohort cron has run until top_10k completes
+    And the gameweek has finished and the served snapshots have expired
+    When the cohort cron runs once
+    Then the served top_10k snapshot in KV has the full sample
+
+  Scenario: the snapshot is served even when the Supabase secrets are missing
+    Given a live gameweek with no Supabase secrets set
+    When the cohort cron runs once
+    Then the served top_10k snapshot in KV has a non-zero sample
