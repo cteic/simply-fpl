@@ -6,6 +6,12 @@ Feature: What-If Simulator
     And I click the What if? button on the captain tile
     Then the what-if panel is visible showing captain alternatives
 
+  Scenario: Opening the what-if panel brings it into view
+    Given a saved test manager has Salah as captain and Haaland in the XI
+    When I visit the home page
+    And I click the What if? button on the captain tile
+    Then the what-if panel is scrolled into view
+
   Scenario: Simulating a captain swap shows updated points and rank delta
     Given a saved test manager has Salah as captain and Haaland in the XI
     When I visit the home page

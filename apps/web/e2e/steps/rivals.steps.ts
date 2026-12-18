@@ -139,7 +139,7 @@ Given(
 );
 
 Given('the Worker returns picks for every rival entry in the window', async ({ page }) => {
-  await page.route(`${WORKER_URL}/fpl/entry/*/event/*/picks/`, (route) => {
+  await page.route(`${WORKER_URL}/fpl/entry/*/event/*/picks/**`, (route) => {
     const url = new URL(route.request().url());
     const match = url.pathname.match(/entry\/(\d+)\/event/);
     const entryId = match ? Number(match[1]) : 0;
