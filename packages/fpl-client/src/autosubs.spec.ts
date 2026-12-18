@@ -370,6 +370,43 @@ describeFeature(feature, ({ Scenario }) => {
   );
 
   Scenario(
+    'Bench Boost still hands the armband to the vice-captain',
+    ({ Given, When, Then, And }) => {
+      let picks: FplEntryGameweekPicks;
+      let live: FplLiveGameweek;
+      const bootstrap = standardBootstrap();
+      let result: FplEntryGameweekPicks;
+
+      Given('a squad with Bench Boost active whose captain played 0 minutes', () => {
+        const squad = standardSquad().map((p) => {
+          const vice = p.element === 11 ? { ...p, is_vice_captain: true } : p;
+          return vice.position > 11 ? { ...vice, multiplier: 1 } : vice;
+        });
+        picks = makePicks('bboost', squad);
+        const minutes: Record<number, number> = {};
+        for (let i = 1; i <= 15; i++) minutes[i] = 90;
+        minutes[10] = 0; // FWD captain blanks
+        live = makeLive(minutes);
+      });
+
+      When('I apply autosubs', () => {
+        result = applyAutosubs(picks, live, bootstrap);
+      });
+
+      Then('the vice-captain counts double', () => {
+        expect(result.picks.find((p) => p.element === 11)?.multiplier).toBe(2);
+        expect(result.picks.find((p) => p.element === 10)?.multiplier).toBe(1);
+      });
+
+      And('every bench player still counts once', () => {
+        const bench = result.picks.filter((p) => p.position > 11);
+        expect(bench.map((p) => p.multiplier)).toEqual([1, 1, 1, 1]);
+        expect(result.picks.map((p) => p.position)).toEqual(picks.picks.map((p) => p.position));
+      });
+    }
+  );
+
+  Scenario(
     'Nobody gets the armband when captain and vice-captain both blank',
     ({ Given, When, Then }) => {
       let picks: FplEntryGameweekPicks;
