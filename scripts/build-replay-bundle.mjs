@@ -57,6 +57,11 @@ const FORM_WINDOW = 3;
 // Spread of one gameweek's score around the average, in points. Turns the
 // demo manager's points into believable ranks.
 const GW_SCORE_SD = 14;
+// How much one manager's weekly scores move together. A strong manager keeps
+// scoring well, so the spread of season totals grows faster than the square
+// root of the gameweeks played. Without it, 38 gameweeks gave a spread of 86
+// points and a 36-point week moved the demo manager two million places.
+const SKILL_CORRELATION = 0.15;
 
 function parseArgs(argv) {
   const out = {};
@@ -103,6 +108,13 @@ function normalCdf(z) {
 
 function rankFor(totalPlayers, z) {
   return Math.max(1, Math.round(totalPlayers * (1 - normalCdf(z))));
+}
+
+// Spread of the field's season totals after `gw` gameweeks, in points. Rounded
+// so the replay rebuilds the same field from the manifest.
+function fieldSd(gw) {
+  const sd = GW_SCORE_SD * Math.sqrt(gw * (1 + SKILL_CORRELATION * (gw - 1)));
+  return Math.round(sd * 100) / 100;
 }
 
 function slimBootstrap(boot) {
@@ -355,7 +367,7 @@ async function main() {
   const openingOrder = pickOpeningSquad(players, statsByGw.get(gws[0]), mulberry32(SEED));
   let squad = [...openingOrder];
   let totalPoints = 0;
-  let surplus = 0;
+  let fieldMean = 0;
   const ranksByGw = {};
   let lastHistory = null;
 
@@ -370,10 +382,14 @@ async function main() {
     const { points, benchPoints } = scoreGameweek(lineup, statsByGw.get(gw), players);
     const average = averages.get(gw) ?? 0;
     totalPoints += points;
-    surplus += points - average;
+    fieldMean += average;
+    // The field's totals after this gameweek: normal around the running
+    // average. The replay rebuilds this same field from the manifest, so its
+    // live rank lands on this settled rank at full time.
+    const field = { mean: fieldMean, sd: fieldSd(gw) };
 
     const gwRank = rankFor(totalPlayers, (points - average) / GW_SCORE_SD);
-    const overallRank = rankFor(totalPlayers, surplus / (GW_SCORE_SD * Math.sqrt(gw)));
+    const overallRank = rankFor(totalPlayers, (totalPoints - field.mean) / field.sd);
     const value = squadCost(squad, players);
     const history = {
       event: gw,
@@ -390,7 +406,7 @@ async function main() {
       points_on_bench: benchPoints,
     };
     lastHistory = history;
-    ranksByGw[gw] = { overall_rank: overallRank, total_points: totalPoints, points };
+    ranksByGw[gw] = { overall_rank: overallRank, total_points: totalPoints, points, field };
 
     const fixtures = await readJson(join(ARCHIVE_ROOT, `gw${gw}`, 'fixtures.json'));
     const payload = {
@@ -422,6 +438,7 @@ async function main() {
       summary_event_rank: lastHistory?.rank ?? null,
     },
     gameweeks: gws,
+    rankedCount: totalPlayers,
     ranksByGw,
     synthetic: true,
     // Fixed, so a rebuild from the same archive is byte-identical.

@@ -1,7 +1,12 @@
 import { useMemo } from 'react';
 
-import { calculateLivePoints, estimateLiveRank, predictBonusPoints } from '@simplyfpl/fpl-client';
-import type { LiveRankEstimate } from '@simplyfpl/fpl-client';
+import {
+  calculateLivePoints,
+  estimateLiveRankSmart,
+  predictBonusPoints,
+  projectPostSubsPicks,
+} from '@simplyfpl/fpl-client';
+import type { EstimateLiveRankSmartOptions, LiveRankEstimate } from '@simplyfpl/fpl-client';
 import type {
   FplEntrySnapshot,
   FplFixture,
@@ -11,6 +16,7 @@ import type {
 
 import { gwProgress } from './replay-clock';
 import type { ReplayClockState } from './replay-clock';
+import { replayFieldAt } from './replay-field';
 import type { ReplayBundle, ReplayGameweekFile } from './types';
 
 export interface ReplayLiveRankData {
@@ -20,6 +26,8 @@ export interface ReplayLiveRankData {
   liveGw: FplLiveGameweek | undefined;
   fixtures: FplFixture[] | undefined;
   estimate: LiveRankEstimate | null;
+  /** The same estimate with automatic substitutions applied. */
+  postSubsEstimate: LiveRankEstimate | null;
   agoMs: number | null;
   isReplay: true;
   replayProgress: number;
@@ -58,8 +66,11 @@ function interpolateLiveElement(final: FplLiveElement, progress: number): FplLiv
   };
 }
 
+/** From here on the replay shows a gameweek's final figures. */
+const FULL_TIME_PROGRESS = 0.999;
+
 function interpolateLiveGw(final: FplLiveGameweek, progress: number): FplLiveGameweek {
-  if (progress >= 0.999) return final;
+  if (progress >= FULL_TIME_PROGRESS) return final;
   if (progress <= 0) return { elements: [] };
   return {
     elements: final.elements
@@ -132,43 +143,95 @@ function preGwState(bundle: ReplayBundle, gw: number): PreGwState {
   return { preGwRank: prior.overall_rank, preGwTotalPoints: prior.total_points };
 }
 
+function loadingReplayData(clock: ReplayClockState): ReplayLiveRankData {
+  return {
+    snapshot: undefined,
+    snapshotLoading: true,
+    snapshotError: false,
+    liveGw: undefined,
+    fixtures: undefined,
+    estimate: null,
+    postSubsEstimate: null,
+    agoMs: null,
+    isReplay: true,
+    replayProgress: gwProgress(clock),
+    replayLabel: `GW${clock.gw}`,
+  };
+}
+
+interface ReplayRankEstimates {
+  preGwRank: number;
+  estimate: LiveRankEstimate | null;
+  postSubsEstimate: LiveRankEstimate | null;
+}
+
+interface ReplayRankInput {
+  bundle: ReplayBundle;
+  gw: number;
+  progress: number;
+  livePoints: number;
+  postSubsPoints: number;
+}
+
+/**
+ * The live app's estimator, run against the bundle's synthetic field. It
+ * finishes each gameweek on the rank the bundle settled, so the next gameweek
+ * starts where this one ended. Older bundles have no field and get the flat
+ * estimate.
+ */
+function replayRankEstimates(input: ReplayRankInput): ReplayRankEstimates {
+  const { bundle, gw, progress } = input;
+  const avgEntryScore = bundle.bootstrap.events.find((e) => e.id === gw)?.average_entry_score ?? 0;
+  const field = replayFieldAt({
+    manifest: bundle.manifest,
+    gw,
+    progress: progress >= FULL_TIME_PROGRESS ? 1 : progress,
+    gwAverage: avgEntryScore,
+  });
+  const preGwRank = field?.preGwRank ?? preGwState(bundle, gw).preGwRank;
+  const options: EstimateLiveRankSmartOptions = field
+    ? { curve: field.curve, preGwTotal: field.preGwTotal }
+    : {};
+  const avgSoFar = field?.fieldAverage ?? avgEntryScore;
+  const estimateFor = (points: number): LiveRankEstimate | null =>
+    preGwRank > 0
+      ? estimateLiveRankSmart(
+          { gw, preGwRank, livePoints: points, avgEntryScore: avgSoFar },
+          options
+        )
+      : null;
+  return {
+    preGwRank,
+    estimate: estimateFor(input.livePoints),
+    postSubsEstimate: estimateFor(input.postSubsPoints),
+  };
+}
+
 export function buildReplayLiveRankData(input: BuildReplayInput): ReplayLiveRankData {
   const { bundle, clock } = input;
   const gwFile = bundle.byGw.get(clock.gw);
-  if (!gwFile) {
-    return {
-      snapshot: undefined,
-      snapshotLoading: true,
-      snapshotError: false,
-      liveGw: undefined,
-      fixtures: undefined,
-      estimate: null,
-      agoMs: null,
-      isReplay: true,
-      replayProgress: gwProgress(clock),
-      replayLabel: `GW${clock.gw}`,
-    };
-  }
+  if (!gwFile) return loadingReplayData(clock);
 
   const progress = gwProgress(clock);
-  const { preGwRank, preGwTotalPoints } = preGwState(bundle, clock.gw);
-
-  const snapshot = buildSyntheticSnapshot({
-    bundle,
-    gwFile,
-    preGwRank,
-    preGwTotalPoints,
-    gw: clock.gw,
-  });
   const liveGw = interpolateLiveGw(gwFile.live, progress);
   const fixtures = interpolateFixtures(gwFile.fixtures, progress);
 
   const bonusMap = predictBonusPoints(liveGw, fixtures, bundle.bootstrap);
   const livePoints = calculateLivePoints(gwFile.picks, liveGw, bonusMap);
-  const avgEntryScore =
-    bundle.bootstrap.events.find((e) => e.id === clock.gw)?.average_entry_score ?? 0;
-  const estimate: LiveRankEstimate | null =
-    preGwRank > 0 ? estimateLiveRank(preGwRank, livePoints, avgEntryScore) : null;
+  const postSubsPoints = calculateLivePoints(
+    projectPostSubsPicks({ picks: gwFile.picks, liveGw, bootstrap: bundle.bootstrap, fixtures }),
+    liveGw,
+    bonusMap
+  );
+  const ranks = replayRankEstimates({ bundle, gw: clock.gw, progress, livePoints, postSubsPoints });
+
+  const snapshot = buildSyntheticSnapshot({
+    bundle,
+    gwFile,
+    preGwRank: ranks.preGwRank,
+    preGwTotalPoints: preGwState(bundle, clock.gw).preGwTotalPoints,
+    gw: clock.gw,
+  });
 
   return {
     snapshot,
@@ -176,7 +239,8 @@ export function buildReplayLiveRankData(input: BuildReplayInput): ReplayLiveRank
     snapshotError: false,
     liveGw,
     fixtures,
-    estimate,
+    estimate: ranks.estimate,
+    postSubsEstimate: ranks.postSubsEstimate,
     agoMs: 0,
     isReplay: true,
     replayProgress: progress,
@@ -193,20 +257,7 @@ export function useReplayLiveRank(input: UseReplayLiveRankInput): ReplayLiveRank
   const bundle = input.bundle;
   const clock = input.clock;
   return useMemo<ReplayLiveRankData>(() => {
-    if (!bundle) {
-      return {
-        snapshot: undefined,
-        snapshotLoading: true,
-        snapshotError: false,
-        liveGw: undefined,
-        fixtures: undefined,
-        estimate: null,
-        agoMs: null,
-        isReplay: true,
-        replayProgress: gwProgress(clock),
-        replayLabel: `GW${clock.gw}`,
-      };
-    }
+    if (!bundle) return loadingReplayData(clock);
     return buildReplayLiveRankData({ bundle, clock });
   }, [bundle, clock]);
 }
