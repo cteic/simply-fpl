@@ -118,7 +118,7 @@ describeFeature(feature, (f) => {
           avgEntryScore: input.avgEntryScore,
           currentLivePoints: input.currentLivePoints,
           bonusMap: input.bonusMap,
-          rankForPoints: input.rankForPoints ?? undefined,
+          ...(input.rankForPoints ? { rankForPoints: input.rankForPoints } : {}),
         });
       });
       Then('the simulated score counts the provisional bonus', () => {
