@@ -6,7 +6,11 @@ import {
   predictBonusPoints,
   projectPostSubsPicks,
 } from '@simplyfpl/fpl-client';
-import type { EstimateLiveRankSmartOptions, LiveRankEstimate } from '@simplyfpl/fpl-client';
+import type {
+  EstimateLiveRankSmartOptions,
+  LiveRankEstimate,
+  RankForPoints,
+} from '@simplyfpl/fpl-client';
 import type {
   FplEntrySnapshot,
   FplFixture,
@@ -28,6 +32,8 @@ export interface ReplayLiveRankData {
   estimate: LiveRankEstimate | null;
   /** The same estimate with automatic substitutions applied. */
   postSubsEstimate: LiveRankEstimate | null;
+  /** The same estimator for any score, so What if? prices a change like the ranks. */
+  rankForPoints: RankForPoints | null;
   agoMs: number | null;
   isReplay: true;
   replayProgress: number;
@@ -152,6 +158,7 @@ function loadingReplayData(clock: ReplayClockState): ReplayLiveRankData {
     fixtures: undefined,
     estimate: null,
     postSubsEstimate: null,
+    rankForPoints: null,
     agoMs: null,
     isReplay: true,
     replayProgress: gwProgress(clock),
@@ -163,6 +170,7 @@ interface ReplayRankEstimates {
   preGwRank: number;
   estimate: LiveRankEstimate | null;
   postSubsEstimate: LiveRankEstimate | null;
+  rankForPoints: RankForPoints | null;
 }
 
 interface ReplayRankInput {
@@ -204,6 +212,7 @@ function replayRankEstimates(input: ReplayRankInput): ReplayRankEstimates {
     preGwRank,
     estimate: estimateFor(input.livePoints),
     postSubsEstimate: estimateFor(input.postSubsPoints),
+    rankForPoints: preGwRank > 0 ? estimateFor : null,
   };
 }
 
@@ -241,6 +250,7 @@ export function buildReplayLiveRankData(input: BuildReplayInput): ReplayLiveRank
     fixtures,
     estimate: ranks.estimate,
     postSubsEstimate: ranks.postSubsEstimate,
+    rankForPoints: ranks.rankForPoints,
     agoMs: 0,
     isReplay: true,
     replayProgress: progress,

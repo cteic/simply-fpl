@@ -76,7 +76,7 @@ interface RankEstimates {
   estimate: LiveRankEstimate | null;
   postSubsEstimate: LiveRankEstimate | null;
   targets: RankTargets;
-  /** The same estimator for any score. Null in replay, where What if? stays flat. */
+  /** The same estimator for any score. Null until it has what it needs; What if? then uses the flat model. */
   rankForPoints: RankForPoints | null;
 }
 
@@ -90,7 +90,7 @@ export function useRankEstimates(
       estimate: dataOverride.estimate,
       targets: null,
       postSubsEstimate: dataOverride.postSubsEstimate,
-      rankForPoints: null,
+      rankForPoints: dataOverride.rankForPoints ?? null,
     };
   }
   const estimate = liveEstimate.estimate;
