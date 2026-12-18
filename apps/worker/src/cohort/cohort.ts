@@ -2,7 +2,7 @@ import type { FplBootstrapStatic, FplEvent } from '@simplyfpl/types';
 
 import type { CohortTier } from './aggregate';
 import { readAggregate, resumeCohortFetch, TIER_CONFIGS, type FetchTierEnv } from './fetch-tier';
-import { flushToSupabase, type FlushEnv } from './flush';
+import { flushToSupabase, servedSnapshotKey, writeServedSnapshot, type FlushEnv } from './flush';
 
 type CohortMode = 'live' | 'idle' | 'off';
 
@@ -36,6 +36,22 @@ function tiersForMode(mode: CohortMode): CohortTier[] {
   return ['legendary', 'top_10k', 'top_100k'];
 }
 
+const ALL_TIERS: CohortTier[] = ['legendary', 'top_10k', 'top_100k', 'overall'];
+
+/**
+ * A tier flushes only on ticks that fetch entries. Once its pass is complete it
+ * fetches nothing, so if its served snapshot has expired, rebuild it from the
+ * stored aggregate.
+ */
+async function restoreMissingSnapshots(env: CohortEnv, gw: number): Promise<void> {
+  for (const tier of ALL_TIERS) {
+    if ((await env.FPL_CACHE.get(servedSnapshotKey(gw, tier), 'text')) !== null) continue;
+    const agg = await readAggregate(env, gw, tier);
+    if (agg.entriesSeen === 0) continue;
+    await writeServedSnapshot(env, { gw, tier, agg });
+  }
+}
+
 export async function runScheduled(
   scheduledTime: number,
   env: CohortEnv,
@@ -61,4 +77,5 @@ export async function runScheduled(
       await flushToSupabase(env, { gw, tier: tierSlug, agg, isComplete: result.done });
     }
   }
+  await restoreMissingSnapshots(env, gw);
 }
