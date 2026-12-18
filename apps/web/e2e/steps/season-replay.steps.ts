@@ -2,7 +2,10 @@ import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 
-const { When, Then } = createBdd();
+const { Given, When, Then } = createBdd();
+
+const THEME_STORAGE_KEY = 'simplyfpl:theme';
+const AA_NORMAL_TEXT = 4.5;
 
 interface ReplayPageErrorBag {
   errors: Error[];
@@ -20,6 +23,15 @@ function trackReplayErrors(page: Page): ReplayPageErrorBag {
   });
   return bag;
 }
+
+Given('the {string} theme is stored', async ({ page }, theme: string) => {
+  await page.addInitScript(
+    ([key, value]) => {
+      window.localStorage.setItem(key, value);
+    },
+    [THEME_STORAGE_KEY, theme] as const
+  );
+});
 
 When('I open the season-replay route', async ({ page }) => {
   trackReplayErrors(page);
@@ -58,4 +70,61 @@ Then('the replay clock advances past GW 1 within five seconds', async ({ page })
   const label = page.getByTestId('replay-progress-label');
   await expect(label).toContainText('GW1', { timeout: 5_000 });
   await expect(label).not.toContainText('GW1 ·', { timeout: 8_000 });
+});
+
+interface ControlContrast {
+  label: string;
+  ratio: number;
+}
+
+Then('every replay control label meets AA contrast on its fill', async ({ page }) => {
+  const controls = page.getByTestId('replay-controls');
+  await expect(controls.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+  // Each label is measured where its text is painted: the deepest element
+  // holding the text, against the nearest ancestor with an opaque fill.
+  // FilterButton animates its colours, so poll until the transition settles.
+  const measure = (): Promise<ControlContrast[]> =>
+    controls.evaluate((root) => {
+      function parseRgb(value: string): [number, number, number, number] {
+        const parts = value.match(/[\d.]+/g)?.map(Number) ?? [];
+        return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts[3] ?? 1];
+      }
+      function luminance([r, g, b]: [number, number, number, number]): number {
+        const channel = (c: number) => {
+          const s = c / 255;
+          return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+        };
+        return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+      }
+      function fillOf(el: Element | null): [number, number, number, number] {
+        let node = el;
+        while (node) {
+          const bg = parseRgb(getComputedStyle(node).backgroundColor);
+          if (bg[3] > 0.5) return bg;
+          node = node.parentElement;
+        }
+        return [255, 255, 255, 1];
+      }
+      function textElement(el: Element): Element {
+        let node = el;
+        while (node.children.length === 1 && node.firstElementChild) {
+          node = node.firstElementChild;
+        }
+        return node;
+      }
+      return [...root.querySelectorAll('button')].map((button) => {
+        const fg = luminance(parseRgb(getComputedStyle(textElement(button)).color));
+        const bg = luminance(fillOf(button));
+        const ratio = (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+        return { label: button.textContent ?? '', ratio };
+      });
+    });
+  const labels = (await measure()).map((m) => m.label);
+  expect(labels).toEqual(expect.arrayContaining(['Pause', '60x']));
+  await expect
+    .poll(async () => (await measure()).filter((m) => m.ratio < AA_NORMAL_TEXT), {
+      message: `Replay control labels below ${AA_NORMAL_TEXT}:1`,
+      timeout: 3_000,
+    })
+    .toEqual([]);
 });

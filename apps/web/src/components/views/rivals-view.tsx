@@ -145,6 +145,7 @@ function useRivalsLeagueData(leagueId: number, userEntryId: number, windowSize: 
   } = useClassicLeague(leagueId);
   const { data: bootstrap } = useBootstrap();
   const currentGw = bootstrap ? getCurrentGameweek(bootstrap) : null;
+  const isGwFinished = bootstrap?.events.find((e) => e.id === currentGw)?.finished === true;
   const { data: liveGw } = useLiveGameweek(currentGw);
 
   const standings: FplLeagueStanding[] = league?.standings.results ?? [];
@@ -159,7 +160,11 @@ function useRivalsLeagueData(leagueId: number, userEntryId: number, windowSize: 
   allEntryIdSet.add(userEntryId);
   const allEntryIds = Array.from(allEntryIdSet);
 
-  const { data: picksMap, errors: picksErrors } = useRivalPicks(allEntryIds, currentGw);
+  const { data: picksMap, errors: picksErrors } = useRivalPicks(
+    allEntryIds,
+    currentGw,
+    isGwFinished
+  );
   const { data: userPicksFromHook } = useEntryPicks(userEntryId, currentGw);
 
   const userPicks: FplEntryGameweekPicks | undefined =
