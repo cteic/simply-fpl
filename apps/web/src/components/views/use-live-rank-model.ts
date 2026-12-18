@@ -165,7 +165,11 @@ function cohortFallbackTextFor(shouldShowCohortUnavailable: boolean): string {
     : 'Cohort comparison loads once your gameweek is active.';
 }
 
-function useLiveRankData(entryId: number, dataOverride: LiveRankDataOverride | undefined) {
+function useLiveRankData(
+  entryId: number,
+  dataOverride: LiveRankDataOverride | undefined,
+  estimates: RankEstimates
+) {
   const snapshotSource = useSnapshotSource(entryId, dataOverride);
   const { snapshot } = snapshotSource;
   const currentGw = snapshot?.gw ?? null;
@@ -184,6 +188,8 @@ function useLiveRankData(entryId: number, dataOverride: LiveRankDataOverride | u
     ready,
     livePoints: points.livePoints,
     avgEntryScore: points.avgEntryScore,
+    bonusMap: points.bonusMap,
+    rankForPoints: estimates.rankForPoints,
   });
   const isLoading = snapshotSource.isSnapshotLoading || liveGw === undefined;
   return {
@@ -256,13 +262,20 @@ function pitchPropsFor(
   };
 }
 
-function useHeroModel(
-  entryId: number,
-  dataOverride: LiveRankDataOverride | undefined,
-  data: LiveRankData
-): LiveRankHeroModel {
+interface HeroModelInput {
+  entryId: number;
+  dataOverride: LiveRankDataOverride | undefined;
+  data: LiveRankData;
+  estimates: RankEstimates;
+}
+
+function useHeroModel({
+  entryId,
+  dataOverride,
+  data,
+  estimates,
+}: HeroModelInput): LiveRankHeroModel {
   const { snapshot, points } = data;
-  const estimates = useRankEstimates(entryId, dataOverride);
   const season = useSeasonLine(entryId, dataOverride);
   const agoMs = useAgoMs(dataOverride);
   const status = heroStatusFor({ snapshot, estimates, points, isOverride: !!dataOverride });
@@ -281,9 +294,10 @@ function useHeroModel(
 }
 
 export function useLiveRankModel(entryId: number, dataOverride: LiveRankDataOverride | undefined) {
-  const data = useLiveRankData(entryId, dataOverride);
+  const estimates = useRankEstimates(entryId, dataOverride);
+  const data = useLiveRankData(entryId, dataOverride, estimates);
   const { snapshot, ready, points } = data;
-  const hero = useHeroModel(entryId, dataOverride, data);
+  const hero = useHeroModel({ entryId, dataOverride, data, estimates });
   const toasts = useSquadAlerts(dataOverride, snapshot, data.liveGw);
   const pitch = pitchFor(ready, points.bonusMap);
   const captain = captainSummaryFor(ready);
