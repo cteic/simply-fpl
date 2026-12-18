@@ -31,7 +31,7 @@ const Cols = styled(XStack, {
   borderTopWidth: 1,
   borderTopColor: 'border',
   alignItems: 'stretch sm:stretch',
-  flexDirection: 'sm:column',
+  flexDirection: 'row sm:column',
 });
 
 const Col = styled(YStack, {
