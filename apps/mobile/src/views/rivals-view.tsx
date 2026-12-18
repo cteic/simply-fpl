@@ -77,10 +77,12 @@ function useLiveData() {
   const bootstrapQuery = useBootstrap();
   const bootstrap = bootstrapQuery.data ?? null;
   const currentGw = bootstrap ? getCurrentGameweek(bootstrap) : null;
+  const isGwFinished = bootstrap?.events.find((e) => e.id === currentGw)?.finished === true;
   const liveQuery = useLiveGameweek(currentGw);
   return {
     bootstrap,
     currentGw,
+    isGwFinished,
     liveGw: liveQuery.data ?? null,
     isLiveDataFailed: bootstrapQuery.isError || liveQuery.isError,
     retryLiveData: () => {
@@ -93,7 +95,7 @@ function useLiveData() {
 function useRivalsData(leagueId: number, userEntryId: number) {
   const { data: league, isLoading, error, refetch } = useClassicLeague(leagueId);
   const live = useLiveData();
-  const { currentGw } = live;
+  const { currentGw, isGwFinished } = live;
 
   const standings: FplLeagueStanding[] = league?.standings.results ?? [];
   const { rivalEntryIds, userStanding, isWholeLeague } = selectRivalEntryIds(
@@ -105,7 +107,11 @@ function useRivalsData(leagueId: number, userEntryId: number) {
   allEntryIdSet.add(userEntryId);
   const allEntryIds = Array.from(allEntryIdSet);
 
-  const { data: picksMap, errors: picksErrors } = useRivalPicks(allEntryIds, currentGw);
+  const { data: picksMap, errors: picksErrors } = useRivalPicks(
+    allEntryIds,
+    currentGw,
+    isGwFinished
+  );
   const { data: userPicksFromHook } = useEntryPicks(userEntryId, currentGw);
 
   const userPicks: FplEntryGameweekPicks | undefined =
