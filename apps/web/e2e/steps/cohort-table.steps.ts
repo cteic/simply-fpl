@@ -10,12 +10,14 @@ Given('the Worker returns 404 for the cohort aggregates endpoint', async ({ page
 });
 
 Then('the cohort table compares my score against each tier', async ({ page }) => {
-  await expect(page.getByText('Cohort comparison', { exact: true })).toBeVisible();
+  // Scoped to the card: the pitch has its own "Top 10k" ownership toggle.
+  const card = page.getByTestId('cohort-comparison');
+  await expect(card.getByText('Cohort comparison', { exact: true })).toBeVisible();
   for (const header of ['You', 'Top 10k', 'Overall', 'Top 1k']) {
-    await expect(page.getByText(header, { exact: true })).toBeVisible();
+    await expect(card.getByText(header, { exact: true })).toBeVisible();
   }
   for (const row of ['Score', 'Players played', 'Budget played', 'Captain pts']) {
-    await expect(page.getByText(row, { exact: true })).toBeVisible();
+    await expect(card.getByText(row, { exact: true })).toBeVisible();
   }
 });
 
