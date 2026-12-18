@@ -29,11 +29,12 @@ const Cols = styled(XStack, {
   gap: 0,
   borderTopWidth: 1,
   borderTopColor: 'border',
-  flexDirection: 'sm:column',
+  flexDirection: 'row sm:column',
 });
 
 const Col = styled(YStack, {
   flex: 1,
+  flexBasis: '0px sm:auto',
   minWidth: 0,
   borderRightWidth: '1px sm:0px',
   borderRightColor: 'border',
@@ -167,22 +168,22 @@ export function DifferentialsPanel({
   captain,
 }: DifferentialsPanelProps) {
   return (
-    <Wrap>
-      <Head>
+    <Wrap testID="differentials-panel">
+      <Head testID="differentials-head">
         <SectionHeader title={t('differentials.section_title')} />
         <SubTitle>vs {rivalLabel}</SubTitle>
       </Head>
       <Cols>
-        <Col>
+        <Col testID="differentials-yours">
           <ColHead>{t('differentials.yours_header')}</ColHead>
           <DiffList players={yoursOnly} empty={t('differentials.empty')} />
         </Col>
-        <Col last>
+        <Col last testID="differentials-theirs">
           <ColHead>{t('differentials.theirs_header')}</ColHead>
           <DiffList players={theirsOnly} empty={t('differentials.empty')} />
         </Col>
       </Cols>
-      <CapCard>
+      <CapCard testID="differentials-captaincy">
         <YStack>
           <CapLabel>{t('differentials.captaincy_label')}</CapLabel>
           <CapValue>
