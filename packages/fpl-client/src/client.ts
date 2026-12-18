@@ -33,6 +33,19 @@ function assertShape<T>(body: unknown, path: string, guard: (value: unknown) => 
   return body;
 }
 
+export interface EntryPicksOptions {
+  /**
+   * Read the worker's warmed copy for a live gameweek. Picks, captaincy, chip
+   * and transfer cost are exact; entry_history points and rank may lag.
+   */
+  fixed?: boolean;
+}
+
+function entryPicksPath(entryId: number, eventId: number, { fixed }: EntryPicksOptions): string {
+  const path = `/fpl/entry/${entryId}/event/${eventId}/picks/`;
+  return fixed === true ? `${path}?fixed=1` : path;
+}
+
 export function createFplClient(config: FplClientConfig = {}) {
   const baseUrl = config.baseUrl ?? DEFAULT_BASE_URL;
 
@@ -80,8 +93,8 @@ export function createFplClient(config: FplClientConfig = {}) {
       return getValidated(`/rival-profile/${entryId}${query}`, isRivalProfileResponse);
     },
 
-    getEntryPicks(entryId: number, eventId: number): Promise<FplEntryGameweekPicks> {
-      return get<FplEntryGameweekPicks>(`/fpl/entry/${entryId}/event/${eventId}/picks/`);
+    getEntryPicks(entryId: number, eventId: number, options: EntryPicksOptions = {}) {
+      return get<FplEntryGameweekPicks>(entryPicksPath(entryId, eventId, options));
     },
 
     getEntrySnapshot(entryId: number): Promise<FplEntrySnapshot> {

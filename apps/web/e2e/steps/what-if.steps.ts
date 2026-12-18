@@ -274,3 +274,8 @@ Then('the what-if panel shows no simulation result', async ({ page }) => {
   await expect(page.getByTestId(SELECTOR.Result)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Reset', exact: true })).toHaveCount(0);
 });
+
+Then('the what-if panel is scrolled into view', async ({ page }) => {
+  await expect(page.getByText('Change captain to', { exact: true })).toBeInViewport();
+  await expect(page.getByRole('button', { name: /Haaland/ })).toBeInViewport();
+});
