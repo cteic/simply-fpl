@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 
 import {
-  applyAutosubs,
   calculateLivePoints,
   computeRankTargets,
   estimateLiveRankSmart,
   fplClient,
   predictBonusPoints,
+  projectPostSubsPicks,
   resolveFieldLiveAverage,
   seasonHighestGwScore,
 } from '@simplyfpl/fpl-client';
@@ -68,7 +68,7 @@ function deriveLiveRankInputs(input: LiveRankEstimateInput): LiveRankInputs | nu
   const bonusMap = predictBonusPoints(liveGw, fixtures, bootstrap);
   const livePoints = calculateLivePoints(picks, liveGw, bonusMap);
   const postSubsPoints = calculateLivePoints(
-    applyAutosubs(picks, liveGw, bootstrap),
+    projectPostSubsPicks({ picks, liveGw, bootstrap, fixtures }),
     liveGw,
     bonusMap
   );

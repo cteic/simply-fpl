@@ -1,4 +1,8 @@
-import { applyAutosubs, calculateLivePoints, predictBonusPoints } from '@simplyfpl/fpl-client';
+import {
+  calculateLivePoints,
+  predictBonusPoints,
+  projectPostSubsPicks,
+} from '@simplyfpl/fpl-client';
 import type { BonusPrediction, LiveRankEstimate, RankDetails } from '@simplyfpl/fpl-client';
 import type { FplBootstrapStatic, FplFixture } from '@simplyfpl/types';
 import type { CohortTableRow } from '@simplyfpl/ui';
@@ -35,15 +39,21 @@ function bonusMapFor(
     : new Map<number, BonusPrediction>();
 }
 
+// The same projection as the post-subs rank, so the points and the rank
+// shown beside them always describe the same team.
 function postSubsPointsFor(
   ready: LiveRankReady | null,
-  bonusMap: Map<number, BonusPrediction>,
-  livePoints: number
+  fixtures: FplFixture[] | undefined,
+  bonusMap: Map<number, BonusPrediction>
 ): number {
-  const postSubsPicks = ready ? applyAutosubs(ready.picks, ready.liveGw, ready.bootstrap) : null;
-  return ready && postSubsPicks
-    ? calculateLivePoints(postSubsPicks, ready.liveGw, bonusMap)
-    : livePoints;
+  if (!ready) return 0;
+  const postSubsPicks = projectPostSubsPicks({
+    picks: ready.picks,
+    liveGw: ready.liveGw,
+    bootstrap: ready.bootstrap,
+    fixtures: fixtures ?? [],
+  });
+  return calculateLivePoints(postSubsPicks, ready.liveGw, bonusMap);
 }
 
 function livePointsFor(
@@ -65,7 +75,7 @@ export function derivePoints(input: PointsInput): LiveRankPoints {
   const bonusMap = bonusMapFor(ready, fixtures);
   const livePoints = livePointsFor(ready, bonusMap);
   const avgEntryScore = avgEntryScoreFor(bootstrap, currentGw);
-  const postSubsPoints = postSubsPointsFor(ready, bonusMap, livePoints);
+  const postSubsPoints = postSubsPointsFor(ready, fixtures, bonusMap);
   const preGwRank = ready?.entry.summary_overall_rank ?? 0;
   const isAutosubsApplied = postSubsPoints !== livePoints;
   const shouldShowPostSubs = isAutosubsApplied && subsMode === 'post';
