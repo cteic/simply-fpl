@@ -1,13 +1,15 @@
 export const RIVALS_WARM_CRON = '0 * * * *';
 
 /**
- * A gameweek's picks are fixed once its deadline passes, so a warmed entry
- * lives until the next hourly tick plus a five-minute margin. Before the
- * deadline (or when the deadline is unknown) the proxy's 60 s picks TTL
- * applies, as picks can still change.
+ * Once the deadline passes, a gameweek's picks, captaincy, chip and transfer
+ * cost are fixed until FPL applies automatic substitutions when the gameweek
+ * finishes. In that window the warm stores the picks under their own key, which
+ * lives until the next gameweek's deadline. The proxy's full picks response
+ * keeps its 60 s TTL, because its entry_history points and rank move live.
  */
-export const PICKS_WARM_TTL_SECONDS = 3600 + 300;
-export const PICKS_PRE_DEADLINE_TTL_SECONDS = 60;
+export const FIXED_PICKS_MIN_TTL_SECONDS = 3600 + 300;
+export const FIXED_PICKS_MAX_TTL_SECONDS = 7 * 24 * 3600;
+export const PROXY_PICKS_TTL_SECONDS = 60;
 const MARKER_TTL_SECONDS = 3600;
 const TOP_ENTRIES_PER_LEAGUE = 50;
 
@@ -105,14 +107,22 @@ async function nextTrackedLeagueIds(env: RivalsWarmEnv): Promise<number[]> {
   return page.leagueIds;
 }
 
+/** The KV key holding one entry's fixed picks for a live gameweek. */
+export function fixedPicksKey(entryId: number, gw: number): string {
+  return `picks:fixed:${gw}:${entryId}`;
+}
+
 interface CurrentGw {
   id: number;
-  picksTtlSeconds: number;
+  /** Seconds the fixed-picks key lives, or null when picks are not fixed yet. */
+  fixedTtlSeconds: number | null;
 }
 
 interface BootstrapEvent {
   id: number;
   is_current?: boolean;
+  is_next?: boolean;
+  finished?: boolean;
   deadline_time?: string;
 }
 
@@ -122,10 +132,28 @@ function isBootstrapEvent(value: unknown): value is BootstrapEvent {
   );
 }
 
-function picksTtlFor(event: BootstrapEvent, now: number): number {
-  const deadline = event.deadline_time ? Date.parse(event.deadline_time) : Number.NaN;
-  if (Number.isFinite(deadline) && deadline <= now) return PICKS_WARM_TTL_SECONDS;
-  return PICKS_PRE_DEADLINE_TTL_SECONDS;
+function parseDeadline(event: BootstrapEvent | undefined): number {
+  return event?.deadline_time ? Date.parse(event.deadline_time) : Number.NaN;
+}
+
+/**
+ * Picks are fixed from the current deadline until the gameweek finishes. The
+ * key lives until the next deadline, clamped to [one cron interval plus five
+ * minutes, seven days]. Readers stop asking for it once the gameweek finishes,
+ * so automatic substitutions come from the proxy's live response.
+ */
+export function fixedPicksTtlFor(
+  current: BootstrapEvent,
+  next: BootstrapEvent | undefined,
+  now: number
+): number | null {
+  const deadline = parseDeadline(current);
+  if (!Number.isFinite(deadline) || deadline > now || current.finished === true) return null;
+  const nextDeadline = parseDeadline(next);
+  const untilNext = Number.isFinite(nextDeadline)
+    ? Math.floor((nextDeadline - now) / 1000)
+    : FIXED_PICKS_MAX_TTL_SECONDS;
+  return Math.min(Math.max(untilNext, FIXED_PICKS_MIN_TTL_SECONDS), FIXED_PICKS_MAX_TTL_SECONDS);
 }
 
 async function fetchCurrentGw(env: RivalsWarmEnv): Promise<CurrentGw | null> {
@@ -136,9 +164,11 @@ async function fetchCurrentGw(env: RivalsWarmEnv): Promise<CurrentGw | null> {
     const data: unknown = JSON.parse(text);
     if (typeof data !== 'object' || data === null || !('events' in data)) return null;
     if (!Array.isArray(data.events)) return null;
-    const current = data.events.filter(isBootstrapEvent).find((e) => e.is_current);
+    const events = data.events.filter(isBootstrapEvent);
+    const current = events.find((e) => e.is_current);
     if (!current) return null;
-    return { id: current.id, picksTtlSeconds: picksTtlFor(current, Date.now()) };
+    const next = events.find((e) => e.is_next);
+    return { id: current.id, fixedTtlSeconds: fixedPicksTtlFor(current, next, Date.now()) };
   } catch {
     return null;
   }
@@ -177,7 +207,7 @@ function warmMarkerKey(gw: number, leagueId: number): string {
 async function warmLeaguePicks(
   env: RivalsWarmEnv,
   leagueId: number,
-  { id: gw, picksTtlSeconds }: CurrentGw
+  { id: gw, fixedTtlSeconds }: CurrentGw
 ): Promise<void> {
   const standingsUrl = `${env.FPL_BASE_URL}/leagues-classic/${leagueId}/standings/`;
   const standingsRes = await fetch(standingsUrl, {
@@ -191,7 +221,11 @@ async function warmLeaguePicks(
   const entries = (raw.standings?.results ?? []).slice(0, TOP_ENTRIES_PER_LEAGUE);
 
   await forEachWithConcurrency(entries, PICKS_CONCURRENCY, async ({ entry }) => {
-    const cacheKey = `fpl:/entry/${entry}/event/${gw}/picks/`;
+    const cacheKey =
+      fixedTtlSeconds === null
+        ? `fpl:/entry/${entry}/event/${gw}/picks/`
+        : fixedPicksKey(entry, gw);
+    const ttl = fixedTtlSeconds ?? PROXY_PICKS_TTL_SECONDS;
     const already = await env.FPL_CACHE.get(cacheKey);
     if (already !== null) return;
     const picksRes = await fetch(`${env.FPL_BASE_URL}/entry/${entry}/event/${gw}/picks/`, {
@@ -199,7 +233,7 @@ async function warmLeaguePicks(
     });
     if (!picksRes.ok) return;
     const body = await picksRes.text();
-    await env.FPL_CACHE.put(cacheKey, body, { expirationTtl: picksTtlSeconds });
+    await env.FPL_CACHE.put(cacheKey, body, { expirationTtl: ttl });
   });
 
   await env.FPL_CACHE.put(warmMarkerKey(gw, leagueId), new Date().toISOString(), {
