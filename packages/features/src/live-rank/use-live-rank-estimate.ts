@@ -10,7 +10,7 @@ import {
   resolveFieldLiveAverage,
   seasonHighestGwScore,
 } from '@simplyfpl/fpl-client';
-import type { LiveRankEstimate } from '@simplyfpl/fpl-client';
+import type { LiveRankEstimate, RankForPoints } from '@simplyfpl/fpl-client';
 import type {
   FplBootstrapStatic,
   FplEntry,
@@ -138,6 +138,18 @@ export function computePostSubsRankEstimate(input: LiveRankEstimateInput): LiveR
   return estimateFor(input, derived, derived.postSubsPoints);
 }
 
+/**
+ * The live-rank estimator bound to this gameweek, for any score. What if? prices
+ * a hypothetical score with it, so a simulated rank comes from the same curve,
+ * field average and fallback as the rank on screen. Null when there is nothing
+ * to estimate.
+ */
+export function computeRankForPoints(input: LiveRankEstimateInput): RankForPoints | null {
+  const derived = deriveLiveRankInputs(input);
+  if (!derived) return null;
+  return (points) => estimateFor(input, derived, points);
+}
+
 function estimateFor(
   input: LiveRankEstimateInput,
   derived: LiveRankInputs,
@@ -172,6 +184,8 @@ export interface UseLiveRankEstimateResult {
   postSubsEstimate: LiveRankEstimate | null;
   /** Null until the curve has loaded: a target cannot be guessed without it. */
   targets: RankTargets | null;
+  /** The same estimator for any score, for What if?. */
+  rankForPoints: RankForPoints | null;
 }
 
 /**
@@ -266,5 +280,7 @@ export function useLiveRankEstimate(entryId: number | null): UseLiveRankEstimate
 
   const targets = viewInput === null ? null : computeLiveRankTargets(viewInput);
 
-  return { estimate, postSubsEstimate, targets };
+  const rankForPoints = viewInput === null ? null : computeRankForPoints(viewInput);
+
+  return { estimate, postSubsEstimate, targets, rankForPoints };
 }

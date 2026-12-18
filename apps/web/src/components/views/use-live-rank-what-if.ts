@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { whatIf } from '@simplyfpl/features';
+import type { BonusPrediction, RankForPoints } from '@simplyfpl/fpl-client';
 import type { WhatIfCandidateOption } from '@simplyfpl/ui';
 
 import type { LivePitchColumnProps } from './live-pitch-column';
@@ -28,10 +29,14 @@ export type LiveRankWhatIfProps = Pick<
   | 'onWhatIfClose'
 >;
 
-interface UseLiveRankWhatIfInput {
+export interface UseLiveRankWhatIfInput {
   ready: LiveRankReady | null;
   livePoints: number;
   avgEntryScore: number;
+  /** The bonus `livePoints` counts, so the simulated score counts it too. */
+  bonusMap: Map<number, BonusPrediction>;
+  /** The live-rank estimator, so the rank change matches the rank on screen. */
+  rankForPoints: RankForPoints | null;
 }
 
 function captainSwapCandidatesFor(ready: LiveRankReady | null): WhatIfCandidateOption[] {
@@ -77,7 +82,13 @@ function transferCandidatesFor(
     .slice(0, 40);
 }
 
-function simulationInputFor({ ready, livePoints, avgEntryScore }: UseLiveRankWhatIfInput) {
+export function simulationInputFor({
+  ready,
+  livePoints,
+  avgEntryScore,
+  bonusMap,
+  rankForPoints,
+}: UseLiveRankWhatIfInput) {
   return {
     picks: ready ? ready.picks : null,
     liveGw: ready ? ready.liveGw : null,
@@ -85,6 +96,8 @@ function simulationInputFor({ ready, livePoints, avgEntryScore }: UseLiveRankWha
     preGwRank: ready ? (ready.entry.summary_overall_rank ?? 0) : 0,
     currentLivePoints: livePoints,
     avgEntryScore,
+    bonusMap,
+    rankForPoints,
   };
 }
 
