@@ -5,6 +5,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Text } from 'tamagui';
 import type { TextProps } from 'tamagui';
 
+import { isTweenDone, retargetTween, tweenValueAt } from './number-ticker-tween';
+import type { TickerTween } from './number-ticker-tween';
+
 /**
  * NumberTicker
  * ------------
@@ -23,10 +26,6 @@ interface NumberTickerProps extends Omit<TextProps, 'children'> {
   placeholder?: string;
 }
 
-function easeOutQuart(t: number): number {
-  return 1 - Math.pow(1 - t, 4);
-}
-
 export function NumberTicker({
   value,
   format = (n) => String(n),
@@ -35,36 +34,35 @@ export function NumberTicker({
   ...textProps
 }: NumberTickerProps) {
   const [display, setDisplay] = useState<number | null>(value);
-  const fromRef = useRef<number | null>(value);
+  const tweenRef = useRef<TickerTween | null>(
+    value === null ? null : { from: value, to: value, startedAt: 0 }
+  );
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const from = fromRef.current;
-
     if (value === null) {
       setDisplay(null);
-      fromRef.current = null;
+      tweenRef.current = null;
       return undefined;
     }
 
-    if (from === null || from === value) {
+    const previous = tweenRef.current;
+    if (previous === null) {
+      tweenRef.current = { from: value, to: value, startedAt: 0 };
       setDisplay(value);
-      fromRef.current = value;
       return undefined;
     }
 
-    const start = performance.now();
-    const startVal = from;
-    const target = value;
+    const now = performance.now();
+    if (previous.to === value && isTweenDone(previous, now, durationMs)) return undefined;
+
+    const tween = retargetTween({ previous, to: value, now, durationMs });
+    tweenRef.current = tween;
 
     function step(now: number): void {
-      const progress = Math.min((now - start) / durationMs, 1);
-      const eased = easeOutQuart(progress);
-      setDisplay(Math.round(startVal + (target - startVal) * eased));
-      if (progress < 1) {
+      setDisplay(tweenValueAt(tween, now, durationMs));
+      if (!isTweenDone(tween, now, durationMs)) {
         rafRef.current = requestAnimationFrame(step);
-      } else {
-        fromRef.current = target;
       }
     }
 
