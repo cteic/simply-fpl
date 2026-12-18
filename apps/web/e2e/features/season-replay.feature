@@ -15,3 +15,15 @@ Feature: Season replay demo route
     When I open the season-replay route
     And I press play at 60x on the replay controls
     Then the replay clock advances past GW 1 within five seconds
+
+  Scenario Outline: Selected replay controls stay readable in the <theme> theme
+    Given the "<theme>" theme is stored
+    When I open the season-replay route
+    And I press play at 60x on the replay controls
+    Then every replay control label meets AA contrast on its fill
+
+    Examples:
+      | theme   |
+      | stadium |
+      | bold    |
+      | quiet   |

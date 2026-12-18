@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
+
 import type { CohortSnapshotPayload } from '@simplyfpl/features/cohorts';
 import { t } from '@simplyfpl/i18n';
 import {
@@ -27,6 +29,8 @@ export interface LivePitchColumnProps {
   provisionalBonusTotal: number;
   onWhatIf: (type: 'captain' | 'transfer', fromId: number) => void;
   whatIfOpen: boolean;
+  /** Increments on every What if? press, so a repeat press scrolls the panel back into view. */
+  whatIfRequestId: number;
   whatIfType: 'captain' | 'transfer';
   whatIfCandidates: WhatIfCandidateOption[];
   whatIfActiveId: number | null;
@@ -137,6 +141,7 @@ function ProvisionalBonusNote({ provisionalBonusTotal }: { provisionalBonusTotal
 type LivePitchWhatIfProps = Pick<
   LivePitchColumnProps,
   | 'whatIfOpen'
+  | 'whatIfRequestId'
   | 'whatIfType'
   | 'whatIfCandidates'
   | 'whatIfActiveId'
@@ -150,8 +155,13 @@ type LivePitchWhatIfProps = Pick<
   | 'onWhatIfClose'
 >;
 
+function prefersReducedMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 function LivePitchWhatIf({
   whatIfOpen,
+  whatIfRequestId,
   whatIfType,
   whatIfCandidates,
   whatIfActiveId,
@@ -164,23 +174,37 @@ function LivePitchWhatIf({
   onWhatIfReset,
   onWhatIfClose,
 }: LivePitchWhatIfProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // The panel renders below the pitch, out of view of the tile and most pitch
+  // buttons that open it. Bring it into view so the press has a visible result.
+  useEffect(() => {
+    if (!whatIfOpen) return;
+    panelRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'nearest',
+    });
+  }, [whatIfOpen, whatIfRequestId]);
+
   if (!whatIfOpen) {
     return null;
   }
   return (
-    <WhatIfPanel
-      type={whatIfType}
-      candidates={whatIfCandidates}
-      activeId={whatIfActiveId}
-      simulatedPoints={whatIfSimulatedPoints}
-      deltaPoints={whatIfDeltaPoints}
-      deltaRank={whatIfDeltaRank}
-      transferSearch={whatIfType === 'transfer' ? whatIfTransferSearch : undefined}
-      onTransferSearchChange={whatIfType === 'transfer' ? onTransferSearchChange : undefined}
-      onSelectCandidate={onSelectCandidate}
-      onReset={onWhatIfReset}
-      onClose={onWhatIfClose}
-    />
+    <div ref={panelRef}>
+      <WhatIfPanel
+        type={whatIfType}
+        candidates={whatIfCandidates}
+        activeId={whatIfActiveId}
+        simulatedPoints={whatIfSimulatedPoints}
+        deltaPoints={whatIfDeltaPoints}
+        deltaRank={whatIfDeltaRank}
+        transferSearch={whatIfType === 'transfer' ? whatIfTransferSearch : undefined}
+        onTransferSearchChange={whatIfType === 'transfer' ? onTransferSearchChange : undefined}
+        onSelectCandidate={onSelectCandidate}
+        onReset={onWhatIfReset}
+        onClose={onWhatIfClose}
+      />
+    </div>
   );
 }
 
