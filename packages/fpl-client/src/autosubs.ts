@@ -103,7 +103,8 @@ function applySwap(
   const swappedStarterPos = replacement.position;
   const swappedStarterMult = 0;
   const swappedBenchPos = starter.position;
-  const swappedBenchMult = starter.multiplier;
+  // A substitute never inherits the armband: the vice-captain takes it.
+  const swappedBenchMult = 1;
   return workingPicks.map((p) => {
     if (p.element === starter.element) {
       return { ...p, position: swappedStarterPos, multiplier: swappedStarterMult };
@@ -116,29 +117,61 @@ function applySwap(
 }
 
 /**
+ * FPL's armband rule: a captain who plays no minutes hands their multiplier to
+ * the vice-captain, as long as the vice-captain played. If both blanked, nobody
+ * gets it. Uses the same "0 minutes means did not play" reading as the subs.
+ */
+function promoteViceCaptain(
+  picks: FplEntryPick[],
+  liveMap: Map<number, FplLiveElement>
+): FplEntryPick[] {
+  const captain = picks.find((p) => p.is_captain);
+  if (!captain || captain.multiplier <= 1 || hasPlayed(captain.element, liveMap)) return picks;
+
+  const vice = picks.find((p) => p.is_vice_captain);
+  const armbandTaker =
+    vice && vice.position <= 11 && hasPlayed(vice.element, liveMap) ? vice.element : null;
+
+  return picks.map((p) => {
+    if (p.element === captain.element) return { ...p, multiplier: 1 };
+    if (p.element === armbandTaker) return { ...p, multiplier: captain.multiplier };
+    return p;
+  });
+}
+
+/**
  * Apply standard FPL autosub rules to a set of picks.
  *
  * Rules implemented:
- * - Bench Boost active: no autosubs (all 15 already count).
+ * - Bench Boost active: no autosubs (all 15 already count), but the armband
+ *   still passes to the vice-captain.
  * - For each starter (positions 1-11) whose live minutes are 0, look for the
  *   highest-priority bench player (positions 12 → 15 in order) who has played
  *   minutes > 0 and would leave the resulting XI in a legal formation
  *   (1 GK, 3-5 DEF, 2-5 MID, 1-3 FWD).
  * - The starting GK can only be replaced by the bench GK (position 12 in FPL).
  *
+ * - A captain with 0 minutes hands the armband to a vice-captain who played.
+ *   A substitute always counts once.
+ *
  * Returns a new `FplEntryGameweekPicks` with positions and multipliers swapped
- * for any autosubs applied. Captain promotion (vice → captain when captain
- * played 0 min) is out of scope for this dress-rehearsal pass.
+ * for any autosubs applied.
  */
 export function applyAutosubs(
   picks: FplEntryGameweekPicks,
   liveData: FplLiveGameweek,
   bootstrap: FplBootstrapStatic
 ): FplEntryGameweekPicks {
-  if (picks.active_chip === 'bboost') return picks;
-
   const liveMap = new Map(liveData.elements.map((e) => [e.id, e]));
-  let workingPicks: FplEntryPick[] = picks.picks.map((p) => ({ ...p }));
+  if (picks.active_chip === 'bboost') {
+    const promoted = promoteViceCaptain(picks.picks, liveMap);
+    return promoted === picks.picks ? picks : { ...picks, picks: promoted };
+  }
+
+  let workingPicks: FplEntryPick[] = promoteViceCaptain(
+    picks.picks.map((p) => ({ ...p })),
+    liveMap
+  );
   const usedBench = new Set<number>();
   const ctx: AutosubContext = { liveMap, bootstrap, usedBench };
 
