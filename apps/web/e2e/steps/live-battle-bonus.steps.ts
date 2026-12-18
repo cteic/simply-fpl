@@ -112,6 +112,27 @@ Given('the Worker returns deterministic live-battle fixtures', async ({ page }) 
   await seedStorage(page);
 });
 
+// Robertson (Liverpool) starts on 0 minutes. Liverpool's match is still on in
+// the shared fixtures, so he may yet come on and is not substituted. Finishing
+// that match makes him a blank, which is when the post-subs view swaps him out.
+const LIVERPOOL_TEAM_ID = 12;
+
+Given("Liverpool's match is over, with Robertson on 0 minutes", async ({ page }) => {
+  const fixtures: unknown = JSON.parse(readFixture('fixtures-37-battle.json'));
+  if (!Array.isArray(fixtures)) throw new Error('fixtures-37-battle.json is not an array');
+  const finished = fixtures.map((fixture: unknown) => {
+    if (typeof fixture !== 'object' || fixture === null) return fixture;
+    const involvesLiverpool = Object.entries(fixture).some(
+      ([key, value]) => (key === 'team_h' || key === 'team_a') && value === LIVERPOOL_TEAM_ID
+    );
+    return involvesLiverpool ? { ...fixture, finished: true, finished_provisional: true } : fixture;
+  });
+  // Registered after the Background's routes, so this one answers first.
+  await page.route(`${WORKER_URL}/fpl/fixtures-slim**`, (route: Route) =>
+    route.fulfill(jsonResponse(JSON.stringify(finished)))
+  );
+});
+
 When('I visit the live-battle dashboard', async ({ page }) => {
   await settle(page);
 });
@@ -152,6 +173,11 @@ function gwPointsValue(page: Page) {
     .last()
     .innerText();
 }
+
+Then('the autosubs toggle is not shown', async ({ page }) => {
+  await expect(page.getByText('GW Points', { exact: true }).first()).toBeVisible();
+  await expect(page.getByLabel('Autosubs toggle')).toHaveCount(0);
+});
 
 Then('switching to Post subs changes the displayed GW points', async ({ page }) => {
   const before = await gwPointsValue(page);
