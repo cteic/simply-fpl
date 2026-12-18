@@ -11,6 +11,7 @@ import type { LiveRankEstimateInput } from './use-live-rank-estimate';
 import {
   computeLiveRankEstimate,
   computeLiveRankTargets,
+  computeRankForPoints,
   selectActiveEstimate,
 } from './use-live-rank-estimate';
 
@@ -409,5 +410,67 @@ describe('selectActiveEstimate', () => {
   it('falls back to pre-subs when there is no post-subs estimate', () => {
     expect(selectActiveEstimate(pre, null, true)).toBe(pre);
     expect(selectActiveEstimate(null, null, true)).toBeNull();
+  });
+});
+
+describe('computeRankForPoints', () => {
+  const curveInput = (): LiveRankEstimateInput => {
+    const base = buildInput();
+    return {
+      ...base,
+      picks: {
+        ...base.picks,
+        entry_history: { ...base.picks.entry_history, points: 25, total_points: 606 },
+      },
+      curve: {
+        gw: 6,
+        rankedCount: 11_261_396,
+        builtAt: '2026-11-26T00:00:00Z',
+        points: [
+          { totalPoints: 855, rank: 1 },
+          { totalPoints: 748, rank: 49_929 },
+          { totalPoints: 700, rank: 548_847 },
+          { totalPoints: 605, rank: 4_399_904 },
+          { totalPoints: 541, rank: 7_498_198 },
+          { totalPoints: 153, rank: 11_099_560 },
+        ],
+      },
+    };
+  };
+
+  it('gives the live estimate for the live score, so What if? starts from the rank shown', () => {
+    const input = curveInput();
+    const rankForPoints = computeRankForPoints(input);
+    const live = computeLiveRankEstimate(input);
+    expect(live?.source).toBe('official-curve');
+    expect(rankForPoints?.(60)).toEqual(live);
+  });
+
+  it("prices another score off the same curve, not the flat model's 700 a point", () => {
+    const rankForPoints = computeRankForPoints(curveInput());
+    const live = rankForPoints?.(60);
+    const plusEight = rankForPoints?.(68);
+    expect(plusEight?.source).toBe('official-curve');
+    const gain = (live?.liveRank ?? 0) - (plusEight?.liveRank ?? 0);
+    expect(gain).toBeGreaterThan(0);
+    expect(gain).not.toBe(8 * 700);
+  });
+
+  it('falls back to the flat model when there is no curve, like the live estimate', () => {
+    const input = buildInput();
+    expect(computeRankForPoints(input)?.(60)).toEqual(computeLiveRankEstimate(input));
+    expect(computeRankForPoints(input)?.(60)?.source).toBe('flat-heuristic');
+  });
+
+  it('returns nothing once the gameweek has settled', () => {
+    const input = buildInput();
+    const settled: LiveRankEstimateInput = {
+      ...input,
+      bootstrap: {
+        ...input.bootstrap,
+        events: input.bootstrap.events.map((e) => ({ ...e, finished: true })),
+      },
+    };
+    expect(computeRankForPoints(settled)).toBeNull();
   });
 });
