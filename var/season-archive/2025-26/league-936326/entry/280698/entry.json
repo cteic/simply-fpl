@@ -3,8 +3,8 @@
   "joined_time": "2025-07-21T13:39:03.322654Z",
   "started_event": 1,
   "favourite_team": 7,
-  "player_first_name": "Viljar",
-  "player_last_name": "Orumaa",
+  "player_first_name": "Manager",
+  "player_last_name": "280698",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -1724,7 +1724,7 @@
     ],
     "event": []
   },
-  "name": "Under My Cucurella",
+  "name": "Team 280698",
   "name_change_blocked": false,
   "entered_events": [
     1,

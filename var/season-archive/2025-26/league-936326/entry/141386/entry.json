@@ -3,8 +3,8 @@
   "joined_time": "2025-07-21T12:33:13.223447Z",
   "started_event": 1,
   "favourite_team": 7,
-  "player_first_name": "Jack",
-  "player_last_name": "Duffy",
+  "player_first_name": "Manager",
+  "player_last_name": "141386",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -1212,7 +1212,7 @@
     ],
     "event": []
   },
-  "name": "Obi won the goalie",
+  "name": "Team 141386",
   "name_change_blocked": false,
   "entered_events": [
     1,

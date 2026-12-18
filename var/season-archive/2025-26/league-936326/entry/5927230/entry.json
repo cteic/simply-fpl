@@ -3,8 +3,8 @@
   "joined_time": "2025-08-12T06:58:17.201818Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "Jonathon",
-  "player_last_name": "Flattery",
+  "player_first_name": "Manager",
+  "player_last_name": "5927230",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -709,7 +709,7 @@
     ],
     "event": []
   },
-  "name": "Here's Johnny",
+  "name": "Team 5927230",
   "name_change_blocked": false,
   "entered_events": [
     1,

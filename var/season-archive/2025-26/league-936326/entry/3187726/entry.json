@@ -3,8 +3,8 @@
   "joined_time": "2025-07-31T13:45:46.906583Z",
   "started_event": 1,
   "favourite_team": null,
-  "player_first_name": "Seamus",
-  "player_last_name": "OShea",
+  "player_first_name": "Manager",
+  "player_last_name": "3187726",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -563,7 +563,7 @@
     ],
     "event": []
   },
-  "name": "Change Name",
+  "name": "Team 3187726",
   "name_change_blocked": false,
   "entered_events": [
     1,

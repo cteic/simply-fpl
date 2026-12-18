@@ -3,8 +3,8 @@
   "joined_time": "2025-07-24T15:20:56.378890Z",
   "started_event": 1,
   "favourite_team": 7,
-  "player_first_name": "Aidan",
-  "player_last_name": "Duffy",
+  "player_first_name": "Manager",
+  "player_last_name": "1831434",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -782,7 +782,7 @@
     ],
     "event": []
   },
-  "name": "POMO FC",
+  "name": "Team 1831434",
   "name_change_blocked": false,
   "entered_events": [
     1,

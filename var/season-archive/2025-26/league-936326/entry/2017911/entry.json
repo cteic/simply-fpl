@@ -3,8 +3,8 @@
   "joined_time": "2025-07-25T11:36:39.919398Z",
   "started_event": 1,
   "favourite_team": null,
-  "player_first_name": "Cian",
-  "player_last_name": "O'Flaherty",
+  "player_first_name": "Manager",
+  "player_last_name": "2017911",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -589,7 +589,7 @@
     ],
     "event": []
   },
-  "name": "King Cunha",
+  "name": "Team 2017911",
   "name_change_blocked": false,
   "entered_events": [
     1,

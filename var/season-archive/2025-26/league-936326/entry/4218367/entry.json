@@ -3,8 +3,8 @@
   "joined_time": "2025-08-06T12:07:57.911255Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "Mark",
-  "player_last_name": "Caulfield",
+  "player_first_name": "Manager",
+  "player_last_name": "4218367",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -635,7 +635,7 @@
     ],
     "event": []
   },
-  "name": "Taggy Sits",
+  "name": "Team 4218367",
   "name_change_blocked": false,
   "entered_events": [
     1,

@@ -3,8 +3,8 @@
   "joined_time": "2025-08-11T22:02:16.545006Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "Ciaran",
-  "player_last_name": "Browne",
+  "player_first_name": "Manager",
+  "player_last_name": "5838060",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -636,7 +636,7 @@
     ],
     "event": []
   },
-  "name": "!!",
+  "name": "Team 5838060",
   "name_change_blocked": false,
   "entered_events": [
     1,

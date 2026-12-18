@@ -3,8 +3,8 @@
   "joined_time": "2025-08-07T20:45:12.650081Z",
   "started_event": 1,
   "favourite_team": 12,
-  "player_first_name": "Nathan",
-  "player_last_name": "Maher",
+  "player_first_name": "Manager",
+  "player_last_name": "4525422",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -490,7 +490,7 @@
     ],
     "event": []
   },
-  "name": "NATO XI",
+  "name": "Team 4525422",
   "name_change_blocked": false,
   "entered_events": [
     1,

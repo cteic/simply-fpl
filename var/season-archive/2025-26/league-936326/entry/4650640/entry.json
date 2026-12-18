@@ -3,8 +3,8 @@
   "joined_time": "2025-08-08T12:31:34.643672Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "Liam",
-  "player_last_name": "Condon",
+  "player_first_name": "Manager",
+  "player_last_name": "4650640",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -709,7 +709,7 @@
     ],
     "event": []
   },
-  "name": "Free Pallister 2.0",
+  "name": "Team 4650640",
   "name_change_blocked": false,
   "entered_events": [
     1,

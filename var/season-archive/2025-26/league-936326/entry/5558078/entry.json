@@ -3,8 +3,8 @@
   "joined_time": "2025-08-11T10:40:32.577452Z",
   "started_event": 1,
   "favourite_team": 1,
-  "player_first_name": "Hughie",
-  "player_last_name": "Faherty",
+  "player_first_name": "Manager",
+  "player_last_name": "5558078",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -1073,7 +1073,7 @@
     ],
     "event": []
   },
-  "name": "SuddyRedFc",
+  "name": "Team 5558078",
   "name_change_blocked": false,
   "entered_events": [
     1,
