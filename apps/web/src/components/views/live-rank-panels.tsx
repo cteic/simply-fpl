@@ -164,7 +164,7 @@ export function LiveRankCohortCard({ cohort }: LiveRankCohortCardProps) {
   const { shouldShowCohortLoading, cohortRows, cohortFallbackText } = cohort;
   const hasCohortData = cohortRows.length > 0;
   return (
-    <Card paddingHorizontal={20} paddingVertical={16} gap={8}>
+    <Card paddingHorizontal={20} paddingVertical={16} gap={8} data-testid="cohort-comparison">
       <SectionHeader title={t('live_rank.cohort_section_title')} />
       {shouldShowCohortLoading && <SkeletonCohortTable />}
       {!shouldShowCohortLoading && hasCohortData && (

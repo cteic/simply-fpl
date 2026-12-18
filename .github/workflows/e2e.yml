@@ -3,6 +3,10 @@ name: E2E Tests
 on:
   push:
     branches: [main]
+  # A PR can run the full suite before it reaches main: add the `e2e` label.
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -10,6 +14,7 @@ concurrency:
 
 jobs:
   e2e:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'e2e')
     # Pinned: ubuntu-latest rolled to 26.04, which Playwright 1.59.1 cannot
     # install browsers on. Revisit when Playwright is next upgraded.
     runs-on: ubuntu-24.04
