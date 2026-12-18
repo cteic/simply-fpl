@@ -143,7 +143,8 @@ function promoteViceCaptain(
  * Apply standard FPL autosub rules to a set of picks.
  *
  * Rules implemented:
- * - Bench Boost active: no autosubs (all 15 already count).
+ * - Bench Boost active: no autosubs (all 15 already count), but the armband
+ *   still passes to the vice-captain.
  * - For each starter (positions 1-11) whose live minutes are 0, look for the
  *   highest-priority bench player (positions 12 → 15 in order) who has played
  *   minutes > 0 and would leave the resulting XI in a legal formation
@@ -161,9 +162,12 @@ export function applyAutosubs(
   liveData: FplLiveGameweek,
   bootstrap: FplBootstrapStatic
 ): FplEntryGameweekPicks {
-  if (picks.active_chip === 'bboost') return picks;
-
   const liveMap = new Map(liveData.elements.map((e) => [e.id, e]));
+  if (picks.active_chip === 'bboost') {
+    const promoted = promoteViceCaptain(picks.picks, liveMap);
+    return promoted === picks.picks ? picks : { ...picks, picks: promoted };
+  }
+
   let workingPicks: FplEntryPick[] = promoteViceCaptain(
     picks.picks.map((p) => ({ ...p })),
     liveMap

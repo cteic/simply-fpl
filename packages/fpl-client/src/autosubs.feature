@@ -34,6 +34,12 @@ Feature: Post-subs autosubs
     Then the vice-captain counts double
     And the substitute counts once
 
+  Scenario: Bench Boost still hands the armband to the vice-captain
+    Given a squad with Bench Boost active whose captain played 0 minutes
+    When I apply autosubs
+    Then the vice-captain counts double
+    And every bench player still counts once
+
   Scenario: Nobody gets the armband when captain and vice-captain both blank
     Given a squad whose captain and vice-captain both played 0 minutes
     When I apply autosubs
