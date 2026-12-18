@@ -54,7 +54,10 @@ export function NumberTicker({
     }
 
     const now = performance.now();
-    if (previous.to === value && isTweenDone(previous, now, durationMs)) return undefined;
+    if (previous.to === value && isTweenDone(previous, now, durationMs)) {
+      setDisplay(value);
+      return undefined;
+    }
 
     const tween = retargetTween({ previous, to: value, now, durationMs });
     tweenRef.current = tween;
