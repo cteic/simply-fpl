@@ -259,6 +259,7 @@
   "rivals.not_in_league": "L'équipe {{entryId}} n'est pas dans cette ligue. Choisissez une ligue à laquelle vous avez adhéré.",
   "rivals.picks_error": "Impossible de charger les sélections pour le moment. Réessayez dans un instant.",
   "rivals.picks_error_named": "Impossible de charger la sélection de {{names}}.",
+  "rivals.picks_unavailable_row": "Sélection indisponible",
   "rivals.pro_banner_title": "Suivez plusieurs ligues",
   "rivals.title": "Rivaux",
   "rivals.top_of_window": "Vous êtes en tête de la fenêtre des rivaux — aucun manager au-dessus à comparer.",
