@@ -328,4 +328,73 @@ describeFeature(feature, ({ Scenario }) => {
       expect(result).toBe(picks);
     });
   });
+
+  Scenario(
+    'A captain who did not play hands the armband to the vice-captain',
+    ({ Given, And, When, Then }) => {
+      let picks: FplEntryGameweekPicks;
+      const minutes: Record<number, number> = {};
+      const bootstrap = standardBootstrap();
+      let result: FplEntryGameweekPicks;
+
+      Given('a squad whose captain played 0 minutes and whose vice-captain played 90', () => {
+        const squad = standardSquad().map((p) =>
+          p.element === 11 ? { ...p, is_vice_captain: true } : p
+        );
+        picks = makePicks(null, squad);
+        for (let i = 1; i <= 15; i++) minutes[i] = 90;
+        minutes[10] = 0; // FWD captain blanks
+        minutes[12] = 0;
+        minutes[13] = 0;
+        minutes[14] = 0;
+      });
+
+      And("a bench player who played 90 minutes in the captain's position", () => {
+        minutes[15] = 90; // bench FWD comes on for the captain
+      });
+
+      When('I apply autosubs', () => {
+        result = applyAutosubs(picks, makeLive(minutes), bootstrap);
+      });
+
+      Then('the vice-captain counts double', () => {
+        expect(result.picks.find((p) => p.element === 11)?.multiplier).toBe(2);
+      });
+
+      And('the substitute counts once', () => {
+        const sub = result.picks.find((p) => p.element === 15);
+        expect(sub?.position).toBe(10);
+        expect(sub?.multiplier).toBe(1);
+      });
+    }
+  );
+
+  Scenario(
+    'Nobody gets the armband when captain and vice-captain both blank',
+    ({ Given, When, Then }) => {
+      let picks: FplEntryGameweekPicks;
+      const minutes: Record<number, number> = {};
+      const bootstrap = standardBootstrap();
+      let result: FplEntryGameweekPicks;
+
+      Given('a squad whose captain and vice-captain both played 0 minutes', () => {
+        const squad = standardSquad().map((p) =>
+          p.element === 9 ? { ...p, is_vice_captain: true } : p
+        );
+        picks = makePicks(null, squad);
+        for (let i = 1; i <= 15; i++) minutes[i] = 90;
+        minutes[10] = 0;
+        minutes[9] = 0;
+      });
+
+      When('I apply autosubs', () => {
+        result = applyAutosubs(picks, makeLive(minutes), bootstrap);
+      });
+
+      Then('no starter counts more than once', () => {
+        const starters = result.picks.filter((p) => p.position <= 11);
+        expect(Math.max(...starters.map((p) => p.multiplier))).toBe(1);
+      });
+    }
+  );
 });

@@ -88,8 +88,9 @@ function projectLiveForAutosubs(
 
 /**
  * Official rule: a captain who plays no minutes hands the armband multiplier to the
- * vice-captain. If the vice-captain also blanks, nobody gets it. `applyAutosubs` leaves
- * this out, so it runs first and the blank captain is then substituted like any starter.
+ * vice-captain. If the vice-captain also blanks, nobody gets it. This runs first, on the
+ * fixture state, so a captain who may still play keeps the armband; `applyAutosubs` then
+ * substitutes the blank captain like any starter.
  */
 function promoteViceCaptain(
   picks: FplEntryGameweekPicks,
