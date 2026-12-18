@@ -3,8 +3,8 @@
   "joined_time": "2025-07-22T14:58:36.179767Z",
   "started_event": 1,
   "favourite_team": 7,
-  "player_first_name": "Jason",
-  "player_last_name": "Kellett",
+  "player_first_name": "Manager",
+  "player_last_name": "1153968",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -2169,7 +2169,7 @@
     ],
     "event": []
   },
-  "name": "Mizzonis Finest",
+  "name": "Team 1153968",
   "name_change_blocked": false,
   "entered_events": [
     1,

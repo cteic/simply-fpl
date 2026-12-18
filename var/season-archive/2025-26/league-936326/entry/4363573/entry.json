@@ -3,8 +3,8 @@
   "joined_time": "2025-08-07T06:13:16.890628Z",
   "started_event": 1,
   "favourite_team": 7,
-  "player_first_name": "Conor",
-  "player_last_name": "Duffy",
+  "player_first_name": "Manager",
+  "player_last_name": "4363573",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -636,7 +636,7 @@
     ],
     "event": []
   },
-  "name": "POMO Coffee FC",
+  "name": "Team 4363573",
   "name_change_blocked": false,
   "entered_events": [
     1,

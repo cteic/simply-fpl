@@ -3,8 +3,8 @@
   "joined_time": "2025-08-12T13:54:17.571671Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "Lee",
-  "player_last_name": "Cairns",
+  "player_first_name": "Manager",
+  "player_last_name": "6105260",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -443,7 +443,7 @@
     ],
     "event": []
   },
-  "name": "red lads",
+  "name": "Team 6105260",
   "name_change_blocked": false,
   "entered_events": [
     1,

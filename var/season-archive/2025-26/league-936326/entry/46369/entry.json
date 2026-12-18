@@ -3,8 +3,8 @@
   "joined_time": "2025-07-21T11:50:54.205716Z",
   "started_event": 1,
   "favourite_team": 7,
-  "player_first_name": "Colm",
-  "player_last_name": "Keane",
+  "player_first_name": "Manager",
+  "player_last_name": "46369",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -2143,7 +2143,7 @@
     ],
     "event": []
   },
-  "name": "Eze Dub(ravka)",
+  "name": "Team 46369",
   "name_change_blocked": false,
   "entered_events": [
     1,

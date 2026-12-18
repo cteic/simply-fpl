@@ -3,8 +3,8 @@
   "joined_time": "2025-07-21T13:08:50.230066Z",
   "started_event": 1,
   "favourite_team": 9,
-  "player_first_name": "Sam",
-  "player_last_name": "J",
+  "player_first_name": "Manager",
+  "player_last_name": "219895",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -847,7 +847,7 @@
     ],
     "event": []
   },
-  "name": "#1",
+  "name": "Team 219895",
   "name_change_blocked": false,
   "entered_events": [
     1,

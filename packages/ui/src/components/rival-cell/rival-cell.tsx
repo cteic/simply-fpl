@@ -125,6 +125,12 @@ function chipLabel(chip: string | null): string | null {
   return CHIP_LABEL[chip] ?? chip.toUpperCase();
 }
 
+/**
+ * Whether the row's gameweek picks are loaded. Without picks the row keeps its
+ * standings (rank, names) and shows no live figures.
+ */
+export type RivalPicksState = 'ready' | 'pending' | 'unavailable';
+
 export interface RivalCellProps {
   rank: number | null;
   managerName: string;
@@ -137,6 +143,7 @@ export interface RivalCellProps {
   transferHits: number;
   benchPointsWasted: number;
   isYou?: boolean;
+  picksState?: RivalPicksState;
   onPress?: () => void;
 }
 
@@ -184,6 +191,46 @@ function CaptainMeta({ captainName, captainPoints, captainMultiplier }: CaptainM
   );
 }
 
+interface RivalMetaProps {
+  captainName: string | null | undefined;
+  captainPoints: number | null | undefined;
+  captainMultiplier: number;
+  benchPointsWasted: number;
+  picksState: RivalPicksState;
+}
+
+function RivalMeta({
+  captainName,
+  captainPoints,
+  captainMultiplier,
+  benchPointsWasted,
+  picksState,
+}: RivalMetaProps) {
+  if (picksState === 'unavailable') {
+    return (
+      <MetaRow>
+        <MetaLabel>{t('rivals.picks_unavailable_row')}</MetaLabel>
+      </MetaRow>
+    );
+  }
+  if (picksState === 'pending') return null;
+  return (
+    <MetaRow>
+      {captainName ? (
+        <CaptainMeta
+          captainName={captainName}
+          captainPoints={captainPoints}
+          captainMultiplier={captainMultiplier}
+        />
+      ) : null}
+      <XStack alignItems="center">
+        <MetaLabel>{t('shared.bench')}</MetaLabel>
+        <MetaValue>{benchPointsWasted}</MetaValue>
+      </XStack>
+    </MetaRow>
+  );
+}
+
 export function RivalCell({
   rank,
   managerName,
@@ -196,6 +243,7 @@ export function RivalCell({
   transferHits,
   benchPointsWasted,
   isYou = false,
+  picksState = 'ready',
   onPress,
 }: RivalCellProps) {
   const chip = chipLabel(activeChip);
@@ -215,21 +263,15 @@ export function RivalCell({
           chip={chip}
           transferHits={transferHits}
         />
-        <Points>{livePoints}</Points>
+        <Points>{picksState === 'ready' ? livePoints : '—'}</Points>
       </XStack>
-      <MetaRow>
-        {captainName ? (
-          <CaptainMeta
-            captainName={captainName}
-            captainPoints={captainPoints}
-            captainMultiplier={captainMultiplier}
-          />
-        ) : null}
-        <XStack alignItems="center">
-          <MetaLabel>{t('shared.bench')}</MetaLabel>
-          <MetaValue>{benchPointsWasted}</MetaValue>
-        </XStack>
-      </MetaRow>
+      <RivalMeta
+        captainName={captainName}
+        captainPoints={captainPoints}
+        captainMultiplier={captainMultiplier}
+        benchPointsWasted={benchPointsWasted}
+        picksState={picksState}
+      />
     </Wrap>
   );
 }

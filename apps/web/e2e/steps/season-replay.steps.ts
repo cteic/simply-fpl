@@ -49,7 +49,7 @@ Then('no replay page error should have occurred', async ({ page }) => {
 });
 
 Then("the live-rank dashboard renders the replay manager's team", async ({ page }) => {
-  // The replay bundle drives entry 1831434 ("POMO FC"). Surface a stable hook
+  // The replay bundle drives the synthetic "Demo FC" entry. Surface a stable hook
   // the live-rank view always renders — the GW Points tile.
   await expect(page.getByText('GW Points').first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText('Total Points').first()).toBeVisible();

@@ -3,8 +3,8 @@
   "joined_time": "2025-07-21T20:19:15.771221Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "Daithi",
-  "player_last_name": "Flynn",
+  "player_first_name": "Manager",
+  "player_last_name": "720254",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -636,7 +636,7 @@
     ],
     "event": []
   },
-  "name": "WorldCupMoney",
+  "name": "Team 720254",
   "name_change_blocked": false,
   "entered_events": [
     1,

@@ -3,8 +3,8 @@
   "joined_time": "2025-07-30T12:37:18.916743Z",
   "started_event": 1,
   "favourite_team": null,
-  "player_first_name": "James",
-  "player_last_name": "Penny",
+  "player_first_name": "Manager",
+  "player_last_name": "3010143",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -682,7 +682,7 @@
     ],
     "event": []
   },
-  "name": "Wet Bandits",
+  "name": "Team 3010143",
   "name_change_blocked": false,
   "entered_events": [
     1,

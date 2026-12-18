@@ -3,8 +3,8 @@
   "joined_time": "2025-08-12T12:13:46.440336Z",
   "started_event": 1,
   "favourite_team": null,
-  "player_first_name": "Eoin",
-  "player_last_name": "Reidy",
+  "player_first_name": "Manager",
+  "player_last_name": "6056289",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -1220,7 +1220,7 @@
     ],
     "event": []
   },
-  "name": "Arne Slot m̶e̶ Out",
+  "name": "Team 6056289",
   "name_change_blocked": false,
   "entered_events": [
     1,

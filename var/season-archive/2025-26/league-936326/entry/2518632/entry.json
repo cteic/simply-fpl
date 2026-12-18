@@ -3,8 +3,8 @@
   "joined_time": "2025-07-27T21:56:55.101748Z",
   "started_event": 1,
   "favourite_team": 12,
-  "player_first_name": "conor",
-  "player_last_name": "o brien",
+  "player_first_name": "Manager",
+  "player_last_name": "2518632",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -563,7 +563,7 @@
     ],
     "event": []
   },
-  "name": "Change Name",
+  "name": "Team 2518632",
   "name_change_blocked": false,
   "entered_events": [
     1,

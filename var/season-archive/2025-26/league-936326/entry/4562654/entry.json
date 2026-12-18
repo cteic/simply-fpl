@@ -3,8 +3,8 @@
   "joined_time": "2025-08-08T02:58:34.484756Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "David",
-  "player_last_name": "Flanagan",
+  "player_first_name": "Manager",
+  "player_last_name": "4562654",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -825,7 +825,7 @@
     ],
     "event": []
   },
-  "name": "Flantony",
+  "name": "Team 4562654",
   "name_change_blocked": false,
   "entered_events": [
     1,
