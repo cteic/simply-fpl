@@ -2,6 +2,7 @@ import type { RateLimitBindings } from './env';
 import { CORS_HEADERS, jsonResponse } from './http';
 import { buildFplPassthroughTarget, matchFplRoute } from './passthrough';
 import { enforceRateLimit, RATE_LIMITS } from './rate-limit';
+import { fixedPicksKey, fixedPicksRetiredKey } from './rivals-warm';
 import type { KvStore } from './vs/timed-fetch';
 
 export interface FplCache extends KvStore {
@@ -31,6 +32,56 @@ interface CacheTarget {
   cacheKey: string;
   upstreamUrl: string;
   ttl: number;
+}
+
+// LiveGwDO writes each changed /event/{gw}/live/ snapshot to `live:gw:{gw}`
+// (RFC 001 section 4). The HTTP fallback serves that mirror first, so polling
+// clients see the DO's latest poll instead of a proxy copy up to a minute old.
+function liveMirrorKey(pathname: string): string | null {
+  const match = /^\/event\/(\d+)\/live\/?$/.exec(pathname);
+  return match?.[1] ? `live:gw:${match[1]}` : null;
+}
+
+async function readLiveMirror(env: FplProxyEnv, pathname: string): Promise<Response | null> {
+  const key = liveMirrorKey(pathname);
+  if (key === null) return null;
+  const mirrored = await env.FPL_CACHE.get(key, 'text').catch(() => null);
+  if (!mirrored) return null;
+  return new Response(mirrored, {
+    headers: {
+      ...CORS_HEADERS,
+      'Content-Type': 'application/json',
+      'X-Cache': 'MIRROR',
+    },
+  });
+}
+
+// `?fixed=1` on /entry/{id}/event/{gw}/picks/ asks for the copy the rivals warm
+// stores while a gameweek is live (`X-Cache: FIXED`). Its picks, captaincy,
+// chip and transfer cost are exact; its entry_history points and rank are as
+// of the warm. Without that copy, or once the warm has seen the gameweek
+// finish, the request falls through to the normal 60 s picks cache, and FPL
+// never sees the parameter.
+const PICKS_PATH = /^\/entry\/(\d+)\/event\/(\d+)\/picks\/$/;
+
+async function readFixedPicks(
+  env: FplProxyEnv,
+  pathname: string,
+  params: URLSearchParams
+): Promise<Response | null> {
+  if (params.get('fixed') !== '1') return null;
+  const match = PICKS_PATH.exec(pathname);
+  if (!match?.[1] || !match[2]) return null;
+  const gw = Number(match[2]);
+  const isRetired = await env.FPL_CACHE.get(fixedPicksRetiredKey(gw), 'text').catch(() => null);
+  if (isRetired !== null) return null;
+  const fixed = await env.FPL_CACHE.get(fixedPicksKey(Number(match[1]), gw), 'text').catch(
+    () => null
+  );
+  if (!fixed) return null;
+  return new Response(fixed, {
+    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json', 'X-Cache': 'FIXED' },
+  });
 }
 
 async function fetchWithCache(
@@ -107,6 +158,11 @@ export async function handleFplProxy(
     fplPath,
     url.search
   );
+  const mirrored = await readLiveMirror(env, fplPath);
+  if (mirrored) return mirrored;
+  const fixed = await readFixedPicks(env, fplPath, url.searchParams);
+  if (fixed) return fixed;
+
   const ttl = getTtl(fplPath);
 
   return fetchWithCache(env, ctx, { cacheKey, upstreamUrl, ttl });

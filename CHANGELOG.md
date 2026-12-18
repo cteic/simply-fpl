@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.20.1](https://github.com/cteic/simply-fpl/compare/v0.20.0...v0.20.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **security:** replace manager names in the archived mini-league ([df1c475](https://github.com/cteic/simply-fpl/commit/df1c475b3b255499a0c8f0d804a157e1810cf291))
+* **ui:** keep the differentials columns side by side and in their own space ([b3d618b](https://github.com/cteic/simply-fpl/commit/b3d618b3cc022bc40bec280dcdf8f7a80f7990a2))
+* **ui:** keep the differentials columns side by side and in their own space ([c467ab7](https://github.com/cteic/simply-fpl/commit/c467ab7421c22f905aa3e740f654afb98b515356))
+* **web:** drop vs-livefpl screenshots that fail before hydration ([2446918](https://github.com/cteic/simply-fpl/commit/24469184df4f28d691dc535279e14a6ef851e7fd))
+* **web:** get the main E2E suite green ([ff44e24](https://github.com/cteic/simply-fpl/commit/ff44e24ec326c703120d331a7aada72394be6a00))
+* **web:** keep replay control labels readable on the selected fill ([049083d](https://github.com/cteic/simply-fpl/commit/049083d44560d0ecfbc3e9f08a7ca616c427d37d))
+* **web:** keep rivals listed on the board when their picks fail to load ([7f0085d](https://github.com/cteic/simply-fpl/commit/7f0085d763bb93982d6220adf05e4c765364e21d))
+* **web:** keep rivals listed on the board when their picks fail to load ([6e977d6](https://github.com/cteic/simply-fpl/commit/6e977d650e51df9917d1c0b09b7bd7640a355fdd))
+* **web:** open the league rivals route instead of redirecting home ([db7e493](https://github.com/cteic/simply-fpl/commit/db7e493975ed7504a2dfe85a9a8be216f22f3751))
+* **web:** readable replay controls and a what-if panel that comes into view ([0a8ec18](https://github.com/cteic/simply-fpl/commit/0a8ec18d1966645ee144608c6f05f57b2b6b8ba1))
+* **web:** replay a synthetic manager's season instead of a real one ([43da014](https://github.com/cteic/simply-fpl/commit/43da0141a30180f0f10150546dd9601c4c693605))
+* **web:** replay a synthetic manager's season instead of a real one ([d0b01c5](https://github.com/cteic/simply-fpl/commit/d0b01c51d8641505464f12a423ccf2dd19c96b3c))
+* **web:** scroll the what-if panel into view when it opens ([3d822eb](https://github.com/cteic/simply-fpl/commit/3d822eb2f1f7f30eea6a35610395e4640e26a173))
+* **worker:** keep serving cohort snapshots after a tier completes its pass ([908875f](https://github.com/cteic/simply-fpl/commit/908875f6350e88f04d345f721a7a06d08f21447f))
+* **worker:** keep serving cohort snapshots after a tier completes its pass ([2484edf](https://github.com/cteic/simply-fpl/commit/2484edf178a0c0ffd2d90a3aca0d08b8127fddd2))
+* **worker:** keep warmed rival picks alive past the hourly warm cadence ([9dd5b45](https://github.com/cteic/simply-fpl/commit/9dd5b4552ae3a1b1788802de6abbc21d228235c6))
+* **worker:** read the live KV mirror and warm live-gameweek picks into their own key ([d7feff1](https://github.com/cteic/simply-fpl/commit/d7feff167926c203c37eee609f02a62df4a07912))
+* **worker:** retire fixed picks when the gameweek finishes, and pass finish state from mobile ([85d8a7f](https://github.com/cteic/simply-fpl/commit/85d8a7fef1782e66e52c74b21a11dde9393aac1b))
+* **worker:** serve the LiveGwDO KV mirror from the HTTP live fallback ([eba5964](https://github.com/cteic/simply-fpl/commit/eba59645ebb60fe3b56824419ef08a6bde889595))
+* **worker:** warm live-gameweek picks into their own key, keep the full response on 60 s ([bbafd73](https://github.com/cteic/simply-fpl/commit/bbafd73bd580beade06e856736e2d4d1419612f3))
+
 ## [0.20.0](https://github.com/cteic/simply-fpl/compare/v0.19.0...v0.20.0) (2026-12-17)
 
 

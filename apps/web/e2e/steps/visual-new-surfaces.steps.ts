@@ -1,7 +1,8 @@
 import type { Route } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 
-const { Given, When } = createBdd();
+const { Given, When, Then } = createBdd();
 
 const WORKER_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:8787';
 
@@ -105,4 +106,11 @@ Given('the Worker returns deterministic vs-livefpl speed comparison data', async
 When('I visit the vs-livefpl page', async ({ page }) => {
   await page.goto('/vs-livefpl', { waitUntil: 'domcontentloaded' });
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
+});
+
+// The worker 404s every screenshot above, so the section must drop out rather
+// than show broken images.
+Then('no broken screenshot is shown', async ({ page }) => {
+  await expect(page.getByRole('img', { name: /screenshot$/ })).toHaveCount(0);
+  await expect(page.getByText('Screenshots', { exact: true })).toHaveCount(0);
 });

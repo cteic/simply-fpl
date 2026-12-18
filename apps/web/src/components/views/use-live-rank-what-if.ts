@@ -14,6 +14,7 @@ export type LiveRankWhatIfProps = Pick<
   LivePitchColumnProps,
   | 'onWhatIf'
   | 'whatIfOpen'
+  | 'whatIfRequestId'
   | 'whatIfType'
   | 'whatIfCandidates'
   | 'whatIfActiveId'
@@ -99,6 +100,7 @@ function simulationResultProps(whatIfSim: WhatIfSimulation) {
 export function useLiveRankWhatIf(input: UseLiveRankWhatIfInput): LiveRankWhatIfProps {
   const { ready } = input;
   const [isWhatIfOpen, setIsWhatIfOpen] = useState(false);
+  const [whatIfRequestId, setWhatIfRequestId] = useState(0);
   const [whatIfFromId, setWhatIfFromId] = useState<number | null>(null);
   const [whatIfType, setWhatIfType] = useState<WhatIfType>('captain');
   const [whatIfTransferSearch, setWhatIfTransferSearch] = useState('');
@@ -113,6 +115,7 @@ export function useLiveRankWhatIf(input: UseLiveRankWhatIfInput): LiveRankWhatIf
     setWhatIfType(type);
     setWhatIfFromId(fromId);
     setIsWhatIfOpen(true);
+    setWhatIfRequestId((id) => id + 1);
     setWhatIfTransferSearch('');
     whatIfSim.reset();
   }
@@ -126,6 +129,7 @@ export function useLiveRankWhatIf(input: UseLiveRankWhatIfInput): LiveRankWhatIf
   return {
     onWhatIf: openWhatIf,
     whatIfOpen: isWhatIfOpen,
+    whatIfRequestId,
     whatIfType,
     whatIfCandidates,
     ...simulationResultProps(whatIfSim),
