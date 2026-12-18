@@ -50,7 +50,7 @@ export function fetchRivalPicks(
 export function useRivalPicks(
   entryIds: number[],
   gw: number | null,
-  isGwFinished = false
+  isGwFinished: boolean
 ): { data: Map<number, FplEntryGameweekPicks>; isLoading: boolean; errors: Map<number, Error> } {
   const results = useQueries({
     queries: entryIds.map((entryId) => ({

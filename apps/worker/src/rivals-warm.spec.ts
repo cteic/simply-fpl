@@ -4,6 +4,7 @@ import { expect, vi, type Mock } from 'vitest';
 import {
   FIXED_PICKS_MAX_TTL_SECONDS,
   fixedPicksKey,
+  fixedPicksRetiredKey,
   LEAGUES_PER_TICK,
   PICKS_CONCURRENCY,
   PROXY_PICKS_TTL_SECONDS,
@@ -498,6 +499,10 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
         for (const entry of leagueEntries(314, 50)) {
           expect(kv.store.has(fixedPicksKey(entry, GW))).toBe(false);
         }
+      });
+
+      And('the gameweek is marked retired for fixed picks', () => {
+        expect(kv.store.get(fixedPicksRetiredKey(GW))).toBe('1');
       });
     }
   );

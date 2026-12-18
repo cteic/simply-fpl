@@ -2,7 +2,7 @@ import type { RateLimitBindings } from './env';
 import { CORS_HEADERS, jsonResponse } from './http';
 import { buildFplPassthroughTarget, matchFplRoute } from './passthrough';
 import { enforceRateLimit, RATE_LIMITS } from './rate-limit';
-import { fixedPicksKey } from './rivals-warm';
+import { fixedPicksKey, fixedPicksRetiredKey } from './rivals-warm';
 import type { KvStore } from './vs/timed-fetch';
 
 export interface FplCache extends KvStore {
@@ -59,8 +59,9 @@ async function readLiveMirror(env: FplProxyEnv, pathname: string): Promise<Respo
 // `?fixed=1` on /entry/{id}/event/{gw}/picks/ asks for the copy the rivals warm
 // stores while a gameweek is live (`X-Cache: FIXED`). Its picks, captaincy,
 // chip and transfer cost are exact; its entry_history points and rank are as
-// of the warm. Without that copy the request falls through to the normal 60 s
-// picks cache, and FPL never sees the parameter.
+// of the warm. Without that copy, or once the warm has seen the gameweek
+// finish, the request falls through to the normal 60 s picks cache, and FPL
+// never sees the parameter.
 const PICKS_PATH = /^\/entry\/(\d+)\/event\/(\d+)\/picks\/$/;
 
 async function readFixedPicks(
@@ -71,8 +72,12 @@ async function readFixedPicks(
   if (params.get('fixed') !== '1') return null;
   const match = PICKS_PATH.exec(pathname);
   if (!match?.[1] || !match[2]) return null;
-  const key = fixedPicksKey(Number(match[1]), Number(match[2]));
-  const fixed = await env.FPL_CACHE.get(key, 'text').catch(() => null);
+  const gw = Number(match[2]);
+  const isRetired = await env.FPL_CACHE.get(fixedPicksRetiredKey(gw), 'text').catch(() => null);
+  if (isRetired !== null) return null;
+  const fixed = await env.FPL_CACHE.get(fixedPicksKey(Number(match[1]), gw), 'text').catch(
+    () => null
+  );
   if (!fixed) return null;
   return new Response(fixed, {
     headers: { ...CORS_HEADERS, 'Content-Type': 'application/json', 'X-Cache': 'FIXED' },

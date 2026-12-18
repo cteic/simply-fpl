@@ -112,8 +112,18 @@ export function fixedPicksKey(entryId: number, gw: number): string {
   return `picks:fixed:${gw}:${entryId}`;
 }
 
+/**
+ * Set once the warm sees the gameweek finished. FPL then applies automatic
+ * substitutions, so the proxy stops serving fixed copies for that gameweek
+ * even to a client that still asks for them.
+ */
+export function fixedPicksRetiredKey(gw: number): string {
+  return `picks:fixed:retired:${gw}`;
+}
+
 interface CurrentGw {
   id: number;
+  isFinished: boolean;
   /** Seconds the fixed-picks key lives, or null when picks are not fixed yet. */
   fixedTtlSeconds: number | null;
 }
@@ -168,7 +178,11 @@ async function fetchCurrentGw(env: RivalsWarmEnv): Promise<CurrentGw | null> {
     const current = events.find((e) => e.is_current);
     if (!current) return null;
     const next = events.find((e) => e.is_next);
-    return { id: current.id, fixedTtlSeconds: fixedPicksTtlFor(current, next, Date.now()) };
+    return {
+      id: current.id,
+      isFinished: current.finished === true,
+      fixedTtlSeconds: fixedPicksTtlFor(current, next, Date.now()),
+    };
   } catch {
     return null;
   }
@@ -244,6 +258,11 @@ async function warmLeaguePicks(
 export async function runRivalsWarm(env: RivalsWarmEnv): Promise<void> {
   const gw = await fetchCurrentGw(env);
   if (gw === null) return;
+  if (gw.isFinished) {
+    await env.FPL_CACHE.put(fixedPicksRetiredKey(gw.id), '1', {
+      expirationTtl: FIXED_PICKS_MAX_TTL_SECONDS,
+    }).catch(() => undefined);
+  }
   const leagueIds = await nextTrackedLeagueIds(env);
   if (leagueIds.length === 0) return;
   await forEachWithConcurrency(leagueIds, LEAGUE_CONCURRENCY, (id) => warmLeaguePicks(env, id, gw));
