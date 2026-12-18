@@ -72,9 +72,9 @@ function ConsentBannerContent({ onAccept, onDecline }: AnalyticsConsentBannerPro
       alignItems="center sm:flex-start"
       justifyContent="space-between"
       gap={16}
-      flexDirection="sm:column"
+      flexDirection="row sm:column"
     >
-      <YStack flex={1} gap={2}>
+      <YStack testID="analytics-consent-body" flex={1} flexBasis="0px sm:auto" gap={2}>
         <Text fontFamily="body" fontSize={12} color="colorMuted" lineHeight="18px">
           {t('analytics_consent.body')}{' '}
           <Text
