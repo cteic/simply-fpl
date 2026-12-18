@@ -3,8 +3,8 @@
   "joined_time": "2025-07-28T21:25:03.773311Z",
   "started_event": 1,
   "favourite_team": null,
-  "player_first_name": "paddy",
-  "player_last_name": "comerford",
+  "player_first_name": "Manager",
+  "player_last_name": "2713941",
   "player_region_id": 13,
   "player_region_name": "Australia",
   "player_region_iso_code_short": "AU",
@@ -463,7 +463,7 @@
     ],
     "event": []
   },
-  "name": "gameofthrowins",
+  "name": "Team 2713941",
   "name_change_blocked": false,
   "entered_events": [
     1,

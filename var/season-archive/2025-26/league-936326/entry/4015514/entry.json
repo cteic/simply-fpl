@@ -3,8 +3,8 @@
   "joined_time": "2025-08-05T11:32:47.590664Z",
   "started_event": 1,
   "favourite_team": 1,
-  "player_first_name": "Michael",
-  "player_last_name": "Gumbo",
+  "player_first_name": "Manager",
+  "player_last_name": "4015514",
   "player_region_id": 239,
   "player_region_name": "Zimbabwe",
   "player_region_iso_code_short": "ZW",
@@ -808,7 +808,7 @@
     ],
     "event": []
   },
-  "name": "Change Name",
+  "name": "Team 4015514",
   "name_change_blocked": false,
   "entered_events": [
     1,

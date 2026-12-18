@@ -3,8 +3,8 @@
   "joined_time": "2025-08-13T10:07:58.054395Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "Conor",
-  "player_last_name": "Dooley",
+  "player_first_name": "Manager",
+  "player_last_name": "6366512",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -609,7 +609,7 @@
     ],
     "event": []
   },
-  "name": "Unc FC",
+  "name": "Team 6366512",
   "name_change_blocked": false,
   "entered_events": [
     1,

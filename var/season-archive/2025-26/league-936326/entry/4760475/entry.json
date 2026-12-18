@@ -3,8 +3,8 @@
   "joined_time": "2025-08-08T20:07:58.425113Z",
   "started_event": 1,
   "favourite_team": 18,
-  "player_first_name": "Conor",
-  "player_last_name": "Doyle",
+  "player_first_name": "Manager",
+  "player_last_name": "4760475",
   "player_region_id": 206,
   "player_region_name": "Sweden",
   "player_region_iso_code_short": "SE",
@@ -1411,7 +1411,7 @@
     ],
     "event": []
   },
-  "name": "Daizennn",
+  "name": "Team 4760475",
   "name_change_blocked": false,
   "entered_events": [
     1,

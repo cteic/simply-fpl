@@ -3,8 +3,8 @@
   "joined_time": "2025-08-14T22:07:28.923412Z",
   "started_event": 1,
   "favourite_team": 7,
-  "player_first_name": "Mark",
-  "player_last_name": "O'Flynn",
+  "player_first_name": "Manager",
+  "player_last_name": "7799803",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -541,7 +541,7 @@
     ],
     "event": []
   },
-  "name": "Ice Cold Palmer",
+  "name": "Team 7799803",
   "name_change_blocked": false,
   "entered_events": [
     1,

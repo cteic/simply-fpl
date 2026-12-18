@@ -3,8 +3,8 @@
   "joined_time": "2025-08-14T22:17:24.264182Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "James",
-  "player_last_name": "Hever",
+  "player_first_name": "Manager",
+  "player_last_name": "7809413",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -417,7 +417,7 @@
     ],
     "event": []
   },
-  "name": "Roll The Dyche",
+  "name": "Team 7809413",
   "name_change_blocked": false,
   "entered_events": [
     1,

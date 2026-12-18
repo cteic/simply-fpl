@@ -3,8 +3,8 @@
   "joined_time": "2025-07-21T11:39:44.778140Z",
   "started_event": 1,
   "favourite_team": 1,
-  "player_first_name": "Adam",
-  "player_last_name": "Dunne",
+  "player_first_name": "Manager",
+  "player_last_name": "20145",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -1366,7 +1366,7 @@
     ],
     "event": []
   },
-  "name": "Stella Courtois",
+  "name": "Team 20145",
   "name_change_blocked": false,
   "entered_events": [
     1,

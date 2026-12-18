@@ -3,8 +3,8 @@
   "joined_time": "2025-07-21T12:32:39.436774Z",
   "started_event": 1,
   "favourite_team": 14,
-  "player_first_name": "Mark",
-  "player_last_name": "Hudson",
+  "player_first_name": "Manager",
+  "player_last_name": "140093",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -1563,7 +1563,7 @@
     ],
     "event": []
   },
-  "name": "Huddo XI",
+  "name": "Team 140093",
   "name_change_blocked": false,
   "entered_events": [
     1,

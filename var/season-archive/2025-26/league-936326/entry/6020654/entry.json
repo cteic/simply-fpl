@@ -3,8 +3,8 @@
   "joined_time": "2025-08-12T11:00:06.367795Z",
   "started_event": 1,
   "favourite_team": 12,
-  "player_first_name": "Matthew",
-  "player_last_name": "Joyce",
+  "player_first_name": "Manager",
+  "player_last_name": "6020654",
   "player_region_id": 104,
   "player_region_name": "Ireland",
   "player_region_iso_code_short": "IE",
@@ -735,7 +735,7 @@
     ],
     "event": []
   },
-  "name": "The Konate Kid",
+  "name": "Team 6020654",
   "name_change_blocked": false,
   "entered_events": [
     1,
