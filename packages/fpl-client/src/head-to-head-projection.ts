@@ -23,6 +23,34 @@ export interface GameweekState {
   nextFixtureByTeam: Map<number, FplFixture>;
 }
 
+function isFixtureOver(fixture: FplFixture): boolean {
+  return fixture.finished || fixture.finished_provisional === true;
+}
+
+export function kickoffMs(kickoffTime: string | null): number {
+  if (kickoffTime === null) return Number.POSITIVE_INFINITY;
+  const parsed = Date.parse(kickoffTime);
+  return Number.isNaN(parsed) ? Number.POSITIVE_INFINITY : parsed;
+}
+
+/** Team id -> that team's next unfinished fixture in `gameweek`. */
+export function buildNextFixtureByTeam(
+  fixtures: FplFixture[],
+  gameweek: number
+): Map<number, FplFixture> {
+  const unfinished = fixtures
+    .filter((f) => f.event === gameweek && !isFixtureOver(f))
+    .sort((a, b) => kickoffMs(a.kickoff_time) - kickoffMs(b.kickoff_time) || a.id - b.id);
+
+  const next = new Map<number, FplFixture>();
+  for (const fixture of unfinished) {
+    for (const teamId of [fixture.team_h, fixture.team_a]) {
+      if (!next.has(teamId)) next.set(teamId, fixture);
+    }
+  }
+  return next;
+}
+
 function nextFixtureFor(elementId: number, state: GameweekState): FplFixture | null {
   const player = state.playersById.get(elementId);
   if (!player) return null;
@@ -113,18 +141,54 @@ function promoteViceCaptain(
   return { ...picks, picks: promoted };
 }
 
+/**
+ * The picks once the armband rule and automatic substitutions are projected
+ * from where the gameweek stands. Only a player whose fixtures are all over
+ * with no minutes is treated as not playing. A starter whose match has not
+ * kicked off keeps his place, and a bench player who may still play is a
+ * valid replacement.
+ */
+export function projectAutosubPicks(
+  picks: FplEntryGameweekPicks,
+  bootstrap: FplBootstrapStatic,
+  state: GameweekState
+): FplEntryGameweekPicks {
+  const squadIds = new Set(picks.picks.map((p) => p.element));
+  return applyAutosubs(
+    promoteViceCaptain(picks, state),
+    projectLiveForAutosubs(squadIds, state),
+    bootstrap
+  );
+}
+
+export interface PostSubsPicksInput {
+  picks: FplEntryGameweekPicks;
+  liveGw: FplLiveGameweek;
+  bootstrap: FplBootstrapStatic;
+  fixtures: FplFixture[];
+}
+
+/**
+ * Post-subs picks for a live gameweek. With no fixtures to read, every
+ * player with no minutes counts as not playing, as `applyAutosubs` assumes.
+ */
+export function projectPostSubsPicks(input: PostSubsPicksInput): FplEntryGameweekPicks {
+  const { picks, liveGw, bootstrap, fixtures } = input;
+  const state: GameweekState = {
+    playersById: new Map(bootstrap.elements.map((p) => [p.id, p])),
+    liveById: new Map(liveGw.elements.map((e) => [e.id, e])),
+    nextFixtureByTeam: buildNextFixtureByTeam(fixtures, picks.entry_history.event),
+  };
+  return projectAutosubPicks(picks, bootstrap, state);
+}
+
 /** Element id -> the multiplier his points count at, after projected armband and autosubs. */
 export function projectMultipliers(
   picks: FplEntryGameweekPicks,
   bootstrap: FplBootstrapStatic,
   state: GameweekState
 ): Map<number, number> {
-  const squadIds = new Set(picks.picks.map((p) => p.element));
-  const projected = applyAutosubs(
-    promoteViceCaptain(picks, state),
-    projectLiveForAutosubs(squadIds, state),
-    bootstrap
-  );
+  const projected = projectAutosubPicks(picks, bootstrap, state);
 
   const isBenchBoost = picks.active_chip === BENCH_BOOST;
   const multipliers = new Map<number, number>();

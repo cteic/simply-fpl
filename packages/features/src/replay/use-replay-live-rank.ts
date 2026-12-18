@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 
 import {
-  applyAutosubs,
   calculateLivePoints,
   estimateLiveRankSmart,
   predictBonusPoints,
+  projectPostSubsPicks,
 } from '@simplyfpl/fpl-client';
 import type { EstimateLiveRankSmartOptions, LiveRankEstimate } from '@simplyfpl/fpl-client';
 import type {
@@ -219,7 +219,7 @@ export function buildReplayLiveRankData(input: BuildReplayInput): ReplayLiveRank
   const bonusMap = predictBonusPoints(liveGw, fixtures, bundle.bootstrap);
   const livePoints = calculateLivePoints(gwFile.picks, liveGw, bonusMap);
   const postSubsPoints = calculateLivePoints(
-    applyAutosubs(gwFile.picks, liveGw, bundle.bootstrap),
+    projectPostSubsPicks({ picks: gwFile.picks, liveGw, bootstrap: bundle.bootstrap, fixtures }),
     liveGw,
     bonusMap
   );
