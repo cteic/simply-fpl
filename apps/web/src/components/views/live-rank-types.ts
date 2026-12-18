@@ -18,6 +18,7 @@ export interface LiveRankDataOverride {
   fixtures: FplFixture[] | undefined;
   aggregates?: CohortAggregates | undefined;
   estimate: LiveRankEstimate | null;
+  postSubsEstimate: LiveRankEstimate | null;
   agoMs: number | null;
   replayBanner?: string;
 }
