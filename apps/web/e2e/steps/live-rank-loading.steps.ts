@@ -11,15 +11,16 @@ const WORKER_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:8787'
 const WORKER_WS_URL = WORKER_URL.replace(/^http/, 'ws');
 const STORAGE_KEY = 'simplyfpl:lastEntryId';
 const SAVED_ENTRY_ID = '1';
-const SNAPSHOT_DELAY_MS = 800;
 
 const FIXTURES_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../fixtures/fpl');
 
-interface DelayedWsRef {
-  send: () => void;
+interface HeldLiveData {
+  wsSend: (() => void) | null;
+  pendingHttp: (() => void)[];
+  released: boolean;
 }
 
-const WS_REFS: WeakMap<Page, DelayedWsRef> = new WeakMap();
+const HELD: WeakMap<Page, HeldLiveData> = new WeakMap();
 
 function readFixture(name: string): string {
   return readFileSync(resolve(FIXTURES_DIR, name), 'utf8');
@@ -59,12 +60,15 @@ async function installDelayedWorker(page: Page): Promise<void> {
     gw: 37,
   });
 
+  // Live data is held back until the scenario releases it, so the loading
+  // state can be asserted and snapshotted without racing a timer.
+  const held: HeldLiveData = { wsSend: null, pendingHttp: [], released: false };
+  HELD.set(page, held);
+
   await page.routeWebSocket(`${WORKER_WS_URL}/live/ws*`, (ws) => {
-    WS_REFS.set(page, {
-      send: () => {
-        ws.send(liveSnapshotMessage);
-      },
-    });
+    held.wsSend = () => {
+      ws.send(liveSnapshotMessage);
+    };
   });
 
   await page.route(`${WORKER_URL}/**`, (route: Route) => {
@@ -75,7 +79,10 @@ async function installDelayedWorker(page: Page): Promise<void> {
     }
     if (/^\/fpl\/event\/\d+\/live\/$/.test(pathname)) {
       const fulfill = () => route.fulfill(jsonResponse(liveEvent37));
-      setTimeout(fulfill, SNAPSHOT_DELAY_MS);
+      if (held.released) return fulfill();
+      held.pendingHttp.push(() => {
+        void fulfill();
+      });
       return;
     }
     if (pathname === '/fpl/entry/1/') return route.fulfill(jsonResponse(entry1));
@@ -104,12 +111,16 @@ async function seedStorage(page: Page, entryId: string): Promise<void> {
   );
 }
 
-function rankPill(page: Page) {
-  return page.getByRole('link').filter({ hasText: /^\s*Rank\b/i });
+function pillRank(page: Page) {
+  return page.getByTestId('live-status-pill-rank');
+}
+
+function heroRank(page: Page) {
+  return page.getByText('est. live rank', { exact: false }).first().locator('..').locator('..');
 }
 
 Given(
-  'the Worker returns deterministic FPL fixtures with live snapshot delayed by 800ms',
+  'the Worker returns deterministic FPL fixtures with the live snapshot held back',
   async ({ page }) => {
     await installDelayedWorker(page);
   }
@@ -123,11 +134,12 @@ When('I visit the home page for the live rank loading scenario', async ({ page }
   await page.goto('/', { waitUntil: 'domcontentloaded' });
 });
 
+// The pill leaves its rank segment out until there is a live figure, so a
+// pre-gameweek rank can never sit in the header while the scoreboard waits.
 Then('the header rank pill and the main scoreboard both show the placeholder', async ({ page }) => {
-  await expect(rankPill(page)).toContainText('—', { timeout: 2000 });
-  await expect(page.getByText('est. live rank', { exact: false })).toBeVisible();
-  const scoreboard = page.locator('text=est. live rank').first().locator('..').locator('..');
-  await expect(scoreboard).toContainText('—');
+  await expect(page.getByTestId('live-status-pill')).toBeVisible();
+  await expect(heroRank(page)).toContainText('—');
+  await expect(pillRank(page)).toHaveCount(0);
 });
 
 Then('the loading state matches the snapshot {string}', async ({ page }, name: string) => {
@@ -140,16 +152,19 @@ Then('the loading state matches the snapshot {string}', async ({ page }, name: s
 });
 
 When('the live snapshot arrives', async ({ page }) => {
-  const ref = WS_REFS.get(page);
-  if (ref) ref.send();
+  const held = HELD.get(page);
+  if (held) {
+    held.released = true;
+    for (const fulfill of held.pendingHttp.splice(0)) fulfill();
+    held.wsSend?.();
+  }
   await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => undefined);
 });
 
 Then('the header rank pill and the main scoreboard show the same live rank', async ({ page }) => {
-  await expect(rankPill(page)).not.toContainText('—', { timeout: 5000 });
-  const pillText = (await rankPill(page).innerText()).replace(/Rank\s*/i, '').trim();
-  const scoreboard = page.locator('text=est. live rank').first().locator('..').locator('..');
-  await expect(scoreboard).toContainText(pillText);
+  await expect(pillRank(page)).toHaveText(/^[\d,]+$/, { timeout: 5000 });
+  const pillText = (await pillRank(page).innerText()).trim();
+  await expect(heroRank(page)).toContainText(pillText);
 });
 
 Then('the resolved state matches the snapshot {string}', async ({ page }, name: string) => {
