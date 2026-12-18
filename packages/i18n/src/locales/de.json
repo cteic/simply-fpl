@@ -259,6 +259,7 @@
   "rivals.not_in_league": "Team {{entryId}} ist nicht in dieser Liga. Wähle eine Liga, der du beigetreten bist.",
   "rivals.picks_error": "Aufstellungen konnten gerade nicht geladen werden. Versuche es gleich noch einmal.",
   "rivals.picks_error_named": "Aufstellung von {{names}} konnte nicht geladen werden.",
+  "rivals.picks_unavailable_row": "Aufstellung nicht verfügbar",
   "rivals.pro_banner_title": "Mehrere Ligen verfolgen",
   "rivals.title": "Rivalen",
   "rivals.top_of_window": "Du bist an der Spitze des Rivalen-Fensters — kein Manager über dir zum Vergleichen.",

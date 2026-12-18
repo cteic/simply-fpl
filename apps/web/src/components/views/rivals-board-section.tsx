@@ -15,6 +15,7 @@ import {
   Text,
   XStack,
   YStack,
+  type RivalPicksState,
 } from '@simplyfpl/ui';
 
 import { useRivalsBoardModel } from './rivals-board-model';
@@ -133,6 +134,14 @@ function getRowStats(row: RivalsBoardRow | undefined) {
   };
 }
 
+export function rivalPicksState(
+  row: RivalsBoardRow | undefined,
+  hasPicksError: boolean
+): RivalPicksState {
+  if (row) return 'ready';
+  return hasPicksError ? 'unavailable' : 'pending';
+}
+
 interface RivalBoardRowProps {
   orderedRow: OrderedRivalRow;
   userEntryId: number;
@@ -160,6 +169,7 @@ function RivalBoardRow({ orderedRow, userEntryId, picksErrors, lookups }: RivalB
         transferHits={stats.transferHits}
         benchPointsWasted={stats.benchPointsWasted}
         isYou={isYou}
+        picksState={rivalPicksState(row, isErroredCell)}
         {...(isYou ? {} : { onPress: () => {} })}
       />
     </div>
