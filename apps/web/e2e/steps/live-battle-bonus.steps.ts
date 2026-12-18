@@ -46,6 +46,25 @@ function notFoundResponse() {
   } as const;
 }
 
+// Element id -> team id, per page, applied to the bootstrap the routes serve.
+const TEAM_OVERRIDES: WeakMap<Page, Map<number, number>> = new WeakMap();
+
+interface BootstrapShape {
+  elements: { id: number; team: number }[];
+}
+
+function withTeamOverrides<T extends BootstrapShape>(page: Page, bootstrap: T): T {
+  const overrides = TEAM_OVERRIDES.get(page);
+  if (!overrides || overrides.size === 0) return bootstrap;
+  return {
+    ...bootstrap,
+    elements: bootstrap.elements.map((el) => {
+      const team = overrides.get(el.id);
+      return team === undefined ? el : { ...el, team };
+    }),
+  };
+}
+
 async function installWorkerRoutes(page: Page): Promise<void> {
   // GW37 average is 0 in the shared bootstrap; give it a real value so the
   // pre/post-subs rank estimate produces a meaningful, switchable number.
@@ -53,27 +72,29 @@ async function installWorkerRoutes(page: Page): Promise<void> {
   for (const event of bootstrap.events) {
     if (event.id === 37) event.average_entry_score = 50;
   }
-  const bootstrapBody = JSON.stringify(bootstrap);
-
   const live = readFixture('event-37-live-battle.json');
   const fixtures = readFixture('fixtures-37-battle.json');
   const entry = readFixture('entry-9001.json');
   const picks = readFixture('entry-9001-event-37-picks.json');
 
-  const snapshot = JSON.stringify({
-    bootstrap,
-    entry: JSON.parse(entry),
-    picks: JSON.parse(picks),
-    gw: 37,
-  });
+  // Built per request so a scenario can move a player to another club after
+  // the Background has installed these routes.
+  const bootstrapBody = () => JSON.stringify(withTeamOverrides(page, bootstrap));
+  const snapshot = () =>
+    JSON.stringify({
+      bootstrap: withTeamOverrides(page, bootstrap),
+      entry: JSON.parse(entry),
+      picks: JSON.parse(picks),
+      gw: 37,
+    });
 
   await page.route(`${WORKER_URL}/**`, (route: Route) => {
     const url = new URL(route.request().url());
     const pathname = url.pathname;
 
-    if (pathname === `/snapshot/entry/${ENTRY_ID}`) return route.fulfill(jsonResponse(snapshot));
+    if (pathname === `/snapshot/entry/${ENTRY_ID}`) return route.fulfill(jsonResponse(snapshot()));
     if (pathname === '/fpl/bootstrap-static-slim')
-      return route.fulfill(jsonResponse(bootstrapBody));
+      return route.fulfill(jsonResponse(bootstrapBody()));
     if (/^\/fpl\/event\/\d+\/live\/$/.test(pathname)) return route.fulfill(jsonResponse(live));
     if (pathname.startsWith('/fpl/fixtures-slim')) return route.fulfill(jsonResponse(fixtures));
     if (pathname === `/fpl/entry/${ENTRY_ID}/`) return route.fulfill(jsonResponse(entry));
@@ -112,25 +133,15 @@ Given('the Worker returns deterministic live-battle fixtures', async ({ page }) 
   await seedStorage(page);
 });
 
-// Robertson (Liverpool) starts on 0 minutes. Liverpool's match is still on in
-// the shared fixtures, so he may yet come on and is not substituted. Finishing
-// that match makes him a blank, which is when the post-subs view swaps him out.
-const LIVERPOOL_TEAM_ID = 12;
+// Robertson starts on 0 minutes for Liverpool, whose match is still on in
+// these fixtures, so he may yet come on and is not substituted. Chelsea's
+// match is over, so moving him there makes him a blank, which is when the
+// post-subs view swaps him out. Liverpool's match stays live for the battle.
+const ROBERTSON_ID = 15;
+const CHELSEA_TEAM_ID = 6;
 
-Given("Liverpool's match is over, with Robertson on 0 minutes", async ({ page }) => {
-  const fixtures: unknown = JSON.parse(readFixture('fixtures-37-battle.json'));
-  if (!Array.isArray(fixtures)) throw new Error('fixtures-37-battle.json is not an array');
-  const finished = fixtures.map((fixture: unknown) => {
-    if (typeof fixture !== 'object' || fixture === null) return fixture;
-    const involvesLiverpool = Object.entries(fixture).some(
-      ([key, value]) => (key === 'team_h' || key === 'team_a') && value === LIVERPOOL_TEAM_ID
-    );
-    return involvesLiverpool ? { ...fixture, finished: true, finished_provisional: true } : fixture;
-  });
-  // Registered after the Background's routes, so this one answers first.
-  await page.route(`${WORKER_URL}/fpl/fixtures-slim**`, (route: Route) =>
-    route.fulfill(jsonResponse(JSON.stringify(finished)))
-  );
+Given("Robertson's club have finished their match without him", ({ page }) => {
+  TEAM_OVERRIDES.set(page, new Map([[ROBERTSON_ID, CHELSEA_TEAM_ID]]));
 });
 
 When('I visit the live-battle dashboard', async ({ page }) => {
