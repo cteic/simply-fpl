@@ -49,6 +49,9 @@ tags:
     timeout: 10000
 
 # Malformed league ID: explains, and leads back to Leagues
+# The error text can show while the pushed screen still slides in, and iOS
+# drops a tap made then: the button stays on screen and nothing happens. Tap
+# once more when the next screen never shows. A broken button still fails.
 - runFlow:
     file: subflows/open-link.yaml
     env:
@@ -56,11 +59,14 @@ tags:
 - extendedWaitUntil:
     visible: 'Invalid league ID'
     timeout: 10000
-- tapOn: 'Back to leagues'
-- extendedWaitUntil:
-    visible:
-      id: 'screen-leagues'
-    timeout: 10000
+- retry:
+    maxRetries: 1
+    commands:
+      - tapOn: 'Back to leagues'
+      - extendedWaitUntil:
+          visible:
+            id: 'screen-leagues'
+          timeout: 10000
 
 # League that does not exist: no retry loop, leads back to Leagues
 - runFlow:
@@ -70,11 +76,14 @@ tags:
 - extendedWaitUntil:
     visible: '.*couldn.t find this league.*'
     timeout: 15000
-- tapOn: 'Back to leagues'
-- extendedWaitUntil:
-    visible:
-      id: 'screen-leagues'
-    timeout: 10000
+- retry:
+    maxRetries: 1
+    commands:
+      - tapOn: 'Back to leagues'
+      - extendedWaitUntil:
+          visible:
+            id: 'screen-leagues'
+          timeout: 10000
 
 # Unknown link: not-found screen leads home
 - runFlow:
@@ -85,8 +94,11 @@ tags:
     visible:
       id: 'screen-not-found'
     timeout: 10000
-- tapOn: 'Go home'
-- extendedWaitUntil:
-    visible:
-      id: 'screen-home'
-    timeout: 10000
+- retry:
+    maxRetries: 1
+    commands:
+      - tapOn: 'Go home'
+      - extendedWaitUntil:
+          visible:
+            id: 'screen-home'
+          timeout: 10000
