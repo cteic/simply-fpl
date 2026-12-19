@@ -8,7 +8,7 @@ Measured 2026-11-26, between GW11 (finished) and GW12 (deadline
 Three fields exist in the live API that our types did not model and no code
 consumed.
 
-| Field                     | Endpoint                                     | GW11 value for entry 219895 |
+| Field                     | Endpoint                                     | GW11 value for a test entry |
 | ------------------------- | -------------------------------------------- | --------------------------- |
 | `percentile_rank`         | `/entry/{id}/history/`, `/event/{gw}/picks/` | `90`                        |
 | `overall_rank_percentage` | same                                         | `"39"`                      |
@@ -37,7 +37,7 @@ and it appends one JSONL row per entry per poll to
 `var/live-percentile/<season>-gw<NN>.jsonl`:
 
 ```
-node scripts/measure-live-percentile.mjs --entries=219895,4173513 --interval=120
+node scripts/measure-live-percentile.mjs --entries=<entry-id>,<entry-id> --interval=120
 ```
 
 GW12 is the next window. After it the gameweek settles and the question waits

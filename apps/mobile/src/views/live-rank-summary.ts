@@ -1,9 +1,9 @@
 import { liveBattle } from '@simplyfpl/features';
 import {
-  applyAutosubs,
   calculateLivePoints,
   computeDefConProgress,
   predictBonusPoints,
+  projectPostSubsPicks,
 } from '@simplyfpl/fpl-client';
 import type { BonusPrediction, LiveRankEstimate } from '@simplyfpl/fpl-client';
 import type {
@@ -53,9 +53,14 @@ export function computePoints(ready: ReadyInputs | null, fixtures: FplFixture[] 
     ? computeLiveBattle({ yourPicks: picks, bootstrap, liveGw, fixtures, bonusMap })
     : null;
   const livePoints = calculateLivePoints(picks, liveGw, bonusMap);
-  const postSubsPicks = applyAutosubs(picks, liveGw, bootstrap);
-  const postSubsPoints = postSubsPicks
-    ? calculateLivePoints(postSubsPicks, liveGw, bonusMap)
+  // Same projection as the rank estimate, so the tile and the rank describe
+  // the same picks. Without fixtures nobody can be ruled out yet.
+  const postSubsPoints = fixtures
+    ? calculateLivePoints(
+        projectPostSubsPicks({ picks, liveGw, bootstrap, fixtures }),
+        liveGw,
+        bonusMap
+      )
     : livePoints;
   return { bonusMap, battle, livePoints, postSubsPoints };
 }
