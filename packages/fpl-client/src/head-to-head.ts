@@ -8,7 +8,7 @@ import type {
 
 import { predictBonusPoints } from './bonus-points';
 import type { BonusPrediction } from './bonus-points';
-import { buildNextFixtureByTeam, kickoffMs, projectMultipliers } from './head-to-head-projection';
+import { buildGameweekState, kickoffMs, projectMultipliers } from './head-to-head-projection';
 import type { GameweekState } from './head-to-head-projection';
 
 export type HeadToHeadPosition = 'gk' | 'def' | 'mid' | 'fwd';
@@ -97,19 +97,19 @@ interface HeadToHeadContext extends GameweekState {
 function buildContext(args: ComputeHeadToHeadArgs): HeadToHeadContext {
   const { yourPicks, bootstrap, liveGw, fixtures, bonusMap } = args;
 
-  const playersById = new Map<number, FplPlayer>();
-  for (const player of bootstrap.elements) playersById.set(player.id, player);
-
   const teamsById = new Map<number, TeamRef>();
   for (const team of bootstrap.teams) {
     teamsById.set(team.id, { shortName: team.short_name, code: team.code });
   }
 
   return {
-    playersById,
+    ...buildGameweekState({
+      bootstrap,
+      liveGw,
+      fixtures,
+      gameweek: yourPicks.entry_history.event,
+    }),
     teamsById,
-    liveById: new Map(liveGw.elements.map((e) => [e.id, e])),
-    nextFixtureByTeam: buildNextFixtureByTeam(fixtures, yourPicks.entry_history.event),
     bonus: bonusMap ?? predictBonusPoints(liveGw, fixtures, bootstrap),
   };
 }

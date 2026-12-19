@@ -51,9 +51,9 @@ Sampling pages logarithmically builds the real points-to-rank curve for all
 | sparse                | 24       | 1.17%            | 166.78%   | 166.78%     |
 | **denser at the top** | **42**   | **1.17%**        | **9.54%** | **5.03%**   |
 
-Spot check against live data: entry 219895 has 606 points and FPL reports
-`overall_rank: 4,362,395`. The curve says 4,349,862, out by 0.29%. Entry
-4173513 on 565 points is reported at 6,464,440; the curve says 6,438,004, out
+Spot check against live data: a test entry has 606 points and FPL reports
+`overall_rank: 4,362,395`. The curve says 4,349,862, out by 0.29%. A second
+test entry on 565 points is reported at 6,464,440; the curve says 6,438,004, out
 by 0.41%.
 
 ### Curve accuracy and live accuracy are two different numbers
@@ -111,7 +111,7 @@ never touches the LiveGwDO fan-out.
 
 ## New rank fields we were not reading
 
-| field                     | where                    | GW11 value for entry 219895 |
+| field                     | where                    | GW11 value for a test entry |
 | ------------------------- | ------------------------ | --------------------------- |
 | `percentile_rank`         | entry history row, picks | 90                          |
 | `overall_rank_percentage` | entry history row, picks | `"39"`                      |
