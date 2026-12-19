@@ -48,6 +48,14 @@ function notFoundResponse() {
 
 // Element id -> team id, per page, applied to the bootstrap the routes serve.
 const TEAM_OVERRIDES: WeakMap<Page, Map<number, number>> = new WeakMap();
+// Fixtures added to the served list, per page.
+const EXTRA_FIXTURES: WeakMap<Page, object[]> = new WeakMap();
+
+function fixturesBody(page: Page, fixtures: string): string {
+  const extra = EXTRA_FIXTURES.get(page) ?? [];
+  if (extra.length === 0) return fixtures;
+  return JSON.stringify([...JSON.parse(fixtures), ...extra]);
+}
 
 interface BootstrapShape {
   elements: { id: number; team: number }[];
@@ -96,7 +104,9 @@ async function installWorkerRoutes(page: Page): Promise<void> {
     if (pathname === '/fpl/bootstrap-static-slim')
       return route.fulfill(jsonResponse(bootstrapBody()));
     if (/^\/fpl\/event\/\d+\/live\/$/.test(pathname)) return route.fulfill(jsonResponse(live));
-    if (pathname.startsWith('/fpl/fixtures-slim')) return route.fulfill(jsonResponse(fixtures));
+    if (pathname.startsWith('/fpl/fixtures-slim')) {
+      return route.fulfill(jsonResponse(fixturesBody(page, fixtures)));
+    }
     if (pathname === `/fpl/entry/${ENTRY_ID}/`) return route.fulfill(jsonResponse(entry));
     if (pathname === `/fpl/entry/${ENTRY_ID}/event/37/picks/`)
       return route.fulfill(jsonResponse(picks));
@@ -133,15 +143,37 @@ Given('the Worker returns deterministic live-battle fixtures', async ({ page }) 
   await seedStorage(page);
 });
 
-// Robertson starts on 0 minutes for Liverpool, whose match is still on in
-// these fixtures, so he may yet come on and is not substituted. Chelsea's
-// match is over, so moving him there makes him a blank, which is when the
-// post-subs view swaps him out. Liverpool's match stays live for the battle.
+// Robertson starts on 0 minutes for Liverpool, whose match is in progress in
+// these fixtures, so the post-subs view swaps him out. Chelsea's match is
+// over, which swaps him out too. Moving him to a club whose match has not
+// kicked off keeps him in. Liverpool's match stays live for the battle.
 const ROBERTSON_ID = 15;
 const CHELSEA_TEAM_ID = 6;
+const LATE_HOME_TEAM_ID = 7;
+const LATE_AWAY_TEAM_ID = 8;
 
 Given("Robertson's club have finished their match without him", ({ page }) => {
   TEAM_OVERRIDES.set(page, new Map([[ROBERTSON_ID, CHELSEA_TEAM_ID]]));
+});
+
+Given("Robertson's club have not kicked off yet", ({ page }) => {
+  TEAM_OVERRIDES.set(page, new Map([[ROBERTSON_ID, LATE_HOME_TEAM_ID]]));
+  EXTRA_FIXTURES.set(page, [
+    {
+      id: 104,
+      event: 37,
+      team_h: LATE_HOME_TEAM_ID,
+      team_a: LATE_AWAY_TEAM_ID,
+      started: false,
+      finished: false,
+      finished_provisional: false,
+      kickoff_time: '2026-05-22T16:30:00Z',
+      team_h_score: null,
+      team_a_score: null,
+      team_h_difficulty: 3,
+      team_a_difficulty: 3,
+    },
+  ]);
 });
 
 When('I visit the live-battle dashboard', async ({ page }) => {
