@@ -96,7 +96,7 @@ describeFeature(feature, ({ Scenario }) => {
       Given('the browser supports push notifications', () => undefined);
 
       And('the league-alerts response contains one valid row and one null row', () => {
-        response = [{ league_id: 936326, top_n: 10, swing_n: null }, null];
+        response = [{ league_id: 99000001, top_n: 10, swing_n: null }, null];
       });
 
       When('the response is parsed', () => {
@@ -108,7 +108,7 @@ describeFeature(feature, ({ Scenario }) => {
       });
 
       And('the valid row keeps its league id and thresholds', () => {
-        expect(rules[0]).toEqual({ leagueId: 936326, topN: 10, swingN: null });
+        expect(rules[0]).toEqual({ leagueId: 99000001, topN: 10, swingN: null });
       });
     }
   );

@@ -14,7 +14,7 @@ import type {
 import { isFplEntryHistory } from '../entry-guards';
 
 const SEASON = '2025-26';
-const LEAGUE_ID = 936326;
+const LEAGUE_ID = 99000001;
 const LAST_GAMEWEEK = 38;
 const OVERALL_COHORT_MARKER = '"cohort":"overall"';
 

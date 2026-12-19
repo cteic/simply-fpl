@@ -16,8 +16,17 @@ does not render. Read from here, not from there, when you need the full stats.
 ## Capturing
 
 ```
-node scripts/archive-season.mjs --season=2026-27
+node scripts/archive-season.mjs --season=2026-27 --league=<real league id>
 ```
+
+**Nothing real about a manager reaches the repo.** The script writes every
+league and entry id as a synthetic one (entries from `90000001`, the league
+as `99000001`), names managers "Team <id>" / "Manager <id>", keeps only a
+synthetic identity in `entry.json` and drops past seasons from `history.json`.
+The real-to-synthetic map lives in `.id-map.json` next to this README. It is
+gitignored and must stay on the capturing machine: a top-up without it cannot
+match the managers already archived. `ARCHIVE_ID_MAP` points the script at a
+map somewhere else.
 
 Idempotent and resumable: every output file is skipped if it already exists, so
 a re-run only fetches what is missing. It captures a gameweek only once FPL
