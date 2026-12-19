@@ -43,7 +43,7 @@ function gw11Curve(): RankCurve {
 }
 
 /**
- * Entry 90000995 going into GW12, with 25 scored so far. Its pre-gameweek total
+ * A test entry going into GW12, with 25 scored so far. Its pre-gameweek total
  * and rank are the real post-GW11 figures FPL reports, 606 and 4,362,395, so
  * the fixture is on the same generation as the GW11 curve.
  */
