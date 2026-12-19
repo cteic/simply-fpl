@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.20.2](https://github.com/cteic/simply-fpl/compare/v0.20.1...v0.20.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* **features:** only substitute a starter once their match is over ([509bca9](https://github.com/cteic/simply-fpl/commit/509bca95bb8ca4bebc459e9ccd846989a5721078))
+* **features:** price What if? in the replay with the replay's own estimator ([184e8c6](https://github.com/cteic/simply-fpl/commit/184e8c6dbba9bc94c55ceb295e51c1604fafc237))
+* **features:** rank the replay with the live estimator and its own field ([98099f3](https://github.com/cteic/simply-fpl/commit/98099f381407cd16910e233ef7d3454bd007a4aa))
+* **fpl-client:** give the armband to the vice-captain in post-subs picks ([9d83016](https://github.com/cteic/simply-fpl/commit/9d830165843d7dc57a2ef46a38d66095707296b2))
+* **fpl-client:** let What if? price a change with the live-rank estimator ([936f0c5](https://github.com/cteic/simply-fpl/commit/936f0c5c2487e20327eac9d4ad4179b755be0dc9))
+* **fpl-client:** pass the armband to the vice-captain under Bench Boost ([f7892fd](https://github.com/cteic/simply-fpl/commit/f7892fd3d3a261e4cad08542c9ed62346cbd0425))
+* **fpl-client:** substitute a 0-minute starter once his match kicks off ([056179f](https://github.com/cteic/simply-fpl/commit/056179fe238df6dc93db3622179fd5b1eb128b09))
+* **fpl-client:** substitute a 0-minute starter once his match kicks off ([41a170b](https://github.com/cteic/simply-fpl/commit/41a170b8be28fe7f8cc7489a7062dc244dc29b48))
+* **mobile:** project post-subs points the same way as the post-subs rank ([4fb8953](https://github.com/cteic/simply-fpl/commit/4fb8953f70302d5daf6317c3996b123994ef13cd))
+* **ui:** ease the number ticker from the value on screen ([6437be1](https://github.com/cteic/simply-fpl/commit/6437be10a45f0779781a4a706f095ce15623a93a))
+* **ui:** keep the rank ticker in step with the figures beside it ([83dd48b](https://github.com/cteic/simply-fpl/commit/83dd48b81429bd1154fa78d91bad24e4a02da7d9))
+* **ui:** keep the rank ticker in step with the figures beside it ([cff632d](https://github.com/cteic/simply-fpl/commit/cff632d19a3b99dbb59d0b8cbdd42f5ab7e9865a))
+* **ui:** show the target when a ticker skips a finished tween ([9a22ace](https://github.com/cteic/simply-fpl/commit/9a22acee9251b1f18b97938fff5fdfb32712dc4e))
+* **ui:** stop the consent banner text collapsing on phones, and finish the sm:column sweep ([96836c5](https://github.com/cteic/simply-fpl/commit/96836c5d4b8d03e60bbb616eac430e52adebc5ea))
+* **web:** make the hero and post-subs ranks agree on the live page and the replay ([3e37a96](https://github.com/cteic/simply-fpl/commit/3e37a96f7d91e4301b6cec96a35b23e51d006d43))
+* **web:** price What if? with the live-rank curve, not 700 places a point ([6807bad](https://github.com/cteic/simply-fpl/commit/6807bad014d5374dd738d6bc5afbb50bbaacdf6f))
+* **web:** price What if? with the same estimator as the live rank ([ed20a68](https://github.com/cteic/simply-fpl/commit/ed20a6836b84948f686d0df69c4220daf592ae9e))
+* **web:** rebuild the replay bundle with a recorded field ([35f2d77](https://github.com/cteic/simply-fpl/commit/35f2d77f26f0136179f5d5bc849630200b8c2c9c))
+
 ## [0.20.1](https://github.com/cteic/simply-fpl/compare/v0.20.0...v0.20.1) (2026-12-18)
 
 
