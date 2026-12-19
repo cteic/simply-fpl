@@ -9,7 +9,9 @@ describe('parseEntryId', () => {
   });
 
   it('extracts the ID from a pasted FPL URL', () => {
-    expect(parseEntryId('https://fantasy.premierleague.com/entry/90000995/event/37')).toBe(90000995);
+    expect(parseEntryId('https://fantasy.premierleague.com/entry/90000995/event/37')).toBe(
+      90000995
+    );
     expect(parseEntryId('fantasy.premierleague.com/entry/90098275/')).toBe(90098275);
   });
 

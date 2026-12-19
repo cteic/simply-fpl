@@ -71,7 +71,7 @@ In a real GW38 spot check, our estimate read **~35k** for a team that livefpl re
 
 - **`bootstrap-static.json`** — `events[]` each carry `id`, `average_entry_score` (e.g. GW1 = 54), `finished`, `data_checked`; top-level `total_players` = 13,104,126; 38 events.
 - **`gw<N>/` for N = 1..37** — `live.json.gz` (gzipped FPL `/event/{gw}/live/`: `elements[].stats.total_points`, plus full BPS/minutes stats) and `fixtures.json`.
-- **`league-99000001/entry/<id>/` for ~62 managers** — `entry.json` (has `summary_overall_rank`), `picks/gw<N>.json` (FPL picks: `picks[]`, `active_chip`, `automatic_subs[]`, and an `entry_history` block), and crucially **`history.json`**.
+- **`league-99000001/entry/<id>/` for ~62 managers**: `entry.json` (a synthetic identity only), `picks/gw<N>.json` (FPL picks: `picks[]`, `active_chip`, `automatic_subs[]`, and an `entry_history` block), and crucially **`history.json`**.
 - **`history.json`** is the ground truth. Top-level keys `current` / `past` / `chips`. `current` is a 37-element array, one per finished GW, each entry:
   ```json
   {
@@ -152,7 +152,7 @@ Ship **(a)** as the reliable, offline-validated baseline for launch. Keep flat-7
 
 FPL wipes the 2025/26 endpoints around **Aug 2026**. After that the only ground truth we will ever have for calibrating (a) is whatever we archived first.
 
-**The problem with the current archive for calibration:** it is one thin league — `league-99000001`, ~62 managers, mid-table and skewed. That is fine for the _plumbing_ (and for Phase-1 measurement of the gross error) but it is **too sparse and too skewed** to fit the spread in the **top-1k / 10k / 100k** band, which is exactly where accuracy matters most and where flat-700 fails worst. We cannot calibrate a top-band curve from managers who were never in the top band.
+**The problem with the current archive for calibration:** it is one thin league, `league-99000001`, ~62 managers, mid-table and skewed. That is fine for the _plumbing_ (and for Phase-1 measurement of the gross error) but it is **too sparse and too skewed** to fit the spread in the **top-1k / 10k / 100k** band, which is exactly where accuracy matters most and where flat-700 fails worst. We cannot calibrate a top-band curve from managers who were never in the top band.
 
 **Proposal:** before the wipe, archive a sample **stratified across rank tiers** so the fit has data at every density:
 
