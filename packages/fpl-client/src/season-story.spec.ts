@@ -33,7 +33,7 @@ function history(current: FplEntryHistoryRow[]): FplEntryHistory {
   return { current, past: [], chips: [] };
 }
 
-/** Entry 90000995, gameweeks 1 to 11 of 2026/27, as FPL reports them. */
+/** A test entry, gameweeks 1 to 11 of 2026/27, as FPL reports them. */
 function realSeason(): FplEntryHistory {
   return history([
     row([1, 61, 1_605_173, 1_605_175, 0]),

@@ -1,4 +1,4 @@
-import type { LiveRankEstimate } from '@simplyfpl/fpl-client';
+import type { LiveRankEstimate, RankForPoints } from '@simplyfpl/fpl-client';
 import type {
   FplBootstrapStatic,
   FplEntry,
@@ -18,6 +18,9 @@ export interface LiveRankDataOverride {
   fixtures: FplFixture[] | undefined;
   aggregates?: CohortAggregates | undefined;
   estimate: LiveRankEstimate | null;
+  postSubsEstimate: LiveRankEstimate | null;
+  /** Prices What if? with the same estimator as the ranks above. */
+  rankForPoints?: RankForPoints | null;
   agoMs: number | null;
   replayBanner?: string;
 }

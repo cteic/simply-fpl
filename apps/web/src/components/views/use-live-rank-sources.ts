@@ -2,7 +2,7 @@
 
 import { liveRank } from '@simplyfpl/features';
 import { seasonSparklinePoints } from '@simplyfpl/fpl-client';
-import type { LiveRankEstimate } from '@simplyfpl/fpl-client';
+import type { LiveRankEstimate, RankForPoints } from '@simplyfpl/fpl-client';
 import { t } from '@simplyfpl/i18n';
 import type { FplEntrySnapshot, LiveSquadEvent } from '@simplyfpl/types';
 
@@ -76,6 +76,8 @@ interface RankEstimates {
   estimate: LiveRankEstimate | null;
   postSubsEstimate: LiveRankEstimate | null;
   targets: RankTargets;
+  /** The same estimator for any score. Null until it has what it needs; What if? then uses the flat model. */
+  rankForPoints: RankForPoints | null;
 }
 
 export function useRankEstimates(
@@ -84,7 +86,12 @@ export function useRankEstimates(
 ): RankEstimates {
   const liveEstimate = useLiveRankEstimate(dataOverride ? null : entryId);
   if (dataOverride) {
-    return { estimate: dataOverride.estimate, targets: null, postSubsEstimate: null };
+    return {
+      estimate: dataOverride.estimate,
+      targets: null,
+      postSubsEstimate: dataOverride.postSubsEstimate,
+      rankForPoints: dataOverride.rankForPoints ?? null,
+    };
   }
   const estimate = liveEstimate.estimate;
   const targets = liveEstimate.targets;
@@ -92,9 +99,9 @@ export function useRankEstimates(
   // They used to be worked out separately with the flat model and FPL's raw
   // average, which is zero until a gameweek settles, so the two numbers on one
   // screen were not comparable, and they were still shown after full time.
-  // Replay keeps the old path because it has no live hook to read.
+  // Replay hands over its own pair, worked out the same way.
   const postSubsEstimate = liveEstimate.postSubsEstimate;
-  return { estimate, targets, postSubsEstimate };
+  return { estimate, targets, postSubsEstimate, rankForPoints: liveEstimate.rankForPoints };
 }
 
 export function useSeasonLine(entryId: number, dataOverride: LiveRankDataOverride | undefined) {

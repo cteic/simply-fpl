@@ -34,6 +34,8 @@ function toDataOverride(replayData: ReturnType<typeof useReplayLiveRank>) {
     liveGw: replayData.liveGw,
     fixtures: replayData.fixtures,
     estimate: replayData.estimate,
+    postSubsEstimate: replayData.postSubsEstimate,
+    rankForPoints: replayData.rankForPoints,
     agoMs: replayData.agoMs,
     replayBanner: replayData.replayLabel,
   };
