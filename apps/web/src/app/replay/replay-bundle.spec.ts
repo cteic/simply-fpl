@@ -112,9 +112,11 @@ describeFeature(feature, ({ Scenario }) => {
     Given('the committed replay bundle', () => {
       bundle = readBundle();
     });
-    Then('no bundle file mentions "90041461" or "Team 90041461"', () => {
+    Then('no bundle file mentions an archived entry id', () => {
+      const archivedIds = readdirSync(join(LEAGUE_DIR, 'entry'));
+      expect(archivedIds.length).toBeGreaterThan(0);
       const hits = bundle
-        .filter(({ text }) => text.includes('90041461') || /team 90041461/i.test(text))
+        .filter(({ text }) => archivedIds.some((id) => new RegExp(`\\b${id}\\b`).test(text)))
         .map(({ file }) => file);
       expect(hits).toEqual([]);
     });
