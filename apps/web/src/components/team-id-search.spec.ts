@@ -4,13 +4,15 @@ import { lookupEntry, parseEntryId } from './team-id-search';
 
 describe('parseEntryId', () => {
   it('accepts a plain numeric ID', () => {
-    expect(parseEntryId('219895')).toBe(219895);
-    expect(parseEntryId('  219895 ')).toBe(219895);
+    expect(parseEntryId('90000995')).toBe(90000995);
+    expect(parseEntryId('  90000995 ')).toBe(90000995);
   });
 
   it('extracts the ID from a pasted FPL URL', () => {
-    expect(parseEntryId('https://fantasy.premierleague.com/entry/219895/event/37')).toBe(219895);
-    expect(parseEntryId('fantasy.premierleague.com/entry/4173513/')).toBe(4173513);
+    expect(parseEntryId('https://fantasy.premierleague.com/entry/90000995/event/37')).toBe(
+      90000995
+    );
+    expect(parseEntryId('fantasy.premierleague.com/entry/90098275/')).toBe(90098275);
   });
 
   it('rejects empty, non-numeric, or non-positive input', () => {
@@ -23,7 +25,7 @@ describe('parseEntryId', () => {
 
 describe('lookupEntry', () => {
   it('returns found when the entry resolves', async () => {
-    const result = await lookupEntry(219895, async () => ({ id: 219895 }));
+    const result = await lookupEntry(90000995, async () => ({ id: 90000995 }));
     expect(result.status).toBe('found');
   });
 
@@ -39,7 +41,7 @@ describe('lookupEntry', () => {
     const getEntry = async () => {
       throw new Error('Failed to fetch');
     };
-    const result = await lookupEntry(219895, getEntry);
+    const result = await lookupEntry(90000995, getEntry);
     expect(result.status).toBe('error');
   });
 });

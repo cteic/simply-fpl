@@ -1,34 +1,28 @@
 # FPL test IDs
 
-Real FPL accounts used for manual + prod testing of SimplyFPL. These are real entry/league IDs (semi-public via FPL standings and URLs), distinct from the synthetic e2e fixtures.
+This repo is public, so it holds no real FPL entry or league IDs. Keep the real
+accounts you use for manual and prod testing in a local note, not here.
 
-## Manager entry IDs
+## Synthetic archive IDs
 
-| Entry ID  | Manager        | Team   | Notes                                       |
-| --------- | -------------- | ------ | ------------------------------------------- |
-| `219895`  | Sam J          | #1     | Primary manual-test team (Ireland), ~43k OR |
-| `4173513` | Cameron Hearne | gunmen | Second entry in the H2H prod test URL       |
+The season archives under `var/season-archive/` and `var/cohorts/` replace every
+real entry ID with a synthetic one:
 
-H2H prod test URL: `https://simplyfpl.com/h2h/219895/4173513`
+- Entries: `90000001` upwards. FPL has never issued IDs this high, so none of
+  them points at a real account. Sorting by synthetic ID gives the same order
+  as sorting by the real ID, so replays and backtests are unchanged.
+- League: `99000001` is the archived mini-league in both seasons.
 
-## Sam's leagues (entry `219895`)
+The real-to-synthetic map stays on the capturing machine, outside git. Its
+default path is `var/season-archive/.id-map.json` (gitignored).
+`scripts/archive-season.mjs` reads it and adds new managers to it on each
+top-up.
 
-Private invitational mini-leagues — small, good for league-table and season-archive tests:
-
-| League ID | Members | Name                                                             |
-| --------- | ------- | ---------------------------------------------------------------- |
-| `936326`  | ~50+    | Armchair Football Fanatics — used for the 2025/26 season archive |
-| `1029266` | 8       | HubSpot                                                          |
-| `436348`  | 6       | OFA Admins League                                                |
-| `1056663` | 2       | No Sams Club                                                     |
-| `1057640` | 2       | Jts Vegas Hand Shandy                                            |
-| `1058082` | 2       | Sam/Conor                                                        |
-
-Global / system leagues (huge — never use for bounded archives): `314` Overall, `124` Ireland.
+Global / system leagues are not personal data: `314` Overall, `124` Ireland.
 
 ## Synthetic e2e fixtures (NOT real)
 
-In `apps/web/e2e/fixtures/fpl/` — committed test data, not real accounts:
+In `apps/web/e2e/fixtures/fpl/`: committed test data, not real accounts.
 
 - Entries: `1` "FPL Test FC", `2` "FPL Rival FC", `1001` Seán O'Hara, `1002` Lukas Müller
 - Leagues: `314` "Overall" (stands in for the global league), `1001` "Ireland", `200001` "The Office Bantz"

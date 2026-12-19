@@ -19,7 +19,7 @@ function runHint(search: string, stored: string | null): boolean {
 
 describe('saved-entry hint script', () => {
   it('marks the page when a valid team is saved', () => {
-    expect(runHint('', '219895')).toBe(true);
+    expect(runHint('', '90000995')).toBe(true);
   });
 
   it('leaves first-time visitors alone so the hero paints', () => {
@@ -32,8 +32,8 @@ describe('saved-entry hint script', () => {
   });
 
   it('shows the hero when the URL asks to change or clear the team', () => {
-    expect(runHint('?change=1', '219895')).toBe(false);
-    expect(runHint('?clear=1', '219895')).toBe(false);
+    expect(runHint('?change=1', '90000995')).toBe(false);
+    expect(runHint('?clear=1', '90000995')).toBe(false);
   });
 
   it('does not throw when storage is unavailable', () => {
