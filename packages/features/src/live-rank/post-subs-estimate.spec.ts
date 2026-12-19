@@ -70,24 +70,27 @@ function pick(element: number): FplEntryPick {
   };
 }
 
-function fixture(id: number, [teamH, teamA]: [number, number], finished: boolean): FplFixture {
+type MatchState = 'upcoming' | 'in-play' | 'finished';
+
+function fixture(id: number, [teamH, teamA]: [number, number], state: MatchState): FplFixture {
+  const isFinished = state === 'finished';
   return {
     id,
     event: GW,
-    started: finished,
-    finished,
-    finished_provisional: finished,
-    kickoff_time: finished ? '2026-01-01T12:00:00Z' : '2026-01-01T17:30:00Z',
+    started: state !== 'upcoming',
+    finished: isFinished,
+    finished_provisional: isFinished,
+    kickoff_time: isFinished ? '2026-01-01T12:00:00Z' : '2026-01-01T17:30:00Z',
     team_h: teamH,
     team_a: teamA,
-    team_h_score: finished ? 1 : null,
-    team_a_score: finished ? 0 : null,
+    team_h_score: isFinished ? 1 : null,
+    team_a_score: isFinished ? 0 : null,
     team_h_difficulty: 3,
     team_a_difficulty: 3,
   };
 }
 
-function buildInput(lateMatchFinished: boolean): LiveRankEstimateInput {
+function buildInput(lateMatch: MatchState): LiveRankEstimateInput {
   const ids = Array.from({ length: 15 }, (_, i) => i + 1);
   return {
     entry: {
@@ -141,7 +144,7 @@ function buildInput(lateMatchFinished: boolean): LiveRankEstimateInput {
         return liveEl(id, 90, 4);
       }),
     },
-    fixtures: [fixture(1, [1, 3], true), fixture(2, [LATE_TEAM, 4], lateMatchFinished)],
+    fixtures: [fixture(1, [1, 3], 'finished'), fixture(2, [LATE_TEAM, 4], lateMatch)],
     gw: GW,
   };
 }
@@ -155,7 +158,7 @@ describeFeature(feature, (f) => {
       let postSubs: LiveRankEstimate | null = null;
 
       Given('a starting midfielder on 0 minutes whose match has not kicked off', () => {
-        input = buildInput(false);
+        input = buildInput('upcoming');
       });
       And('a bench midfielder who has played and scored 8 points', () => {
         expect(input.liveGw.elements.find((e) => e.id === BENCH_MID)?.stats.total_points).toBe(8);
@@ -179,7 +182,30 @@ describeFeature(feature, (f) => {
       let postSubs: LiveRankEstimate | null = null;
 
       Given('a starting midfielder on 0 minutes whose match has finished', () => {
-        input = buildInput(true);
+        input = buildInput('finished');
+      });
+      And('a bench midfielder who has played and scored 8 points', () => {
+        expect(input.liveGw.elements.find((e) => e.id === BENCH_MID)?.stats.total_points).toBe(8);
+      });
+      When('the live and post-subs ranks are estimated', () => {
+        live = computeLiveRankEstimate(input);
+        postSubs = computePostSubsRankEstimate(input);
+      });
+      Then('the post-subs rank is better than the live rank', () => {
+        expect(postSubs?.liveRank ?? 0).toBeLessThan(live?.liveRank ?? 0);
+      });
+    }
+  );
+
+  f.Scenario(
+    'A starter on 0 minutes whose match is in progress is substituted',
+    ({ Given, And, When, Then }) => {
+      let input: LiveRankEstimateInput;
+      let live: LiveRankEstimate | null = null;
+      let postSubs: LiveRankEstimate | null = null;
+
+      Given('a starting midfielder on 0 minutes whose match is in progress', () => {
+        input = buildInput('in-play');
       });
       And('a bench midfielder who has played and scored 8 points', () => {
         expect(input.liveGw.elements.find((e) => e.id === BENCH_MID)?.stats.total_points).toBe(8);

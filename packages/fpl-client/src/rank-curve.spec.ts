@@ -159,7 +159,7 @@ describeFeature(feature, ({ Scenario }) => {
     });
 
     And("the curve reproduces a known entry's published overall rank", () => {
-      // entry 90000995 after GW11: 606 points, FPL reports overall_rank 4,362,395
+      // a test entry after GW11: 606 points, FPL reports overall_rank 4,362,395
       const estimated = rankForPoints(curve, 606);
       const errorPct = (Math.abs(estimated - 4_362_395) / 4_362_395) * 100;
       expect(errorPct).toBeLessThan(1);
