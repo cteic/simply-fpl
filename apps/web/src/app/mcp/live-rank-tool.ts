@@ -1,10 +1,10 @@
 import {
-  applyAutosubs,
   calculateLivePoints,
   estimateLiveRankSmart,
   getCurrentGameweek,
+  projectPostSubsPicks,
 } from '@simplyfpl/fpl-client';
-import type { FplEntrySnapshot, FplLiveGameweek } from '@simplyfpl/types';
+import type { FplEntrySnapshot, FplFixture, FplLiveGameweek } from '@simplyfpl/types';
 
 import type { McpTool, ToolDefinition, ToolResult } from './protocol';
 
@@ -66,6 +66,25 @@ function isFplLiveGameweek(value: unknown): value is FplLiveGameweek {
   );
 }
 
+function isFplFixture(value: unknown): value is FplFixture {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'id' in value &&
+    typeof value.id === 'number' &&
+    'team_h' in value &&
+    typeof value.team_h === 'number' &&
+    'team_a' in value &&
+    typeof value.team_a === 'number' &&
+    'finished' in value &&
+    typeof value.finished === 'boolean'
+  );
+}
+
+function isFplFixtureList(value: unknown): value is FplFixture[] {
+  return Array.isArray(value) && value.every(isFplFixture);
+}
+
 export type FetchJson = (url: string) => Promise<unknown>;
 
 export function createTimeoutFetchJson(timeoutMs: number): FetchJson {
@@ -103,6 +122,28 @@ export interface LiveRankPayload {
   source: string;
 }
 
+interface GameweekLive {
+  liveBody: FplLiveGameweek;
+  fixturesBody: FplFixture[];
+}
+
+async function fetchGameweekLive(
+  gw: number,
+  { apiBaseUrl, fetchJson }: LiveRankToolOptions
+): Promise<GameweekLive> {
+  const [liveBody, fixturesBody] = await Promise.all([
+    fetchJson(`${apiBaseUrl}/fpl/event/${gw}/live/`),
+    fetchJson(`${apiBaseUrl}/fpl/fixtures-slim?event=${gw}`),
+  ]);
+  if (!isFplLiveGameweek(liveBody)) {
+    throw new Error(`Live gameweek data unavailable for gameweek ${gw}`);
+  }
+  if (!isFplFixtureList(fixturesBody)) {
+    throw new Error(`Fixtures unavailable for gameweek ${gw}`);
+  }
+  return { liveBody, fixturesBody };
+}
+
 export async function computeLiveRank(
   entryId: number,
   { apiBaseUrl, fetchJson }: LiveRankToolOptions
@@ -118,13 +159,16 @@ export async function computeLiveRank(
     throw new Error(`Picks are not available yet for entry ${entryId} in gameweek ${gw}`);
   }
 
-  const liveBody = await fetchJson(`${apiBaseUrl}/fpl/event/${gw}/live/`);
-  if (!isFplLiveGameweek(liveBody)) {
-    throw new Error(`Live gameweek data unavailable for gameweek ${gw}`);
-  }
+  const { liveBody, fixturesBody } = await fetchGameweekLive(gw, { apiBaseUrl, fetchJson });
 
   const livePoints = calculateLivePoints(picks, liveBody);
-  const postSubsPicks = applyAutosubs(picks, liveBody, bootstrap);
+  // Fixtures tell a starter yet to kick off apart from one who sat out, as on the live page.
+  const postSubsPicks = projectPostSubsPicks({
+    picks,
+    liveGw: liveBody,
+    bootstrap,
+    fixtures: fixturesBody,
+  });
   const postSubsPoints = calculateLivePoints(postSubsPicks, liveBody);
   const averageScore = bootstrap.events.find((event) => event.id === gw)?.average_entry_score ?? 0;
   const preGwRank = entry.summary_overall_rank;
