@@ -1,6 +1,7 @@
 import { SITE_NAME } from '@/lib/site-url';
 
 import { createLiveRankTool, createTimeoutFetchJson, UPSTREAM_TIMEOUT_MS } from './live-rank-tool';
+import { createMatchdayBriefTool } from './matchday-brief-tool';
 import {
   handleJsonRpc,
   JSON_RPC_ERROR_CODES,
@@ -27,6 +28,7 @@ function buildTools(): McpTool[] {
   return [
     createLiveRankTool({ apiBaseUrl: API_BASE_URL, fetchJson }),
     createSeasonRetrievalTool({ apiBaseUrl: API_BASE_URL, fetchJson }),
+    createMatchdayBriefTool(),
   ];
 }
 

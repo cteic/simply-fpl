@@ -196,3 +196,5 @@ export {
   settleRound,
 } from './prediction-settlement';
 export type { PredictionResults } from './prediction-settlement';
+export { buildMatchdayBrief } from './matchday-brief';
+export type { MatchdayBriefInput } from './matchday-brief';
