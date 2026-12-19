@@ -7,7 +7,7 @@ const feature = await loadFeature('./replay-bundle.feature');
 
 const REPO_ROOT = resolve(__dirname, '../../../../..');
 const BUNDLE_DIR = join(REPO_ROOT, 'apps/web/public/replay/2025-26');
-const LEAGUE_DIR = join(REPO_ROOT, 'var/season-archive/2025-26/league-936326');
+const LEAGUE_DIR = join(REPO_ROOT, 'var/season-archive/2025-26/league-99000001');
 
 const NAME_FIELDS = new Set([
   'name',
@@ -112,9 +112,11 @@ describeFeature(feature, ({ Scenario }) => {
     Given('the committed replay bundle', () => {
       bundle = readBundle();
     });
-    Then('no bundle file mentions "1831434" or "POMO"', () => {
+    Then('no bundle file mentions an archived entry id', () => {
+      const archivedIds = readdirSync(join(LEAGUE_DIR, 'entry'));
+      expect(archivedIds.length).toBeGreaterThan(0);
       const hits = bundle
-        .filter(({ text }) => text.includes('1831434') || /pomo/i.test(text))
+        .filter(({ text }) => archivedIds.some((id) => new RegExp(`\\b${id}\\b`).test(text)))
         .map(({ file }) => file);
       expect(hits).toEqual([]);
     });

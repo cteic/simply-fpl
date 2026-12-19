@@ -91,7 +91,7 @@ describeFeature(feature, ({ Scenario }) => {
       let archive: RivalArchive;
       let result: BacktestResult;
 
-      Given('the archived 2025-26 season for league 936326', () => {
+      Given('the archived 2025-26 season for league 99000001', () => {
         archive = loadRivalArchive(REPO_ROOT);
         expect(archive.managers.length).toBeGreaterThan(0);
       });
@@ -117,7 +117,7 @@ describeFeature(feature, ({ Scenario }) => {
           }
           process.stdout.write(
             [
-              `Captain backtest: league 936326, GW${FIRST_GAMEWEEK}-${LAST_GAMEWEEK}, ${result.samples} manager-gameweeks`,
+              `Captain backtest: league 99000001, GW${FIRST_GAMEWEEK}-${LAST_GAMEWEEK}, ${result.samples} manager-gameweeks`,
               `  rule (RFC 008 5.2): ${percent(result.rule)}`,
               `  most-captained baseline: ${percent(result.mostCaptained)}`,
               `  repeat baseline: ${percent(result.repeat)}`,

@@ -23,7 +23,7 @@ const SEASON_ROOT = join(
   '2025-26'
 );
 
-export const ARCHIVE_LEAGUE_ID = 936326;
+export const ARCHIVE_LEAGUE_ID = 99000001;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
