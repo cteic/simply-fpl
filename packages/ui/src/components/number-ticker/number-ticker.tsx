@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Text } from 'tamagui';
 import type { TextProps } from 'tamagui';
 
-import { isTweenDone, retargetTween, tweenValueAt } from './number-ticker-tween';
+import { useReducedMotion } from '../../hooks/use-reduced-motion';
+import { isTweenDone, nextTween, tweenValueAt } from './number-ticker-tween';
 import type { TickerTween } from './number-ticker-tween';
 
 /**
@@ -17,6 +18,10 @@ import type { TickerTween } from './number-ticker-tween';
  * on load and deterministic for snapshot tests. Pass a `format` to control how
  * the number is rendered (e.g. `toLocaleString`). Renders `placeholder` for
  * null. Eased over `durationMs` (kept ≤ 1.2s per the design system).
+ *
+ * A change that arrives while the previous one is still easing snaps straight
+ * to the new value, so the ticker never lags the figures beside it. Reduced
+ * motion snaps every change.
  */
 
 interface NumberTickerProps extends Omit<TextProps, 'children'> {
@@ -29,7 +34,7 @@ interface NumberTickerProps extends Omit<TextProps, 'children'> {
 export function NumberTicker({
   value,
   format = (n) => String(n),
-  durationMs = 700,
+  durationMs = 400,
   placeholder = '—',
   ...textProps
 }: NumberTickerProps) {
@@ -38,6 +43,7 @@ export function NumberTicker({
     value === null ? null : { from: value, to: value, startedAt: 0 }
   );
   const rafRef = useRef<number | null>(null);
+  const isReducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (value === null) {
@@ -59,8 +65,12 @@ export function NumberTicker({
       return undefined;
     }
 
-    const tween = retargetTween({ previous, to: value, now, durationMs });
+    const tween = nextTween({ previous, to: value, now, durationMs, isReducedMotion });
     tweenRef.current = tween;
+    if (tween.from === tween.to) {
+      setDisplay(value);
+      return undefined;
+    }
 
     function step(now: number): void {
       setDisplay(tweenValueAt(tween, now, durationMs));
@@ -73,7 +83,7 @@ export function NumberTicker({
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
-  }, [value, durationMs]);
+  }, [value, durationMs, isReducedMotion]);
 
   return <Text {...textProps}>{display === null ? placeholder : format(display)}</Text>;
 }

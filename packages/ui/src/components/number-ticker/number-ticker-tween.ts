@@ -1,11 +1,12 @@
 /**
  * The easing state behind NumberTicker, kept free of React so it can be tested.
  *
- * A tween eases from one number to another over a fixed duration. When the
- * target changes mid-flight, the next tween starts from the number on screen
- * at that moment. Starting from the previous target instead made the ticker
- * jump backwards on every update, and a value that changes faster than the
- * duration never got past its first figure.
+ * A tween eases from one number to another over a fixed duration. Other
+ * figures beside the ticker (a post-subs line, a movement badge) jump straight
+ * to each new value, so the ticker must never lag behind them for long. When a
+ * new target arrives while the previous change is still settling, as in a
+ * replay at 16x, the ticker snaps to it rather than chasing it. With reduced
+ * motion it always snaps.
  */
 
 export interface TickerTween {
@@ -31,17 +32,20 @@ export function isTweenDone(tween: TickerTween, now: number, durationMs: number)
 }
 
 /**
- * A tween towards `to` that starts from wherever `previous` is showing at
- * `now`. With no previous tween there is nothing to ease from, so the new
- * value shows at once.
+ * The tween towards `to`. It eases from the value on screen when the previous
+ * change has settled. It snaps (from === to) when there is no previous tween,
+ * when the previous change is still in flight, or when motion is reduced.
  */
-export function retargetTween(input: {
+export function nextTween(input: {
   previous: TickerTween | null;
   to: number;
   now: number;
   durationMs: number;
+  isReducedMotion: boolean;
 }): TickerTween {
-  const { previous, to, now, durationMs } = input;
-  const from = previous ? tweenValueAt(previous, now, durationMs) : to;
+  const { previous, to, now, durationMs, isReducedMotion } = input;
+  const shouldSnap =
+    previous === null || isReducedMotion || !isTweenDone(previous, now, durationMs);
+  const from = shouldSnap ? to : tweenValueAt(previous, now, durationMs);
   return { from, to, startedAt: now };
 }
