@@ -27,7 +27,7 @@ const ARCHIVE_ROOT = join(
 
 // Recorded flat-700 baseline (RFC 006 Phase 1). These are the measured median
 // absolute percent errors of the SHIPPING estimateLiveRank against the
-// committed 2025-26 archive (league 936326, 2232 net-points pairs). The gate
+// committed 2025-26 archive (league 99000001, 2232 net-points pairs). The gate
 // asserts the model does not regress PAST these ceilings; Phase 2 tightens them
 // to the new model's results.
 const BASELINE_OVERALL_MEDIAN_ABS_PCT = 0.15;
