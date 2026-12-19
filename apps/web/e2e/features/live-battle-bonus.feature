@@ -20,7 +20,13 @@ Feature: Live Battle PTS column and autosubs toggle
     Then the autosubs toggle is visible
     And switching to Post subs changes the displayed GW points
 
-  Scenario: A starter whose match is still on is not substituted yet
+  Scenario: A starter on 0 minutes whose match is in progress is substituted
+    When I visit the live-battle dashboard
+    Then the autosubs toggle is visible
+    And switching to Post subs changes the displayed GW points
+
+  Scenario: A starter whose match has not kicked off is not substituted yet
+    Given Robertson's club have not kicked off yet
     When I visit the live-battle dashboard
     Then the autosubs toggle is not shown
 
