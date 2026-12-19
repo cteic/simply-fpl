@@ -9,7 +9,7 @@ export interface LoadArchiveOptions {
 }
 
 const DEFAULT_SEASON = '2025-26';
-const DEFAULT_LEAGUE_ID = 936326;
+const DEFAULT_LEAGUE_ID = 99000001;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;

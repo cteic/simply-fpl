@@ -2,7 +2,7 @@ Feature: Settling match-day predictions
   Code settles every question in a round from live data, and says which answer
   was correct. One point per correct answer. Nobody marks anything.
 
-  The replay scenarios use the archived 2025-26 season for league 936326.
+  The replay scenarios use the archived 2025-26 season for league 99000001.
   Outcomes are listed in template order: captain over or under, league top
   scorer, head to head, differential, clean sheet.
 
@@ -10,14 +10,14 @@ Feature: Settling match-day predictions
     Given the archived league at the gameweek 10 deadline
     And the prediction round is built
     When I settle the round with the archived results
-    Then the outcomes are "over | 219895 | 1831434 | yes | yes"
+    Then the outcomes are "over | 90000995 | 90041461 | yes | yes"
     And the settlement is complete
 
   Scenario: A second replayed gameweek settles the other way
     Given the archived league at the gameweek 20 deadline
     And the prediction round is built
     When I settle the round with the archived results
-    Then the outcomes are "under | 1831434 | 876937 | yes | no"
+    Then the outcomes are "under | 90041461 | 90001961 | yes | no"
     And the settlement is complete
 
   Scenario: A postponed fixture voids the questions that depend on it
@@ -25,7 +25,7 @@ Feature: Settling match-day predictions
     And the prediction round is built
     And fixture 96 is dropped from the gameweek
     When I settle the round with the archived results
-    Then the outcomes are "void fixture_postponed | 219895 | 1831434 | yes | yes"
+    Then the outcomes are "void fixture_postponed | 90000995 | 90041461 | yes | yes"
     And the settlement is complete
     And a player who gave every correct answer scores 4
 
@@ -34,7 +34,7 @@ Feature: Settling match-day predictions
     And the prediction round is built
     And fixture 92 is moved to gameweek 12
     When I settle the round with the archived results
-    Then the outcomes are "over | 219895 | 1831434 | yes | void fixture_postponed"
+    Then the outcomes are "over | 90000995 | 90041461 | yes | void fixture_postponed"
 
   Scenario: Managers level on points are both correct
     Given a league of 3 managers at the gameweek 5 deadline
