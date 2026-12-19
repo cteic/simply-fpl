@@ -71,7 +71,7 @@ In a real GW38 spot check, our estimate read **~35k** for a team that livefpl re
 
 - **`bootstrap-static.json`** — `events[]` each carry `id`, `average_entry_score` (e.g. GW1 = 54), `finished`, `data_checked`; top-level `total_players` = 13,104,126; 38 events.
 - **`gw<N>/` for N = 1..37** — `live.json.gz` (gzipped FPL `/event/{gw}/live/`: `elements[].stats.total_points`, plus full BPS/minutes stats) and `fixtures.json`.
-- **`league-99000001/entry/<id>/` for ~62 managers** — `entry.json` (has `summary_overall_rank`), `picks/gw<N>.json` (FPL picks: `picks[]`, `active_chip`, `automatic_subs[]`, and an `entry_history` block), and crucially **`history.json`**.
+- **`league-99000001/entry/<id>/` for ~62 managers** — `entry.json` (a synthetic identity only), `picks/gw<N>.json` (FPL picks: `picks[]`, `active_chip`, `automatic_subs[]`, and an `entry_history` block), and crucially **`history.json`**.
 - **`history.json`** is the ground truth. Top-level keys `current` / `past` / `chips`. `current` is a 37-element array, one per finished GW, each entry:
   ```json
   {
