@@ -21,13 +21,21 @@
 //   league-<id>/entry/<id>/picks/gw<N>.json
 //   manifest.json
 //
+// The repo is public, so nothing real about a manager is written. Every
+// league and entry id on disk is synthetic, names become "Team <id>" and
+// "Manager <id>", entry.json keeps only a synthetic identity, and
+// history.json drops past seasons. The real-to-synthetic map lives in a
+// gitignored file (ARCHIVE_ID_MAP, default var/season-archive/.id-map.json)
+// so a top-up run finds the same synthetic ids. Without that file a top-up
+// cannot match existing entries: keep it on the capturing machine.
+//
 // Usage:
-//   node scripts/archive-season.mjs
-//   node scripts/archive-season.mjs --season=2025-26 --league=936326
-//   node scripts/archive-season.mjs --max-entries=5   (quick smoke test)
+//   node scripts/archive-season.mjs --league=<real league id>
+//   node scripts/archive-season.mjs --season=2026-27 --league=<real league id>
+//   node scripts/archive-season.mjs --league=<id> --max-entries=5   (quick smoke test)
 //
 // Run from a network that can reach fantasy.premierleague.com (e.g. a laptop).
-import { access, mkdir, readdir, rename, stat, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
@@ -52,15 +60,114 @@ const BACKOFF_CAP_MS = 60_000;
 
 const args = parseArgs(process.argv.slice(2));
 const SEASON = String(args.season ?? '2025-26');
-const LEAGUE_ID = Number(args.league ?? 936326);
+const LEAGUE_ID = Number(args.league);
+if (!Number.isInteger(LEAGUE_ID) || LEAGUE_ID <= 0) {
+  process.stderr.write('pass the real mini-league id to capture: --league=<id>\n');
+  process.exit(1);
+}
 const MAX_ENTRIES = args['max-entries'] ? Number(args['max-entries']) : null;
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(scriptDir, '..');
 const OUT_ROOT = args.out ? String(args.out) : join(repoRoot, 'var', 'season-archive', SEASON);
-const LEAGUE_DIR = join(OUT_ROOT, `league-${LEAGUE_ID}`);
+const ID_MAP_PATH =
+  process.env['ARCHIVE_ID_MAP'] ?? join(repoRoot, 'var', 'season-archive', '.id-map.json');
+
+// Synthetic ids start far above any id FPL has issued, so none can point at a
+// real account.
+const SYNTHETIC_ENTRY_BASE = 90_000_000;
+const SYNTHETIC_LEAGUE_BASE = 99_000_000;
+
+const idMap = await loadIdMap();
+const SYNTHETIC_LEAGUE_ID = syntheticId(idMap.leagues, LEAGUE_ID, SYNTHETIC_LEAGUE_BASE);
+const LEAGUE_DIR = join(OUT_ROOT, `league-${SYNTHETIC_LEAGUE_ID}`);
+const LEAGUE_LABEL = `Archive league ${SEASON}`;
 
 let lastRequestAt = 0;
+
+async function loadIdMap() {
+  try {
+    const raw = JSON.parse(await readFile(ID_MAP_PATH, 'utf8'));
+    return { entries: raw.entries ?? {}, leagues: raw.leagues ?? {} };
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+    return { entries: {}, leagues: {} };
+  }
+}
+
+async function saveIdMap() {
+  await writeJsonAtomic(ID_MAP_PATH, {
+    note: 'Real FPL id -> synthetic id. Private: never commit.',
+    ...idMap,
+  });
+}
+
+// Look up a real id, or give it the next unused synthetic id.
+function syntheticId(table, realId, base) {
+  const known = table[String(realId)];
+  if (typeof known === 'number') return known;
+  const next = Math.max(base, ...Object.values(table)) + 1;
+  table[String(realId)] = next;
+  return next;
+}
+
+function entryId(realId) {
+  return syntheticId(idMap.entries, realId, SYNTHETIC_ENTRY_BASE);
+}
+
+function anonymiseRows(section) {
+  if (!section) return section;
+  const results = (section.results ?? []).map((row) => {
+    const id = entryId(row.entry);
+    return {
+      ...row,
+      id,
+      entry: id,
+      entry_name: `Team ${id}`,
+      player_name: `Manager ${id}`,
+      club_badge_src: null,
+    };
+  });
+  return { ...section, results };
+}
+
+function anonymiseStandings(page) {
+  const league = page?.league && {
+    ...page.league,
+    id: SYNTHETIC_LEAGUE_ID,
+    name: LEAGUE_LABEL,
+    admin_entry:
+      typeof page.league.admin_entry === 'number' ? entryId(page.league.admin_entry) : null,
+    cup_league: null,
+  };
+  return {
+    ...page,
+    league,
+    standings: anonymiseRows(page?.standings),
+    new_entries: anonymiseRows(page?.new_entries),
+  };
+}
+
+// Nothing reads entry.json, so keep only a synthetic identity.
+function anonymiseEntry(entry, id) {
+  return {
+    id,
+    name: `Team ${id}`,
+    player_first_name: 'Manager',
+    player_last_name: String(id),
+    started_event: entry?.started_event ?? null,
+  };
+}
+
+// Past seasons are read by nothing and fingerprint a manager.
+function anonymiseHistory(history) {
+  return { ...history, past: [] };
+}
+
+function anonymisePicks(picks, id) {
+  const subs = picks.automatic_subs ?? [];
+  return { ...picks, automatic_subs: subs.map((sub) => ({ ...sub, entry: id })) };
+}
 
 function log(msg) {
   process.stdout.write(`[${new Date().toISOString()}] ${msg}\n`);
@@ -142,10 +249,15 @@ async function fetchJson(path, { allow404 = false } = {}) {
 
 // Fetch+write only when the target file is missing. Returns 'written',
 // 'skipped', or 'missing' (404 with allow404).
-async function captureFile(filePath, path, { gzip = false, allow404 = false } = {}) {
+async function captureFile(
+  filePath,
+  path,
+  { gzip = false, allow404 = false, transform = (d) => d } = {}
+) {
   if (await pathExists(filePath)) return 'skipped';
-  const data = await fetchJson(path, { allow404 });
-  if (data === null) return 'missing';
+  const fetched = await fetchJson(path, { allow404 });
+  if (fetched === null) return 'missing';
+  const data = transform(fetched);
   if (gzip) await writeGzipAtomic(filePath, data);
   else await writeJsonAtomic(filePath, data);
   return 'written';
@@ -180,18 +292,19 @@ async function collectLeagueEntries() {
     const pageData = await fetchJson(
       `/leagues-classic/${LEAGUE_ID}/standings/?page_standings=${page}`
     );
-    await writeJsonAtomic(pageFile, pageData);
-    leagueName = leagueName ?? pageData?.league?.name ?? null;
     const results = pageData?.standings?.results ?? [];
     for (const row of results) {
       if (typeof row.entry === 'number') entryIds.push(row.entry);
     }
+    await writeJsonAtomic(pageFile, anonymiseStandings(pageData));
+    leagueName = LEAGUE_LABEL;
     log(`standings page ${page}: ${results.length} entries`);
     if (!pageData?.standings?.has_next) break;
     page += 1;
   }
   let unique = [...new Set(entryIds)];
   if (MAX_ENTRIES) unique = unique.slice(0, MAX_ENTRIES);
+  await saveIdMap();
   return { entryIds: unique, leagueName, pages: page };
 }
 
@@ -199,16 +312,20 @@ async function captureEntries(entryIds, finalGws) {
   let missingPicks = 0;
   for (let i = 0; i < entryIds.length; i++) {
     const id = entryIds[i];
-    const entryDir = join(LEAGUE_DIR, 'entry', String(id));
+    const syntheticEntryId = entryId(id);
+    const entryDir = join(LEAGUE_DIR, 'entry', String(syntheticEntryId));
     const entryData = await fetchJson(`/entry/${id}/`);
-    await writeJsonAtomic(join(entryDir, 'entry.json'), entryData);
+    await writeJsonAtomic(
+      join(entryDir, 'entry.json'),
+      anonymiseEntry(entryData, syntheticEntryId)
+    );
     const historyData = await fetchJson(`/entry/${id}/history/`);
-    await writeJsonAtomic(join(entryDir, 'history.json'), historyData);
+    await writeJsonAtomic(join(entryDir, 'history.json'), anonymiseHistory(historyData));
     for (const gw of finalGws) {
       const result = await captureFile(
         join(entryDir, 'picks', `gw${gw}.json`),
         `/entry/${id}/event/${gw}/picks/`,
-        { allow404: true }
+        { allow404: true, transform: (picks) => anonymisePicks(picks, syntheticEntryId) }
       );
       if (result === 'missing') missingPicks += 1;
     }
@@ -291,7 +408,7 @@ async function writeManifest(bootstrap, finalGws, pendingGws, league, missingPic
       note: gameweekNote,
     },
     league: {
-      id: LEAGUE_ID,
+      id: SYNTHETIC_LEAGUE_ID,
       name: league.leagueName,
       standingsPages: league.pages,
       entryCount: league.entryIds.length,

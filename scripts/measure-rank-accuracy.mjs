@@ -18,7 +18,7 @@
 //
 // Usage:
 //   node scripts/measure-rank-accuracy.mjs
-//   node scripts/measure-rank-accuracy.mjs --season=2025-26 --league=936326
+//   node scripts/measure-rank-accuracy.mjs --season=2025-26 --league=99000001
 //   node scripts/measure-rank-accuracy.mjs --no-write   (skip the JSON report)
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -144,7 +144,7 @@ function printResult(result) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const season = typeof args.season === 'string' ? args.season : '2025-26';
-  const leagueId = args.league ? Number(args.league) : 936326;
+  const leagueId = args.league ? Number(args.league) : 99000001;
 
   process.stdout.write(`Loading archive: ${join(ARCHIVE_ROOT, season)} (league ${leagueId})\n`);
   const archive = loadArchive(ARCHIVE_ROOT, { season, leagueId });

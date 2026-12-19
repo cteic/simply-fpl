@@ -39,8 +39,8 @@ afterEach(() => {
 describe('saved entry id', () => {
   it('reads a valid saved id', () => {
     const { store } = installFakeWindow();
-    store.set(SAVED_ENTRY_ID_KEY, '219895');
-    expect(readSavedEntryId()).toBe(219895);
+    store.set(SAVED_ENTRY_ID_KEY, '90000995');
+    expect(readSavedEntryId()).toBe(90000995);
   });
 
   it('returns null when unset or invalid', () => {
@@ -56,14 +56,14 @@ describe('saved entry id', () => {
     installFakeWindow();
     const listener = vi.fn();
     window.addEventListener(CHANGE_EVENT, listener);
-    setSavedEntryId(219895);
-    expect(readSavedEntryId()).toBe(219895);
+    setSavedEntryId(90000995);
+    expect(readSavedEntryId()).toBe(90000995);
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
   it('clears the id and notifies subscribers when a team is deselected', () => {
     const { store } = installFakeWindow();
-    store.set(SAVED_ENTRY_ID_KEY, '219895');
+    store.set(SAVED_ENTRY_ID_KEY, '90000995');
     const listener = vi.fn();
     window.addEventListener(CHANGE_EVENT, listener);
     setSavedEntryId(null);

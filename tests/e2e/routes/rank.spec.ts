@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { collectPageErrors } from '../_helpers/page-errors';
 import { installWorkerMocks } from '../_helpers/worker-mocks';
 
-const ENTRY_ID = 219895;
+const ENTRY_ID = 90000995;
 
 test(`/rank/${ENTRY_ID} redirects to / without browser errors`, async ({ page }) => {
   await installWorkerMocks(page);

@@ -4,7 +4,7 @@ Status: Draft
 Author: Pete
 Last updated: 2026-12-08
 Workstream slug: `rival-dossier`
-Depends on: RFC 002 (rivals view, supplies the rival list and the screen this lives on); Frank on-demand (`apps/web/src/app/api/frank/ask/route.ts`, supplies the quota and the server-side model call); the season archive (`var/season-archive/2025-26/league-936326`, supplies the backtest data).
+Depends on: RFC 002 (rivals view, supplies the rival list and the screen this lives on); Frank on-demand (`apps/web/src/app/api/frank/ask/route.ts`, supplies the quota and the server-side model call); the season archive (`var/season-archive/2025-26/league-99000001`, supplies the backtest data).
 
 ## 1. Problem statement
 
@@ -141,7 +141,7 @@ An entry link is a claim, not proof, because FPL has no sign-in to check against
 
 The archive makes this testable before launch. This follows the RFC 006 rule: measure the thing that ships.
 
-**Captain prediction backtest.** For every manager in archive league 936326 and every gameweek from GW6, build the profile from earlier gameweeks only, predict the captain, compare with the real pick.
+**Captain prediction backtest.** For every manager in archive league 99000001 and every gameweek from GW6, build the profile from earlier gameweeks only, predict the captain, compare with the real pick.
 
 | Baseline   | Meaning                                          |
 | ---------- | ------------------------------------------------ |
