@@ -11,7 +11,7 @@ Feature: Synthetic season replay bundle
 
   Scenario: No real manager identity appears anywhere in the bundle
     Given the committed replay bundle
-    Then no bundle file mentions "1831434" or "POMO"
+    Then no bundle file mentions an archived entry id
     And every name field in the bundle belongs to the demo manager
 
   Scenario: The demo squad is not copied from an archived manager

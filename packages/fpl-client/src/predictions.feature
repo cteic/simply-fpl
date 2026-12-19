@@ -3,7 +3,7 @@ Feature: Match-day prediction rounds
   round of five questions built from its own captaincy, ownership and table.
   Nobody writes the questions.
 
-  The replay scenarios use the archived 2025-26 season for league 936326.
+  The replay scenarios use the archived 2025-26 season for league 99000001.
 
   Scenario: The captain question uses the league's most-captained player
     Given the archived league at the gameweek 10 deadline
@@ -16,12 +16,12 @@ Feature: Match-day prediction rounds
   Scenario: The top scorer question offers the top four of the league table
     Given the archived league at the gameweek 10 deadline
     When I build the prediction round
-    Then the top scorer question offers entries "7809413, 113765, 1831434, 219895"
+    Then the top scorer question offers entries "90097943, 90000718, 90041461, 90000995"
 
   Scenario: The head to head pairs the closest neighbours in the table
     Given the archived league at the gameweek 10 deadline
     When I build the prediction round
-    Then the head to head is between entries "113765, 1831434"
+    Then the head to head is between entries "90000718, 90041461"
 
   Scenario: The differential is a player almost nobody in the league owns
     Given the archived league at the gameweek 10 deadline

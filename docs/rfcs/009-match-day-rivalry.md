@@ -102,7 +102,7 @@ The Worker cannot run this for every pair of managers. Version 1 lets a Pro user
 
 ## 7. How we know it works
 
-**Calibration backtest.** Archive league 936326 gives every pair of managers for 38 gameweeks. For each pair, compute the pre-kick-off win probability from deadline picks, then compare with the real result.
+**Calibration backtest.** Archive league 99000001 gives every pair of managers for 38 gameweeks. For each pair, compute the pre-kick-off win probability from deadline picks, then compare with the real result.
 
 - Report the Brier score (mean squared error of a probability, lower is better).
 - Report a reliability table: of all predictions between 60% and 70%, how many won.

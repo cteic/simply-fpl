@@ -50,17 +50,17 @@ Rank 1,234 → page 25 matches RFC §10 exactly. Rank 1,282 → page 26, positio
 
 Rows below are **derived/expected** — mark ✅/❌ after re-running the script on a developer machine.
 
-| League    | Approx entries | Page param | Expected count | Expected first rank | Expected last rank | Expected `has_next` | Verified |
-| --------- | -------------- | ---------- | -------------- | ------------------- | ------------------ | ------------------- | -------- |
-| `936326`  | 62             | 1          | 50             | 1                   | 50                 | `true`              | ⬜       |
-| `936326`  | 62             | 2          | 12             | 51                  | 62                 | `false`             | ⬜       |
-| `936326`  | 62             | 3          | 0              | —                   | —                  | `false`             | ⬜       |
-| `1029266` | 8              | 1          | 8              | 1                   | 8                  | `false`             | ⬜       |
-| `124`     | 343,305        | 1          | 50             | 1                   | 50                 | `true`              | ⬜       |
-| `124`     | 343,305        | 26         | 50             | 1,251               | 1,300              | `true`              | ⬜       |
-| `124`     | 343,305        | 27         | 50             | 1,301               | 1,350              | `true`              | ⬜       |
-| `314`     | 12,976,748     | 1          | 50             | 1                   | 50                 | `true`              | ⬜       |
-| `314`     | 12,976,748     | 600        | 50             | 29,951              | 30,000             | `true`              | ⬜       |
+| League        | Approx entries | Page param | Expected count | Expected first rank | Expected last rank | Expected `has_next` | Verified |
+| ------------- | -------------- | ---------- | -------------- | ------------------- | ------------------ | ------------------- | -------- |
+| `<LEAGUE_62>` | 62             | 1          | 50             | 1                   | 50                 | `true`              | ⬜       |
+| `<LEAGUE_62>` | 62             | 2          | 12             | 51                  | 62                 | `false`             | ⬜       |
+| `<LEAGUE_62>` | 62             | 3          | 0              | —                   | —                  | `false`             | ⬜       |
+| `<LEAGUE_8>`  | 8              | 1          | 8              | 1                   | 8                  | `false`             | ⬜       |
+| `124`         | 343,305        | 1          | 50             | 1                   | 50                 | `true`              | ⬜       |
+| `124`         | 343,305        | 26         | 50             | 1,251               | 1,300              | `true`              | ⬜       |
+| `124`         | 343,305        | 27         | 50             | 1,301               | 1,350              | `true`              | ⬜       |
+| `314`         | 12,976,748     | 1          | 50             | 1                   | 50                 | `true`              | ⬜       |
+| `314`         | 12,976,748     | 600        | 50             | 29,951              | 30,000             | `true`              | ⬜       |
 
 Also capture `standings.page` (should equal the requested page param) and `new_entries.results.length` on each response.
 
@@ -68,6 +68,9 @@ Also capture `standings.page` (should equal the requested page param) and `new_e
 
 ```sh
 UA='SimplyFPL-Research/0.1 (github.com/pete-watters/simply-fpl)'
+# Pick any small private mini-leagues you can see: one with ~62 entries, one with 8.
+LEAGUE_62=<league-id>
+LEAGUE_8=<league-id>
 probe() {
   local league=$1 page=$2
   echo "=== league $league, page $page ==="
@@ -86,10 +89,10 @@ print(f'  count={len(r)}  first_rank={first}  last_rank={last}  has_next={s[\"ha
   sleep 0.5
 }
 
-probe 936326  1
-probe 936326  2
-probe 936326  3
-probe 1029266 1
+probe "$LEAGUE_62" 1
+probe "$LEAGUE_62" 2
+probe "$LEAGUE_62" 3
+probe "$LEAGUE_8" 1
 probe 124     1
 probe 124     26
 probe 124     27
@@ -109,7 +112,7 @@ Requesting page 3 of a 62-entry league is expected to return an empty `results` 
 
 ### Sub-page league (≤ 50 entries)
 
-For a league with 8 entries (e.g. `1029266`), there is exactly one page. `page_standings=1` returns all 8 entries; `has_next: false`. The formula gives `page = 1` for ranks 1–8, which is correct. No special case needed.
+For a league with 8 entries (set as `LEAGUE_8` above), there is exactly one page. `page_standings=1` returns all 8 entries; `has_next: false`. The formula gives `page = 1` for ranks 1–8, which is correct. No special case needed.
 
 ### `new_entries` section
 
