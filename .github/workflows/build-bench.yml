@@ -15,6 +15,10 @@ on:
       - '**.md'
       - '.github/ISSUE_TEMPLATE/**'
 
+concurrency:
+  group: build-bench-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

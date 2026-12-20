@@ -16,6 +16,10 @@ on:
   push:
     branches: [dev]
 
+concurrency:
+  group: bundle-size-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
