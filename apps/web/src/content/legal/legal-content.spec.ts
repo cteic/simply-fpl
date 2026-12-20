@@ -90,4 +90,16 @@ describeFeature(feature, ({ Scenario }) => {
       expect(SUPPORT_CONTACT_BODY).toContain(SUPPORT_EMAIL);
     });
   });
+
+  Scenario('The contact address is one that receives mail', ({ Given, Then }) => {
+    let address = '';
+
+    Given('the support email address', () => {
+      address = SUPPORT_EMAIL;
+    });
+
+    Then('it is on the {string} domain', (_ctx, domain: string) => {
+      expect(address.split('@')[1]).toBe(domain);
+    });
+  });
 });
