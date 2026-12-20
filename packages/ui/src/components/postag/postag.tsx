@@ -2,20 +2,20 @@
 
 import type { ReactNode } from 'react';
 
-import { Text, styled } from 'tamagui';
+import { styled, Text } from 'tamagui';
 
 const Tag = styled(Text, {
   alignSelf: 'flex-start',
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$8',
-  color: '$colorSubtle',
-  backgroundColor: '$background',
+  letterSpacing: '8',
+  color: 'colorSubtle',
+  backgroundColor: 'background',
   borderWidth: 1,
   borderStyle: 'solid',
-  borderColor: '$borderStrong',
+  borderColor: 'borderStrong',
   paddingHorizontal: 5,
   paddingVertical: 1,
   borderRadius: 3,

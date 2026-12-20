@@ -23,7 +23,7 @@ The stadium look is **fully tokenised** (see below): there are no bespoke hex va
 
 ## Token reference
 
-All tokens are defined in `packages/ui/src/theme/`. In Tamagui components, reference them via `$` prefix.
+All tokens are defined in `packages/ui/src/theme/`. The list below uses the old `$` spelling. Since Tamagui 3, components reference them by bare name: `$surface` is written `surface`, and the `$t1` to `$t3` aliases are the `text1` to `text3` tokens.
 
 ### Colours
 
@@ -38,7 +38,7 @@ Text tokens:
 
 - `$color` (#1A1A18) — primary, alias `$t1`
 - `$colorMuted` (#6B6B63) — secondary, alias `$t2`
-- `$colorSubtle` (#A8A8A0) — tertiary, alias `$t3`
+- `$colorSubtle` (#666F64), tertiary, alias `$t3`. Reaches 4.5:1 on every light surface (WCAG 2.1 AA for small text); `text-contrast.spec.ts` enforces it
 
 Semantic tokens:
 

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import { Text, XStack, styled } from 'tamagui';
+import { styled, Text, XStack } from 'tamagui';
 
 const Row = styled(XStack, {
   alignItems: 'center',
@@ -11,12 +11,12 @@ const Row = styled(XStack, {
 });
 
 const Title = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 10,
   fontWeight: '600',
   textTransform: 'uppercase',
-  letterSpacing: '$11',
-  color: '$colorSubtle',
+  letterSpacing: '11',
+  color: 'colorSubtle',
 });
 
 interface SectionHeaderProps {

@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect, vi } from 'vitest';
+import { expect, vi, type Mock } from 'vitest';
 
 import type { FplBootstrapStatic, FplPlayer } from '@simplyfpl/types';
 
@@ -8,12 +8,12 @@ import {
   BOOTSTRAP_TTL_SECONDS,
   FIXTURES_CACHE_KEY,
   FIXTURES_TTL_SECONDS,
+  handlePrices,
   PRICES_SLIM_CACHE_KEY,
   PRICES_SLIM_TTL_SECONDS,
+  warmPricesCache,
   type PricesEnv,
   type SlimPricesResponse,
-  handlePrices,
-  warmPricesCache,
 } from './prices';
 
 const feature = await loadFeature('./prices.feature');
@@ -93,12 +93,12 @@ function makeCtx(): FakeCtx {
 }
 
 const ORIGINAL_FETCH = globalThis.fetch;
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock: Mock<typeof fetch>;
 
 describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) => {
   BeforeEachScenario(() => {
-    fetchMock = vi.fn();
-    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    fetchMock = vi.fn<typeof fetch>();
+    globalThis.fetch = fetchMock;
   });
 
   AfterEachScenario(() => {
@@ -121,7 +121,14 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
             now_cost: 135,
             ownership: 45.5,
             direction: 'rise',
-            probability: 0.9,
+            probability: 1,
+            progress_percent: 102.1,
+            likelihood: 5,
+            projected_percent: 123.4,
+            hourly_rate: 10_958,
+            locked_until: null,
+            calibrating: false,
+            source: 'fpl-official',
           },
         ],
       };
@@ -246,7 +253,8 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
 
       Given('the FPL upstream is healthy', () => {
         kv = makeKv();
-        fetchMock.mockImplementation(async (url: string) => {
+        fetchMock.mockImplementation(async (input) => {
+          const url = input instanceof Request ? input.url : input.toString();
           if (url.endsWith('/bootstrap-static/')) {
             return new Response(JSON.stringify(makeBootstrap()), { status: 200 });
           }

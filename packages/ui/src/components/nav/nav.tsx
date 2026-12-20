@@ -2,19 +2,23 @@
 
 import type { ReactNode } from 'react';
 
-import { Text, XStack, styled } from 'tamagui';
+import { styled, XStack } from 'tamagui';
 
 import { t } from '@simplyfpl/i18n';
 
 import { Button } from '../button';
 import { Logo } from '../logo';
+import { NavLinkBase } from './nav-link-base';
+import { NavMoreMenu } from './nav-more-menu';
+import { splitNavLinks } from './nav-overflow';
+import type { NavLinkItem } from './nav-overflow';
 
 const Bar = styled(XStack, {
   zIndex: 200,
   backgroundColor: 'rgba(246,247,244,0.86)',
   backdropFilter: 'blur(18px)',
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   alignItems: 'center',
   justifyContent: 'center',
   height: 54,
@@ -29,14 +33,12 @@ const Inner = styled(XStack, {
   height: '100%',
   alignItems: 'center',
   justifyContent: 'space-between',
-  paddingHorizontal: 28,
-  $sm: { paddingHorizontal: 16 },
+  paddingHorizontal: '28px sm:16px',
 });
 
 const Left = styled(XStack, {
   alignItems: 'center',
-  gap: 26,
-  $sm: { gap: 14 },
+  gap: '26px sm:14px',
 });
 
 const Right = styled(XStack, {
@@ -48,43 +50,15 @@ const NavLinks = styled(XStack, {
   gap: 1,
 });
 
-const NavLinkBase = styled(Text, {
-  fontFamily: '$body',
-  fontSize: 12,
-  letterSpacing: '$6',
-  paddingHorizontal: 11,
-  paddingVertical: 5,
-  borderRadius: '$3',
-  cursor: 'pointer',
-  transition: 'fast',
-  variants: {
-    active: {
-      true: { color: '$color', backgroundColor: '$border', fontWeight: '500' },
-      false: {
-        color: '$colorMuted',
-        fontWeight: '400',
-        hoverStyle: { color: '$color', backgroundColor: '$border' },
-      },
-    },
-  } as const,
-});
-
 const HideOnMobile = styled(XStack, {
-  $sm: { display: 'none' },
+  display: 'sm:none',
 });
 
 const ShowOnMobile = styled(XStack, {
-  display: 'none',
-  $sm: { display: 'flex' },
+  display: 'none sm:flex',
 });
 
 const STICKY_STYLE = { position: 'sticky' as const, top: 0 };
-
-interface NavLinkItem {
-  label: string;
-  href: string;
-  active?: boolean;
-}
 
 interface NavProps {
   links: NavLinkItem[];
@@ -95,6 +69,64 @@ interface NavProps {
   rightAction?: ReactNode;
 }
 
+interface NavLeftProps {
+  links: NavLinkItem[];
+}
+
+function NavLeft({ links }: NavLeftProps) {
+  const { inline, overflow } = splitNavLinks(links);
+  return (
+    <Left>
+      <HideOnMobile>
+        <Logo href="/" variant="lockup" />
+      </HideOnMobile>
+      <ShowOnMobile>
+        <Logo href="/" variant="mark" />
+      </ShowOnMobile>
+      <NavLinks>
+        {inline.map((link) => (
+          <NavLinkBase
+            key={link.href}
+            render={<a href={link.href} role="link" />}
+            active={link.active === true}
+          >
+            {link.label}
+          </NavLinkBase>
+        ))}
+        {overflow.length > 0 ? <NavMoreMenu links={overflow} /> : null}
+      </NavLinks>
+    </Left>
+  );
+}
+
+interface NavAuthButtonProps {
+  signInHref: string;
+  onSignOut: (() => void) | undefined;
+}
+
+function NavAuthButton({ signInHref, onSignOut }: NavAuthButtonProps) {
+  const isSignedIn = typeof onSignOut === 'function';
+  return (
+    <HideOnMobile>
+      {isSignedIn ? (
+        <Button tone="ghost" size="md" onPress={onSignOut}>
+          {t('nav.sign_out')}
+        </Button>
+      ) : (
+        <Button
+          tone="ghost"
+          size="md"
+          onPress={() => {
+            window.location.href = signInHref;
+          }}
+        >
+          {t('nav.sign_in')}
+        </Button>
+      )}
+    </HideOnMobile>
+  );
+}
+
 export function Nav({
   links,
   statusPill,
@@ -103,51 +135,13 @@ export function Nav({
   showAuthButton = true,
   rightAction,
 }: NavProps) {
-  const isSignedIn = typeof onSignOut === 'function';
-
   return (
     <Bar render="nav" style={STICKY_STYLE}>
       <Inner>
-        <Left>
-          <HideOnMobile>
-            <Logo href="/" variant="lockup" />
-          </HideOnMobile>
-          <ShowOnMobile>
-            <Logo href="/" variant="mark" />
-          </ShowOnMobile>
-          <NavLinks>
-            {links.map((link) => (
-              <NavLinkBase
-                key={link.href}
-                render={<a href={link.href} role="link" />}
-                active={link.active === true}
-              >
-                {link.label}
-              </NavLinkBase>
-            ))}
-          </NavLinks>
-        </Left>
+        <NavLeft links={links} />
         <Right>
           {statusPill}
-          {showAuthButton ? (
-            <HideOnMobile>
-              {isSignedIn ? (
-                <Button tone="ghost" size="md" onPress={onSignOut}>
-                  {t('nav.sign_out')}
-                </Button>
-              ) : (
-                <Button
-                  tone="ghost"
-                  size="md"
-                  onPress={() => {
-                    window.location.href = signInHref;
-                  }}
-                >
-                  {t('nav.sign_in')}
-                </Button>
-              )}
-            </HideOnMobile>
-          ) : null}
+          {showAuthButton ? <NavAuthButton signInHref={signInHref} onSignOut={onSignOut} /> : null}
           {rightAction}
         </Right>
       </Inner>

@@ -33,8 +33,8 @@ export function hasDistribution(gw: number, cohort: RankDistributionCohort = 'ov
   return Boolean(file.cohorts[cohort]);
 }
 
-function buildPercentileBreakpoints(distribution: ScoreDistribution): Array<[number, number]> {
-  const out: Array<[number, number]> = [];
+function buildPercentileBreakpoints(distribution: ScoreDistribution): [number, number][] {
+  const out: [number, number][] = [];
   for (let i = 0; i < PERCENTILE_KEYS.length; i += 1) {
     const key = PERCENTILE_KEYS[i];
     const label = PERCENTILE_LABELS[i];
@@ -43,6 +43,41 @@ function buildPercentileBreakpoints(distribution: ScoreDistribution): Array<[num
     out.push([label, value]);
   }
   return out;
+}
+
+type Breakpoint = [number, number];
+
+function interpolateHead(
+  score: number,
+  first: Breakpoint,
+  distribution: ScoreDistribution
+): number {
+  const [firstP, firstS] = first;
+  if (firstS === distribution.min) return firstP;
+  const fraction = (score - distribution.min) / (firstS - distribution.min);
+  return Math.max(0, firstP * fraction);
+}
+
+function interpolateInterior(score: number, breakpoints: Breakpoint[]): number | null {
+  for (let i = 1; i < breakpoints.length; i += 1) {
+    const lo = breakpoints[i - 1];
+    const hi = breakpoints[i];
+    if (!lo || !hi) continue;
+    const [pLo, sLo] = lo;
+    const [pHi, sHi] = hi;
+    if (score <= sHi) {
+      if (sHi === sLo) return pHi;
+      return pLo + (pHi - pLo) * ((score - sLo) / (sHi - sLo));
+    }
+  }
+  return null;
+}
+
+function interpolateTail(score: number, last: Breakpoint, distribution: ScoreDistribution): number {
+  const [lastP, lastS] = last;
+  if (lastS === distribution.max) return lastP;
+  const tailFraction = (score - lastS) / (distribution.max - lastS);
+  return Math.min(100, lastP + (100 - lastP) * tailFraction);
 }
 
 /**
@@ -56,37 +91,13 @@ export function scoreToPercentile(score: number, distribution: ScoreDistribution
   const first = breakpoints[0];
   const last = breakpoints[breakpoints.length - 1];
   if (!first || !last) return 50;
-  const [firstP, firstS] = first;
-  const [lastP, lastS] = last;
 
   if (score <= distribution.min) return 0;
   if (score >= distribution.max) return 100;
 
-  if (score <= firstS) {
-    if (firstS === distribution.min) return firstP;
-    const fraction = (score - distribution.min) / (firstS - distribution.min);
-    return Math.max(0, firstP * fraction);
-  }
+  if (score <= first[1]) return interpolateHead(score, first, distribution);
 
-  for (let i = 1; i < breakpoints.length; i += 1) {
-    const lo = breakpoints[i - 1];
-    const hi = breakpoints[i];
-    if (!lo || !hi) continue;
-    const [pLo, sLo] = lo;
-    const [pHi, sHi] = hi;
-    if (score <= sHi) {
-      if (sHi === sLo) return pHi;
-      return pLo + (pHi - pLo) * ((score - sLo) / (sHi - sLo));
-    }
-  }
-
-  if (lastS === distribution.max) return lastP;
-  const tailFraction = (score - lastS) / (distribution.max - lastS);
-  return Math.min(100, lastP + (100 - lastP) * tailFraction);
-}
-
-export interface EstimateRankOptions {
-  totalEntries: number;
+  return interpolateInterior(score, breakpoints) ?? interpolateTail(score, last, distribution);
 }
 
 /**
@@ -122,12 +133,19 @@ export interface DistributionRankEstimate {
  * can show both an absolute estimate and a signed movement. Movement is
  * positive when the live rank is better than the pre-GW rank.
  */
-export function estimateLiveRankFromDistribution(
-  preGwRank: number,
-  livePoints: number,
-  distribution: ScoreDistribution,
-  totalEntries: number
-): DistributionRankEstimate {
+export interface DistributionRankInput {
+  preGwRank: number;
+  livePoints: number;
+  distribution: ScoreDistribution;
+  totalEntries: number;
+}
+
+export function estimateLiveRankFromDistribution({
+  preGwRank,
+  livePoints,
+  distribution,
+  totalEntries,
+}: DistributionRankInput): DistributionRankEstimate {
   const percentile = scoreToPercentile(livePoints, distribution);
   const liveRank = estimateRankFromScore(livePoints, distribution, totalEntries);
   const movement = preGwRank > 0 ? preGwRank - liveRank : 0;

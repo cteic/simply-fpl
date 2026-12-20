@@ -1,13 +1,13 @@
 'use client';
 
-import { YStack, styled } from 'tamagui';
+import { styled, YStack } from 'tamagui';
 
 export const Card = styled(YStack, {
-  backgroundColor: '$surface',
+  backgroundColor: 'surface',
   borderWidth: 1,
   borderStyle: 'solid',
-  borderColor: '$border',
-  borderRadius: '$6',
+  borderColor: 'border',
+  borderRadius: '6',
   overflow: 'hidden',
   shadowColor: '#000',
   shadowOffset: { width: 0, height: 1 },

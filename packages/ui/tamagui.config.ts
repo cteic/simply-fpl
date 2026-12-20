@@ -1,8 +1,9 @@
-import { createAnimations } from '@tamagui/animations-react-native';
 import { shorthands } from '@tamagui/shorthands';
 import { createFont, createTamagui, createTokens } from 'tamagui';
 
+import { animations } from './src/theme/animations';
 import { colors } from './src/theme/colors';
+import { FONT_FAMILIES } from './src/theme/font-families';
 import { radius, size, space, zIndex } from './src/theme/spacing';
 
 /**
@@ -20,37 +21,12 @@ import { radius, size, space, zIndex } from './src/theme/spacing';
 // Animations
 // ─────────────────────────────────────────────────────────────────────────────
 
-const animations = createAnimations({
-  fast: {
-    type: 'timing',
-    duration: 120,
-  },
-  medium: {
-    type: 'timing',
-    duration: 250,
-  },
-  slow: {
-    type: 'timing',
-    duration: 350,
-  },
-  // For progress bars and rank counter — 1.2s, ease-out cubic
-  bar: {
-    type: 'timing',
-    duration: 1200,
-  },
-  // Ambient loop indicators (live freshness "•") — per-leg fade; cycle via opacity state toggle
-  pulse: {
-    type: 'timing',
-    duration: 1500,
-  },
-});
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Fonts
 // ─────────────────────────────────────────────────────────────────────────────
 
 const dmSans = createFont({
-  family: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+  family: FONT_FAMILIES.body,
   size: {
     1: 9.2, // tiny meta / progress labels (0.61rem at 15px base)
     2: 10, // section labels uppercase (0.67rem)
@@ -112,7 +88,7 @@ const dmSans = createFont({
 });
 
 const dmMono = createFont({
-  family: 'DM Mono, ui-monospace, SFMono-Regular, monospace',
+  family: FONT_FAMILIES.mono,
   size: {
     1: 8.7, // tiny mono (0.58rem)
     2: 9.5, // pos numbers, bench badges (0.63rem)
@@ -145,18 +121,6 @@ const dmMono = createFont({
     400: { normal: 'DMMono-Regular' },
     500: { normal: 'DMMono-Medium' },
   },
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Tokens
-// ─────────────────────────────────────────────────────────────────────────────
-
-const tokens = createTokens({
-  color: colors,
-  space,
-  size,
-  radius,
-  zIndex,
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -279,6 +243,42 @@ const quiet = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Tokens
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Tamagui 3 reads a colour token before a theme value of the same name. A token
+ * that shares a theme role's name would pin that role and stop a theme such as
+ * `quiet` from changing it, so those names live in the themes only.
+ */
+function withoutThemeRoles<T extends Record<string, string>>(
+  palette: T,
+  theme: Record<string, string>
+): Partial<T> {
+  const tokens: Partial<T> = {};
+  for (const name in palette) {
+    if (!(name in theme)) {
+      tokens[name] = palette[name];
+    }
+  }
+  return tokens;
+}
+
+// `transparent` is a CSS keyword, which Tamagui 3 refuses as a token name.
+// Tamagui 3 also keeps theme values in root CSS variables named --t0, --t1 and
+// so on, and writes each colour token to a root variable of the same name. The
+// text tokens t1 to t3 would overwrite those values, so they get longer names.
+const { transparent: _cssKeyword, t1: text1, t2: text2, t3: text3, ...palette } = colors;
+
+const tokens = createTokens({
+  color: { ...withoutThemeRoles(palette, stadium), text1, text2, text3 },
+  space,
+  size,
+  radius,
+  zIndex,
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Config
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -286,7 +286,6 @@ export const config = createTamagui({
   settings: {
     defaultFont: 'body',
     shouldAddPrefersColorThemes: false,
-    addThemeClassName: false,
   },
   animations,
   fonts: {
@@ -294,6 +293,7 @@ export const config = createTamagui({
     mono: dmMono,
   },
   themes: {
+    light: stadium,
     stadium,
     bold,
     quiet,

@@ -1,10 +1,14 @@
-import { chromium } from '@playwright/test';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chromium } from '@playwright/test';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const TARGET = process.env.HERO_TARGET ?? 'https://simplyfpl.com/';
-const ENTRY_ID = process.env.HERO_ENTRY_ID ?? '90000995';
+const ENTRY_ID = process.env.HERO_ENTRY_ID;
+if (!ENTRY_ID) {
+  console.error('Set HERO_ENTRY_ID to the FPL team id the screenshot should show.');
+  process.exit(1);
+}
 const OUT = process.env.HERO_OUT ?? resolve(SCRIPT_DIR, '../public/marketing/dashboard-frozen.png');
 
 const browser = await chromium.launch();

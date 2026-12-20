@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 
 import { JsonLd } from '@/components/json-ld';
 import { PricesView } from '@/components/views/prices-view';
-import { FEATURE_PRICES } from '@/lib/feature-flags';
+import { IS_PRICES_ENABLED } from '@/lib/feature-flags';
 import { buildBreadcrumbSchema, buildPriceChangesDatasetSchema } from '@/lib/structured-data';
 
 const TITLE = 'Price Changes';
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default function PricesPage() {
-  if (!FEATURE_PRICES) redirect('/');
+  if (!IS_PRICES_ENABLED) redirect('/');
   return (
     <>
       <JsonLd

@@ -21,3 +21,7 @@ Feature: Legal content disclosures
     Then it has between 3 and 5 entries
     And every entry has a question and an answer
     And the contact instructions give the support email address
+
+  Scenario: The contact address is one that receives mail
+    Given the support email address
+    Then it is on the "cteic.ie" domain

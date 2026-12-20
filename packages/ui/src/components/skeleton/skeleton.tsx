@@ -1,9 +1,9 @@
 'use client';
 
-import { XStack, YStack, styled } from 'tamagui';
+import { styled, XStack, YStack } from 'tamagui';
 
-import { colors } from '../../theme';
 import { Card } from '../card';
+import { SHIMMER } from './shimmer';
 
 /**
  * Skeleton
@@ -12,19 +12,12 @@ import { Card } from '../card';
  * to show. A single shimmering `Skeleton` block composes into the table / rank
  * / prices skeletons below, so every loading surface reads the same.
  *
- * The shimmer uses the `sfShimmer` keyframe (apps/web/src/app/globals.css);
- * on native it degrades to a static block, which is fine.
+ * The shimmer is web-only: `shimmer.native.ts` leaves a static block.
  */
 
-const SHIMMER = {
-  backgroundImage: `linear-gradient(90deg, ${colors.border} 25%, ${colors.bg} 50%, ${colors.border} 75%)`,
-  backgroundSize: '400% 100%',
-  animation: 'sfShimmer 1.2s ease-in-out infinite',
-} as const;
-
 export const Skeleton = styled(YStack, {
-  backgroundColor: '$border',
-  borderRadius: '$2',
+  backgroundColor: 'border',
+  borderRadius: '2',
   style: SHIMMER,
 });
 
@@ -34,7 +27,7 @@ const TableRow = styled(XStack, {
   paddingHorizontal: 16,
   paddingVertical: 11,
   borderBottomWidth: 1,
-  borderBottomColor: '$border',
+  borderBottomColor: 'border',
   variants: {
     last: { true: { borderBottomWidth: 0 } },
   } as const,
@@ -93,12 +86,12 @@ export function SkeletonCohortTable() {
   const headerWidths = [20, 16, 28, 32, 24];
   const rowLabelWidths = [40, 72, 64, 56];
   return (
-    <YStack borderTopWidth={1} borderBottomWidth={1} borderColor="$border">
+    <YStack borderTopWidth={1} borderBottomWidth={1} borderColor="border">
       <XStack
         paddingHorizontal={12}
         paddingVertical={10}
         borderBottomWidth={1}
-        borderBottomColor="$border"
+        borderBottomColor="border"
         alignItems="center"
       >
         <YStack flex={1.4}>
@@ -116,7 +109,7 @@ export function SkeletonCohortTable() {
           paddingHorizontal={12}
           paddingVertical={10}
           borderBottomWidth={i < rowLabelWidths.length - 1 ? 1 : 0}
-          borderBottomColor="$border"
+          borderBottomColor="border"
           alignItems="center"
         >
           <YStack flex={1.4}>

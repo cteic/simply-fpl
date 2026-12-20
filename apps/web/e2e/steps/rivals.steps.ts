@@ -139,7 +139,7 @@ Given(
 );
 
 Given('the Worker returns picks for every rival entry in the window', async ({ page }) => {
-  await page.route(`${WORKER_URL}/fpl/entry/*/event/*/picks/`, (route) => {
+  await page.route(`${WORKER_URL}/fpl/entry/*/event/*/picks/**`, (route) => {
     const url = new URL(route.request().url());
     const match = url.pathname.match(/entry\/(\d+)\/event/);
     const entryId = match ? Number(match[1]) : 0;
@@ -150,6 +150,25 @@ Given('the Worker returns picks for every rival entry in the window', async ({ p
     });
   });
 });
+
+Given(
+  "the Worker returns picks for my entry only and fails every rival's picks",
+  async ({ page }) => {
+    await page.route(`${WORKER_URL}/fpl/entry/*/event/*/picks/**`, (route) => {
+      const url = new URL(route.request().url());
+      const match = url.pathname.match(/entry\/(\d+)\/event/);
+      const entryId = match ? Number(match[1]) : 0;
+      if (entryId !== USER_ENTRY_ID) {
+        return route.fulfill({ status: 502, contentType: 'application/json', body: '{}' });
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(makePicks(entryId)),
+      });
+    });
+  }
+);
 
 When('I visit the rivals page for league {int}', async ({ page }, leagueId: number) => {
   await page.goto(`/rivals/${leagueId}`);
@@ -168,4 +187,9 @@ Then('I should see managers above and below me in the rivals board', async ({ pa
   const ranks = board.getByText(/^#\d+$/);
   const count = await ranks.count();
   expect(count).toBeGreaterThanOrEqual(3);
+});
+
+Then('the rival rows say their picks are unavailable', async ({ page }) => {
+  const board = page.locator('[data-testid="rivals-board"]');
+  await expect(board.getByText('Picks unavailable').first()).toBeVisible({ timeout: 30000 });
 });

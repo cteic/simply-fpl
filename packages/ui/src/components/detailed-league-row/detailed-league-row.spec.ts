@@ -35,22 +35,22 @@ describeFeature(feature, (f) => {
   f.Scenario(
     'Tapping a collapsed row expands it, tapping again collapses it',
     ({ Given, When, Then }) => {
-      let expanded = false;
+      let isExpanded = false;
 
       Given('a collapsed detailed league row', () => {
-        expanded = false;
+        isExpanded = false;
       });
       When('the row is toggled', () => {
-        expanded = toggleExpanded(expanded);
+        isExpanded = toggleExpanded(isExpanded);
       });
       Then('the row is expanded', () => {
-        expect(expanded).toBe(true);
+        expect(isExpanded).toBe(true);
       });
       When('the expanded row is toggled', () => {
-        expanded = toggleExpanded(expanded);
+        isExpanded = toggleExpanded(isExpanded);
       });
       Then('the row is collapsed', () => {
-        expect(expanded).toBe(false);
+        expect(isExpanded).toBe(false);
       });
     }
   );

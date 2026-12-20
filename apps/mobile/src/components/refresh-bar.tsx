@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 
 import { Animated, Easing } from 'react-native';
 
+import { useTheme } from 'tamagui';
+
 import { YStack } from '@simplyfpl/ui';
 
 const CYCLE_MS = 60_000;
@@ -12,6 +14,7 @@ interface RefreshBarProps {
 
 export function RefreshBar({ paused = false }: RefreshBarProps) {
   const progress = useRef(new Animated.Value(0)).current;
+  const theme = useTheme();
 
   useEffect(() => {
     if (paused) return undefined;
@@ -34,18 +37,12 @@ export function RefreshBar({ paused = false }: RefreshBarProps) {
   });
 
   return (
-    <YStack
-      flex={1}
-      height={4}
-      borderRadius={2}
-      backgroundColor="rgba(255,255,255,0.18)"
-      overflow="hidden"
-    >
+    <YStack flex={1} height={4} borderRadius={2} backgroundColor="overlay4" overflow="hidden">
       <Animated.View
         style={{
           height: 4,
           borderRadius: 2,
-          backgroundColor: '#34D399',
+          backgroundColor: theme.stadiumAccent.val,
           width,
         }}
       />

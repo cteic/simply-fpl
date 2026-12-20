@@ -41,7 +41,7 @@ export interface BuildManagerPoolArgs {
   baseEntryId?: number;
 }
 
-const FORMATIONS: ReadonlyArray<{ formation: Formation; weight: number }> = [
+const FORMATIONS: readonly { formation: Formation; weight: number }[] = [
   { formation: { def: 3, mid: 4, fwd: 3 }, weight: 6 },
   { formation: { def: 3, mid: 5, fwd: 2 }, weight: 5 },
   { formation: { def: 4, mid: 4, fwd: 2 }, weight: 5 },
@@ -56,11 +56,15 @@ function byType(squad: SquadPlayer[], elementType: number): SquadPlayer[] {
   return squad.filter((p) => p.elementType === elementType);
 }
 
+interface WeightedDraw {
+  rng: () => number;
+  weightOf: (p: SquadPlayer) => number;
+}
+
 function sampleWithoutReplacement(
   players: SquadPlayer[],
   count: number,
-  rng: () => number,
-  weightOf: (p: SquadPlayer) => number
+  { rng, weightOf }: WeightedDraw
 ): SquadPlayer[] {
   const pool = [...players];
   const chosen: SquadPlayer[] = [];
@@ -98,17 +102,18 @@ export function buildManagerPool({
   const midfielders = byType(squad, MID_TYPE);
   const forwards = byType(squad, FWD_TYPE);
   const formationWeights = FORMATIONS.map((f) => f.weight);
+  const startDraw: WeightedDraw = { rng, weightOf: startWeight };
 
   const managers: CompactManager[] = [];
   for (let i = 0; i < size; i++) {
-    const keeper = sampleWithoutReplacement(keepers, 1, rng, startWeight)[0];
+    const keeper = sampleWithoutReplacement(keepers, 1, startDraw)[0];
     const formationEntry = FORMATIONS[pickWeightedIndex(formationWeights, rng())];
     if (!keeper || !formationEntry) continue;
     const { formation } = formationEntry;
 
-    const startingDef = sampleWithoutReplacement(defenders, formation.def, rng, startWeight);
-    const startingMid = sampleWithoutReplacement(midfielders, formation.mid, rng, startWeight);
-    const startingFwd = sampleWithoutReplacement(forwards, formation.fwd, rng, startWeight);
+    const startingDef = sampleWithoutReplacement(defenders, formation.def, startDraw);
+    const startingMid = sampleWithoutReplacement(midfielders, formation.mid, startDraw);
+    const startingFwd = sampleWithoutReplacement(forwards, formation.fwd, startDraw);
     const outfield = [...startingDef, ...startingMid, ...startingFwd];
     const xiPlayers = [keeper, ...outfield];
 

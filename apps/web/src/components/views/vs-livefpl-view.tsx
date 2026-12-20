@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { t } from '@simplyfpl/i18n';
 import type { ComparisonSiteEntry, ComparisonSnapshot } from '@simplyfpl/types';
@@ -31,9 +31,37 @@ function formatBytes(bytes: number): string {
 }
 
 function formatWeek(isoWeek: string): string {
-  const match = isoWeek.match(/^(\d{4})-W(\d{2})$/);
-  if (!match || !match[1] || !match[2]) return isoWeek;
+  const match = /^(\d{4})-W(\d{2})$/.exec(isoWeek);
+  if (!match?.[1] || !match[2]) return isoWeek;
   return `${isoWeek} (Monday morning, automated)`;
+}
+
+interface ScreenshotImageProps {
+  src: string;
+  alt: string;
+  onMissing: () => void;
+}
+
+/**
+ * The page is server-rendered, so the browser can fail to load the image
+ * before React hydrates and attaches `onError`. Check the element once on
+ * mount as well, or a missing screenshot shows as a broken image.
+ */
+function ScreenshotImage({ src, alt, onMissing }: ScreenshotImageProps) {
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = ref.current;
+    if (img?.complete && img.naturalWidth === 0) onMissing();
+  }, [onMissing]);
+  return (
+    <img
+      ref={ref}
+      src={src}
+      alt={alt}
+      style={{ width: '100%', display: 'block' }}
+      onError={onMissing}
+    />
+  );
 }
 
 interface ScreenshotPairProps {
@@ -53,22 +81,22 @@ function ScreenshotPair({ week, sites }: ScreenshotPairProps) {
       <XStack gap={16} flexWrap="wrap">
         {visible.map((site) => (
           <YStack key={site.slug} flexGrow={1} flexBasis={280} gap={8}>
-            <Text fontFamily="$body" fontSize={12} fontWeight="600" color="$colorMuted">
+            <Text fontFamily="body" fontSize={12} fontWeight="600" color="colorMuted">
               {site.label}
             </Text>
             <YStack
-              borderRadius="$6"
+              borderRadius="6"
               overflow="hidden"
               borderWidth={1}
               borderStyle="solid"
-              borderColor="$border"
+              borderColor="border"
             >
-              <img
+              <ScreenshotImage
                 src={`${WORKER_URL}/vs/screenshot/${week}/${site.slug}`}
                 alt={`${site.label} screenshot`}
-                style={{ width: '100%', display: 'block' }}
-                onError={() =>
+                onMissing={() =>
                   setHiddenSlugs((prev) => {
+                    if (prev.has(site.slug)) return prev;
                     const next = new Set(prev);
                     next.add(site.slug);
                     return next;
@@ -130,10 +158,49 @@ function MetricCards({ a, b }: MetricCardsProps) {
 function EmptyState() {
   return (
     <Card padding={32} alignItems="center">
-      <Text fontFamily="$body" fontSize={13} color="$colorMuted" textAlign="center">
+      <Text fontFamily="body" fontSize={13} color="colorMuted" textAlign="center">
         Measurement runs weekly. Check back after the next Monday at 06:00 UTC.
       </Text>
     </Card>
+  );
+}
+
+function Methodology() {
+  return (
+    <YStack gap={12}>
+      <SectionHeader title={t('vs_livefpl.methodology_title')} />
+      <Card padding={20}>
+        <YStack gap={10}>
+          <Text fontFamily="body" fontSize={13} lineHeight="20px" color="colorMuted">
+            Measured weekly via headless Chrome (Cloudflare Browser Rendering). Both sites are
+            loaded from the same Cloudflare edge location at 06:00 UTC every Monday.
+          </Text>
+          <Text fontFamily="body" fontSize={13} lineHeight="20px" color="colorMuted">
+            <Text fontFamily="body" fontWeight="600" color="color">
+              Time to first data:
+            </Text>{' '}
+            time from navigation start until the live-points element contains non-empty text.
+          </Text>
+          <Text fontFamily="body" fontSize={13} lineHeight="20px" color="colorMuted">
+            <Text fontFamily="body" fontWeight="600" color="color">
+              Page weight:
+            </Text>{' '}
+            sum of all network transfer sizes within 10 seconds of navigation start.
+          </Text>
+          <Text fontFamily="body" fontSize={13} lineHeight="20px" color="colorMuted">
+            <Text fontFamily="body" fontWeight="600" color="color">
+              Third-party requests:
+            </Text>{' '}
+            count of distinct hostnames loaded that are not the page&apos;s own origin.
+          </Text>
+          <Text fontFamily="body" fontSize={12} lineHeight="18px" color="colorSubtle">
+            livefpl.net has been the community standard for years. These numbers are published to
+            inform — not to disparage. We will keep this page current even when our own numbers
+            worsen.
+          </Text>
+        </YStack>
+      </Card>
+    </YStack>
   );
 }
 
@@ -159,40 +226,7 @@ export function VsLivefplView({ snapshot, isFallback = false }: VsLivefplViewPro
           <MetricCards a={simplyfpl} b={livefpl} />
           <ScreenshotPair week={snapshot.week} sites={snapshot.sites} />
           <VsTimedFetchWidget />
-          <YStack gap={12}>
-            <SectionHeader title={t('vs_livefpl.methodology_title')} />
-            <Card padding={20}>
-              <YStack gap={10}>
-                <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
-                  Measured weekly via headless Chrome (Cloudflare Browser Rendering). Both sites are
-                  loaded from the same Cloudflare edge location at 06:00 UTC every Monday.
-                </Text>
-                <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
-                  <Text fontFamily="$body" fontWeight="600" color="$color">
-                    Time to first data:
-                  </Text>{' '}
-                  time from navigation start until the live-points element contains non-empty text.
-                </Text>
-                <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
-                  <Text fontFamily="$body" fontWeight="600" color="$color">
-                    Page weight:
-                  </Text>{' '}
-                  sum of all network transfer sizes within 10 seconds of navigation start.
-                </Text>
-                <Text fontFamily="$body" fontSize={13} lineHeight={20} color="$colorMuted">
-                  <Text fontFamily="$body" fontWeight="600" color="$color">
-                    Third-party requests:
-                  </Text>{' '}
-                  count of distinct hostnames loaded that are not the page&apos;s own origin.
-                </Text>
-                <Text fontFamily="$body" fontSize={12} lineHeight={18} color="$colorSubtle">
-                  livefpl.net has been the community standard for years. These numbers are published
-                  to inform — not to disparage. We will keep this page current even when our own
-                  numbers worsen.
-                </Text>
-              </YStack>
-            </Card>
-          </YStack>
+          <Methodology />
         </YStack>
       ) : (
         <EmptyState />

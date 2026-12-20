@@ -15,9 +15,20 @@ Feature: Live Battle PTS column and autosubs toggle
     And the Live Battle panel shows a per-column Total and an overall Net
 
   Scenario: The autosubs toggle switches GW points between pre and post subs
+    Given Robertson's club have finished their match without him
     When I visit the live-battle dashboard
     Then the autosubs toggle is visible
     And switching to Post subs changes the displayed GW points
+
+  Scenario: A starter on 0 minutes whose match is in progress is substituted
+    When I visit the live-battle dashboard
+    Then the autosubs toggle is visible
+    And switching to Post subs changes the displayed GW points
+
+  Scenario: A starter whose match has not kicked off is not substituted yet
+    Given Robertson's club have not kicked off yet
+    When I visit the live-battle dashboard
+    Then the autosubs toggle is not shown
 
   Scenario: The provisional bonus note is shown when bonus is provisional
     When I visit the live-battle dashboard

@@ -2,22 +2,18 @@ import { useCallback, useEffect, useState } from 'react';
 
 import type { LeagueAlertRule } from '@simplyfpl/types';
 
+import {
+  DEFAULT_PREFS,
+  parseLeagueAlertRows,
+  parsePrefsResponse,
+  prefsToApiBody,
+  type NotificationPrefs,
+} from './notification-prefs';
+
 export type NotificationPermissionState = 'default' | 'granted' | 'denied' | 'unsupported';
 
-export interface NotificationPrefs {
-  deadlineReminder: boolean;
-  captainScored: boolean;
-  bonusConfirmed: boolean;
-  goalScored: boolean;
-  assist: boolean;
-  redCard: boolean;
-  rankSwing: boolean;
-  rankSwingThreshold: number;
-  quietHoursStart: number | null;
-  quietHoursEnd: number | null;
-}
-
-export type { LeagueAlertRule };
+export type { LeagueAlertRule, NotificationPrefs };
+export { parseLeagueAlertRows };
 
 export interface UseNotificationsOptInOptions {
   vapidPublicKey: string;
@@ -38,19 +34,6 @@ export interface UseNotificationsOptInReturn {
   removeLeagueAlert: (leagueId: number) => Promise<void>;
 }
 
-const DEFAULT_PREFS: NotificationPrefs = {
-  deadlineReminder: true,
-  captainScored: true,
-  bonusConfirmed: false,
-  goalScored: true,
-  assist: true,
-  redCard: true,
-  rankSwing: false,
-  rankSwingThreshold: 5000,
-  quietHoursStart: null,
-  quietHoursEnd: null,
-};
-
 export function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -70,50 +53,45 @@ function isSupported(): boolean {
   );
 }
 
-function parsePrefsResponse(data: Record<string, unknown>): NotificationPrefs {
-  return {
-    deadlineReminder:
-      typeof data['deadline_reminder'] === 'boolean' ? data['deadline_reminder'] : true,
-    captainScored: typeof data['captain_scored'] === 'boolean' ? data['captain_scored'] : true,
-    bonusConfirmed: typeof data['bonus_confirmed'] === 'boolean' ? data['bonus_confirmed'] : false,
-    goalScored: typeof data['goal_scored'] === 'boolean' ? data['goal_scored'] : true,
-    assist: typeof data['assist'] === 'boolean' ? data['assist'] : true,
-    redCard: typeof data['red_card'] === 'boolean' ? data['red_card'] : true,
-    rankSwing: typeof data['rank_swing'] === 'boolean' ? data['rank_swing'] : false,
-    rankSwingThreshold:
-      typeof data['rank_swing_threshold'] === 'number' ? data['rank_swing_threshold'] : 5000,
-    quietHoursStart:
-      typeof data['quiet_hours_start'] === 'number' ? data['quiet_hours_start'] : null,
-    quietHoursEnd: typeof data['quiet_hours_end'] === 'number' ? data['quiet_hours_end'] : null,
-  };
+function sendJson(url: string, method: string, body: unknown): Promise<Response> {
+  return fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
 }
 
-function prefsToApiBody(updates: Partial<NotificationPrefs>): Record<string, unknown> {
-  const body: Record<string, unknown> = {};
-  if (typeof updates.deadlineReminder === 'boolean')
-    body['deadline_reminder'] = updates.deadlineReminder;
-  if (typeof updates.captainScored === 'boolean') body['captain_scored'] = updates.captainScored;
-  if (typeof updates.bonusConfirmed === 'boolean') body['bonus_confirmed'] = updates.bonusConfirmed;
-  if (typeof updates.goalScored === 'boolean') body['goal_scored'] = updates.goalScored;
-  if (typeof updates.assist === 'boolean') body['assist'] = updates.assist;
-  if (typeof updates.redCard === 'boolean') body['red_card'] = updates.redCard;
-  if (typeof updates.rankSwing === 'boolean') body['rank_swing'] = updates.rankSwing;
-  if (typeof updates.rankSwingThreshold === 'number')
-    body['rank_swing_threshold'] = updates.rankSwingThreshold;
-  if ('quietHoursStart' in updates) body['quiet_hours_start'] = updates.quietHoursStart ?? null;
-  if ('quietHoursEnd' in updates) body['quiet_hours_end'] = updates.quietHoursEnd ?? null;
-  return body;
+async function registerPushSubscription(vapidPublicKey: string, apiBase: string): Promise<void> {
+  const registration = await navigator.serviceWorker.ready;
+  const subscription = await registration.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+  });
+
+  const json = subscription.toJSON();
+  const res = await sendJson(`${apiBase}/api/notifications/subscribe`, 'POST', {
+    endpoint: json.endpoint,
+    p256dh: json.keys?.['p256dh'],
+    auth: json.keys?.['auth'],
+  });
+
+  if (!res.ok) throw new Error('Failed to register subscription');
 }
 
-export function useNotificationsOptIn({
-  vapidPublicKey,
-  apiBase = '',
-}: UseNotificationsOptInOptions): UseNotificationsOptInReturn {
+async function removePushSubscription(apiBase: string): Promise<void> {
+  const registration = await navigator.serviceWorker.ready;
+  const subscription = await registration.pushManager.getSubscription();
+  if (subscription) {
+    const endpoint = subscription.endpoint;
+    await subscription.unsubscribe();
+    await sendJson(`${apiBase}/api/notifications/subscribe`, 'DELETE', { endpoint });
+  }
+}
+
+function usePushState() {
   const [permission, setPermission] = useState<NotificationPermissionState>('unsupported');
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [prefs, setPrefs] = useState<NotificationPrefs>(DEFAULT_PREFS);
-  const [leagueAlerts, setLeagueAlerts] = useState<LeagueAlertRule[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -123,7 +101,7 @@ export function useNotificationsOptIn({
       return;
     }
 
-    setPermission(Notification.permission as NotificationPermissionState);
+    setPermission(Notification.permission);
 
     void navigator.serviceWorker.ready
       .then((registration) => registration.pushManager.getSubscription())
@@ -133,6 +111,70 @@ export function useNotificationsOptIn({
       })
       .catch(() => setIsLoading(false));
   }, []);
+
+  return {
+    permission,
+    setPermission,
+    isSubscribed,
+    setIsSubscribed,
+    isLoading,
+    setIsLoading,
+    error,
+    setError,
+  };
+}
+
+function usePushSubscription(vapidPublicKey: string, apiBase: string) {
+  const state = usePushState();
+  const { setPermission, setIsSubscribed, setIsLoading, setError } = state;
+
+  const subscribe = useCallback(async () => {
+    if (!isSupported()) return;
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const result = await Notification.requestPermission();
+      setPermission(result);
+      if (result !== 'granted') return;
+
+      await registerPushSubscription(vapidPublicKey, apiBase);
+      setIsSubscribed(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to enable notifications');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [vapidPublicKey, apiBase, setPermission, setIsSubscribed, setIsLoading, setError]);
+
+  const unsubscribe = useCallback(async () => {
+    if (!isSupported()) return;
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      await removePushSubscription(apiBase);
+      setIsSubscribed(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to disable notifications');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [apiBase, setIsSubscribed, setIsLoading, setError]);
+
+  return {
+    permission: state.permission,
+    isSubscribed: state.isSubscribed,
+    isLoading: state.isLoading,
+    error: state.error,
+    subscribe,
+    unsubscribe,
+  };
+}
+
+function useNotificationSettingsState(apiBase: string) {
+  const [prefs, setPrefs] = useState<NotificationPrefs>(DEFAULT_PREFS);
+  const [leagueAlerts, setLeagueAlerts] = useState<LeagueAlertRule[]>([]);
 
   useEffect(() => {
     if (!isSupported()) return;
@@ -149,93 +191,25 @@ export function useNotificationsOptIn({
       .then((r) => (r.ok ? r.json() : null))
       .then((data: unknown) => {
         if (!Array.isArray(data)) return;
-        const rules: LeagueAlertRule[] = (
-          data as Array<{
-            league_id: number;
-            top_n: number | null;
-            swing_n: number | null;
-          }>
-        ).map((row) => ({
-          leagueId: row.league_id,
-          topN: row.top_n,
-          swingN: row.swing_n,
-        }));
-        setLeagueAlerts(rules);
+        setLeagueAlerts(parseLeagueAlertRows(data));
       })
       .catch(() => undefined);
   }, [apiBase]);
 
-  const subscribe = useCallback(async () => {
-    if (!isSupported()) return;
-    setIsLoading(true);
-    setError(null);
+  return { prefs, setPrefs, leagueAlerts, setLeagueAlerts };
+}
 
-    try {
-      const result = await Notification.requestPermission();
-      setPermission(result as NotificationPermissionState);
-      if (result !== 'granted') return;
-
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
-      });
-
-      const json = subscription.toJSON();
-      const res = await fetch(`${apiBase}/api/notifications/subscribe`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          endpoint: json.endpoint,
-          p256dh: json.keys?.['p256dh'],
-          auth: json.keys?.['auth'],
-        }),
-      });
-
-      if (!res.ok) throw new Error('Failed to register subscription');
-      setIsSubscribed(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to enable notifications');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [vapidPublicKey, apiBase]);
-
-  const unsubscribe = useCallback(async () => {
-    if (!isSupported()) return;
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-      if (subscription) {
-        const endpoint = subscription.endpoint;
-        await subscription.unsubscribe();
-        await fetch(`${apiBase}/api/notifications/subscribe`, {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ endpoint }),
-        });
-      }
-      setIsSubscribed(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to disable notifications');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [apiBase]);
+function useNotificationSettings(apiBase: string) {
+  const { prefs, setPrefs, leagueAlerts, setLeagueAlerts } = useNotificationSettingsState(apiBase);
 
   const updatePrefs = useCallback(
     async (updates: Partial<NotificationPrefs>) => {
       setPrefs((prev) => ({ ...prev, ...updates }));
-      await fetch(`${apiBase}/api/notifications/prefs`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(prefsToApiBody(updates)),
-      }).catch(() => undefined);
+      await sendJson(`${apiBase}/api/notifications/prefs`, 'PUT', prefsToApiBody(updates)).catch(
+        () => undefined
+      );
     },
-    [apiBase]
+    [apiBase, setPrefs]
   );
 
   const addLeagueAlert = useCallback(
@@ -244,42 +218,46 @@ export function useNotificationsOptIn({
         const filtered = prev.filter((r) => r.leagueId !== rule.leagueId);
         return [...filtered, rule];
       });
-      await fetch(`${apiBase}/api/notifications/league-alerts`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          league_id: rule.leagueId,
-          top_n: rule.topN,
-          swing_n: rule.swingN,
-        }),
+      await sendJson(`${apiBase}/api/notifications/league-alerts`, 'POST', {
+        league_id: rule.leagueId,
+        top_n: rule.topN,
+        swing_n: rule.swingN,
       }).catch(() => undefined);
     },
-    [apiBase]
+    [apiBase, setLeagueAlerts]
   );
 
   const removeLeagueAlert = useCallback(
     async (leagueId: number) => {
       setLeagueAlerts((prev) => prev.filter((r) => r.leagueId !== leagueId));
-      await fetch(`${apiBase}/api/notifications/league-alerts`, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ league_id: leagueId }),
+      await sendJson(`${apiBase}/api/notifications/league-alerts`, 'DELETE', {
+        league_id: leagueId,
       }).catch(() => undefined);
     },
-    [apiBase]
+    [apiBase, setLeagueAlerts]
   );
 
+  return { prefs, leagueAlerts, updatePrefs, addLeagueAlert, removeLeagueAlert };
+}
+
+export function useNotificationsOptIn({
+  vapidPublicKey,
+  apiBase = '',
+}: UseNotificationsOptInOptions): UseNotificationsOptInReturn {
+  const subscription = usePushSubscription(vapidPublicKey, apiBase);
+  const settings = useNotificationSettings(apiBase);
+
   return {
-    permission,
-    isSubscribed,
-    isLoading,
-    prefs,
-    leagueAlerts,
-    error,
-    subscribe,
-    unsubscribe,
-    updatePrefs,
-    addLeagueAlert,
-    removeLeagueAlert,
+    permission: subscription.permission,
+    isSubscribed: subscription.isSubscribed,
+    isLoading: subscription.isLoading,
+    prefs: settings.prefs,
+    leagueAlerts: settings.leagueAlerts,
+    error: subscription.error,
+    subscribe: subscription.subscribe,
+    unsubscribe: subscription.unsubscribe,
+    updatePrefs: settings.updatePrefs,
+    addLeagueAlert: settings.addLeagueAlert,
+    removeLeagueAlert: settings.removeLeagueAlert,
   };
 }

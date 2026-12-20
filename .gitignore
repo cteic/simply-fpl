@@ -16,7 +16,11 @@ build
 var/*
 !var/season-archive/
 var/season-archive/*
+!var/season-archive/README.md
+# One line per captured season, so a half-finished capture is never committed
+# by accident. Add the next season here once its archive is worth keeping.
 !var/season-archive/2025-26/
+!var/season-archive/2026-27/
 !var/cohorts/
 var/cohorts/*
 !var/cohorts/README.md

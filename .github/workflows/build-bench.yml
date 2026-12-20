@@ -1,7 +1,12 @@
-name: Build bench
+name: Build Bench
 
-# Times a cold and a cached build with hyperfine, uses the reusable workflow
-# from cteic/foundry. This is a report, not a budget.
+# Thin caller for foundry's reusable build-bench workflow. It runs this repo's
+# own scripts/bench-build.sh on both sides of the comparison, so the cold and
+# cached cases, the Turborepo cache handling and the git-index refresh all stay
+# here rather than moving into shared defaults.
+#
+# This is a report, not a budget: times on shared runners vary too much to fail
+# a PR on.
 
 on:
   pull_request:
@@ -14,17 +19,16 @@ concurrency:
   group: build-bench-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   build-bench:
     permissions:
       contents: read
-    uses: cteic/foundry/.github/workflows/build-bench.yml@dev
+      pull-requests: write
+    uses: cteic/foundry/.github/workflows/build-bench.yml@2d77a5b026b821c0566d0443c8d2e314986111d1
     with:
-      build-command: pnpm run build
-      clean-paths: apps/web/.next apps/mobile/dist apps/worker/dist .turbo
+      bench-script: scripts/bench-build.sh
       runs: 3
-      turbo-summary-task: build
-      node-version: '24'
-      timeout-minutes: 30
+      node-version: '22'

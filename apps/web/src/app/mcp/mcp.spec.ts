@@ -8,12 +8,12 @@ import type {
 } from '@simplyfpl/types';
 
 import {
-  LIVE_RANK_TOOL_DEFINITION,
   computeLiveRank,
   createLiveRankTool,
+  LIVE_RANK_TOOL_DEFINITION,
   parseEntryIdArgument,
 } from './live-rank-tool';
-import { JSON_RPC_ERROR_CODES, MCP_PROTOCOL_VERSION, handleJsonRpc } from './protocol';
+import { handleJsonRpc, JSON_RPC_ERROR_CODES, MCP_PROTOCOL_VERSION } from './protocol';
 
 const API_BASE_URL = 'https://api.test';
 
@@ -113,6 +113,7 @@ function stubFetchJson(overrides: Record<string, unknown> = {}) {
     if (url in overrides) return overrides[url];
     if (url.includes('/snapshot/entry/')) return buildSnapshot();
     if (url.includes('/live/')) return buildLive();
+    if (url.includes('/fpl/fixtures-slim')) return [];
     throw new Error(`Unexpected fetch: ${url}`);
   }
   return { fetchJson, calls };
@@ -278,6 +279,7 @@ describe('computeLiveRank', () => {
     expect(payload.liveOverallRank).toBeGreaterThan(payload.preGameweekOverallRank);
     expect(calls[0]).toBe(`${API_BASE_URL}/snapshot/entry/1234567`);
     expect(calls[1]).toBe(`${API_BASE_URL}/fpl/event/3/live/`);
+    expect(calls[2]).toBe(`${API_BASE_URL}/fpl/fixtures-slim?event=3`);
   });
 
   it('fails loudly when the upstream payload is not a snapshot', async () => {

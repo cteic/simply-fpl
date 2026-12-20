@@ -1,9 +1,10 @@
 # Findings verified as safe. One fingerprint per line.
 #
-# A VAPID *public* key used as a test fixture, to drive the
-# urlBase64ToUint8Array decoder. Public by definition — the private half of the
-# pair is not in this repo, and publishing the public key is how web push
-# works. The file carries an inline `gitleaks:allow`, but the scan walks git
-# history and the June 2026 commit predates that annotation. History cannot be
-# annotated retrospectively, so the fingerprint is pinned here instead.
+# This spec uses a public-format VAPID fixture only to test base64url decoding.
+# The same non-secret bytes are present in each of the historical introductions
+# below. Recent ancestry changes exposed 961eed60 with the identical fixture.
+# Keep the exception pinned to each exact commit, file, rule and line; the
+# full-history scan and all other detections remain enabled.
+9bff08f5d5a1bae108cb8546186556926acc8b71:packages/features/src/push/use-notifications-opt-in.spec.ts:generic-api-key:8
 2653ffc1e2b64bc0892c359d585a71d01e60377f:packages/features/src/push/use-notifications-opt-in.spec.ts:generic-api-key:8
+961eed60ecf07d8778c254e7a73e583b47d6be5d:packages/features/src/push/use-notifications-opt-in.spec.ts:generic-api-key:8

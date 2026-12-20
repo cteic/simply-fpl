@@ -1,0 +1,32 @@
+# Maestro E2E: pitch captions on Home split onto two lines
+# Source feature: packages/ui/src/components/player/player-caption.feature
+#
+# Guards: each starter's caption put club, status and ownership on one line,
+# such as "ARS · TBP · 35%". That line did not fit the cell, so it was cut off
+# and ran into the next player. Club and status now sit on one line and the
+# ownership on its own line below.
+# Data: scripts/fpl-stub.mjs behind the worker, team 1 ("FPL Test FC").
+
+appId: com.simplyfpl.app
+tags:
+  - pr
+---
+- runFlow: subflows/fresh-launch.yaml
+- runFlow: subflows/save-team.yaml
+- assertVisible:
+    id: 'screen-home'
+# No centerElement: the first caption is the goalkeeper's, near the top of the
+# pitch. A slow simulator scrolls past the middle before Maestro looks again,
+# and at the end of the page that caption can never be centred, so the scroll
+# timed out with every caption on screen.
+- scrollUntilVisible:
+    element:
+      id: 'player-caption-ownership'
+    direction: DOWN
+    timeout: 30000
+- assertVisible:
+    id: 'player-caption-ownership'
+- assertVisible:
+    id: 'player-caption-detail'
+# No caption line carries the ownership after the club and status.
+- assertNotVisible: '.* · ~?[0-9]+%'

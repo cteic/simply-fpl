@@ -1,14 +1,14 @@
 import type { FplBootstrapStatic, FplEvent } from '@simplyfpl/types';
 
 import type { CohortTier } from './aggregate';
-import { type FetchTierEnv, TIER_CONFIGS, readAggregate, resumeCohortFetch } from './fetch-tier';
-import { type FlushEnv, flushToSupabase } from './flush';
+import { readAggregate, resumeCohortFetch, TIER_CONFIGS, type FetchTierEnv } from './fetch-tier';
+import { flushToSupabase, servedSnapshotKey, writeServedSnapshot, type FlushEnv } from './flush';
 
-export type CohortMode = 'live' | 'idle' | 'off';
+type CohortMode = 'live' | 'idle' | 'off';
 
 export interface CohortEnv extends FetchTierEnv, FlushEnv {}
 
-export function pickCronMode(now: Date, events: FplEvent[]): CohortMode {
+function pickCronMode(now: Date, events: FplEvent[]): CohortMode {
   const current = events.find((e) => e.is_current);
   if (!current) return 'off';
   if (current.finished) return 'idle';
@@ -36,6 +36,22 @@ function tiersForMode(mode: CohortMode): CohortTier[] {
   return ['legendary', 'top_10k', 'top_100k'];
 }
 
+const ALL_TIERS: CohortTier[] = ['legendary', 'top_10k', 'top_100k', 'overall'];
+
+/**
+ * A tier flushes only on ticks that fetch entries. Once its pass is complete it
+ * fetches nothing, so if its served snapshot has expired, rebuild it from the
+ * stored aggregate.
+ */
+async function restoreMissingSnapshots(env: CohortEnv, gw: number): Promise<void> {
+  for (const tier of ALL_TIERS) {
+    if ((await env.FPL_CACHE.get(servedSnapshotKey(gw, tier), 'text')) !== null) continue;
+    const agg = await readAggregate(env, gw, tier);
+    if (agg.entriesSeen === 0) continue;
+    await writeServedSnapshot(env, { gw, tier, agg });
+  }
+}
+
 export async function runScheduled(
   scheduledTime: number,
   env: CohortEnv,
@@ -58,7 +74,8 @@ export async function runScheduled(
 
     if (result.fetched > 0) {
       const agg = await readAggregate(env, gw, tierSlug);
-      await flushToSupabase(env, gw, tierSlug, agg, result.done);
+      await flushToSupabase(env, { gw, tier: tierSlug, agg, isComplete: result.done });
     }
   }
+  await restoreMissingSnapshots(env, gw);
 }

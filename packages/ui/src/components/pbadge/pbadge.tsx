@@ -2,13 +2,13 @@
 
 import type { ReactNode } from 'react';
 
-import { Text, styled } from 'tamagui';
+import { styled, Text } from 'tamagui';
 
 const Badge = styled(Text, {
   position: 'absolute',
   top: -5,
   right: -5,
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 9,
   fontWeight: '500',
   paddingHorizontal: 4,
@@ -16,14 +16,14 @@ const Badge = styled(Text, {
   borderRadius: 3,
   minWidth: 16,
   textAlign: 'center',
-  lineHeight: 13,
+  lineHeight: '13px',
   variants: {
     tone: {
-      default: { backgroundColor: '$color', color: '$surface' },
-      hot: { backgroundColor: '$positive', color: '$surface' },
-      bench: { backgroundColor: '$borderStrong', color: '$colorMuted' },
-      captain: { backgroundColor: '$info', color: '$surface' },
-      tbp: { backgroundColor: '$warning', color: '$surface' },
+      default: { backgroundColor: 'color', color: 'surface' },
+      hot: { backgroundColor: 'positive', color: 'surface' },
+      bench: { backgroundColor: 'borderStrong', color: 'colorMuted' },
+      captain: { backgroundColor: 'info', color: 'surface' },
+      tbp: { backgroundColor: 'warning', color: 'surface' },
     },
   } as const,
   defaultVariants: { tone: 'default' },
@@ -36,6 +36,6 @@ interface PBadgeProps {
   tone?: BadgeTone;
 }
 
-export function PBadge({ children, tone }: PBadgeProps) {
+export function PBadge({ children, tone = 'default' }: PBadgeProps) {
   return <Badge tone={tone}>{children}</Badge>;
 }

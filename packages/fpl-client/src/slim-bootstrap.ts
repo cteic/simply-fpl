@@ -6,8 +6,15 @@ import type {
   FplTeam,
 } from '@simplyfpl/types';
 
+/**
+ * Threshold progress below which a player's price fields are left out of the
+ * slim payload. Half the scout inbox's own reporting threshold, so nothing the
+ * inbox would show is lost.
+ */
+const SLIM_PRICE_PROGRESS_FLOOR = 25;
+
 function projectPlayer(p: FplPlayer): FplPlayer {
-  return {
+  const slim: FplPlayer = {
     id: p.id,
     web_name: p.web_name,
     first_name: '',
@@ -23,6 +30,24 @@ function projectPlayer(p: FplPlayer): FplPlayer {
     chance_of_playing_next_round: p.chance_of_playing_next_round,
     news: '',
   };
+  // Price fields ride along only for players meaningfully close to a change,
+  // and only with today's projection. Carrying all five fields and the
+  // three-day projection for every player doubled this payload, 13 KB to 28 KB
+  // gzipped, for the benefit of rows no screen shows. The full detail is served
+  // by /fpl/prices, which reads the unslimmed bootstrap.
+  const progress = Math.abs(Number.parseFloat(p.price_change_percent ?? ''));
+  if (Number.isFinite(progress) && progress >= SLIM_PRICE_PROGRESS_FLOOR) {
+    if (p.price_change_percent !== undefined) slim.price_change_percent = p.price_change_percent;
+    const today = p.price_change_projections?.find((projection) => projection.offset === 0);
+    if (today) slim.price_change_projections = [today];
+    if (typeof p.price_change_locked_until === 'string') {
+      slim.price_change_locked_until = p.price_change_locked_until;
+    }
+  }
+  // Only a couple of dozen players carry risks, so the empty arrays on the
+  // other six hundred are not worth shipping.
+  if (Array.isArray(p.scout_risks) && p.scout_risks.length > 0) slim.scout_risks = p.scout_risks;
+  return slim;
 }
 
 function projectTeam(t: FplTeam): FplTeam {
@@ -30,7 +55,7 @@ function projectTeam(t: FplTeam): FplTeam {
 }
 
 function projectEvent(e: FplEvent): FplEvent {
-  return {
+  const slim: FplEvent = {
     id: e.id,
     name: e.name,
     deadline_time: e.deadline_time,
@@ -41,6 +66,9 @@ function projectEvent(e: FplEvent): FplEvent {
     highest_score: e.highest_score,
     finished: e.finished,
   };
+  if (e.data_checked !== undefined) slim.data_checked = e.data_checked;
+  if (e.ranked_count !== undefined) slim.ranked_count = e.ranked_count;
+  return slim;
 }
 
 function projectElementType(et: FplElementType): FplElementType {
@@ -54,10 +82,12 @@ function projectElementType(et: FplElementType): FplElementType {
 }
 
 export function buildSlimBootstrap(bootstrap: FplBootstrapStatic): FplBootstrapStatic {
-  return {
+  const slim: FplBootstrapStatic = {
     elements: bootstrap.elements.map(projectPlayer),
     teams: bootstrap.teams.map(projectTeam),
     events: bootstrap.events.map(projectEvent),
     element_types: bootstrap.element_types.map(projectElementType),
   };
+  if (bootstrap.total_players !== undefined) slim.total_players = bootstrap.total_players;
+  return slim;
 }

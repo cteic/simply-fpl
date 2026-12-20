@@ -2,14 +2,14 @@
 
 import type { ReactNode } from 'react';
 
-import { Text, styled } from 'tamagui';
+import { styled, Text } from 'tamagui';
 
 const FilterBtn = styled(Text, {
   alignSelf: 'flex-start',
-  fontFamily: '$body',
-  fontSize: '$5',
+  fontFamily: 'body',
+  fontSize: '5',
   fontWeight: '500',
-  letterSpacing: '$6',
+  letterSpacing: '6',
   paddingHorizontal: 13,
   paddingVertical: 6,
   borderRadius: 20,
@@ -20,15 +20,14 @@ const FilterBtn = styled(Text, {
   variants: {
     active: {
       true: {
-        backgroundColor: '$buttonPrimary',
-        color: '$surface',
-        borderColor: '$buttonPrimary',
+        backgroundColor: 'buttonPrimary',
+        color: 'surface',
+        borderColor: 'buttonPrimary',
       },
       false: {
-        backgroundColor: '$surface',
-        color: '$colorMuted',
-        borderColor: '$borderStrong',
-        hoverStyle: { borderColor: '$color' },
+        backgroundColor: 'surface',
+        color: 'colorMuted',
+        borderColor: 'borderStrong hover:color',
       },
     },
   } as const,
@@ -41,7 +40,7 @@ interface FilterButtonProps {
   onPress?: () => void;
 }
 
-export function FilterButton({ children, active, onPress }: FilterButtonProps) {
+export function FilterButton({ children, active = false, onPress }: FilterButtonProps) {
   return (
     <FilterBtn render="button" active={active} onPress={onPress} role="button">
       {children}

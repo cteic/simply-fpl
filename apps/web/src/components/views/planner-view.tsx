@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { planner } from '@simplyfpl/features';
 import type { PlannerGridCell } from '@simplyfpl/features/planner';
+import { getPlanningGameweek } from '@simplyfpl/fpl-client';
 import { t } from '@simplyfpl/i18n';
 import {
   Button,
@@ -21,13 +22,13 @@ import type { PlannerGwCell } from '@simplyfpl/ui';
 
 import { useBootstrap, useEntryPicks, useFixtures } from '@/queries/fpl';
 
-const { computePlannerGrid } = planner;
+const { computePlannerGrid, plannerGameweekSpan } = planner;
 
 const STORAGE_KEY = 'simplyfpl:lastEntryId';
 
 export function PlannerView() {
   const [entryId, setEntryId] = useState<number | null>(null);
-  const [hydrated, setHydrated] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -35,10 +36,10 @@ export function PlannerView() {
     if (Number.isInteger(id) && id > 0) {
       setEntryId(id);
     }
-    setHydrated(true);
+    setIsHydrated(true);
   }, []);
 
-  if (!hydrated) {
+  if (!isHydrated) {
     return (
       <PageShell>
         <PageHeader title={t('planner.title')} meta={t('common.loading')} />
@@ -53,7 +54,7 @@ export function PlannerView() {
   return <RealPlannerView entryId={entryId} />;
 }
 
-function RealPlannerView({ entryId }: { entryId: number }) {
+function usePlannerData(entryId: number) {
   const { data: bootstrap } = useBootstrap();
   const currentGw = useMemo(() => {
     if (!bootstrap) return null;
@@ -61,8 +62,16 @@ function RealPlannerView({ entryId }: { entryId: number }) {
       bootstrap.events.find((e) => e.is_current) ?? bootstrap.events.find((e) => e.is_next);
     return event?.id ?? null;
   }, [bootstrap]);
-  const { data: picks, isLoading: picksLoading } = useEntryPicks(entryId, currentGw);
-  const { data: fixtures, isLoading: fixturesLoading } = useFixtures(null);
+  // The squad comes from the latest gameweek FPL has picks for, but the
+  // fixtures start at the next one: the current gameweek is in progress or
+  // already finished, so its column is a fixture nobody can act on.
+  const planningGw = useMemo(
+    () => (bootstrap ? getPlanningGameweek(bootstrap) : null),
+    [bootstrap]
+  );
+  const firstGw = planningGw ?? currentGw;
+  const { data: picks, isLoading: isPicksLoading } = useEntryPicks(entryId, currentGw);
+  const { data: fixtures, isLoading: isFixturesLoading } = useFixtures(null);
 
   const grid: PlannerGridCell[] = useMemo(() => {
     if (!bootstrap || !picks || !fixtures || currentGw === null) return [];
@@ -70,10 +79,10 @@ function RealPlannerView({ entryId }: { entryId: number }) {
       picks,
       bootstrap,
       fixtures,
-      startGameweek: currentGw,
+      startGameweek: planningGw ?? currentGw,
       count: 5,
     });
-  }, [bootstrap, picks, fixtures, currentGw]);
+  }, [bootstrap, picks, fixtures, currentGw, planningGw]);
 
   const uiCells: PlannerGwCell[] = useMemo(
     () =>
@@ -88,13 +97,19 @@ function RealPlannerView({ entryId }: { entryId: number }) {
     [grid]
   );
 
-  const isLoading = picksLoading || fixturesLoading || !bootstrap || currentGw === null;
+  const isLoading = isPicksLoading || isFixturesLoading || !bootstrap || currentGw === null;
+
+  return { firstGw, uiCells, isLoading };
+}
+
+function RealPlannerView({ entryId }: { entryId: number }) {
+  const { firstGw, uiCells, isLoading } = usePlannerData(entryId);
 
   const meta = isLoading
     ? t('common.loading')
     : t('planner.meta_xi', {
-        startGw: currentGw ?? '—',
-        endGw: (currentGw ?? 0) + 4,
+        startGw: firstGw ?? '—',
+        endGw: plannerGameweekSpan(firstGw ?? 0, 5).last,
       });
 
   return (
@@ -103,7 +118,7 @@ function RealPlannerView({ entryId }: { entryId: number }) {
 
       {isLoading || uiCells.length === 0 ? (
         <Card paddingHorizontal={20} paddingVertical={20} marginBottom={20}>
-          <Text fontFamily="$body" fontSize={13} color="$colorSubtle">
+          <Text fontFamily="body" fontSize={13} color="colorSubtle">
             {isLoading ? t('planner.loading_body') : t('planner.no_fixture_data')}
           </Text>
         </Card>
@@ -123,7 +138,7 @@ function NoTeamView() {
       <Card paddingHorizontal={24} paddingVertical={24} marginBottom={20}>
         <SectionHeader title={t('planner.section_link_team')} />
         <YStack gap={10} marginTop={4}>
-          <Text fontFamily="$body" fontSize={13} color="$colorMuted">
+          <Text fontFamily="body" fontSize={13} color="colorMuted">
             {t('planner.link_body')}
           </Text>
           <XStack>

@@ -30,7 +30,9 @@ export function writeStoredTheme(store: ThemeStore | null | undefined, theme: Th
   if (!store) return;
   try {
     store.setItem(THEME_STORAGE_KEY, theme);
-  } catch {}
+  } catch {
+    // A store that throws (private mode, quota) just means the theme is not kept.
+  }
 }
 
 export function getBrowserThemeStore(): ThemeStore | null {

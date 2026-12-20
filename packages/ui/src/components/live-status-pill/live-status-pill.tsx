@@ -1,8 +1,10 @@
 'use client';
 
-import { Text, XStack, YStack, styled } from 'tamagui';
+import { styled, Text, XStack, YStack } from 'tamagui';
 
 import { t } from '@simplyfpl/i18n';
+
+import { colors } from '../../theme/colors';
 
 /**
  * LiveStatusPill
@@ -25,14 +27,14 @@ const Pill = styled(XStack, {
   borderWidth: 1,
   paddingHorizontal: 11,
   paddingVertical: 4,
-  borderRadius: '$7',
+  borderRadius: '7',
   // Note: no Tamagui `animation`/`transition` here. This pill is always
   // mounted while the entry id loads (href toggles undefined → "/"), and a
   // toggling animation prop changes the hook count on the same instance,
   // which crashes with "rendered fewer hooks than expected".
   variants: {
     interactive: {
-      true: { cursor: 'pointer', hoverStyle: { backgroundColor: '#F2F2EF' } },
+      true: { cursor: 'pointer', backgroundColor: 'hover:#F2F2EF' },
     },
   } as const,
 });
@@ -61,18 +63,18 @@ const Divider = styled(YStack, {
 const HideSm = styled(XStack, {
   alignItems: 'center',
   gap: 8,
-  $sm: { display: 'none' },
+  display: 'sm:none',
 });
 
 const DividerSm = styled(Divider, {
-  $sm: { display: 'none' },
+  display: 'sm:none',
 });
 
 const LiveLabel = styled(Text, {
-  fontFamily: '$body',
-  fontSize: '$2',
+  fontFamily: 'body',
+  fontSize: '2',
   fontWeight: '600',
-  letterSpacing: '$9',
+  letterSpacing: '9',
   textTransform: 'uppercase',
   variants: {
     tone: {
@@ -84,24 +86,24 @@ const LiveLabel = styled(Text, {
 });
 
 const MetaLabel = styled(Text, {
-  fontFamily: '$body',
+  fontFamily: 'body',
   fontSize: 9.5,
   fontWeight: '600',
-  letterSpacing: '$9',
+  letterSpacing: '9',
   textTransform: 'uppercase',
   color: '#566055',
 });
 
 const RankValue = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 13.5,
   fontWeight: '500',
   color: '#15201A',
-  letterSpacing: '$1',
+  letterSpacing: '1',
 });
 
 const Move = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 10.5,
   fontWeight: '500',
   marginLeft: 3,
@@ -109,14 +111,14 @@ const Move = styled(Text, {
     move: {
       up: { color: '#15803D' },
       down: { color: '#C2333B' },
-      flat: { color: '#869083' },
+      flat: { color: colors.t3 },
     },
   } as const,
 });
 
 const DeadlineValue = styled(Text, {
-  fontFamily: '$mono',
-  fontSize: '$3',
+  fontFamily: 'mono',
+  fontSize: '3',
   fontWeight: '500',
   color: '#0F766E',
 });
@@ -127,11 +129,11 @@ const PillInner = styled(XStack, {
 });
 
 const TeamValue = styled(Text, {
-  fontFamily: '$mono',
+  fontFamily: 'mono',
   fontSize: 12,
   fontWeight: '500',
   color: '#15201A',
-  letterSpacing: '$1',
+  letterSpacing: '1',
 });
 
 const DeselectButton = styled(XStack, {
@@ -141,8 +143,8 @@ const DeselectButton = styled(XStack, {
   height: 17,
   borderRadius: 99,
   cursor: 'pointer',
-  hoverStyle: { backgroundColor: '#FBEBEC' },
-  $sm: { display: 'none' },
+  backgroundColor: 'hover:#FBEBEC',
+  display: 'sm:none',
 });
 
 type MoveDirection = 'up' | 'down' | 'flat';
@@ -177,7 +179,71 @@ function compactMovement(value: number): string {
   return String(abs);
 }
 
-export function LiveStatusPill({
+interface RankMoveProps {
+  movement: number | null | undefined;
+  dir: MoveDirection;
+}
+
+function RankMove({ movement, dir }: RankMoveProps) {
+  const shouldShowMove =
+    typeof movement === 'number' && movement !== 0 && (dir === 'up' || dir === 'down');
+  if (!shouldShowMove) return null;
+  return (
+    <Move move={dir}>
+      {dir === 'up' ? '↑' : '↓'}
+      {compactMovement(movement)}
+    </Move>
+  );
+}
+
+interface RankSegmentProps {
+  rank: number;
+  movement: number | null | undefined;
+  direction: MoveDirection | null | undefined;
+}
+
+function RankSegment({ rank, movement, direction }: RankSegmentProps) {
+  const dir: MoveDirection = direction ?? 'flat';
+  return (
+    <>
+      <DividerSm />
+      <MetaLabel>{t('shared.rank')}</MetaLabel>
+      <RankValue data-testid="live-status-pill-rank">{rank.toLocaleString()}</RankValue>
+      <RankMove movement={movement} dir={dir} />
+    </>
+  );
+}
+
+interface DeadlineSegmentProps {
+  deadlineLabel: string | undefined;
+  deadlineCountdown: string | undefined;
+}
+
+function DeadlineSegment({ deadlineLabel, deadlineCountdown }: DeadlineSegmentProps) {
+  const hasDeadline = typeof deadlineLabel === 'string' && typeof deadlineCountdown === 'string';
+  if (!hasDeadline) return null;
+  return (
+    <HideSm>
+      <Divider />
+      <MetaLabel>{deadlineLabel}</MetaLabel>
+      <DeadlineValue>{deadlineCountdown}</DeadlineValue>
+    </HideSm>
+  );
+}
+
+type PillContentProps = Pick<
+  LiveStatusPillProps,
+  | 'liveLabel'
+  | 'agoMs'
+  | 'rank'
+  | 'movement'
+  | 'direction'
+  | 'deadlineLabel'
+  | 'deadlineCountdown'
+  | 'teamId'
+>;
+
+function PillContent({
   liveLabel,
   agoMs,
   rank,
@@ -185,38 +251,20 @@ export function LiveStatusPill({
   direction,
   deadlineLabel,
   deadlineCountdown,
-  href,
   teamId,
-  onDeselect,
-}: LiveStatusPillProps) {
+}: PillContentProps) {
   const tone = toneForAge(agoMs);
   const hasRank = rank !== null && rank !== undefined;
   const hasTeam = teamId !== null && teamId !== undefined;
-  const dir: MoveDirection = direction ?? 'flat';
-  const showMove =
-    typeof movement === 'number' && movement !== 0 && (dir === 'up' || dir === 'down');
-  const hasDeadline = typeof deadlineLabel === 'string' && typeof deadlineCountdown === 'string';
 
   const liveLabelNode = <LiveLabel tone={tone}>{liveLabel}</LiveLabel>;
 
-  const content = (
+  return (
     <>
       <Dot tone={tone} />
       {hasRank ? <HideSm>{liveLabelNode}</HideSm> : liveLabelNode}
 
-      {hasRank ? (
-        <>
-          <DividerSm />
-          <MetaLabel>{t('shared.rank')}</MetaLabel>
-          <RankValue data-testid="live-status-pill-rank">{rank.toLocaleString()}</RankValue>
-          {showMove ? (
-            <Move move={dir}>
-              {dir === 'up' ? '↑' : '↓'}
-              {compactMovement(movement)}
-            </Move>
-          ) : null}
-        </>
-      ) : null}
+      {hasRank ? <RankSegment rank={rank} movement={movement} direction={direction} /> : null}
 
       {hasTeam ? (
         <HideSm>
@@ -226,33 +274,40 @@ export function LiveStatusPill({
         </HideSm>
       ) : null}
 
-      {hasDeadline ? (
-        <HideSm>
-          <Divider />
-          <MetaLabel>{deadlineLabel}</MetaLabel>
-          <DeadlineValue>{deadlineCountdown}</DeadlineValue>
-        </HideSm>
-      ) : null}
+      <DeadlineSegment deadlineLabel={deadlineLabel} deadlineCountdown={deadlineCountdown} />
     </>
   );
+}
+
+interface DeselectControlProps {
+  onDeselect: () => void;
+}
+
+function DeselectControl({ onDeselect }: DeselectControlProps) {
+  return (
+    <DeselectButton
+      render={
+        <button
+          type="button"
+          title={t('live_status_pill.deselect_title')}
+          aria-label={t('live_status_pill.deselect_title')}
+        />
+      }
+      onPress={onDeselect}
+    >
+      <svg width={9} height={9} viewBox="0 0 9 9" fill="none" aria-hidden="true">
+        <path d="M2 2l5 5M7 2l-5 5" stroke="#C2333B" strokeWidth="1.3" strokeLinecap="round" />
+      </svg>
+    </DeselectButton>
+  );
+}
+
+export function LiveStatusPill({ href, onDeselect, ...contentProps }: LiveStatusPillProps) {
+  const hasTeam = contentProps.teamId !== null && contentProps.teamId !== undefined;
+  const content = <PillContent {...contentProps} />;
 
   const deselectControl =
-    hasTeam && onDeselect ? (
-      <DeselectButton
-        render={
-          <button
-            type="button"
-            title={t('live_status_pill.deselect_title')}
-            aria-label={t('live_status_pill.deselect_title')}
-          />
-        }
-        onPress={onDeselect}
-      >
-        <svg width={9} height={9} viewBox="0 0 9 9" fill="none" aria-hidden="true">
-          <path d="M2 2l5 5M7 2l-5 5" stroke="#C2333B" strokeWidth="1.3" strokeLinecap="round" />
-        </svg>
-      </DeselectButton>
-    ) : null;
+    hasTeam && onDeselect ? <DeselectControl onDeselect={onDeselect} /> : null;
 
   if (href !== undefined) {
     return (

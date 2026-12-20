@@ -1,29 +1,23 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
-import { cohorts } from '@simplyfpl/features';
 import type { CohortSnapshotPayload } from '@simplyfpl/features/cohorts';
 import { t } from '@simplyfpl/i18n';
 import {
   BenchDivider,
-  FilterButton,
   Pitch,
   PitchField,
   PitchRow,
   Player,
   Text,
   WhatIfPanel,
-  XStack,
-  YStack,
 } from '@simplyfpl/ui';
 import type { WhatIfCandidateOption } from '@simplyfpl/ui';
 
 import type { LivePitchPlayer } from './live-pitch';
-
-const { aggregateToOwnershipMap, resolvePitchOwnership } = cohorts;
-
-type OwnershipMode = 'global' | 'top10k';
+import { OwnershipToggle, usePitchOwnership } from './live-pitch-ownership';
+import type { OwnershipLookup } from './live-pitch-ownership';
 
 export interface LivePitchColumnProps {
   teamName: string;
@@ -35,6 +29,8 @@ export interface LivePitchColumnProps {
   provisionalBonusTotal: number;
   onWhatIf: (type: 'captain' | 'transfer', fromId: number) => void;
   whatIfOpen: boolean;
+  /** Increments on every What if? press, so a repeat press scrolls the panel back into view. */
+  whatIfRequestId: number;
   whatIfType: 'captain' | 'transfer';
   whatIfCandidates: WhatIfCandidateOption[];
   whatIfActiveId: number | null;
@@ -48,16 +44,124 @@ export interface LivePitchColumnProps {
   onWhatIfClose: () => void;
 }
 
-export function LivePitchColumn({
-  teamName,
-  formation,
-  label,
-  pitchRows,
+interface PitchPlayersProps {
+  pitchRows: LivePitchPlayer[][];
+  bench: LivePitchPlayer[];
+  ownershipFor: OwnershipLookup;
+  onWhatIf: (type: 'captain' | 'transfer', fromId: number) => void;
+}
+
+function PitchPlayers({ pitchRows, bench, ownershipFor, onWhatIf }: PitchPlayersProps) {
+  return (
+    <PitchField>
+      {pitchRows.map((row, i) => (
+        <PitchRow key={`row-${i}`}>
+          {row.map((p) => {
+            const own = ownershipFor(p.key, p.ownershipPercent);
+            return (
+              <Player
+                key={p.key}
+                name={p.name}
+                detail={p.detail}
+                position={p.position}
+                badge={p.badge}
+                badgeTone={p.badgeTone}
+                kitUrl={p.kitUrl}
+                kitUrl2x={p.kitUrl2x}
+                ownershipPercent={own.ownershipPercent}
+                ownershipPartial={own.ownershipPartial}
+                accentColor={p.accentColor}
+                defcon={p.defcon}
+                onPitch
+                onWhatIf={() => onWhatIf(p.isCaptain ? 'captain' : 'transfer', p.key)}
+              />
+            );
+          })}
+        </PitchRow>
+      ))}
+      {bench.length > 0 ? <BenchPlayers bench={bench} ownershipFor={ownershipFor} /> : null}
+    </PitchField>
+  );
+}
+
+function BenchPlayers({
   bench,
-  top10kPayload,
-  provisionalBonusTotal,
-  onWhatIf,
+  ownershipFor,
+}: {
+  bench: LivePitchPlayer[];
+  ownershipFor: OwnershipLookup;
+}) {
+  return (
+    <>
+      <BenchDivider onPitch />
+      <PitchRow>
+        {bench.map((p) => {
+          const own = ownershipFor(p.key, p.ownershipPercent);
+          return (
+            <Player
+              key={p.key}
+              name={p.name}
+              detail={p.detail}
+              position={p.position}
+              badge={p.badge}
+              badgeTone={p.badgeTone}
+              kitUrl={p.kitUrl}
+              kitUrl2x={p.kitUrl2x}
+              ownershipPercent={own.ownershipPercent}
+              ownershipPartial={own.ownershipPartial}
+              accentColor={p.accentColor}
+              onPitch
+              bench
+            />
+          );
+        })}
+      </PitchRow>
+    </>
+  );
+}
+
+function ProvisionalBonusNote({ provisionalBonusTotal }: { provisionalBonusTotal: number }) {
+  return (
+    <Text
+      fontFamily="body"
+      fontSize={10.5}
+      color="colorMuted"
+      marginTop={8}
+      aria-label={t('live_rank.provisional_bonus_aria')}
+    >
+      Includes provisional bonus (
+      <Text fontFamily="mono" fontSize={10.5} color="colorMuted">
+        +{provisionalBonusTotal}b?
+      </Text>
+      ) — not yet confirmed by FPL
+    </Text>
+  );
+}
+
+type LivePitchWhatIfProps = Pick<
+  LivePitchColumnProps,
+  | 'whatIfOpen'
+  | 'whatIfRequestId'
+  | 'whatIfType'
+  | 'whatIfCandidates'
+  | 'whatIfActiveId'
+  | 'whatIfSimulatedPoints'
+  | 'whatIfDeltaPoints'
+  | 'whatIfDeltaRank'
+  | 'whatIfTransferSearch'
+  | 'onTransferSearchChange'
+  | 'onSelectCandidate'
+  | 'onWhatIfReset'
+  | 'onWhatIfClose'
+>;
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function LivePitchWhatIf({
   whatIfOpen,
+  whatIfRequestId,
   whatIfType,
   whatIfCandidates,
   whatIfActiveId,
@@ -69,170 +173,82 @@ export function LivePitchColumn({
   onSelectCandidate,
   onWhatIfReset,
   onWhatIfClose,
-}: LivePitchColumnProps) {
-  const [ownershipMode, setOwnershipMode] = useState<OwnershipMode>('global');
+}: LivePitchWhatIfProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
 
-  const top10kOwnership = useMemo(
-    () => (top10kPayload ? aggregateToOwnershipMap(top10kPayload) : undefined),
-    [top10kPayload]
+  // The panel renders below the pitch, out of view of the tile and most pitch
+  // buttons that open it. Bring it into view so the press has a visible result.
+  useEffect(() => {
+    if (!whatIfOpen) return;
+    panelRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'nearest',
+    });
+  }, [whatIfOpen, whatIfRequestId]);
+
+  if (!whatIfOpen) {
+    return null;
+  }
+  return (
+    <div ref={panelRef}>
+      <WhatIfPanel
+        type={whatIfType}
+        candidates={whatIfCandidates}
+        activeId={whatIfActiveId}
+        simulatedPoints={whatIfSimulatedPoints}
+        deltaPoints={whatIfDeltaPoints}
+        deltaRank={whatIfDeltaRank}
+        transferSearch={whatIfType === 'transfer' ? whatIfTransferSearch : undefined}
+        onTransferSearchChange={whatIfType === 'transfer' ? onTransferSearchChange : undefined}
+        onSelectCandidate={onSelectCandidate}
+        onReset={onWhatIfReset}
+        onClose={onWhatIfClose}
+      />
+    </div>
+  );
+}
+
+export function LivePitchColumn({
+  teamName,
+  formation,
+  label,
+  pitchRows,
+  bench,
+  top10kPayload,
+  provisionalBonusTotal,
+  onWhatIf,
+  ...whatIfProps
+}: LivePitchColumnProps) {
+  const { ownershipMode, setOwnershipMode, ownershipFor, ownershipNote } = usePitchOwnership(
+    top10kPayload,
+    [...pitchRows.flat(), ...bench]
   );
 
-  function ownershipFor(playerKey: number, globalPct: number | undefined) {
-    if (ownershipMode === 'global') {
-      return { ownershipPercent: globalPct, ownershipPartial: false };
-    }
-    const resolved = resolvePitchOwnership(playerKey, top10kOwnership, globalPct);
-    if (resolved === undefined) {
-      return { ownershipPercent: undefined, ownershipPartial: false };
-    }
-    return { ownershipPercent: resolved.value, ownershipPartial: resolved.source === 'global' };
-  }
-
-  const top10kSampleSize = top10kPayload?.entries_sampled ?? 0;
-  const hasTop10kSample = top10kOwnership !== undefined && Object.keys(top10kOwnership).length > 0;
-  const anyTop10kFallback =
-    ownershipMode === 'top10k' &&
-    [...pitchRows.flat(), ...bench].some(
-      (p) => resolvePitchOwnership(p.key, top10kOwnership, p.ownershipPercent)?.source === 'global'
-    );
-  let ownershipNote: string | null = null;
-  if (ownershipMode === 'top10k') {
-    if (!hasTop10kSample) {
-      ownershipNote = 'Top 10k sample still building — showing global ownership';
-    } else if (anyTop10kFallback) {
-      ownershipNote = `Top 10k sample building (${top10kSampleSize.toLocaleString()} managers) — some shown as global`;
-    } else {
-      ownershipNote = `Top 10k ownership · live sample of ${top10kSampleSize.toLocaleString()} managers`;
-    }
-  }
-
-  const dataReady = pitchRows.length > 0;
+  const isDataReady = pitchRows.length > 0;
 
   return (
     <>
       <Pitch teamName={teamName} formation={formation} label={label}>
-        {dataReady ? (
-          <YStack gap={6}>
-            <XStack alignItems="center" justifyContent="space-between" gap={8} flexWrap="wrap">
-              <Text
-                fontFamily="$body"
-                fontSize={9.5}
-                fontWeight="600"
-                textTransform="uppercase"
-                letterSpacing={0.6}
-                color="$colorSubtle"
-              >
-                Ownership
-              </Text>
-              <XStack gap={6}>
-                <FilterButton
-                  active={ownershipMode === 'global'}
-                  onPress={() => setOwnershipMode('global')}
-                >
-                  Global
-                </FilterButton>
-                <FilterButton
-                  active={ownershipMode === 'top10k'}
-                  onPress={() => setOwnershipMode('top10k')}
-                >
-                  Top 10k
-                </FilterButton>
-              </XStack>
-            </XStack>
-            {ownershipNote ? (
-              <Text fontFamily="$body" fontSize={10.5} color="$colorMuted">
-                {ownershipNote}
-              </Text>
-            ) : null}
-          </YStack>
+        {isDataReady ? (
+          <OwnershipToggle
+            ownershipMode={ownershipMode}
+            onChange={setOwnershipMode}
+            ownershipNote={ownershipNote}
+          />
         ) : null}
-        {dataReady ? (
-          <PitchField>
-            {pitchRows.map((row, i) => (
-              <PitchRow key={`row-${i}`}>
-                {row.map((p) => {
-                  const own = ownershipFor(p.key, p.ownershipPercent);
-                  return (
-                    <Player
-                      key={p.key}
-                      name={p.name}
-                      detail={p.detail}
-                      position={p.position}
-                      badge={p.badge}
-                      badgeTone={p.badgeTone}
-                      kitUrl={p.kitUrl}
-                      kitUrl2x={p.kitUrl2x}
-                      ownershipPercent={own.ownershipPercent}
-                      ownershipPartial={own.ownershipPartial}
-                      accentColor={p.accentColor}
-                      defcon={p.defcon}
-                      onPitch
-                      onWhatIf={() => onWhatIf(p.isCaptain ? 'captain' : 'transfer', p.key)}
-                    />
-                  );
-                })}
-              </PitchRow>
-            ))}
-            {bench.length > 0 ? (
-              <>
-                <BenchDivider onPitch />
-                <PitchRow>
-                  {bench.map((p) => {
-                    const own = ownershipFor(p.key, p.ownershipPercent);
-                    return (
-                      <Player
-                        key={p.key}
-                        name={p.name}
-                        detail={p.detail}
-                        position={p.position}
-                        badge={p.badge}
-                        badgeTone={p.badgeTone}
-                        kitUrl={p.kitUrl}
-                        kitUrl2x={p.kitUrl2x}
-                        ownershipPercent={own.ownershipPercent}
-                        ownershipPartial={own.ownershipPartial}
-                        accentColor={p.accentColor}
-                        onPitch
-                        bench
-                      />
-                    );
-                  })}
-                </PitchRow>
-              </>
-            ) : null}
-          </PitchField>
+        {isDataReady ? (
+          <PitchPlayers
+            pitchRows={pitchRows}
+            bench={bench}
+            ownershipFor={ownershipFor}
+            onWhatIf={onWhatIf}
+          />
         ) : null}
-        {dataReady && provisionalBonusTotal > 0 ? (
-          <Text
-            fontFamily="$body"
-            fontSize={10.5}
-            color="$colorMuted"
-            marginTop={8}
-            aria-label={t('live_rank.provisional_bonus_aria')}
-          >
-            Includes provisional bonus (
-            <Text fontFamily="$mono" fontSize={10.5} color="$colorMuted">
-              +{provisionalBonusTotal}b?
-            </Text>
-            ) — not yet confirmed by FPL
-          </Text>
+        {isDataReady && provisionalBonusTotal > 0 ? (
+          <ProvisionalBonusNote provisionalBonusTotal={provisionalBonusTotal} />
         ) : null}
       </Pitch>
-      {whatIfOpen ? (
-        <WhatIfPanel
-          type={whatIfType}
-          candidates={whatIfCandidates}
-          activeId={whatIfActiveId}
-          simulatedPoints={whatIfSimulatedPoints}
-          deltaPoints={whatIfDeltaPoints}
-          deltaRank={whatIfDeltaRank}
-          transferSearch={whatIfType === 'transfer' ? whatIfTransferSearch : undefined}
-          onTransferSearchChange={whatIfType === 'transfer' ? onTransferSearchChange : undefined}
-          onSelectCandidate={onSelectCandidate}
-          onReset={onWhatIfReset}
-          onClose={onWhatIfClose}
-        />
-      ) : null}
+      <LivePitchWhatIf {...whatIfProps} />
     </>
   );
 }

@@ -8,10 +8,10 @@ const MID_CBIT_THRESHOLD = 12;
 
 export function computeDefConProgress(
   elementType: number,
-  stats: { clearances_blocks_interceptions: number; tackles: number }
+  stats: { clearances_blocks_interceptions?: number | undefined; tackles?: number | undefined }
 ): DefConProgress {
-  const eligible = elementType === ELEMENT_TYPE_DEF || elementType === ELEMENT_TYPE_MID;
-  if (!eligible) {
+  const isEligible = elementType === ELEMENT_TYPE_DEF || elementType === ELEMENT_TYPE_MID;
+  if (!isEligible) {
     return {
       eligible: false,
       current: 0,
@@ -23,12 +23,12 @@ export function computeDefConProgress(
     };
   }
   const threshold = elementType === ELEMENT_TYPE_DEF ? DEF_CBIT_THRESHOLD : MID_CBIT_THRESHOLD;
-  const cbi = stats.clearances_blocks_interceptions;
-  const tackles = stats.tackles;
+  const cbi = stats.clearances_blocks_interceptions ?? 0;
+  const tackles = stats.tackles ?? 0;
   const current = cbi + tackles;
-  const awarded = current >= threshold;
+  const isAwarded = current >= threshold;
   const percentage = Math.min(100, (current / threshold) * 100);
-  return { eligible: true, current, threshold, percentage, awarded, cbi, tackles };
+  return { eligible: true, current, threshold, percentage, awarded: isAwarded, cbi, tackles };
 }
 
 export interface SeasonDefConRate {
@@ -42,8 +42,8 @@ export function computeSeasonDefConRate(
   elementType: number,
   player: { clearances_blocks_interceptions?: number; tackles?: number; minutes?: number }
 ): SeasonDefConRate {
-  const eligible = elementType === ELEMENT_TYPE_DEF || elementType === ELEMENT_TYPE_MID;
-  if (!eligible || !player.minutes || player.minutes === 0) {
+  const isEligible = elementType === ELEMENT_TYPE_DEF || elementType === ELEMENT_TYPE_MID;
+  if (!isEligible || !player.minutes || player.minutes === 0) {
     return { eligible: false, cbitPer90: 0, threshold: 0, percentage: 0 };
   }
   const threshold = elementType === ELEMENT_TYPE_DEF ? DEF_CBIT_THRESHOLD : MID_CBIT_THRESHOLD;

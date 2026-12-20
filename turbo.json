@@ -1,16 +1,28 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["eslint.config.mjs", ".prettierrc.js", "knip.ts", "tsconfig.json"],
   "tasks": {
     "build": {
       "outputs": ["dist/**", ".next/**", "build/**", "{ios,android,build}/**"],
       "dependsOn": ["^build"]
     },
     "build:watch": {},
-    "lint": {},
+    "topo": {
+      "dependsOn": ["^topo"]
+    },
+    "lint": {
+      "dependsOn": ["topo"]
+    },
     "lint:fix": {},
-    "test:unit": {},
-    "test:coverage": {},
-    "typecheck": {},
+    "test:unit": {
+      "dependsOn": ["topo"]
+    },
+    "test:coverage": {
+      "dependsOn": ["topo"]
+    },
+    "typecheck": {
+      "dependsOn": ["topo"]
+    },
     "check:all": {
       "dependsOn": ["build", "typecheck"]
     },

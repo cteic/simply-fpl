@@ -2,10 +2,12 @@
   "name": "@simplyfpl/fpl-client",
   "version": "0.1.0",
   "private": true,
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./retrieval": "./src/retrieval/index.ts",
+    "./retrieval/ground": "./src/retrieval/ground.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -16,10 +18,10 @@
     "@simplyfpl/types": "workspace:*"
   },
   "devDependencies": {
-    "@amiceli/vitest-cucumber": "^4.7.0",
+    "@amiceli/vitest-cucumber": "4.7.0",
     "@simplyfpl/tsconfig-config": "workspace:*",
-    "msw": "^2.14.6",
-    "typescript": "^5.7.0",
-    "vitest": "^3.2.6"
+    "msw": "2.14.6",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
   }
 }

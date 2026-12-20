@@ -9,7 +9,7 @@ import type {
 } from '@simplyfpl/types';
 
 import type { CohortSnapshotPayload, CohortTier } from './aggregate';
-import { type CohortEnv, runScheduled } from './cohort';
+import { runScheduled, type CohortEnv } from './cohort';
 import { TIER_CONFIGS } from './fetch-tier';
 
 const feature = await loadFeature('./cohort.feature');
@@ -79,10 +79,10 @@ function makeCtx(): ExecutionContext {
   } as unknown as ExecutionContext;
 }
 
-function bootstrapJson(): string {
+function bootstrapJson(isFinished = false): string {
   const deadline = new Date(SCHEDULED_TIME - 60 * 60 * 1000).toISOString();
   return JSON.stringify({
-    events: [{ id: GW, is_current: true, finished: false, deadline_time: deadline }],
+    events: [{ id: GW, is_current: true, finished: isFinished, deadline_time: deadline }],
   });
 }
 
@@ -175,16 +175,18 @@ const ORIGINAL_FETCH = globalThis.fetch;
 const ORIGINAL_SET_TIMEOUT = globalThis.setTimeout;
 
 let snapshotPosts: SnapshotPost[];
+let kvStore: Map<string, string>;
 
-function installMocks(): CohortEnv {
+function installMocks({ hasSupabase = true }: { hasSupabase?: boolean } = {}): CohortEnv {
   snapshotPosts = [];
-  const { namespace } = makeKv({ 'fpl:/bootstrap-static/': bootstrapJson() });
+  const { namespace, store } = makeKv({ 'fpl:/bootstrap-static/': bootstrapJson() });
+  kvStore = store;
 
   const fetchMock = vi.fn(async (input: string, init?: FetchInit) => {
     const url = typeof input === 'string' ? input : String(input);
 
-    const standingsMatch = url.match(/\/leagues-classic\/314\/standings\/\?page_standings=(\d+)/);
-    if (standingsMatch && standingsMatch[1]) {
+    const standingsMatch = /\/leagues-classic\/314\/standings\/\?page_standings=(\d+)/.exec(url);
+    if (standingsMatch?.[1]) {
       return okResponse(makeStandings(Number(standingsMatch[1])));
     }
     if (/\/entry\/\d+\/event\/\d+\/picks\//.test(url)) {
@@ -201,12 +203,26 @@ function installMocks(): CohortEnv {
   });
   globalThis.fetch = fetchMock as unknown as typeof fetch;
 
+  const lockedEnv = { FPL_CACHE: namespace, COHORT_LOCK: makeLockNamespace() };
+  if (!hasSupabase) return lockedEnv;
   return {
-    FPL_CACHE: namespace,
-    COHORT_LOCK: makeLockNamespace(),
+    ...lockedEnv,
     SUPABASE_URL: 'https://supabase.test',
     SUPABASE_SERVICE_ROLE: 'service-role-key',
   };
+}
+
+async function runUntilTop10kCompletes(env: CohortEnv): Promise<void> {
+  for (let tick = 0; tick < 20; tick += 1) {
+    await runScheduled(SCHEDULED_TIME, env, makeCtx());
+    if (snapshotPosts.some((p) => p.cohort_tier === 'top_10k' && p.is_complete)) return;
+  }
+}
+
+function expireServedSnapshots(): void {
+  for (const key of [...kvStore.keys()]) {
+    if (key.startsWith('cohort:snapshot:')) kvStore.delete(key);
+  }
 }
 
 function readKvSnapshot(env: CohortEnv, tier: CohortTier): Promise<CohortSnapshotPayload | null> {
@@ -322,6 +338,50 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
           (p) => p.cohort_tier === 'top_10k' && !p.is_complete
         );
         expect(partialBeforeComplete.length).toBeGreaterThan(0);
+      });
+    }
+  );
+
+  Scenario(
+    'a tier that finished its pass keeps serving after its snapshot expires',
+    ({ Given, And, When, Then }) => {
+      let env: CohortEnv;
+
+      Given('a live gameweek with the FPL standings and picks endpoints mocked', () => {
+        env = installMocks();
+      });
+      And('the cohort cron has run until top_10k completes', async () => {
+        await runUntilTop10kCompletes(env);
+        expect(snapshotPosts.some((p) => p.cohort_tier === 'top_10k' && p.is_complete)).toBe(true);
+      });
+      And('the gameweek has finished and the served snapshots have expired', () => {
+        kvStore.set('fpl:/bootstrap-static/', bootstrapJson(true));
+        expireServedSnapshots();
+      });
+      When('the cohort cron runs once', async () => {
+        await runScheduled(SCHEDULED_TIME, env, makeCtx());
+      });
+      Then('the served top_10k snapshot in KV has the full sample', async () => {
+        const payload = await readKvSnapshot(env, 'top_10k');
+        expect(payload?.entries_sampled).toBe(TIER_CONFIGS.top_10k.pagesToFetch * ENTRIES_PER_PAGE);
+      });
+    }
+  );
+
+  Scenario(
+    'the snapshot is served even when the Supabase secrets are missing',
+    ({ Given, When, Then }) => {
+      let env: CohortEnv;
+
+      Given('a live gameweek with no Supabase secrets set', () => {
+        env = installMocks({ hasSupabase: false });
+      });
+      When('the cohort cron runs once', async () => {
+        await runScheduled(SCHEDULED_TIME, env, makeCtx());
+      });
+      Then('the served top_10k snapshot in KV has a non-zero sample', async () => {
+        const payload = await readKvSnapshot(env, 'top_10k');
+        expect(payload?.entries_sampled ?? 0).toBeGreaterThan(0);
       });
     }
   );

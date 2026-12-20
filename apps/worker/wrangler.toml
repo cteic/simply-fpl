@@ -30,6 +30,41 @@ preview_bucket_name = "simplyfpl-recordings-preview"
 [browser]
 binding = "BROWSER"
 
+# Per-IP rate limits: Workers Rate Limiting binding, one per rule. The limit is
+# requests per IP per period, counted per Cloudflare location and approximate.
+# period must be 10 or 60; rate-limit.ts assumes 60 for Retry-After.
+# namespace_id must be a positive integer string, unique in the Cloudflare account.
+[[ratelimits]]
+name = "RL_PUBLIC"
+namespace_id = "7301"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "RL_STATUS"
+namespace_id = "7302"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "RL_SNAPSHOT"
+namespace_id = "7303"
+simple = { limit = 30, period = 60 }
+
+# Shared by the slim routes; each route keys its own counter (prices, bootstrap-slim, ...).
+[[ratelimits]]
+name = "RL_SLIM"
+namespace_id = "7304"
+simple = { limit = 60, period = 60 }
+
+[[ratelimits]]
+name = "RL_FRANK_WEEKLY"
+namespace_id = "7305"
+simple = { limit = 60, period = 60 }
+
+[[ratelimits]]
+name = "RL_LIVE_WS"
+namespace_id = "7306"
+simple = { limit = 60, period = 60 }
+
 [[durable_objects.bindings]]
 name = "LIVE_GW"
 class_name = "LiveGwDO"
@@ -72,6 +107,10 @@ VAPID_SUBJECT = "mailto:pete@cteic.ie"
 #   wrangler secret put VAPID_PUBLIC_KEY
 #   wrangler secret put VAPID_PRIVATE_KEY
 #   wrangler secret put NOTIFY_DISPATCH_SECRET
+#
+# Internal live-socket secret: the gw38 capture tick and recording replay on
+# /live/ws need it in the X-Live-Internal-Secret header. Unset = both refused.
+#   wrangler secret put LIVE_INTERNAL_SECRET
 [triggers]
 crons = [
   "*/10 * * * *",  # live-GW cadence + captain-scored check

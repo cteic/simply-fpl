@@ -30,11 +30,15 @@ function isRawLeague(value: unknown): value is FplLeague {
   );
 }
 
+export interface LeagueSummaryRequest {
+  leagueId: number;
+  page?: number;
+}
+
 export async function handleLeagueSummary(
   env: LeaguesEnv,
   ctx: ExecutionContext,
-  leagueId: number,
-  page = 1
+  { leagueId, page = 1 }: LeagueSummaryRequest
 ): Promise<LeagueSummaryResult> {
   const cacheKey = leagueSummaryCacheKey(leagueId, page);
   const cached = await env.FPL_CACHE.get(cacheKey, 'text');
@@ -60,7 +64,7 @@ export async function handleLeagueSummary(
 
   let raw: unknown;
   try {
-    raw = (await upstream.json()) as unknown;
+    raw = await upstream.json<unknown>();
   } catch {
     return { status: 502, body: { error: 'league parse failed' }, cache: 'MISS' };
   }

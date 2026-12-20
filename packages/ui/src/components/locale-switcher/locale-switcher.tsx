@@ -1,6 +1,6 @@
 'use client';
 
-import { Text, XStack, styled } from 'tamagui';
+import { styled, Text, XStack } from 'tamagui';
 
 import { LOCALE_LABELS, SUPPORTED_LOCALES, t } from '@simplyfpl/i18n';
 import type { SupportedLocale } from '@simplyfpl/i18n';
@@ -12,15 +12,13 @@ const Option = styled(XStack, {
   paddingHorizontal: 12,
   paddingVertical: 7,
   cursor: 'pointer',
-  backgroundColor: '$surface',
-  borderColor: '$border',
-  hoverStyle: { borderColor: '$borderStrong' },
+  backgroundColor: 'surface',
+  borderColor: 'border hover:borderStrong',
   variants: {
     selected: {
       true: {
-        borderColor: '$brand',
-        backgroundColor: '$brandBg',
-        hoverStyle: { borderColor: '$brand' },
+        borderColor: 'brand hover:brand',
+        backgroundColor: 'brandBg',
       },
     },
   } as const,
@@ -35,24 +33,25 @@ export function LocaleSwitcher({ value, onSelect }: LocaleSwitcherProps) {
   return (
     <XStack role="radiogroup" aria-label={t('settings.section_language')} flexWrap="wrap" gap={8}>
       {SUPPORTED_LOCALES.map((code) => {
-        const selected = code === value;
+        const isSelected = code === value;
         return (
           <Option
             key={code}
             render="button"
             role="radio"
-            aria-checked={selected}
+            aria-checked={isSelected}
             aria-label={LOCALE_LABELS[code]}
-            selected={selected}
+            selected={isSelected}
+            testID={`locale-option-${code}${isSelected ? '-selected' : ''}`}
             onPress={() => {
               onSelect(code);
             }}
           >
             <Text
-              fontFamily="$body"
+              fontFamily="body"
               fontSize={13}
-              fontWeight={selected ? '600' : '400'}
-              color={selected ? '$brand' : '$color'}
+              fontWeight={isSelected ? '600' : '400'}
+              color={isSelected ? 'brand' : 'color'}
             >
               {LOCALE_LABELS[code]}
             </Text>

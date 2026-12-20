@@ -108,12 +108,12 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
   const existingCustomerId =
     typeof profile?.stripe_customer_id === 'string' ? profile.stripe_customer_id : null;
-  const lifetime = isLifetime(plan);
+  const isLifetimePlan = isLifetime(plan);
 
   const session = await stripe.checkout.sessions.create({
-    mode: lifetime ? 'payment' : 'subscription',
+    mode: isLifetimePlan ? 'payment' : 'subscription',
     line_items: [{ price: priceId, quantity: 1 }],
-    ...customerParams(existingCustomerId, user.email, lifetime),
+    ...customerParams(existingCustomerId, user.email, isLifetimePlan),
     success_url: `${baseUrl}/settings?checkout=success`,
     cancel_url: `${baseUrl}/upgrade`,
     metadata: { user_id: user.id, target_tier: targetTier },

@@ -2,11 +2,11 @@ import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { expect, vi } from 'vitest';
 
 import {
+  checkRateLimit,
+  handleVsTimedFetch,
   type KvStore,
   type TargetFetcher,
   type TimedFetchEnv,
-  checkRateLimit,
-  handleVsTimedFetch,
 } from './timed-fetch';
 
 function makeKv(initial: Record<string, unknown> = {}): KvStore {
@@ -118,7 +118,7 @@ describeFeature(feature, ({ Scenario }) => {
     });
 
     When('checkRateLimit is called with limit 3 for IP "2.3.4.5"', async () => {
-      result = await checkRateLimit(kv, '2.3.4.5', now, 3);
+      result = await checkRateLimit(kv, { ip: '2.3.4.5', now, limit: 3 });
     });
 
     Then('the check result is not allowed', () => {
@@ -137,7 +137,7 @@ describeFeature(feature, ({ Scenario }) => {
     });
 
     When('checkRateLimit is called with limit 10 for IP "2.3.4.5"', async () => {
-      result = await checkRateLimit(kv, '2.3.4.5', now, 10);
+      result = await checkRateLimit(kv, { ip: '2.3.4.5', now, limit: 10 });
     });
 
     Then('the check result is allowed', () => {
@@ -156,7 +156,7 @@ describeFeature(feature, ({ Scenario }) => {
     });
 
     When('checkRateLimit is called with limit 3 for IP "2.3.4.5"', async () => {
-      result = await checkRateLimit(kv, '2.3.4.5', now, 3);
+      result = await checkRateLimit(kv, { ip: '2.3.4.5', now, limit: 3 });
     });
 
     Then('the check result is allowed', () => {

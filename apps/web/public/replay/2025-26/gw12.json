@@ -2,24 +2,24 @@
   "gw": 12,
   "picks": {
     "active_chip": null,
-    "automatic_subs": [{ "entry": 90041461, "element_in": 299, "element_out": 82, "event": 12 }],
+    "automatic_subs": [],
     "entry_history": {
       "event": 12,
-      "points": 54,
-      "total_points": 735,
-      "rank": 1408997,
-      "rank_sort": 1417725,
-      "overall_rank": 185478,
-      "percentile_rank": 15,
-      "bank": 0,
-      "value": 1028,
+      "points": 38,
+      "total_points": 689,
+      "rank": 6927066,
+      "rank_sort": 6927066,
+      "overall_rank": 1998324,
+      "percentile_rank": 16,
+      "bank": 40,
+      "value": 960,
       "event_transfers": 1,
       "event_transfers_cost": 0,
-      "points_on_bench": 4
+      "points_on_bench": 3
     },
     "picks": [
       {
-        "element": 1,
+        "element": 253,
         "position": 1,
         "multiplier": 1,
         "is_captain": false,
@@ -27,15 +27,15 @@
         "element_type": 1
       },
       {
-        "element": 260,
+        "element": 575,
         "position": 2,
         "multiplier": 1,
         "is_captain": false,
-        "is_vice_captain": false,
+        "is_vice_captain": true,
         "element_type": 2
       },
       {
-        "element": 224,
+        "element": 5,
         "position": 3,
         "multiplier": 1,
         "is_captain": false,
@@ -43,7 +43,7 @@
         "element_type": 2
       },
       {
-        "element": 436,
+        "element": 261,
         "position": 4,
         "multiplier": 1,
         "is_captain": false,
@@ -51,7 +51,7 @@
         "element_type": 2
       },
       {
-        "element": 256,
+        "element": 260,
         "position": 5,
         "multiplier": 1,
         "is_captain": false,
@@ -59,23 +59,23 @@
         "element_type": 2
       },
       {
-        "element": 21,
+        "element": 7,
         "position": 6,
         "multiplier": 1,
         "is_captain": false,
         "is_vice_captain": false,
-        "element_type": 3
+        "element_type": 2
       },
       {
-        "element": 237,
+        "element": 457,
         "position": 7,
-        "multiplier": 1,
-        "is_captain": false,
+        "multiplier": 2,
+        "is_captain": true,
         "is_vice_captain": false,
         "element_type": 3
       },
       {
-        "element": 119,
+        "element": 241,
         "position": 8,
         "multiplier": 1,
         "is_captain": false,
@@ -83,7 +83,7 @@
         "element_type": 3
       },
       {
-        "element": 299,
+        "element": 205,
         "position": 9,
         "multiplier": 1,
         "is_captain": false,
@@ -95,19 +95,19 @@
         "position": 10,
         "multiplier": 1,
         "is_captain": false,
-        "is_vice_captain": true,
-        "element_type": 4
-      },
-      {
-        "element": 283,
-        "position": 11,
-        "multiplier": 2,
-        "is_captain": true,
         "is_vice_captain": false,
         "element_type": 4
       },
       {
-        "element": 470,
+        "element": 178,
+        "position": 11,
+        "multiplier": 1,
+        "is_captain": false,
+        "is_vice_captain": false,
+        "element_type": 4
+      },
+      {
+        "element": 670,
         "position": 12,
         "multiplier": 0,
         "is_captain": false,
@@ -115,28 +115,28 @@
         "element_type": 1
       },
       {
-        "element": 82,
+        "element": 624,
         "position": 13,
-        "multiplier": 0,
-        "is_captain": false,
-        "is_vice_captain": false,
-        "element_type": 3
-      },
-      {
-        "element": 100,
-        "position": 14,
         "multiplier": 0,
         "is_captain": false,
         "is_vice_captain": false,
         "element_type": 4
       },
       {
-        "element": 5,
+        "element": 324,
+        "position": 14,
+        "multiplier": 0,
+        "is_captain": false,
+        "is_vice_captain": false,
+        "element_type": 3
+      },
+      {
+        "element": 82,
         "position": 15,
         "multiplier": 0,
         "is_captain": false,
         "is_vice_captain": false,
-        "element_type": 2
+        "element_type": 3
       }
     ]
   },
@@ -14278,16 +14278,16 @@
   ],
   "history": {
     "event": 12,
-    "points": 54,
-    "total_points": 735,
-    "rank": 1408997,
-    "rank_sort": 1417725,
-    "overall_rank": 185478,
-    "percentile_rank": 15,
-    "bank": 0,
-    "value": 1028,
+    "points": 38,
+    "total_points": 689,
+    "rank": 6927066,
+    "rank_sort": 6927066,
+    "overall_rank": 1998324,
+    "percentile_rank": 16,
+    "bank": 40,
+    "value": 960,
     "event_transfers": 1,
     "event_transfers_cost": 0,
-    "points_on_bench": 4
+    "points_on_bench": 3
   }
 }

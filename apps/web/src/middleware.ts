@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 
 const H2H_PATH = /^\/h2h\/[^/]+\/[^/]+\/?$/;
 
@@ -14,7 +14,9 @@ export function middleware(req: NextRequest) {
   if (pathname === '/effective-ownership' || pathname.startsWith('/effective-ownership/')) {
     return NextResponse.redirect(new URL('/', req.url));
   }
-  if (pathname === '/rivals' || pathname.startsWith('/rivals/')) {
+  // Bare /rivals was folded into the home dashboard. /rivals/<leagueId> is a
+  // real route that /leagues links to, so it must not be redirected.
+  if (pathname === '/rivals' || pathname === '/rivals/') {
     return NextResponse.redirect(new URL('/#rivals', req.url));
   }
   // /h2h/<a>/<b> is served by the static /h2h shell; the view parses the ids
@@ -35,7 +37,6 @@ export const config = {
     '/effective-ownership',
     '/effective-ownership/:path*',
     '/rivals',
-    '/rivals/:path*',
     '/h2h/:path*',
   ],
 };

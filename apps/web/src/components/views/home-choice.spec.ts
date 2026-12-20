@@ -11,9 +11,9 @@ describe('resolveHomeChoice', () => {
   });
 
   it('clear takes precedence over a saved team', () => {
-    expect(resolveHomeChoice({ clear: true, forceForm: true, savedId: 90000995 }).clearStorage).toBe(
-      true
-    );
+    expect(
+      resolveHomeChoice({ clear: true, forceForm: true, savedId: 90000995 }).clearStorage
+    ).toBe(true);
   });
 
   it('shows search without clearing on ?change=1', () => {

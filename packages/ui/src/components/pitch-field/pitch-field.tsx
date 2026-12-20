@@ -2,16 +2,16 @@
 
 import type { ReactNode } from 'react';
 
-import { YStack, styled } from 'tamagui';
+import { styled, YStack } from 'tamagui';
 
 import { PitchBackground } from '../pitch-background';
 
 const Field = styled(YStack, {
   position: 'relative',
   overflow: 'hidden',
-  borderRadius: '$6',
+  borderRadius: '6',
   borderWidth: 1,
-  borderColor: '$overlay3',
+  borderColor: 'overlay3',
 });
 
 const Rows = styled(YStack, {

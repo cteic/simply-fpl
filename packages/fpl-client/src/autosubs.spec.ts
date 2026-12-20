@@ -32,13 +32,12 @@ function makePlayer(id: number, elementType: number): FplPlayer {
   };
 }
 
-function makePick(
-  element: number,
-  position: number,
-  multiplier: number,
-  isCaptain = false
-): FplEntryPick {
-  return { element, position, multiplier, is_captain: isCaptain, is_vice_captain: false };
+function makePick(element: number, position: number, multiplier: number): FplEntryPick {
+  return { element, position, multiplier, is_captain: false, is_vice_captain: false };
+}
+
+function makeCaptain(element: number, position: number, multiplier: number): FplEntryPick {
+  return { element, position, multiplier, is_captain: true, is_vice_captain: false };
 }
 
 function makePicks(chip: string | null, picksList: FplEntryPick[]): FplEntryGameweekPicks {
@@ -97,7 +96,7 @@ function standardSquad(): FplEntryPick[] {
     makePick(7, 7, 1),
     makePick(8, 8, 1),
     makePick(9, 9, 1),
-    makePick(10, 10, 2, true), // FWD captain
+    makeCaptain(10, 10, 2), // FWD captain
     makePick(11, 11, 1),
     makePick(12, 12, 0), // bench GK
     makePick(13, 13, 0), // bench DEF
@@ -251,7 +250,7 @@ describeFeature(feature, ({ Scenario }) => {
         makePick(7, 7, 1),
         makePick(8, 8, 1),
         makePick(9, 9, 1),
-        makePick(10, 10, 2, true),
+        makeCaptain(10, 10, 2),
         makePick(11, 11, 1),
         makePick(12, 12, 0),
         makePick(13, 13, 0),
@@ -329,4 +328,110 @@ describeFeature(feature, ({ Scenario }) => {
       expect(result).toBe(picks);
     });
   });
+
+  Scenario(
+    'A captain who did not play hands the armband to the vice-captain',
+    ({ Given, And, When, Then }) => {
+      let picks: FplEntryGameweekPicks;
+      const minutes: Record<number, number> = {};
+      const bootstrap = standardBootstrap();
+      let result: FplEntryGameweekPicks;
+
+      Given('a squad whose captain played 0 minutes and whose vice-captain played 90', () => {
+        const squad = standardSquad().map((p) =>
+          p.element === 11 ? { ...p, is_vice_captain: true } : p
+        );
+        picks = makePicks(null, squad);
+        for (let i = 1; i <= 15; i++) minutes[i] = 90;
+        minutes[10] = 0; // FWD captain blanks
+        minutes[12] = 0;
+        minutes[13] = 0;
+        minutes[14] = 0;
+      });
+
+      And("a bench player who played 90 minutes in the captain's position", () => {
+        minutes[15] = 90; // bench FWD comes on for the captain
+      });
+
+      When('I apply autosubs', () => {
+        result = applyAutosubs(picks, makeLive(minutes), bootstrap);
+      });
+
+      Then('the vice-captain counts double', () => {
+        expect(result.picks.find((p) => p.element === 11)?.multiplier).toBe(2);
+      });
+
+      And('the substitute counts once', () => {
+        const sub = result.picks.find((p) => p.element === 15);
+        expect(sub?.position).toBe(10);
+        expect(sub?.multiplier).toBe(1);
+      });
+    }
+  );
+
+  Scenario(
+    'Bench Boost still hands the armband to the vice-captain',
+    ({ Given, When, Then, And }) => {
+      let picks: FplEntryGameweekPicks;
+      let live: FplLiveGameweek;
+      const bootstrap = standardBootstrap();
+      let result: FplEntryGameweekPicks;
+
+      Given('a squad with Bench Boost active whose captain played 0 minutes', () => {
+        const squad = standardSquad().map((p) => {
+          const vice = p.element === 11 ? { ...p, is_vice_captain: true } : p;
+          return vice.position > 11 ? { ...vice, multiplier: 1 } : vice;
+        });
+        picks = makePicks('bboost', squad);
+        const minutes: Record<number, number> = {};
+        for (let i = 1; i <= 15; i++) minutes[i] = 90;
+        minutes[10] = 0; // FWD captain blanks
+        live = makeLive(minutes);
+      });
+
+      When('I apply autosubs', () => {
+        result = applyAutosubs(picks, live, bootstrap);
+      });
+
+      Then('the vice-captain counts double', () => {
+        expect(result.picks.find((p) => p.element === 11)?.multiplier).toBe(2);
+        expect(result.picks.find((p) => p.element === 10)?.multiplier).toBe(1);
+      });
+
+      And('every bench player still counts once', () => {
+        const bench = result.picks.filter((p) => p.position > 11);
+        expect(bench.map((p) => p.multiplier)).toEqual([1, 1, 1, 1]);
+        expect(result.picks.map((p) => p.position)).toEqual(picks.picks.map((p) => p.position));
+      });
+    }
+  );
+
+  Scenario(
+    'Nobody gets the armband when captain and vice-captain both blank',
+    ({ Given, When, Then }) => {
+      let picks: FplEntryGameweekPicks;
+      const minutes: Record<number, number> = {};
+      const bootstrap = standardBootstrap();
+      let result: FplEntryGameweekPicks;
+
+      Given('a squad whose captain and vice-captain both played 0 minutes', () => {
+        const squad = standardSquad().map((p) =>
+          p.element === 9 ? { ...p, is_vice_captain: true } : p
+        );
+        picks = makePicks(null, squad);
+        for (let i = 1; i <= 15; i++) minutes[i] = 90;
+        minutes[10] = 0;
+        minutes[9] = 0;
+      });
+
+      When('I apply autosubs', () => {
+        result = applyAutosubs(picks, makeLive(minutes), bootstrap);
+      });
+
+      Then('no starter counts more than once', () => {
+        const starters = result.picks.filter((p) => p.position <= 11);
+        expect(Math.max(...starters.map((p) => p.multiplier))).toBe(1);
+      });
+    }
+  );
 });

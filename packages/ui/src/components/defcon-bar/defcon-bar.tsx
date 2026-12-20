@@ -1,10 +1,10 @@
 'use client';
 
-import { Text, XStack, YStack, styled } from 'tamagui';
+import { styled, Text, XStack, YStack } from 'tamagui';
 
 const Track = styled(YStack, {
   height: 3,
-  backgroundColor: '$border',
+  backgroundColor: 'border',
   borderRadius: 2,
   overflow: 'hidden',
   width: '100%',
@@ -15,8 +15,8 @@ const Fill = styled(YStack, {
   borderRadius: 2,
   variants: {
     awarded: {
-      true: { backgroundColor: '$positive' },
-      false: { backgroundColor: '$colorSubtle' },
+      true: { backgroundColor: 'positive' },
+      false: { backgroundColor: 'colorSubtle' },
     },
   } as const,
   defaultVariants: {
@@ -27,7 +27,7 @@ const Fill = styled(YStack, {
 const AwardedChip = styled(XStack, {
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: '$positive',
+  backgroundColor: 'positive',
   borderRadius: 4,
   paddingHorizontal: 4,
   paddingVertical: 1,
@@ -52,12 +52,12 @@ export function DefConBar({ current, threshold, percentage, awarded, breakdown }
       </Track>
       {awarded ? (
         <AwardedChip>
-          <Text fontFamily="$mono" fontSize={7} fontWeight="600" color="#0B4F49" lineHeight={9}>
+          <Text fontFamily="mono" fontSize={7} fontWeight="600" color="#0B4F49" lineHeight="9px">
             ✓ +2
           </Text>
         </AwardedChip>
       ) : (
-        <Text fontFamily="$mono" fontSize={7} color="$colorMuted" textAlign="center" lineHeight={9}>
+        <Text fontFamily="mono" fontSize={7} color="colorMuted" textAlign="center" lineHeight="9px">
           {current}/{threshold}
         </Text>
       )}

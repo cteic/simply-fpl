@@ -29,7 +29,7 @@ function makeBucket(
 
 function envWithBucket(bucket: R2Bucket): VsEnv {
   return {
-    BROWSER: { fetch: vi.fn() } as unknown as Fetcher,
+    BROWSER: { fetch: vi.fn() },
     VS_BUCKET: bucket,
   };
 }
