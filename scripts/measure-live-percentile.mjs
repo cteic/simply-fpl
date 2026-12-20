@@ -19,9 +19,9 @@
 // fan-out. Do not import it from anything that ships.
 //
 // Usage:
-//   node scripts/measure-live-percentile.mjs --entries=90000995,90098275
-//   node scripts/measure-live-percentile.mjs --entries=90000995 --interval=120 --until=2026-11-27T23:00:00Z
-//   node scripts/measure-live-percentile.mjs --entries=90000995 --once
+//   node scripts/measure-live-percentile.mjs --entries=<entry-id>,<entry-id>
+//   node scripts/measure-live-percentile.mjs --entries=<entry-id> --interval=120 --until=2026-11-27T23:00:00Z
+//   node scripts/measure-live-percentile.mjs --entries=<entry-id> --once
 import { appendFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -147,7 +147,7 @@ async function pollOnce(entries, outPath) {
 async function main() {
   const { entries, interval, until, once } = parseArgs(process.argv.slice(2));
   if (entries.length === 0) {
-    process.stderr.write('pass at least one entry id: --entries=90000995,90098275\n');
+    process.stderr.write('pass at least one entry id: --entries=<entry-id>,<entry-id>\n');
     process.exit(1);
   }
 

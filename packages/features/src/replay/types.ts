@@ -24,10 +24,21 @@ export interface ReplayGameweekFile {
   history: ReplayHistoryRow | null;
 }
 
+/**
+ * The synthetic field's season totals after a gameweek: normal around `mean`
+ * with spread `sd`, in points. The bundle builder ranks the demo manager
+ * against it, and the replay rebuilds it to estimate the live rank.
+ */
+export interface ReplayField {
+  mean: number;
+  sd: number;
+}
+
 export interface ReplayManifestRankRow {
   overall_rank: number;
   total_points: number;
   points: number;
+  field?: ReplayField;
 }
 
 export interface ReplayManifest {
@@ -36,6 +47,8 @@ export interface ReplayManifest {
   entryId: number;
   entry: FplEntry;
   gameweeks: number[];
+  /** Entries in the synthetic field. Older bundles leave it out. */
+  rankedCount?: number;
   ranksByGw: Record<string, ReplayManifestRankRow>;
   generatedAt: string;
 }

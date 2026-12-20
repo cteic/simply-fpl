@@ -16,6 +16,8 @@ Feature: Home unified dashboard (feature-flagged)
     And the unified dashboard contains all three sections
 
   Scenario: Threats playing-status filter narrows the visible players
+    Given my saved team owns neither Watkins nor M.Salah
+    And Aston Villa have finished their gameweek 37 match while Liverpool are still playing
     When I visit the home page with the unified flag override
     And I filter threats by "Didn't Play"
     Then the threats section shows "Watkins"

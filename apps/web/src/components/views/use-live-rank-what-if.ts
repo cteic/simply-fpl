@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { whatIf } from '@simplyfpl/features';
+import type { BonusPrediction, RankForPoints } from '@simplyfpl/fpl-client';
 import type { WhatIfCandidateOption } from '@simplyfpl/ui';
 
 import type { LivePitchColumnProps } from './live-pitch-column';
@@ -14,6 +15,7 @@ export type LiveRankWhatIfProps = Pick<
   LivePitchColumnProps,
   | 'onWhatIf'
   | 'whatIfOpen'
+  | 'whatIfRequestId'
   | 'whatIfType'
   | 'whatIfCandidates'
   | 'whatIfActiveId'
@@ -27,10 +29,14 @@ export type LiveRankWhatIfProps = Pick<
   | 'onWhatIfClose'
 >;
 
-interface UseLiveRankWhatIfInput {
+export interface UseLiveRankWhatIfInput {
   ready: LiveRankReady | null;
   livePoints: number;
   avgEntryScore: number;
+  /** The bonus `livePoints` counts, so the simulated score counts it too. */
+  bonusMap: Map<number, BonusPrediction>;
+  /** The live-rank estimator, so the rank change matches the rank on screen. */
+  rankForPoints: RankForPoints | null;
 }
 
 function captainSwapCandidatesFor(ready: LiveRankReady | null): WhatIfCandidateOption[] {
@@ -76,7 +82,13 @@ function transferCandidatesFor(
     .slice(0, 40);
 }
 
-function simulationInputFor({ ready, livePoints, avgEntryScore }: UseLiveRankWhatIfInput) {
+export function simulationInputFor({
+  ready,
+  livePoints,
+  avgEntryScore,
+  bonusMap,
+  rankForPoints,
+}: UseLiveRankWhatIfInput) {
   return {
     picks: ready ? ready.picks : null,
     liveGw: ready ? ready.liveGw : null,
@@ -84,6 +96,8 @@ function simulationInputFor({ ready, livePoints, avgEntryScore }: UseLiveRankWha
     preGwRank: ready ? (ready.entry.summary_overall_rank ?? 0) : 0,
     currentLivePoints: livePoints,
     avgEntryScore,
+    bonusMap,
+    rankForPoints,
   };
 }
 
@@ -99,6 +113,7 @@ function simulationResultProps(whatIfSim: WhatIfSimulation) {
 export function useLiveRankWhatIf(input: UseLiveRankWhatIfInput): LiveRankWhatIfProps {
   const { ready } = input;
   const [isWhatIfOpen, setIsWhatIfOpen] = useState(false);
+  const [whatIfRequestId, setWhatIfRequestId] = useState(0);
   const [whatIfFromId, setWhatIfFromId] = useState<number | null>(null);
   const [whatIfType, setWhatIfType] = useState<WhatIfType>('captain');
   const [whatIfTransferSearch, setWhatIfTransferSearch] = useState('');
@@ -113,6 +128,7 @@ export function useLiveRankWhatIf(input: UseLiveRankWhatIfInput): LiveRankWhatIf
     setWhatIfType(type);
     setWhatIfFromId(fromId);
     setIsWhatIfOpen(true);
+    setWhatIfRequestId((id) => id + 1);
     setWhatIfTransferSearch('');
     whatIfSim.reset();
   }
@@ -126,6 +142,7 @@ export function useLiveRankWhatIf(input: UseLiveRankWhatIfInput): LiveRankWhatIf
   return {
     onWhatIf: openWhatIf,
     whatIfOpen: isWhatIfOpen,
+    whatIfRequestId,
     whatIfType,
     whatIfCandidates,
     ...simulationResultProps(whatIfSim),

@@ -1,5 +1,80 @@
 # Changelog
 
+## [0.20.3](https://github.com/cteic/simply-fpl/compare/v0.20.2...v0.20.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* **ci:** recognise the existing public VAPID fixture ([2d16fbe](https://github.com/cteic/simply-fpl/commit/2d16fbe86c28bd65c29d3f955446460f25f65733))
+* **ci:** recognise the existing public VAPID fixture ([c84cba2](https://github.com/cteic/simply-fpl/commit/c84cba22591587fc8d1ede89fc52784c7581a3a2))
+* **web:** send support mail to contact@cteic.ie ([e337104](https://github.com/cteic/simply-fpl/commit/e33710492723aaf08cb405785debbc8e58e0cb57))
+* **web:** send support mail to contact@cteic.ie ([6465f24](https://github.com/cteic/simply-fpl/commit/6465f24b906051da3c95307559ea8d2b1c7f11d9))
+
+## [0.20.2](https://github.com/cteic/simply-fpl/compare/v0.20.1...v0.20.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* **features:** only substitute a starter once their match is over ([509bca9](https://github.com/cteic/simply-fpl/commit/509bca95bb8ca4bebc459e9ccd846989a5721078))
+* **features:** price What if? in the replay with the replay's own estimator ([184e8c6](https://github.com/cteic/simply-fpl/commit/184e8c6dbba9bc94c55ceb295e51c1604fafc237))
+* **features:** rank the replay with the live estimator and its own field ([98099f3](https://github.com/cteic/simply-fpl/commit/98099f381407cd16910e233ef7d3454bd007a4aa))
+* **fpl-client:** give the armband to the vice-captain in post-subs picks ([9d83016](https://github.com/cteic/simply-fpl/commit/9d830165843d7dc57a2ef46a38d66095707296b2))
+* **fpl-client:** let What if? price a change with the live-rank estimator ([936f0c5](https://github.com/cteic/simply-fpl/commit/936f0c5c2487e20327eac9d4ad4179b755be0dc9))
+* **fpl-client:** pass the armband to the vice-captain under Bench Boost ([f7892fd](https://github.com/cteic/simply-fpl/commit/f7892fd3d3a261e4cad08542c9ed62346cbd0425))
+* **fpl-client:** substitute a 0-minute starter once his match kicks off ([056179f](https://github.com/cteic/simply-fpl/commit/056179fe238df6dc93db3622179fd5b1eb128b09))
+* **fpl-client:** substitute a 0-minute starter once his match kicks off ([41a170b](https://github.com/cteic/simply-fpl/commit/41a170b8be28fe7f8cc7489a7062dc244dc29b48))
+* **mobile:** project post-subs points the same way as the post-subs rank ([4fb8953](https://github.com/cteic/simply-fpl/commit/4fb8953f70302d5daf6317c3996b123994ef13cd))
+* **ui:** ease the number ticker from the value on screen ([6437be1](https://github.com/cteic/simply-fpl/commit/6437be10a45f0779781a4a706f095ce15623a93a))
+* **ui:** keep the rank ticker in step with the figures beside it ([83dd48b](https://github.com/cteic/simply-fpl/commit/83dd48b81429bd1154fa78d91bad24e4a02da7d9))
+* **ui:** keep the rank ticker in step with the figures beside it ([cff632d](https://github.com/cteic/simply-fpl/commit/cff632d19a3b99dbb59d0b8cbdd42f5ab7e9865a))
+* **ui:** show the target when a ticker skips a finished tween ([9a22ace](https://github.com/cteic/simply-fpl/commit/9a22acee9251b1f18b97938fff5fdfb32712dc4e))
+* **ui:** stop the consent banner text collapsing on phones, and finish the sm:column sweep ([96836c5](https://github.com/cteic/simply-fpl/commit/96836c5d4b8d03e60bbb616eac430e52adebc5ea))
+* **web:** make the hero and post-subs ranks agree on the live page and the replay ([3e37a96](https://github.com/cteic/simply-fpl/commit/3e37a96f7d91e4301b6cec96a35b23e51d006d43))
+* **web:** price What if? with the live-rank curve, not 700 places a point ([6807bad](https://github.com/cteic/simply-fpl/commit/6807bad014d5374dd738d6bc5afbb50bbaacdf6f))
+* **web:** price What if? with the same estimator as the live rank ([ed20a68](https://github.com/cteic/simply-fpl/commit/ed20a6836b84948f686d0df69c4220daf592ae9e))
+* **web:** rebuild the replay bundle with a recorded field ([35f2d77](https://github.com/cteic/simply-fpl/commit/35f2d77f26f0136179f5d5bc849630200b8c2c9c))
+
+## [0.20.1](https://github.com/cteic/simply-fpl/compare/v0.20.0...v0.20.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **security:** replace manager names in the archived mini-league ([df1c475](https://github.com/cteic/simply-fpl/commit/df1c475b3b255499a0c8f0d804a157e1810cf291))
+* **ui:** keep the differentials columns side by side and in their own space ([b3d618b](https://github.com/cteic/simply-fpl/commit/b3d618b3cc022bc40bec280dcdf8f7a80f7990a2))
+* **ui:** keep the differentials columns side by side and in their own space ([c467ab7](https://github.com/cteic/simply-fpl/commit/c467ab7421c22f905aa3e740f654afb98b515356))
+* **web:** drop vs-livefpl screenshots that fail before hydration ([2446918](https://github.com/cteic/simply-fpl/commit/24469184df4f28d691dc535279e14a6ef851e7fd))
+* **web:** get the main E2E suite green ([ff44e24](https://github.com/cteic/simply-fpl/commit/ff44e24ec326c703120d331a7aada72394be6a00))
+* **web:** keep replay control labels readable on the selected fill ([049083d](https://github.com/cteic/simply-fpl/commit/049083d44560d0ecfbc3e9f08a7ca616c427d37d))
+* **web:** keep rivals listed on the board when their picks fail to load ([7f0085d](https://github.com/cteic/simply-fpl/commit/7f0085d763bb93982d6220adf05e4c765364e21d))
+* **web:** keep rivals listed on the board when their picks fail to load ([6e977d6](https://github.com/cteic/simply-fpl/commit/6e977d650e51df9917d1c0b09b7bd7640a355fdd))
+* **web:** open the league rivals route instead of redirecting home ([db7e493](https://github.com/cteic/simply-fpl/commit/db7e493975ed7504a2dfe85a9a8be216f22f3751))
+* **web:** readable replay controls and a what-if panel that comes into view ([0a8ec18](https://github.com/cteic/simply-fpl/commit/0a8ec18d1966645ee144608c6f05f57b2b6b8ba1))
+* **web:** replay a synthetic manager's season instead of a real one ([43da014](https://github.com/cteic/simply-fpl/commit/43da0141a30180f0f10150546dd9601c4c693605))
+* **web:** replay a synthetic manager's season instead of a real one ([d0b01c5](https://github.com/cteic/simply-fpl/commit/d0b01c51d8641505464f12a423ccf2dd19c96b3c))
+* **web:** scroll the what-if panel into view when it opens ([3d822eb](https://github.com/cteic/simply-fpl/commit/3d822eb2f1f7f30eea6a35610395e4640e26a173))
+* **worker:** keep serving cohort snapshots after a tier completes its pass ([908875f](https://github.com/cteic/simply-fpl/commit/908875f6350e88f04d345f721a7a06d08f21447f))
+* **worker:** keep serving cohort snapshots after a tier completes its pass ([2484edf](https://github.com/cteic/simply-fpl/commit/2484edf178a0c0ffd2d90a3aca0d08b8127fddd2))
+* **worker:** keep warmed rival picks alive past the hourly warm cadence ([9dd5b45](https://github.com/cteic/simply-fpl/commit/9dd5b4552ae3a1b1788802de6abbc21d228235c6))
+* **worker:** read the live KV mirror and warm live-gameweek picks into their own key ([d7feff1](https://github.com/cteic/simply-fpl/commit/d7feff167926c203c37eee609f02a62df4a07912))
+* **worker:** retire fixed picks when the gameweek finishes, and pass finish state from mobile ([85d8a7f](https://github.com/cteic/simply-fpl/commit/85d8a7fef1782e66e52c74b21a11dde9393aac1b))
+* **worker:** serve the LiveGwDO KV mirror from the HTTP live fallback ([eba5964](https://github.com/cteic/simply-fpl/commit/eba59645ebb60fe3b56824419ef08a6bde889595))
+* **worker:** warm live-gameweek picks into their own key, keep the full response on 60 s ([bbafd73](https://github.com/cteic/simply-fpl/commit/bbafd73bd580beade06e856736e2d4d1419612f3))
+
+## [0.20.0](https://github.com/cteic/simply-fpl/compare/v0.19.0...v0.20.0) (2026-12-17)
+
+
+### Features
+
+* **ui:** read theme colours from @cteic/tokens roles ([16e1249](https://github.com/cteic/simply-fpl/commit/16e1249d9ea22722f08cf00b214a69d0f50e014a))
+* **web:** add match-day log of squad events on live rank ([abecc0d](https://github.com/cteic/simply-fpl/commit/abecc0dd322fb1839e48c24cdcbc884fd8bc7148))
+* **worker:** use the Workers Rate Limiting binding for per-IP limits ([3c771eb](https://github.com/cteic/simply-fpl/commit/3c771ebf5a5e6951a468ac96f4e0e6c7a152e156))
+* **worker:** use the Workers Rate Limiting binding for per-IP limits ([d880582](https://github.com/cteic/simply-fpl/commit/d880582a0e37f2bc1c2a4d82fd33b7549899e475))
+
+
+### Bug Fixes
+
+* **test:** flag mismatched matchday scoring revisions ([e9b130b](https://github.com/cteic/simply-fpl/commit/e9b130b3b44233f10925829a48bf3952c8a663cf))
+
 ## [0.19.0](https://github.com/cteic/simply-fpl/compare/v0.18.1...v0.19.0) (2026-12-17)
 
 

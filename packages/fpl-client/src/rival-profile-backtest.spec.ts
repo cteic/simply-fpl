@@ -1,7 +1,7 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect } from 'vitest';
+import { beforeAll, expect } from 'vitest';
 
 import { buildRivalProfile, currentSquad, predictCaptain } from './rival-profile';
 import type { RivalArchive } from './test/rival-archive';
@@ -12,6 +12,23 @@ const feature = await loadFeature('./rival-profile-backtest.feature');
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const FIRST_GAMEWEEK = 6;
 const LAST_GAMEWEEK = 38;
+/**
+ * Reading and gunzipping the archive takes about 1s locally and over 5s on a
+ * loaded CI runner, past Vitest's 5s per-test default. It runs once, in a hook
+ * with its own budget, so no scenario step carries the I/O.
+ */
+const ARCHIVE_LOAD_TIMEOUT_MS = 60_000;
+
+let loadedArchive: RivalArchive | undefined;
+
+beforeAll(() => {
+  loadedArchive = loadRivalArchive(REPO_ROOT);
+}, ARCHIVE_LOAD_TIMEOUT_MS);
+
+function requireArchive(): RivalArchive {
+  if (loadedArchive === undefined) throw new Error('the rival archive did not load');
+  return loadedArchive;
+}
 
 interface BacktestResult {
   samples: number;
@@ -92,7 +109,7 @@ describeFeature(feature, ({ Scenario }) => {
       let result: BacktestResult;
 
       Given('the archived 2025-26 season for league 99000001', () => {
-        archive = loadRivalArchive(REPO_ROOT);
+        archive = requireArchive();
         expect(archive.managers.length).toBeGreaterThan(0);
       });
 
