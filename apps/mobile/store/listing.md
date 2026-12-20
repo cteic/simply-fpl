@@ -126,7 +126,7 @@ advertising, purchases, diagnostics beyond the request logs above.
 ### Account deletion
 
 Apple requires an in-app route to account deletion for any app that creates an
-account. The policy directs users to email `support@simplyfpl.com`. An email
+account. The policy directs users to email `contact@cteic.ie`. An email
 route alone does not satisfy the requirement. **Open question for Pete:** either
 add an in-app delete control to the profile screen before submitting, or ship
 the first version with no account creation at all.
@@ -137,13 +137,13 @@ the first version with no account creation at all.
 
 ### Collection and sharing
 
-| Question                                       | Answer                                                                         |
-| ---------------------------------------------- | ------------------------------------------------------------------------------ |
-| Does the app collect or share user data?       | Yes                                                                            |
-| Is all data encrypted in transit?              | Yes, every request uses HTTPS                                                  |
-| Do you provide a way to request data deletion? | Yes, by email to `support@simplyfpl.com` (see the account deletion note above) |
-| Is the data collection required or optional?   | Optional. The core screens work without an account                             |
-| Has the app been independently validated?      | No                                                                             |
+| Question                                       | Answer                                                                    |
+| ---------------------------------------------- | ------------------------------------------------------------------------- |
+| Does the app collect or share user data?       | Yes                                                                       |
+| Is all data encrypted in transit?              | Yes, every request uses HTTPS                                             |
+| Do you provide a way to request data deletion? | Yes, by email to `contact@cteic.ie` (see the account deletion note above) |
+| Is the data collection required or optional?   | Optional. The core screens work without an account                        |
+| Has the app been independently validated?      | No                                                                        |
 
 ### Data types
 
