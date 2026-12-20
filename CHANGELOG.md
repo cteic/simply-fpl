@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.20.3](https://github.com/cteic/simply-fpl/compare/v0.20.2...v0.20.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* **ci:** recognise the existing public VAPID fixture ([2d16fbe](https://github.com/cteic/simply-fpl/commit/2d16fbe86c28bd65c29d3f955446460f25f65733))
+* **ci:** recognise the existing public VAPID fixture ([c84cba2](https://github.com/cteic/simply-fpl/commit/c84cba22591587fc8d1ede89fc52784c7581a3a2))
+* **web:** send support mail to contact@cteic.ie ([e337104](https://github.com/cteic/simply-fpl/commit/e33710492723aaf08cb405785debbc8e58e0cb57))
+* **web:** send support mail to contact@cteic.ie ([6465f24](https://github.com/cteic/simply-fpl/commit/6465f24b906051da3c95307559ea8d2b1c7f11d9))
+
 ## [0.20.2](https://github.com/cteic/simply-fpl/compare/v0.20.1...v0.20.2) (2026-12-19)
 
 

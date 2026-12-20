@@ -2,7 +2,7 @@
   "name": "simplyfpl-mono",
   "author": "SimplyFPL",
   "description": "SimplyFPL monorepo — FPL companion app",
-  "version": "0.20.2",
+  "version": "0.20.3",
   "license": "MIT",
   "private": true,
   "type": "module",

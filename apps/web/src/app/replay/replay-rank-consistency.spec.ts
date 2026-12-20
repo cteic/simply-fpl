@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
-import { expect } from 'vitest';
+import { expect, it } from 'vitest';
 
 import { replay } from '@simplyfpl/features';
+import { predictBonusPoints } from '@simplyfpl/fpl-client';
 import type { LiveRankEstimate } from '@simplyfpl/fpl-client';
 import type { FplBootstrapStatic } from '@simplyfpl/types';
 
@@ -102,6 +103,46 @@ function settledRow(bundle: replay.ReplayBundle, gw: number): replay.ReplayManif
   if (!row) throw new Error(`manifest has no row for GW${gw}`);
   return row;
 }
+
+it('replay projects bonus only after the simulated match reaches 20 minutes', () => {
+  const bundle = loadBundle();
+  const base = replay.createReplayClock({ startGw: 1, endGw: 38 });
+  const bonusCountAt = (progress: number): number => {
+    const clock = { ...base, positionInGwMs: base.gwDurationMs * progress };
+    const { liveGw, fixtures } = replay.buildReplayLiveRankData({ bundle, clock });
+    if (!liveGw || !fixtures) throw new Error('replay frame not ready');
+    return predictBonusPoints(liveGw, fixtures, bundle.bootstrap).size;
+  };
+
+  expect(bonusCountAt(0.2)).toBe(0);
+  expect(bonusCountAt(0.25)).toBeGreaterThan(0);
+});
+
+it('replay gives a double gameweek match 20 minutes once a quarter of it has played', () => {
+  const bundle = loadBundle();
+  const gw = 33;
+  // Every player in fixture 332 also played a second match that gameweek, so
+  // only that fixture's own minutes can open the projected bonus gate.
+  const fixtureId = 332;
+  const base = replay.createReplayClock({ startGw: 1, endGw: 38 });
+  const longestMinutesInFixture = (progress: number): number => {
+    const clock = { ...base, gw, positionInGwMs: base.gwDurationMs * progress };
+    const { liveGw } = replay.buildReplayLiveRankData({ bundle, clock });
+    if (!liveGw) throw new Error('replay frame not ready');
+    return Math.max(
+      0,
+      ...liveGw.elements.flatMap((el) =>
+        el.explain
+          .filter((x) => x.fixture === fixtureId)
+          .flatMap((x) => x.stats.filter((s) => s.identifier === 'minutes').map((s) => s.value))
+      )
+    );
+  };
+
+  expect(longestMinutesInFixture(0.2)).toBeLessThan(20);
+  expect(longestMinutesInFixture(0.25)).toBeGreaterThanOrEqual(20);
+  expect(longestMinutesInFixture(0.9)).toBeLessThanOrEqual(90);
+});
 
 describeFeature(feature, (f) => {
   f.Scenario(
