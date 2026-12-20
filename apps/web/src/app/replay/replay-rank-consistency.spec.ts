@@ -118,6 +118,32 @@ it('replay projects bonus only after the simulated match reaches 20 minutes', ()
   expect(bonusCountAt(0.25)).toBeGreaterThan(0);
 });
 
+it('replay gives a double gameweek match 20 minutes once a quarter of it has played', () => {
+  const bundle = loadBundle();
+  const gw = 33;
+  // Every player in fixture 332 also played a second match that gameweek, so
+  // only that fixture's own minutes can open the projected bonus gate.
+  const fixtureId = 332;
+  const base = replay.createReplayClock({ startGw: 1, endGw: 38 });
+  const longestMinutesInFixture = (progress: number): number => {
+    const clock = { ...base, gw, positionInGwMs: base.gwDurationMs * progress };
+    const { liveGw } = replay.buildReplayLiveRankData({ bundle, clock });
+    if (!liveGw) throw new Error('replay frame not ready');
+    return Math.max(
+      0,
+      ...liveGw.elements.flatMap((el) =>
+        el.explain
+          .filter((x) => x.fixture === fixtureId)
+          .flatMap((x) => x.stats.filter((s) => s.identifier === 'minutes').map((s) => s.value))
+      )
+    );
+  };
+
+  expect(longestMinutesInFixture(0.2)).toBeLessThan(20);
+  expect(longestMinutesInFixture(0.25)).toBeGreaterThanOrEqual(20);
+  expect(longestMinutesInFixture(0.9)).toBeLessThanOrEqual(90);
+});
+
 describeFeature(feature, (f) => {
   f.Scenario(
     'Each gameweek finishes on the rank the bundle settled',

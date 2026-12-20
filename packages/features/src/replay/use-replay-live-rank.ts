@@ -40,18 +40,21 @@ export interface ReplayLiveRankData {
   replayLabel: string;
 }
 
+const MATCH_MINUTES = 90;
+
 function interpolateExplain(final: FplLiveElement, progress: number): FplLiveElement['explain'] {
   return final.explain.map((explanation) => {
     const stats = explanation.stats.map((stat) =>
       stat.identifier === 'minutes' ? { ...stat, value: Math.floor(stat.value * progress) } : stat
     );
-    // The public replay bundle omits explanation stats. Its minutes total can
-    // stand in for match minutes only when it belongs to a single fixture.
-    if (final.explain.length === 1 && !stats.some((stat) => stat.identifier === 'minutes')) {
+    // The public replay bundle omits explanation stats. Every fixture runs on
+    // the same replay clock, so a fixture's minutes are the player's total
+    // capped at one match. A double gameweek total never spills into one fixture.
+    if (!stats.some((stat) => stat.identifier === 'minutes')) {
       stats.push({
         identifier: 'minutes',
         points: 0,
-        value: Math.floor(final.stats.minutes * progress),
+        value: Math.floor(Math.min(final.stats.minutes, MATCH_MINUTES) * progress),
       });
     }
     return { ...explanation, stats };
