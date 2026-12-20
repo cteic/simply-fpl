@@ -1,4 +1,4 @@
-export const MCP_PROTOCOL_VERSION = '2026-07-28';
+export const MCP_PROTOCOL_VERSION = '2025-11-25';
 
 export const JSON_RPC_ERROR_CODES = {
   parseError: -32700,
