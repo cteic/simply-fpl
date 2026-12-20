@@ -30,7 +30,7 @@ jobs:
       - if: github.event_name == 'push'
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.7.0
       - name: Apply database migrations
         if: github.event_name == 'push'
         run: supabase db push --yes --db-url "$SUPABASE_DB_URL"
