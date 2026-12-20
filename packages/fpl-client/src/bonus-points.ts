@@ -98,6 +98,23 @@ function bonusByBps(withBps: FplLiveElement[]): Map<number, number> {
   return tierBonus;
 }
 
+const PROJECTED_BONUS_MINUTE = 20;
+
+function hasReachedBonusMinute(els: FplLiveElement[], fixtureId: number): boolean {
+  // A player's gameweek total can include minutes from another match. A match
+  // has reached the threshold once any player has logged 20 minutes in it.
+  return els.some((el) =>
+    el.explain.some(
+      (explanation) =>
+        explanation.fixture === fixtureId &&
+        explanation.stats.some(
+          ({ identifier, value }) =>
+            identifier === 'minutes' && Number.isFinite(value) && value >= PROJECTED_BONUS_MINUTE
+        )
+    )
+  );
+}
+
 function addPredictedBonus(result: BonusMap, els: FplLiveElement[]): void {
   const withBps = els.filter((e) => e.stats.bps > 0).sort((a, b) => b.stats.bps - a.stats.bps);
   if (withBps.length === 0) return;
@@ -114,9 +131,9 @@ function addPredictedBonus(result: BonusMap, els: FplLiveElement[]): void {
 /**
  * Predict bonus points per element from current BPS values.
  *
- * For fixtures that are not yet finished (`finished` and `finished_provisional`
- * both falsy), the top-3 BPS values in each fixture get 3 / 2 / 1 predicted
- * bonus points respectively, with players tied on BPS sharing the same tier.
+ * For in-play fixtures, wait for fixture-specific evidence of 20 minutes
+ * before projecting bonus. The top BPS places get 3 / 2 / 1 predicted points,
+ * with tied players sharing the same tier.
  *
  * For finished fixtures the official `stats.bonus` is returned with
  * `provisional: false` so callers can avoid double-counting (the official
@@ -138,7 +155,7 @@ export function predictBonusPoints(
       addFinishedBonus(result, els, fixtureId);
     } else if (fixture.finished_provisional === true) {
       addProvisionalOfficialBonus(result, els, fixtureId);
-    } else {
+    } else if (fixture.started !== false && hasReachedBonusMinute(els, fixtureId)) {
       addPredictedBonus(result, els);
     }
   }

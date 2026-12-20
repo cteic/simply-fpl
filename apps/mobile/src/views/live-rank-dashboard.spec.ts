@@ -295,7 +295,7 @@ describeFeature(localFeature, ({ Scenario, BeforeEachScenario, AfterEachScenario
               clearances_blocks_interceptions: 0,
               tackles: 0,
             },
-            explain: [{ fixture: 1, stats: [{ identifier: 'bps', points: 0, value: 20 }] }],
+            explain: [{ fixture: 1, stats: [{ identifier: 'minutes', points: 2, value: 60 }] }],
           },
           {
             id: 3,
