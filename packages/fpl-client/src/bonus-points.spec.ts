@@ -40,7 +40,7 @@ function makeElement(id: number, bps: number, opts: { bonus?: number } = {}): Fp
       clearances_blocks_interceptions: 0,
       tackles: 0,
     },
-    explain: [{ fixture: 1, stats: [] }],
+    explain: [{ fixture: 1, stats: [{ identifier: 'minutes', points: 2, value: 90 }] }],
   };
 }
 
@@ -83,7 +83,7 @@ function makeLiveElement(
       clearances_blocks_interceptions: 0,
       tackles: 0,
     },
-    explain: [{ fixture: 1, stats: [] }],
+    explain: [{ fixture: 1, stats: [{ identifier: 'minutes', points: 2, value: 90 }] }],
   };
 }
 
@@ -322,6 +322,54 @@ describeFeature(feature, ({ Scenario }) => {
   );
 });
 
+describe('projected bonus starts at 20 minutes in the fixture', () => {
+  it.each([
+    { minute: 19, started: true, expected: 4 },
+    { minute: 20, started: true, expected: 10 },
+    { minute: undefined, started: true, expected: 4 },
+    { minute: 20, started: false, expected: 4 },
+  ])(
+    'scores $expected captain points at minute $minute (started: $started)',
+    ({ minute, started, expected }) => {
+      const captain = makeLiveElement(1, { bps: 40, total_points: 2 });
+      const live = makeLive([
+        {
+          ...captain,
+          // A gameweek aggregate is not proof of this fixture's progress.
+          explain: [
+            { fixture: 2, stats: [{ identifier: 'minutes', points: 2, value: 90 }] },
+            {
+              fixture: 1,
+              stats:
+                minute === undefined ? [] : [{ identifier: 'minutes', points: 1, value: minute }],
+            },
+          ],
+        },
+      ]);
+      const fixtures = [{ ...makeFixture(), started }];
+
+      const bonus = predictBonusPoints(live, fixtures, EMPTY_BOOTSTRAP);
+      expect(calculateLivePoints(makePicks(1, [1]), live, bonus)).toBe(expected);
+    }
+  );
+
+  it('uses the progress of the match, not just the bonus leader’s minutes', () => {
+    const live = makeLive([
+      {
+        ...makeElement(1, 40),
+        explain: [{ fixture: 1, stats: [{ identifier: 'minutes', points: 1, value: 5 }] }],
+      },
+      {
+        ...makeElement(2, 20),
+        explain: [{ fixture: 1, stats: [{ identifier: 'minutes', points: 1, value: 20 }] }],
+      },
+    ]);
+
+    const bonus = predictBonusPoints(live, [{ ...makeFixture(), started: true }], EMPTY_BOOTSTRAP);
+    expect(bonus.get(1)).toEqual({ bonus: 3, provisional: true });
+  });
+});
+
 describe('finished_provisional bonus transition monotonicity', () => {
   const EMPTY_BOOTSTRAP: FplBootstrapStatic = {
     elements: [],
@@ -340,38 +388,35 @@ describe('finished_provisional bonus transition monotonicity', () => {
     const officialBonus = 3;
 
     const tick1Live: FplLiveGameweek = {
-      elements: allIds.map((id) => ({
-        ...makeLiveElement(id, { bps: id === captainId ? 30 : 0, total_points: basePoints }),
-        explain: [{ fixture: 1, stats: [] }],
-      })),
+      elements: allIds.map((id) =>
+        makeLiveElement(id, { bps: id === captainId ? 30 : 0, total_points: basePoints })
+      ),
     };
     const tick1Fixture: FplFixture[] = [
       makeFixture({ finished: false, finished_provisional: false }),
     ];
 
     const tick2Live: FplLiveGameweek = {
-      elements: allIds.map((id) => ({
-        ...makeLiveElement(id, {
+      elements: allIds.map((id) =>
+        makeLiveElement(id, {
           bps: id === captainId ? 30 : 0,
           bonus: id === captainId ? officialBonus : 0,
           total_points: basePoints,
-        }),
-        explain: [{ fixture: 1, stats: [] }],
-      })),
+        })
+      ),
     };
     const tick2Fixture: FplFixture[] = [
       makeFixture({ finished: false, finished_provisional: true }),
     ];
 
     const tick3Live: FplLiveGameweek = {
-      elements: allIds.map((id) => ({
-        ...makeLiveElement(id, {
+      elements: allIds.map((id) =>
+        makeLiveElement(id, {
           bps: id === captainId ? 30 : 0,
           bonus: id === captainId ? officialBonus : 0,
           total_points: id === captainId ? basePoints + officialBonus : basePoints,
-        }),
-        explain: [{ fixture: 1, stats: [] }],
-      })),
+        })
+      ),
     };
     const tick3Fixture: FplFixture[] = [
       makeFixture({ finished: true, finished_provisional: true }),
@@ -400,7 +445,10 @@ describe('finished_provisional bonus transition monotonicity', () => {
         elements: [
           {
             ...makeLiveElement(1, { bps: 40, bonus: 3, total_points: 10 }),
-            explain: explainOrder.map((fixture) => ({ fixture, stats: [] })),
+            explain: explainOrder.map((fixture) => ({
+              fixture,
+              stats: [{ identifier: 'minutes', points: 2, value: 90 }],
+            })),
           },
         ],
       };
