@@ -37,7 +37,7 @@ function Cover() {
           fontFamily="body"
           fontWeight="700"
           fontSize={31}
-          lineHeight={32}
+          lineHeight="32px"
           letterSpacing={-1.2}
           role="heading"
           style={{ transform: [{ skewX: '-6deg' }] }}
@@ -66,7 +66,7 @@ function Matchday() {
     <YStack backgroundColor={palette.night}>
       <TouchlineTitle title={t('touchline.goal_title')} meta={t('touchline.matchday')} />
       <YStack gap={8} padding={16}>
-        <Text color={palette.cream} fontSize={15} lineHeight={21}>
+        <Text color={palette.cream} fontSize={15} lineHeight="21px">
           {t('touchline.goal_copy')}
         </Text>
         <Text color={palette.mint} fontWeight="700" fontSize={13}>
@@ -84,7 +84,7 @@ export function TouchlineIntro({ children }: { children: ReactNode }) {
       <YStack marginHorizontal={-12} marginTop={-6} backgroundColor={palette.paper}>
         <Cover />
         <YStack padding={15} gap={6}>
-          <Text fontSize={15} lineHeight={20} color={palette.ink}>
+          <Text fontSize={15} lineHeight="20px" color={palette.ink}>
             {t('touchline.sub')}
           </Text>
           <YStack backgroundColor={palette.ink} marginTop={6} padding={12} gap={6}>
@@ -103,7 +103,7 @@ export function TouchlineIntro({ children }: { children: ReactNode }) {
           <Text fontWeight="700" fontSize={22} letterSpacing={-0.7} color={palette.ink}>
             {t('touchline.week')}
           </Text>
-          <Text color={palette.ink} fontSize={15} lineHeight={21}>
+          <Text color={palette.ink} fontSize={15} lineHeight="21px">
             {t('touchline.week_copy')}
           </Text>
           <Text color={palette.slate} fontSize={13}>
