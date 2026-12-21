@@ -23,6 +23,7 @@ function FooterLinks() {
 }
 
 export function AppFooter() {
+  const { t } = useTranslation();
   return (
     <YStack
       render="footer"
@@ -42,7 +43,7 @@ export function AppFooter() {
         gap={12}
       >
         <Text fontFamily="body" fontSize={11} color="colorSubtle">
-          SimplyFPL is not affiliated with the Premier League or Fantasy Premier League.
+          {t('hero.disclaimer')}
         </Text>
         <FooterLinks />
       </XStack>
