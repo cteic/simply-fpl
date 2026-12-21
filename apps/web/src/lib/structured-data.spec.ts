@@ -4,6 +4,7 @@ import { serializeJsonLd } from '@/components/json-ld';
 
 import {
   buildBreadcrumbSchema,
+  buildFaqPageSchema,
   buildOrganizationSchema,
   buildPriceChangesDatasetSchema,
   buildWebApplicationSchema,
@@ -38,8 +39,11 @@ describe('WebApplication schema', () => {
     expect(node['operatingSystem']).toBe('Web');
   });
 
+  const ALL_ON = { isAuthEnabled: true, isPricesEnabled: true, isPlannerEnabled: true };
+  const ALL_OFF = { isAuthEnabled: false, isPricesEnabled: false, isPlannerEnabled: false };
+
   it('reflects the real freemium pricing and claims no ratings', () => {
-    const node = buildWebApplicationSchema();
+    const node = buildWebApplicationSchema(ALL_ON);
     const offers = node['offers'];
     expect(Array.isArray(offers)).toBe(true);
     const serialized = JSON.stringify(offers);
@@ -47,8 +51,59 @@ describe('WebApplication schema', () => {
     expect(serialized).toContain('"price":"4"');
     expect(serialized).toContain('"price":"25"');
     expect(serialized).toContain('"priceCurrency":"EUR"');
+    expect(serialized).toContain('/upgrade');
     expect(node['aggregateRating']).toBeUndefined();
     expect(node['review']).toBeUndefined();
+  });
+
+  it('advertises only the free offer while sign-in and /upgrade are off', () => {
+    const serialized = JSON.stringify(buildWebApplicationSchema(ALL_OFF)['offers']);
+    expect(serialized).toContain('"price":"0"');
+    expect(serialized).not.toContain('"price":"4"');
+    expect(serialized).not.toContain('"price":"25"');
+    expect(serialized).not.toContain('/upgrade');
+  });
+
+  it('lists the price predictor and the planner only while their routes are on', () => {
+    const off = JSON.stringify(buildWebApplicationSchema(ALL_OFF)['featureList']);
+    const on = JSON.stringify(buildWebApplicationSchema(ALL_ON)['featureList']);
+    expect(off).toContain('Live gameweek rank estimate');
+    expect(off).not.toContain('price-change');
+    expect(off).not.toContain('Transfer planner');
+    expect(on).toContain('FPL price-change predictions');
+    expect(on).toContain('Transfer planner');
+  });
+});
+
+describe('FAQPage schema', () => {
+  it('turns each rendered question into a Question with its full answer', () => {
+    const node = buildFaqPageSchema([
+      { heading: 'Where is my team ID?', paragraphs: ['In the URL.', 'After "entry".'] },
+      { heading: 'Is it free?', paragraphs: ['Yes.'], bullets: ['No signup.'] },
+    ]);
+    expect(node['@type']).toBe('FAQPage');
+    expect(node['mainEntity']).toEqual([
+      {
+        '@type': 'Question',
+        name: 'Where is my team ID?',
+        acceptedAnswer: { '@type': 'Answer', text: 'In the URL. After "entry".' },
+      },
+      {
+        '@type': 'Question',
+        name: 'Is it free?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Yes. No signup.' },
+      },
+    ]);
+  });
+
+  it('covers every question the support page renders', async () => {
+    const { SUPPORT_FAQ_SECTIONS } = await import('@/content/legal/support');
+    const serialized = JSON.stringify(buildFaqPageSchema(SUPPORT_FAQ_SECTIONS));
+    expect(SUPPORT_FAQ_SECTIONS.length).toBeGreaterThan(0);
+    for (const section of SUPPORT_FAQ_SECTIONS) {
+      expect(section.heading.endsWith('?')).toBe(true);
+      expect(serialized).toContain(JSON.stringify(section.heading));
+    }
   });
 });
 
