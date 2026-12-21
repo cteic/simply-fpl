@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.21.0](https://github.com/cteic/simply-fpl/compare/v0.20.3...v0.21.0) (2026-12-20)
+
+
+### Features
+
+* **web:** add a fictional MCP matchday brief ([8724c59](https://github.com/cteic/simply-fpl/commit/8724c590f9470bfd3f6e8b9f6a2a29a9bb64cb75))
+
+
+### Bug Fixes
+
+* **features:** give double gameweek replay matches their own minutes ([81d067b](https://github.com/cteic/simply-fpl/commit/81d067be59f0a7fbd78e663f62465fe82f1eccbd))
+* **fpl-client:** wait 20 minutes before projecting bonus ([291fdda](https://github.com/cteic/simply-fpl/commit/291fddaca7fecf8282e7ba6d575cbb232c9e2400))
+* **web:** negotiate the supported legacy MCP protocol ([a99d234](https://github.com/cteic/simply-fpl/commit/a99d234038059972004c25b2b2e0dd621657d13b))
+
 ## [0.20.3](https://github.com/cteic/simply-fpl/compare/v0.20.2...v0.20.3) (2026-12-20)
 
 
