@@ -10,7 +10,13 @@ import { FOOTER_LINKS } from './footer-links';
 function FooterLinks() {
   const { t } = useTranslation();
   return (
-    <XStack render="nav" aria-label="Footer" gap={16} alignItems="center" flexWrap="wrap">
+    <XStack
+      render="nav"
+      aria-label={t('footer.nav_label')}
+      gap={16}
+      alignItems="center"
+      flexWrap="wrap"
+    >
       {FOOTER_LINKS.map((link) => (
         <Link key={link.href} href={link.href}>
           <Text fontFamily="body" fontSize={11} color="colorMuted hover:color" cursor="pointer">
