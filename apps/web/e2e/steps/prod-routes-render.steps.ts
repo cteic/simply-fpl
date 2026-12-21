@@ -216,6 +216,9 @@ Then(
   async ({ page }, name: string) => {
     await expect(page.getByText('FPL Test FC').first()).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText('Saka').first()).toBeVisible({ timeout: 15_000 });
+    // The rivals card swaps its loading line for the settled state a beat
+    // later, which changes the page height. Wait for it to settle.
+    await expect(page.getByText('Loading rival picks…')).toHaveCount(0, { timeout: 20_000 });
     await page.evaluate(() => document.fonts.ready).catch(() => undefined);
     await expect(page).toHaveScreenshot(`${name}.png`, {
       fullPage: true,
