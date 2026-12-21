@@ -116,7 +116,7 @@ function renderHtml(result: StatusResult): string {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="robots" content="noindex,nofollow" />
-<title>Status — SimplyFPL</title>
+<title>Status | SimplyFPL</title>
 <style>
   body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
          background:#F7F7F5; color:#1a1a1a; margin:0; padding:48px 24px; }

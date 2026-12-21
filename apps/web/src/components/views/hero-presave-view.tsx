@@ -181,6 +181,7 @@ function HeroSearchForm({ onSave }: HeroSearchFormProps) {
             void handleSubmit();
           }}
           placeholder={t('hero.input_placeholder')}
+          aria-label={t('hero.input_placeholder')}
         />
         <HeroSubmitButton isChecking={isChecking} onPress={handleSubmit} />
       </XStack>
@@ -277,16 +278,6 @@ export function HeroPreSaveView({ onSave }: HeroPreSaveViewProps = {}) {
         <HeroNote />
 
         <HeroFeatureList />
-
-        <Text
-          fontFamily="body"
-          fontSize={11}
-          color="rgba(255,255,255,0.4)"
-          textAlign="center"
-          marginTop={16}
-        >
-          {t('hero.disclaimer')}
-        </Text>
       </YStack>
     </YStack>
   );

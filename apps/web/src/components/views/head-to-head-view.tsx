@@ -69,7 +69,21 @@ export function HeadToHeadView() {
         </Text>
       </YStack>
       <YStack data-h2h-branch="pair">
-        <PageHeader title={t('h2h.title')} meta={t('common.loading')} />
+        <PageHeader
+          title={
+            <Text
+              render="p"
+              fontFamily="body"
+              fontSize="13"
+              fontWeight="600"
+              letterSpacing="2"
+              color="color"
+            >
+              {t('h2h.title')}
+            </Text>
+          }
+          meta={t('common.loading')}
+        />
       </YStack>
     </PageShell>
   );

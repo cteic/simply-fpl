@@ -1,3 +1,4 @@
+import { IS_AUTH_ENABLED, IS_PLANNER_ENABLED, IS_PRICES_ENABLED } from './feature-flags';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from './site-url';
 
 type JsonLdValue = string | number | boolean | null | JsonLdNode | readonly JsonLdValue[];
@@ -54,7 +55,40 @@ const PRICING_OFFERS: readonly OfferInput[] = [
   { name: 'Pro yearly', price: '25', billingDuration: 'P1Y' },
 ];
 
-export function buildWebApplicationSchema(): StructuredDataNode {
+export interface SchemaFlags {
+  isAuthEnabled: boolean;
+  isPricesEnabled: boolean;
+  isPlannerEnabled: boolean;
+}
+
+const LIVE_SCHEMA_FLAGS: SchemaFlags = {
+  isAuthEnabled: IS_AUTH_ENABLED,
+  isPricesEnabled: IS_PRICES_ENABLED,
+  isPlannerEnabled: IS_PLANNER_ENABLED,
+};
+
+function listFeatures(flags: SchemaFlags): string[] {
+  const features = [
+    'Live gameweek rank estimate',
+    'Live mini-league standings',
+    'Head-to-head manager comparison',
+  ];
+  if (flags.isPricesEnabled) features.push('FPL price-change predictions');
+  if (flags.isPlannerEnabled) features.push('Transfer planner');
+  return features;
+}
+
+/**
+ * Structured data may only describe what a visitor can reach. A paid offer
+ * needs sign-in and `/upgrade`, and both redirect to `/` while auth is off.
+ */
+export function buildWebApplicationSchema(
+  flags: SchemaFlags = LIVE_SCHEMA_FLAGS
+): StructuredDataNode {
+  const offers = flags.isAuthEnabled
+    ? PRICING_OFFERS
+    : PRICING_OFFERS.filter((offer) => offer.price === '0');
+  const offerUrl = absoluteUrl(flags.isAuthEnabled ? '/upgrade' : '/');
   return {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
@@ -65,23 +99,38 @@ export function buildWebApplicationSchema(): StructuredDataNode {
     operatingSystem: 'Web',
     browserRequirements: 'Requires JavaScript.',
     inLanguage: 'en-GB',
-    featureList: [
-      'Live gameweek rank estimate',
-      'Live mini-league standings',
-      'Head-to-head manager comparison',
-      'FPL price-change predictions',
-      'Transfer planner',
-    ],
-    offers: PRICING_OFFERS.map((offer) => ({
+    featureList: listFeatures(flags),
+    offers: offers.map((offer) => ({
       '@type': 'Offer',
       name: offer.name,
       price: offer.price,
       priceCurrency: 'EUR',
       category: offer.price === '0' ? 'free' : 'subscription',
       billingDuration: offer.billingDuration,
-      url: absoluteUrl('/upgrade'),
+      url: offerUrl,
     })),
     publisher: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') },
+  };
+}
+
+export interface FaqEntry {
+  heading: string;
+  paragraphs: readonly string[];
+  bullets?: readonly string[];
+}
+
+export function buildFaqPageSchema(entries: readonly FaqEntry[]): StructuredDataNode {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: entries.map((entry) => ({
+      '@type': 'Question',
+      name: entry.heading,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: [...entry.paragraphs, ...(entry.bullets ?? [])].join(' '),
+      },
+    })),
   };
 }
 
