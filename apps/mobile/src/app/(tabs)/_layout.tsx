@@ -6,13 +6,14 @@ import { TabIcon } from '@/components/tab-icon';
 import type { TabIconName } from '@/components/tab-icon';
 import { VISIBLE_TABS } from '@/lib/app-routes';
 import type { VisibleTab } from '@/lib/app-routes';
-import { NAV_COLORS, NAV_HEADER_OPTIONS } from '@/lib/nav-colors';
+import { useMobileThemeMode } from '@/lib/mobile-theme-provider';
+import { NAV_COLORS, NAV_HEADER_OPTIONS, TOUCHLINE_TAB_OPTIONS } from '@/lib/nav-colors';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/recovery-screen';
 
-function tabIcon(name: TabIconName) {
+function tabIcon(name: TabIconName, retro: boolean) {
   return function Icon({ color }: { color: ColorValue }) {
-    return <TabIcon name={name} color={color} />;
+    return <TabIcon retro={retro} name={name} color={color} />;
   };
 }
 
@@ -29,9 +30,9 @@ const SCREEN_OPTIONS = {
   ...NAV_HEADER_OPTIONS,
 };
 
-function visibleTabOptions(tab: VisibleTab) {
+function visibleTabOptions(tab: VisibleTab, retro: boolean) {
   const options = {
-    tabBarIcon: tabIcon(tab.icon),
+    tabBarIcon: tabIcon(tab.icon, retro),
     title: tab.title,
     tabBarLabel: tab.tabBarLabel,
   };
@@ -39,10 +40,12 @@ function visibleTabOptions(tab: VisibleTab) {
 }
 
 export default function TabsLayout() {
+  const { theme } = useMobileThemeMode();
+  const isRetro = theme === 'touchline';
   return (
-    <Tabs screenOptions={SCREEN_OPTIONS}>
+    <Tabs screenOptions={isRetro ? TOUCHLINE_TAB_OPTIONS : SCREEN_OPTIONS}>
       {VISIBLE_TABS.map((tab) => (
-        <Tabs.Screen key={tab.name} name={tab.name} options={visibleTabOptions(tab)} />
+        <Tabs.Screen key={tab.name} name={tab.name} options={visibleTabOptions(tab, isRetro)} />
       ))}
     </Tabs>
   );

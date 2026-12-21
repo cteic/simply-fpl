@@ -128,3 +128,48 @@ Then('every replay control label meets AA contrast on its fill', async ({ page }
     })
     .toEqual([]);
 });
+
+Then('the Touchline team is visible', async ({ page }) => {
+  await expect(page.getByTestId('touchline-team')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('touchline-pitch')).toBeVisible();
+});
+
+Then('the Touchline team is absent', async ({ page }) => {
+  await expect(page.getByTestId('touchline-team')).toHaveCount(0);
+});
+
+When('I open a player on the Touchline pitch', async ({ page }) => {
+  await page
+    .getByTestId(/^touchline-player-/)
+    .first()
+    .click();
+});
+
+Then("I see that player's Touchline details", async ({ page }) => {
+  await expect(page.getByTestId('touchline-detail')).toBeVisible();
+  await expect(page.getByTestId(/^touchline-player-/).first()).toHaveAttribute(
+    'aria-expanded',
+    'true'
+  );
+});
+
+const replaySquads = new WeakMap<Page, string[]>();
+
+async function touchlineSquad(page: Page) {
+  return page
+    .getByTestId(/^touchline-player-/)
+    .evaluateAll((buttons) => buttons.map((el) => el.getAttribute('data-testid') ?? '').sort());
+}
+
+When('I switch the Touchline team to the list', async ({ page }) => {
+  replaySquads.set(page, await touchlineSquad(page));
+  await page
+    .getByTestId('touchline-team')
+    .getByRole('button', { name: 'List', exact: true })
+    .click();
+});
+
+Then('I see the same squad in the Touchline list', async ({ page }) => {
+  await expect(page.getByTestId('touchline-list')).toBeVisible();
+  expect(await touchlineSquad(page)).toEqual(replaySquads.get(page));
+});

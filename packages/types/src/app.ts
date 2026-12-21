@@ -12,7 +12,7 @@ export interface LiveRankEntry {
   picks: FplEntryPick[];
 }
 
-export type ThemeName = 'stadium' | 'bold' | 'quiet';
+export type ThemeName = 'touchline' | 'stadium' | 'bold' | 'quiet';
 
 /** `pre`: before the deadline. `live`: in progress. `settled`: finished. */
 export type GameweekPhase = 'pre' | 'live' | 'settled';

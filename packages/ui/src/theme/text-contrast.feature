@@ -23,6 +23,16 @@ Feature: Subtle text stays readable on every theme surface
     Then every contrast ratio is at least 4.5 to 1
     And subtle text is lighter than muted text
 
+  Scenario: Touchline subtle text meets AA on every surface
+    Given the "touchline" theme
+    When subtle text is measured against each of its surfaces
+    Then every contrast ratio is at least 4.5 to 1
+    And subtle text is lighter than muted text
+
   Scenario: The locked price badge is readable on every theme
     Given the locked price badge colours
     Then its text meets AA on its background in every theme
+
+  Scenario: Touchline matchday text is legible
+    Given the Touchline pitch, table and match notes
+    Then each foreground and background pair meets AA for normal text

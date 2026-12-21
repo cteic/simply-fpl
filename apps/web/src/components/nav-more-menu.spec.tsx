@@ -5,7 +5,14 @@ import { renderToString } from 'react-dom/server';
 import { TamaguiProvider } from 'tamagui';
 import { expect } from 'vitest';
 
-import { Nav, NavMoreMenuView, resolveMoreMenuKey, splitNavLinks } from '@simplyfpl/ui';
+import {
+  Nav,
+  NavMoreMenuView,
+  resolveMoreMenuKey,
+  splitNavLinks,
+  ThemePicker,
+  TouchlineDock,
+} from '@simplyfpl/ui';
 import type { NavLinkItem } from '@simplyfpl/ui';
 import config from '@simplyfpl/ui/tamagui.config';
 
@@ -209,4 +216,49 @@ describeFeature(feature, (f) => {
       expect(resolveMoreMenuKey('Tab', true)).toBe('none');
     });
   });
+
+  f.Scenario(
+    'A team ID alone unlocks the Touchline shortcuts and theme switcher',
+    ({ Given, When, Then, And }) => {
+      const picker = <ThemePicker value="touchline" onSelect={() => undefined} />;
+      let links: NavLinkItem[] = [];
+      let markup = '';
+      Given('a saved team without a signed-in session', () => {
+        links = allFlagsOffLinks();
+      });
+      When('the Touchline header renders with a theme picker', () => {
+        markup = renderThemed(
+          <Nav links={links} showAuthButton={false} themePicker={picker} retro />
+        );
+      });
+      Then('the header links home and offers More', () => {
+        expect(markup).toContain('href="/"');
+        expect(stripTags(markup)).toContain('SimplyFPL');
+        expect(stripTags(markup)).toContain('More');
+      });
+      And('the dock highlights leagues while viewing rivals', () => {
+        const dock = renderThemed(<TouchlineDock pathname="/rivals/101" />);
+        expect(linkByLabel(dock, 'Leagues')?.tag).toContain('aria-current="page"');
+        expect(linkByLabel(dock, 'Frank')?.href).toBe('/frank');
+        expect(linkByLabel(dock, 'What if?')?.href).toBe('/#captain-what-if');
+      });
+      And('opening More exposes the current theme and three alternatives', () => {
+        const menu = renderThemed(
+          <NavMoreMenuView
+            links={[]}
+            extras={picker}
+            retro
+            open
+            menuId={MENU_ID}
+            buttonId={BUTTON_ID}
+            onToggle={() => undefined}
+            onClose={() => undefined}
+          />
+        );
+        expect(menu).toContain('theme-option-touchline-selected');
+        for (const name of ['quiet', 'bold', 'stadium'])
+          expect(menu).toContain('theme-option-' + name);
+      });
+    }
+  );
 });

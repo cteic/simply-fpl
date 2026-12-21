@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 
+import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 
-import { auth, liveRank } from '@simplyfpl/features';
+import { auth, liveRank, theme as themeFeature } from '@simplyfpl/features';
 import { getCurrentGameweek, getGameweekPhase, getNextDeadline } from '@simplyfpl/fpl-client';
-import { LiveStatusPill, Nav } from '@simplyfpl/ui';
+import { LiveStatusPill, Nav, TouchlineDock } from '@simplyfpl/ui';
 
 import {
   IS_AUTH_ENABLED,
@@ -19,6 +20,8 @@ import { useBootstrap } from '@/queries/fpl';
 
 import { buildLiveLabel, buildNavLinks } from './nav-links';
 
+const ThemePicker = dynamic(() => import('@simplyfpl/ui').then((module) => module.ThemePicker));
+const { useThemeMode } = themeFeature;
 const { useAuth } = auth;
 const { useCountdown, useLiveAgoMs, useLiveRankEstimate, useLiveSnapshot } = liveRank;
 
@@ -86,7 +89,7 @@ function buildPillState({ isMounted, entryId, agoMs, estimate }: PillStateInput)
   };
 }
 
-function NavStatusPill({ entryId }: { entryId: number | null }) {
+function NavStatusPill({ entryId, retro }: { entryId: number | null; retro: boolean }) {
   const router = useRouter();
   const isMounted = useIsMounted();
 
@@ -117,6 +120,7 @@ function NavStatusPill({ entryId }: { entryId: number | null }) {
 
   return (
     <LiveStatusPill
+      retro={retro}
       liveLabel={liveLabel}
       agoMs={pillState.agoMs}
       rank={pillState.rank}
@@ -131,6 +135,9 @@ function NavStatusPill({ entryId }: { entryId: number | null }) {
 }
 
 export function NavBar() {
+  const { theme, setTheme } = useThemeMode();
+  const pathname = usePathname() ?? '/';
+  const isRetro = theme === 'touchline';
   const { session, signOut } = useAuth();
   const entryId = useSavedEntryId();
   const links = useNavLinks(entryId, Boolean(session));
@@ -145,12 +152,18 @@ export function NavBar() {
       : {};
 
   return (
-    <Nav
-      links={links}
-      statusPill={<NavStatusPill entryId={entryId} />}
-      signInHref="/login"
-      showAuthButton={IS_AUTH_ENABLED}
-      {...authProps}
-    />
+    <>
+      <Nav
+        marketing={isRetro && pathname === '/' && entryId === null}
+        retro={isRetro}
+        themePicker={<ThemePicker value={theme} onSelect={setTheme} />}
+        links={links}
+        statusPill={<NavStatusPill entryId={entryId} retro={isRetro} />}
+        signInHref="/login"
+        showAuthButton={IS_AUTH_ENABLED}
+        {...authProps}
+      />
+      {isRetro && entryId !== null ? <TouchlineDock pathname={pathname} /> : null}
+    </>
   );
 }

@@ -34,27 +34,52 @@ describeFeature(feature, ({ Scenario }) => {
     });
   });
 
-  Scenario('An unknown stored value falls back to Stadium', ({ Given, When, Then }) => {
+  Scenario('An explicit Stadium preference overrides Touchline', ({ Given, When, Then }) => {
+    Given('a theme store containing the value "stadium"', () => {
+      scenarioState.store = createFakeStore({ [THEME_STORAGE_KEY]: 'stadium' });
+    });
+    When('the persisted theme is read', () => {
+      scenarioState.resolved = readStoredTheme(scenarioState.store);
+    });
+    Then('the resolved theme is "stadium"', () => {
+      expect(scenarioState.resolved).toBe('stadium');
+    });
+  });
+
+  Scenario('Touchline can be selected again', ({ Given, When, Then }) => {
+    Given('a theme store containing the value "quiet"', () => {
+      scenarioState.store = createFakeStore({ [THEME_STORAGE_KEY]: 'quiet' });
+    });
+    When('the user selects the "touchline" theme', () => {
+      writeStoredTheme(scenarioState.store, 'touchline');
+    });
+    Then('the store contains "touchline"', () => {
+      expect(scenarioState.store.getItem(THEME_STORAGE_KEY)).toBe('touchline');
+      expect(readStoredTheme(scenarioState.store)).toBe('touchline');
+    });
+  });
+
+  Scenario('An unknown stored value falls back to Touchline', ({ Given, When, Then }) => {
     Given('a theme store containing the value "neon"', () => {
       scenarioState.store = createFakeStore({ [THEME_STORAGE_KEY]: 'neon' });
     });
     When('the persisted theme is read', () => {
       scenarioState.resolved = readStoredTheme(scenarioState.store);
     });
-    Then('the resolved theme is "stadium"', () => {
-      expect(scenarioState.resolved).toBe(DEFAULT_THEME);
+    Then('the resolved theme is "touchline"', () => {
+      expect(scenarioState.resolved).toBe('touchline');
     });
   });
 
-  Scenario('With no stored preference the default is Stadium', ({ Given, When, Then }) => {
+  Scenario('With no stored preference the default is Touchline', ({ Given, When, Then }) => {
     Given('a fresh theme store', () => {
       scenarioState.store = createFakeStore();
     });
     When('the persisted theme is read', () => {
       scenarioState.resolved = readStoredTheme(scenarioState.store);
     });
-    Then('the resolved theme is "stadium"', () => {
-      expect(scenarioState.resolved).toBe(DEFAULT_THEME);
+    Then('the resolved theme is "touchline"', () => {
+      expect(scenarioState.resolved).toBe('touchline');
     });
   });
 });

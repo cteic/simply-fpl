@@ -1,9 +1,15 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
+import { theme as themeFeature } from '@simplyfpl/features';
 import { useTranslation } from '@simplyfpl/i18n';
 import { Text, XStack, YStack } from '@simplyfpl/ui';
+
+import { useSavedEntryId } from '@/lib/saved-entry-id';
+
+const { useThemeMode } = themeFeature;
 
 interface LegalLink {
   href: '/privacy' | '/terms' | '/support';
@@ -37,17 +43,24 @@ function FooterLinks() {
 }
 
 export function AppFooter() {
+  const { theme } = useThemeMode();
+  const entryId = useSavedEntryId();
+  const pathname = usePathname();
+  const isMarketing = theme === 'touchline' && pathname === '/' && entryId === null;
+  const hasDock = theme === 'touchline' && entryId !== null;
   return (
     <YStack
       render="footer"
       borderTopWidth={1}
       borderTopColor="border"
       borderStyle="solid"
-      paddingVertical={24}
-      paddingHorizontal="28px sm:16px"
+      paddingTop={24}
+      paddingBottom={hasDock ? '24px sm:108px' : 24}
+      paddingHorizontal={isMarketing ? 0 : '28px sm:16px'}
     >
       <XStack
-        maxWidth={960}
+        maxWidth={isMarketing ? 1800 : 960}
+        paddingHorizontal={isMarketing ? '5vw md:20px' : 0}
         width="100%"
         marginHorizontal="auto"
         alignItems="center"
@@ -56,7 +69,7 @@ export function AppFooter() {
         gap={12}
       >
         <Text fontFamily="body" fontSize={11} color="colorSubtle">
-          SimplyFPL is not affiliated with the Premier League or Fantasy Premier League.
+          Not affiliated with the Premier League or Fantasy Premier League.
         </Text>
         <FooterLinks />
       </XStack>

@@ -16,6 +16,7 @@ interface TabIconProps {
   name: TabIconName;
   color: ColorValue;
   size?: number;
+  retro?: boolean;
 }
 
 // Stroke paths on a 24-unit grid. Hand-drawn rather than pulled from an icon
@@ -46,11 +47,18 @@ const DOTS: Partial<Record<TabIconName, { cx: number; cy: number; r: number }>> 
   profile: { cx: 12, cy: 8, r: 3.5 },
 };
 
-export function TabIcon({ name, color, size = 22 }: TabIconProps) {
+const TOUCHLINE_PATHS = {
+  ...PATHS,
+  home: ['M1 4h22v16H1z M12 4v16 M1 8h4v8H1M23 8h-4v8h4 M12 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6'],
+  leagues: ['M5 2h14v6q0 8-7 9q-7-1-7-9zM5 5H1v2q0 5 6 5M19 5h4v2q0 5-6 5M12 17v4M7 22h10'],
+  frank: ['M8 3H3v20h18V3h-5M8 1h8v5H8zM8 11h8M8 16h6'],
+};
+export function TabIcon({ name, color, size = 22, retro = false }: TabIconProps) {
+  const paths = retro ? TOUCHLINE_PATHS : PATHS;
   const dot = DOTS[name];
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      {PATHS[name].map((d) => (
+      {paths[name].map((d) => (
         <Path
           key={d}
           d={d}

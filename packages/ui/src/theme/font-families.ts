@@ -3,6 +3,6 @@
  * list until one loads.
  */
 export const FONT_FAMILIES = {
-  body: 'DM Sans, -apple-system, BlinkMacSystemFont, sans-serif',
-  mono: 'DM Mono, ui-monospace, SFMono-Regular, monospace',
+  body: 'var(--font-dm-sans, DM Sans), -apple-system, BlinkMacSystemFont, sans-serif',
+  mono: 'var(--font-dm-mono, DM Mono), ui-monospace, SFMono-Regular, monospace',
 } as const;

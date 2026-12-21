@@ -4,9 +4,12 @@ import { styled, Text, XStack } from 'tamagui';
 
 import { t } from '@simplyfpl/i18n';
 
+import { touchline } from '../../theme/touchline';
+import { BALL_PANELS, STREAMERS, TOUCHLINE_SIZES, TouchlineWordmark } from './touchline-wordmark';
+
 type LogoVariant = 'wordmark' | 'mark' | 'lockup';
 type LogoSize = 'sm' | 'md' | 'lg';
-type LogoTone = 'default' | 'inverse' | 'stadium';
+type LogoTone = 'default' | 'inverse' | 'stadium' | 'touchline';
 
 interface LogoProps {
   variant?: LogoVariant;
@@ -33,7 +36,7 @@ const LOCKUP_MARK_SIZE: Record<LogoSize, number> = {
   lg: 42,
 };
 
-const LOCKUP_MARK_SRC: Record<LogoTone, string> = {
+const LOCKUP_MARK_SRC: Record<Exclude<LogoTone, 'touchline'>, string> = {
   default: '/brand/simplyfpl-mark.svg',
   inverse: '/brand/simplyfpl-mark-inverse.svg',
   stadium: '/brand/simplyfpl-mark-inverse.svg',
@@ -82,7 +85,7 @@ function WordmarkGlyphs({ px, wordColor, tldColor }: WordmarkGlyphsProps) {
 
 interface LockupMarkImageProps {
   markPx: number;
-  tone: LogoTone;
+  tone: Exclude<LogoTone, 'touchline'>;
 }
 
 function LockupMarkImage({ markPx, tone }: LockupMarkImageProps) {
@@ -101,13 +104,37 @@ function LockupMarkImage({ markPx, tone }: LockupMarkImageProps) {
   );
 }
 
+function RetroMark({ px, variant }: { px: number; variant: LogoVariant }) {
+  return (
+    <>
+      {variant !== 'wordmark' ? (
+        <svg aria-hidden="true" width={px * 1.55} height={px + 2} viewBox="0 0 35 24">
+          {STREAMERS.map(({ path, fill }) => (
+            <path key={fill} d={path} fill={fill} />
+          ))}
+          <circle cx={23} cy={12} r={11} fill={touchline.cream} stroke={touchline.ink} />
+          <path d={BALL_PANELS} fill={touchline.ink} />
+        </svg>
+      ) : null}
+      {variant !== 'mark' ? <TouchlineWordmark size={px} /> : null}
+    </>
+  );
+}
+
 export function Logo({ variant = 'wordmark', size = 'md', tone = 'default', href }: LogoProps) {
   const baseColor = baseColorForTone(tone);
-  const isAccentTone = tone === 'inverse' || tone === 'stadium';
+  const isAccentTone = tone !== 'default';
   const wordColor = isAccentTone ? '#FFFFFF' : '#0F766E';
   const tldColor = isAccentTone ? '#34D399' : '#0F766E';
   const linkProps = href ? { render: <a href={href} aria-label={t('logo.aria_label')} /> } : {};
 
+  if (tone === 'touchline') {
+    return (
+      <Wrap {...linkProps} gap={4}>
+        <RetroMark px={TOUCHLINE_SIZES[size]} variant={variant} />
+      </Wrap>
+    );
+  }
   if (variant === 'lockup') {
     const px = WORDMARK_SIZE[size];
     const markPx = LOCKUP_MARK_SIZE[size];

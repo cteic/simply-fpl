@@ -5,6 +5,7 @@ import type { ThemeName } from '@simplyfpl/types';
 
 import { config } from '../../tamagui.config';
 import { LOCKED_BADGE } from '../components/price-row/price-row';
+import { touchline } from './touchline';
 
 const feature = await loadFeature('./src/theme/text-contrast.feature');
 
@@ -25,6 +26,7 @@ const SHARED_SURFACES = [
 ];
 
 const SURFACES_BY_THEME: Record<ThemeName, string[]> = {
+  touchline: SHARED_SURFACES,
   stadium: SHARED_SURFACES,
   bold: SHARED_SURFACES,
   quiet: [...SHARED_SURFACES, 'featureSurface', 'stadium3'],
@@ -95,9 +97,30 @@ describeFeature(feature, (f) => {
     });
   }
 
+  themeScenario('Touchline subtle text meets AA on every surface', 'touchline');
   themeScenario('Stadium subtle text meets AA on every surface', 'stadium');
   themeScenario('Bold subtle text meets AA on every surface', 'bold');
   themeScenario('Quiet subtle text meets AA on every surface', 'quiet');
+
+  f.Scenario('Touchline matchday text is legible', ({ Given, Then }) => {
+    let pairs: [string, string][] = [];
+    Given('the Touchline pitch, table and match notes', () => {
+      const { gold, paper, night, ink, cream, slate, mint, pale, grass, stripe } = touchline;
+      pairs = [
+        [ink, paper],
+        [night, gold],
+        [gold, slate],
+        [mint, night],
+        [pale, slate],
+        [cream, grass],
+        [cream, stripe],
+      ];
+    });
+
+    Then('each foreground and background pair meets AA for normal text', () => {
+      expect(pairs.filter(([fg, bg]) => contrastRatio(fg, bg) < AA_NORMAL_TEXT)).toEqual([]);
+    });
+  });
 
   f.Scenario('The locked price badge is readable on every theme', ({ Given, Then }) => {
     let text = '';
@@ -109,7 +132,7 @@ describeFeature(feature, (f) => {
     });
 
     Then('its text meets AA on its background in every theme', () => {
-      const themes: ThemeName[] = ['stadium', 'bold', 'quiet'];
+      const themes: ThemeName[] = ['touchline', 'stadium', 'bold', 'quiet'];
       const failing = themes.filter(
         (theme) =>
           contrastRatio(themeHex(theme, text), themeHex(theme, background)) < AA_NORMAL_TEXT

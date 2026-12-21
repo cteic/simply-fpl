@@ -1,7 +1,7 @@
 # Maestro E2E: the theme picker restyles the Home hero
 # Source feature: packages/ui/src/theme/feature-surface.feature
 #
-# Guards: choosing Bold, Quiet and Stadium on Profile changes the surface the
+# Guards: choosing Bold, Quiet, Stadium and Touchline on Profile changes the surface the
 # Home hero draws. The hero once drew a fixed teal gradient, so the picker
 # changed nothing outside its own card. The hero's testID names the theme its
 # surface was drawn with, so a hero that ignores the theme fails here.
@@ -17,7 +17,7 @@ tags:
     id: 'screen-home'
 - extendedWaitUntil:
     visible:
-      id: 'hero-surface-stadium'
+      id: 'hero-surface-touchline'
     timeout: 20000
 
 - runFlow:
@@ -35,7 +35,7 @@ tags:
     direction: UP
     timeout: 20000
 - assertNotVisible:
-    id: 'hero-surface-stadium'
+    id: 'hero-surface-touchline'
 
 - runFlow:
     file: subflows/choose-theme.yaml
@@ -54,7 +54,7 @@ tags:
 - assertNotVisible:
     id: 'hero-surface-bold'
 
-# Back to Stadium, so the hero returns to the default surface.
+# An explicit Stadium selection must override the new default.
 - runFlow:
     file: subflows/choose-theme.yaml
     env:
@@ -67,5 +67,21 @@ tags:
 - scrollUntilVisible:
     element:
       id: 'hero-surface-stadium'
+    direction: UP
+    timeout: 20000
+
+# Back to the new default through the picker.
+- runFlow:
+    file: subflows/choose-theme.yaml
+    env:
+      THEME: 'touchline'
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: 'Home'
+      SCREEN: 'screen-home'
+- scrollUntilVisible:
+    element:
+      id: 'hero-surface-touchline'
     direction: UP
     timeout: 20000

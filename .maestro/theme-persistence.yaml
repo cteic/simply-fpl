@@ -2,7 +2,7 @@
 # Source feature: apps/mobile/src/lib/secure-store-keys.feature
 #
 # Guards: the theme was saved under a key with a colon, which SecureStore
-# rejects without an error, so every launch reset it to Stadium. This flow
+# rejects without an error, so every launch reset it to the default. This flow
 # chooses Quiet, restarts the app without clearing its data, and checks Quiet
 # is still chosen and still drawn.
 # Data: scripts/fpl-stub.mjs behind the worker, team 1 ("FPL Test FC").
