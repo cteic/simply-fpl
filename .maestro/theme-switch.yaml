@@ -80,8 +80,11 @@ tags:
     env:
       TAB: 'Home'
       SCREEN: 'screen-home'
+# The Touchline hero is taller than an iPhone screen, so it can never be fully
+# visible. Half of it in view is enough to show the theme took hold.
 - scrollUntilVisible:
     element:
       id: 'hero-surface-touchline'
     direction: UP
+    visibilityPercentage: 50
     timeout: 20000
