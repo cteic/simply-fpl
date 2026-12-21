@@ -15,6 +15,7 @@ Feature: Touchline matchday
     And a saved test manager has Salah as captain and Haaland in the XI
     When I visit the home page on a phone in portrait
     Then the Touchline team is visible
+    And the gameweek score and captain are in the first screen
     When I visit the leagues page
     And I tap the Touchline captain shortcut
     Then the what-if panel is visible showing captain alternatives

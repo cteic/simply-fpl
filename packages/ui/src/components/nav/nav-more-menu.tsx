@@ -161,7 +161,9 @@ function MoreButton({ retro, open, active, menuId, buttonId, onToggle }: MoreBut
       gap={4}
     >
       {t('nav.more')}
-      <Chevron aria-hidden>{open ? '▴' : '▾'}</Chevron>
+      <Chevron aria-hidden display={retro ? 'flex sm:none' : 'flex'}>
+        {open ? '▴' : '▾'}
+      </Chevron>
     </NavLinkBase>
   );
 }

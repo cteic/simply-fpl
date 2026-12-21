@@ -375,6 +375,7 @@
   "touchline.gw_points": "Pts. GW",
   "touchline.headline": "¿Quién lleva el brazalete?",
   "touchline.id": "ID de tu equipo de FPL",
+  "touchline.id_hint": "ID o URL",
   "touchline.league": "Miniliga",
   "touchline.leagues": "Ligas",
   "touchline.list": "Lista",

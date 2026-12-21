@@ -123,7 +123,13 @@ function LeagueLine({ row, onSelect }: { row: TouchlineRow; onSelect: TableProps
 export function TouchlineTable({ rows, onSelect }: TableProps) {
   const { t } = useTranslation();
   return (
-    <YStack width="100%" position="relative" backgroundColor={color.night} overflow="hidden">
+    <YStack
+      width="100%"
+      position="relative"
+      zIndex={0}
+      backgroundColor={color.night}
+      overflow="hidden"
+    >
       <Artwork name="ground" />
       <YStack backgroundColor={color.night + '88'}>
         <XStack

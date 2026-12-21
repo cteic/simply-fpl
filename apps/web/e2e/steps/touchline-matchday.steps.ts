@@ -10,6 +10,12 @@ Then('the Touchline captain and score reflect the saved XI', async ({ page }) =>
   await expect(team.getByText('AI gaffer', { exact: true })).toBeVisible();
 });
 
+Then('the gameweek score and captain are in the first screen', async ({ page }) => {
+  const team = page.getByTestId('touchline-team');
+  await expect(team.getByTestId('touchline-score')).toBeInViewport({ ratio: 1 });
+  await expect(team.getByTestId('touchline-player-1')).toBeInViewport({ ratio: 1 });
+});
+
 Then('I see the Touchline league gap to Mike United', async ({ page }) => {
   const league = page.getByTestId('touchline-league');
   await expect(league.getByText('+26', { exact: true })).toBeVisible();

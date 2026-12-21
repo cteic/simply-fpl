@@ -375,6 +375,7 @@
   "touchline.gw_points": "GW points",
   "touchline.headline": "Who gets the armband?",
   "touchline.id": "Your FPL team ID",
+  "touchline.id_hint": "ID or URL",
   "touchline.league": "Mini-league",
   "touchline.leagues": "Leagues",
   "touchline.list": "List",

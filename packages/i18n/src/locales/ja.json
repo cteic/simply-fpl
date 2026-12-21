@@ -375,6 +375,7 @@
   "touchline.gw_points": "GW得点",
   "touchline.headline": "キャプテンは誰にする？",
   "touchline.id": "あなたのFPLチームID",
+  "touchline.id_hint": "IDまたはURL",
   "touchline.league": "ミニリーグ",
   "touchline.leagues": "リーグ",
   "touchline.list": "リスト",

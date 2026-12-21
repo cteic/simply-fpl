@@ -81,11 +81,12 @@ export function TouchlineField({ children, formation, pitchNote }: FieldProps) {
       paddingHorizontal={6}
       paddingTop={20}
       paddingBottom={18}
-      gap={20}
     >
       <Grass />
       <Tags formation={formation} pitchNote={pitchNote} />
-      {children}
+      <YStack position="relative" gap={20}>
+        {children}
+      </YStack>
     </YStack>
   );
 }

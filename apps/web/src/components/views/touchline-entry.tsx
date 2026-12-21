@@ -40,7 +40,8 @@ function TeamInput({ input, setInput, isChecking, error }: ReturnType<typeof use
         minHeight={48}
         value={input}
         onChangeText={setInput}
-        placeholder={t('hero.input_placeholder')}
+        placeholder={t('touchline.id_hint')}
+        title={t('hero.input_placeholder')}
         backgroundColor={color.cream}
         color={color.ink}
         borderWidth={0}

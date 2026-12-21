@@ -375,6 +375,7 @@
   "touchline.gw_points": "Очки за тур",
   "touchline.headline": "Кому отдать повязку?",
   "touchline.id": "ID вашей команды FPL",
+  "touchline.id_hint": "ID или URL",
   "touchline.league": "Мини-лига",
   "touchline.leagues": "Лиги",
   "touchline.list": "Список",

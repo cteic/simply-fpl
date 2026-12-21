@@ -3,7 +3,7 @@ import { TamaguiProvider } from 'tamagui';
 import { describe, expect, it, vi } from 'vitest';
 
 import { LocaleProvider } from '@simplyfpl/i18n';
-import { Nav } from '@simplyfpl/ui';
+import { Nav, TouchlineTitle } from '@simplyfpl/ui';
 import config from '@simplyfpl/ui/tamagui.config';
 
 import { HeroPreSaveView } from './hero-presave-view';
@@ -47,6 +47,23 @@ describe('Touchline programme', () => {
       expect(markup.split(` id="${id}"`)).toHaveLength(2);
     }
     expect(nav).toContain('href="/replay"');
+  });
+  it('keeps the team title, score and match notes at readable line heights', () => {
+    const markup =
+      programme() +
+      renderToStaticMarkup(
+        <TamaguiProvider config={config} defaultTheme="touchline">
+          <TouchlineTitle title="Test XI" />
+        </TamaguiProvider>
+      );
+    const used = new Set(markup.split(/[\s"]/));
+    const heights = Array.from(
+      config.getCSS().matchAll(/\.([\w-]+)\s*\{\s*line-height:\s*([^;}]+)/g)
+    )
+      .filter((match) => used.has(match[1] ?? ''))
+      .map((match) => match[2]);
+    expect(heights).toContain('32px');
+    expect(heights).not.toContainEqual(expect.stringMatching(/^\d{2,}$/));
   });
   it('offers a still, user-stepped goal example and a separate captain comparison', () => {
     const markup = programme();

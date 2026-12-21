@@ -49,7 +49,7 @@ function Score({ points, rank, position }: { points: number; rank: number; posit
           <Text fontSize="14px sm:12px" fontFamily="body" color={color.pale} fontWeight="700">
             {label}
           </Text>
-          <Text fontSize="26px sm:20px" lineHeight={30} fontFamily="mono" color={color.gold}>
+          <Text fontSize="26px sm:20px" lineHeight="30px" fontFamily="mono" color={color.gold}>
             {value}
           </Text>
         </YStack>
@@ -181,7 +181,7 @@ function GoalStory() {
           />
         </YStack>
         {hasScored ? (
-          <Text color={color.cream} fontSize={15} lineHeight={21}>
+          <Text color={color.cream} fontSize={15} lineHeight="21px">
             {t('touchline.challenge_copy')}
           </Text>
         ) : null}

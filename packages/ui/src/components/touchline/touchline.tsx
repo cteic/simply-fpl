@@ -19,6 +19,7 @@ export function TouchlineTitle({ title, meta, actions }: TitleProps) {
   return (
     <XStack
       position="relative"
+      zIndex={0}
       overflow="hidden"
       alignItems="center"
       justifyContent="space-between"
@@ -40,7 +41,7 @@ export function TouchlineTitle({ title, meta, actions }: TitleProps) {
           fontStyle="italic"
           color={color.gold}
           fontSize={28}
-          lineHeight={32}
+          lineHeight="32px"
           letterSpacing={-0.8}
         >
           {title}
@@ -111,7 +112,7 @@ function FrankHeading({ onPress }: Pick<FrankProps, 'onPress'>) {
         fontWeight="900"
         fontStyle="italic"
         fontSize={22}
-        lineHeight={26}
+        lineHeight="26px"
         color={color.ink}
       >
         {t('touchline.frank')}
@@ -159,7 +160,7 @@ export function TouchlineFrank({ note, onPress, celebrate }: FrankProps) {
         <Text
           fontFamily="body"
           fontSize={14}
-          lineHeight={19}
+          lineHeight="19px"
           fontWeight="700"
           textAlign="left"
           color={color.ink}

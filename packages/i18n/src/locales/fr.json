@@ -375,6 +375,7 @@
   "touchline.gw_points": "Pts de la GW",
   "touchline.headline": "À qui le brassard ?",
   "touchline.id": "ID de votre équipe FPL",
+  "touchline.id_hint": "ID ou URL",
   "touchline.league": "Mini-ligue",
   "touchline.leagues": "Ligues",
   "touchline.list": "Liste",

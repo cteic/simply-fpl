@@ -23,6 +23,7 @@ export function Artwork({ name }: { name: ArtworkName }) {
         ...COVER,
         objectPosition: isStadium ? 'center 37%' : 'center 22%',
         opacity: isStadium ? 0.41 : 1,
+        zIndex: isStadium ? -1 : undefined,
       }}
     />
   );

@@ -10,7 +10,7 @@ export function TouchlineWordmark({ size }: { size: number }) {
       fontFamily="body"
       fontWeight="700"
       fontSize={size}
-      lineHeight={size + 5}
+      lineHeight={`${size + 5}px`}
       letterSpacing={-0.8}
       color={touchline.cream}
       style={{ transform: [{ skewX: '-9deg' }] }}

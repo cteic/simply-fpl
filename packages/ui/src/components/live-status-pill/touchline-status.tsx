@@ -20,7 +20,7 @@ function Rank({
       <Text
         data-testid="live-status-pill-rank"
         fontFamily="mono"
-        fontSize={13}
+        fontSize="13px sm:12px"
         color={touchline.cream}
       >
         {rank.toLocaleString()}
@@ -70,10 +70,10 @@ export function TouchlinePill(
     <XStack
       data-testid="live-status-pill"
       backgroundColor={touchline.deep}
-      paddingHorizontal="10px sm:7px"
+      paddingHorizontal="10px sm:4px"
       minHeight={32}
       alignItems="center"
-      gap={4}
+      gap="4px sm:2px"
     >
       <XStack render={<a href={href} />} gap="8px sm:5px" alignItems="center">
         <XStack width={6} height={6} borderRadius={999} backgroundColor={indicator[tone]} />
