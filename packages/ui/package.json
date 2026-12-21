@@ -18,7 +18,7 @@
     "test:unit": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@cteic/tokens": "^1.0.0",
+    "@cteic/tokens": "^1.2.0",
     "@simplyfpl/i18n": "workspace:*",
     "@simplyfpl/types": "workspace:*",
     "@tamagui/animations-css": "3.3.3",
