@@ -6,9 +6,8 @@
 > in-progress fixture data rather than waiting for FPL's own overnight update.
 
 Free to use with no signup: enter your FPL entry (team) id and the live rank
-dashboard loads immediately. A Pro tier (€4/month or €25/year) unlocks the price
-predictor, transfer planner, season replay and alerting. Data comes from the
-official Fantasy Premier League API, cached and served from the edge.
+dashboard loads immediately. Data comes from the official Fantasy Premier League
+API, cached and served from the edge.
 
 Agents can call SimplyFPL directly over the Model Context Protocol: POST a
 JSON-RPC 2.0 message to https://simplyfpl.com/mcp and call `tools/list` to

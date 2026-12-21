@@ -170,6 +170,7 @@ describe('sitemap', () => {
       expect([...live, '/mcp', '/sitemap.xml']).toContain(path);
     }
     expect(llms).not.toContain('\u2014');
+    expect(llms).not.toMatch(/Pro tier|\u20ac/);
   });
 
   it('excludes private, internal and noindex routes', () => {
