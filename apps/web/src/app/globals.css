@@ -141,8 +141,8 @@ html[data-h2h-pair] [data-h2h-branch='invalid'] {
 @media (prefers-reduced-motion: no-preference) {
   .sf-programme button {
     transition:
-      background-color 160ms ease,
-      color 160ms ease;
+      background-color 200ms ease,
+      color 200ms ease;
   }
   .sf-programme .sf-demo-frame[data-motion='on'] img {
     transition: opacity 250ms ease-out;
