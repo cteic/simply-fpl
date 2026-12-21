@@ -2,19 +2,18 @@ import type { Metadata } from 'next';
 
 import { JsonLd } from '@/components/json-ld';
 import { LeaguesShowcase } from '@/components/views/leagues-showcase';
+import { buildPageMetadata } from '@/lib/metadata';
 import { buildBreadcrumbSchema } from '@/lib/structured-data';
 
 const TITLE = 'My Leagues';
 const DESCRIPTION =
-  'Live mini-league standings for your FPL team — switch between each of your leagues and jump into a head-to-head.';
+  'Live mini-league standings for your FPL team. Switch between your leagues and jump into a head-to-head.';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: '/leagues' },
-  openGraph: { url: '/leagues', type: 'website', title: TITLE, description: DESCRIPTION },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
-};
+  path: '/leagues',
+});
 
 export default function LeaguesPage() {
   return (

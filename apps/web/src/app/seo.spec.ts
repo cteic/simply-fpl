@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 import { describe, expect, it } from 'vitest';
 
-import { buildRootRobots, rootMetadata } from '@/lib/metadata';
+import { buildRootRobots, DEFAULT_SOCIAL_IMAGE, rootMetadata } from '@/lib/metadata';
 
 import { metadata as brandMetadata } from './brand/page';
 import { metadata as frankMetadata } from './frank/page';
@@ -89,6 +89,44 @@ describe('home page metadata', () => {
     expect(homeMetadata.alternates).toMatchObject({ canonical: '/' });
     expect(homeMetadata.twitter).toMatchObject({ card: 'summary_large_image' });
     expect(homeMetadata.openGraph).toMatchObject({ url: '/', type: 'website' });
+  });
+});
+
+describe('public page metadata', () => {
+  const publicPages: [string, Metadata][] = [
+    ['/', homeMetadata],
+    ['/leagues', leaguesMetadata],
+    ['/h2h', h2hMetadata()],
+    ['/frank', frankMetadata],
+    ['/vs-livefpl', vsLivefplMetadata],
+    ['/privacy', privacyMetadata],
+    ['/terms', termsMetadata],
+    ['/support', supportMetadata],
+  ];
+
+  it.each(publicPages)('%s has a description that fits a search result', (_route, page) => {
+    const description = page.description ?? '';
+    expect(description.length).toBeGreaterThan(50);
+    expect(description.length).toBeLessThanOrEqual(160);
+  });
+
+  it.each(publicPages)('%s uses no em dash in its title or description', (_route, page) => {
+    expect(JSON.stringify([page.title, page.description])).not.toContain('\u2014');
+  });
+
+  it('gives every page a distinct description', () => {
+    const descriptions = publicPages.map(([, page]) => page.description);
+    expect(new Set(descriptions).size).toBe(descriptions.length);
+  });
+
+  it.each([
+    ['/leagues', leaguesMetadata],
+    ['/h2h', h2hMetadata()],
+    ['/frank', frankMetadata],
+  ])('%s keeps a 1200x630 social image when it overrides openGraph', (_route, page) => {
+    expect(page.openGraph).toMatchObject({ images: [DEFAULT_SOCIAL_IMAGE] });
+    expect(page.twitter).toMatchObject({ images: [DEFAULT_SOCIAL_IMAGE] });
+    expect(DEFAULT_SOCIAL_IMAGE).toMatchObject({ width: 1200, height: 630 });
   });
 });
 

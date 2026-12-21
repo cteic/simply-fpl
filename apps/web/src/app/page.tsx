@@ -6,7 +6,7 @@ import { SAVED_ENTRY_HINT_SCRIPT } from '@/components/views/saved-entry-hint';
 import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/site-url';
 import { buildWebApplicationSchema } from '@/lib/structured-data';
 
-const TITLE = 'SimplyFPL — Live FPL Rank & Mini-League Tracker';
+const TITLE = 'SimplyFPL: Live FPL Rank & Mini-League Tracker';
 
 export const metadata: Metadata = {
   title: TITLE,

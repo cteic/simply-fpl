@@ -6,11 +6,11 @@ import { buildBreadcrumbSchema } from '@/lib/structured-data';
 import { fetchVsData } from '@/queries/vs';
 
 export const metadata: Metadata = {
-  title: 'SimplyFPL vs livefpl.net — Speed comparison',
+  title: { absolute: 'SimplyFPL vs livefpl.net: speed comparison' },
   description:
-    'Independent weekly speed measurements comparing SimplyFPL and livefpl.net. Time to first data, page weight, and third-party request count — measured via headless Chrome every Monday.',
+    'Weekly speed measurements of SimplyFPL and livefpl.net: time to first data, page weight and third-party requests, measured with headless Chrome every Monday.',
   openGraph: {
-    title: 'SimplyFPL vs livefpl.net — Speed comparison',
+    title: 'SimplyFPL vs livefpl.net: speed comparison',
     description:
       'Weekly automated speed comparison: time to first data, page weight, third-party requests. Measured via headless Chrome every Monday.',
     url: '/vs-livefpl',
