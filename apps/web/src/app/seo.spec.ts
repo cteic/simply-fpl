@@ -171,6 +171,7 @@ describe('sitemap', () => {
     }
     expect(llms).not.toContain('\u2014');
     expect(llms).not.toMatch(/Pro tier|\u20ac/);
+    expect(llms).not.toMatch(/price (changes|predict)/i);
   });
 
   it('excludes private, internal and noindex routes', () => {

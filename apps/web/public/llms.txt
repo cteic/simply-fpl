@@ -1,9 +1,9 @@
 # SimplyFPL
 
 > SimplyFPL is a free Fantasy Premier League companion that estimates your overall
-> rank live while fixtures are still being played, tracks mini-leagues in real
-> time, and predicts player price changes. Live rank is recalculated from
-> in-progress fixture data rather than waiting for FPL's own overnight update.
+> rank live while fixtures are still being played and tracks mini-leagues in real
+> time. Live rank is recalculated from in-progress fixture data rather than
+> waiting for FPL's own overnight update.
 
 Free to use with no signup: enter your FPL entry (team) id and the live rank
 dashboard loads immediately. Data comes from the official Fantasy Premier League
