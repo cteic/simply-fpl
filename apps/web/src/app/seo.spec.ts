@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { buildRootRobots, DEFAULT_SOCIAL_IMAGE, rootMetadata } from '@/lib/metadata';
@@ -16,7 +17,7 @@ import { metadata as privacyMetadata } from './privacy/page';
 import { metadata as replayMetadata } from './replay/page';
 import { generateMetadata as rivalsMetadata } from './rivals/[leagueId]/page';
 import { metadata as settingsMetadata } from './settings/page';
-import sitemap, { SITEMAP_ROUTES } from './sitemap';
+import sitemap, { listSitemapRoutes, SITEMAP_ROUTES } from './sitemap';
 import { metadata as supportMetadata } from './support/page';
 import { metadata as termsMetadata } from './terms/page';
 import { metadata as upgradeMetadata } from './upgrade/page';
@@ -138,8 +139,6 @@ describe('sitemap', () => {
       expect.arrayContaining([
         '/',
         '/leagues',
-        '/prices',
-        '/planner',
         '/h2h',
         '/vs-livefpl',
         '/frank',
@@ -148,6 +147,29 @@ describe('sitemap', () => {
         '/support',
       ])
     );
+  });
+
+  it('lists a flagged page only while its flag is on, because it redirects otherwise', () => {
+    const off = listSitemapRoutes({ isPricesEnabled: false, isPlannerEnabled: false });
+    const on = listSitemapRoutes({ isPricesEnabled: true, isPlannerEnabled: true });
+    expect(off.map((route) => route.path)).not.toContain('/prices');
+    expect(off.map((route) => route.path)).not.toContain('/planner');
+    expect(on.map((route) => route.path)).toEqual(expect.arrayContaining(['/prices', '/planner']));
+  });
+
+  it('keeps llms.txt to pages that are live with every flag off', () => {
+    const live = listSitemapRoutes({ isPricesEnabled: false, isPlannerEnabled: false }).map(
+      (route) => route.path
+    );
+    const llms = readFileSync(new URL('../../public/llms.txt', import.meta.url), 'utf8');
+    const linked = [...llms.matchAll(/\]\(https:\/\/simplyfpl\.com([^)]*)\)/g)].map(
+      (match) => match[1] || '/'
+    );
+    expect(linked.length).toBeGreaterThan(0);
+    for (const path of linked) {
+      expect([...live, '/mcp', '/sitemap.xml']).toContain(path);
+    }
+    expect(llms).not.toContain('\u2014');
   });
 
   it('excludes private, internal and noindex routes', () => {

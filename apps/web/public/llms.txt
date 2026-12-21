@@ -5,7 +5,7 @@
 > time, and predicts player price changes. Live rank is recalculated from
 > in-progress fixture data rather than waiting for FPL's own overnight update.
 
-Free to use with no signup — enter your FPL entry (team) id and the live rank
+Free to use with no signup: enter your FPL entry (team) id and the live rank
 dashboard loads immediately. A Pro tier (€4/month or €25/year) unlocks the price
 predictor, transfer planner, season replay and alerting. Data comes from the
 official Fantasy Premier League API, cached and served from the edge.
@@ -18,10 +18,12 @@ discover the available tools.
 
 - [Live rank dashboard](https://simplyfpl.com/): live overall rank estimate, live points, captain and autosub handling for a single FPL team
 - [Mini-leagues](https://simplyfpl.com/leagues): live mini-league standings that update while fixtures are in play
-- [Head to head](https://simplyfpl.com/h2h): side-by-side comparison of two FPL managers — captain choice, differentials, live points
-- [Price changes](https://simplyfpl.com/prices): predicted overnight FPL price rises and falls, derived from live net-transfer activity
-- [Transfer planner](https://simplyfpl.com/planner): plan transfers, chips and captaincy across upcoming gameweeks against fixture difficulty
+- [Head to head](https://simplyfpl.com/h2h): side-by-side comparison of two FPL managers: captain choice, differentials, live points
 - [Frank](https://simplyfpl.com/frank): weekly AI-assisted captain, transfer and chip suggestions
+
+- [Support and FAQ](https://simplyfpl.com/support): contact details, how to find an FPL team id, and why live rank differs from the official site
+
+SimplyFPL is not affiliated with the Premier League or Fantasy Premier League.
 
 ## For agents
 
