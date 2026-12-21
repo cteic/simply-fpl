@@ -9,32 +9,24 @@ import { Text, XStack, YStack } from '@simplyfpl/ui';
 
 import { useSavedEntryId } from '@/lib/saved-entry-id';
 
+import { FOOTER_LINKS } from './footer-links';
+
 const { useThemeMode } = themeFeature;
-
-interface LegalLink {
-  href: '/privacy' | '/terms' | '/support';
-  labelKey: 'footer.privacy' | 'footer.terms' | 'footer.support';
-}
-
-const LEGAL_LINKS: LegalLink[] = [
-  { href: '/privacy', labelKey: 'footer.privacy' },
-  { href: '/terms', labelKey: 'footer.terms' },
-  { href: '/support', labelKey: 'footer.support' },
-];
 
 function FooterLinks() {
   const { t } = useTranslation();
   return (
-    <XStack gap={16} alignItems="center" flexWrap="wrap">
-      <Link href="/vs-livefpl">
-        <Text fontFamily="body" fontSize={11} color="colorMuted hover:color" cursor="pointer">
-          SimplyFPL vs livefpl.net
-        </Text>
-      </Link>
-      {LEGAL_LINKS.map((link) => (
+    <XStack
+      render="nav"
+      aria-label={t('footer.nav_label')}
+      gap={16}
+      alignItems="center"
+      flexWrap="wrap"
+    >
+      {FOOTER_LINKS.map((link) => (
         <Link key={link.href} href={link.href}>
           <Text fontFamily="body" fontSize={11} color="colorMuted hover:color" cursor="pointer">
-            {t(link.labelKey)}
+            {link.labelKey ? t(link.labelKey) : link.label}
           </Text>
         </Link>
       ))}
@@ -43,6 +35,7 @@ function FooterLinks() {
 }
 
 export function AppFooter() {
+  const { t } = useTranslation();
   const { theme } = useThemeMode();
   const entryId = useSavedEntryId();
   const pathname = usePathname();
@@ -69,7 +62,7 @@ export function AppFooter() {
         gap={12}
       >
         <Text fontFamily="body" fontSize={11} color="colorSubtle">
-          Not affiliated with the Premier League or Fantasy Premier League.
+          {t('hero.disclaimer')}
         </Text>
         <FooterLinks />
       </XStack>

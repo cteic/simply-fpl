@@ -13,7 +13,6 @@ import {
   Button,
   Card,
   FilterButton,
-  FNote,
   PageHeader,
   PageShell,
   SectionHeader,
@@ -112,8 +111,6 @@ function EntryLeaguesView({ entryId, signedIn }: { entryId: number; signedIn: bo
           </XStack>
         </Card>
       ) : null}
-
-      <FNote>{t('common.disclaimer')}</FNote>
     </PageShell>
   );
 }
@@ -153,8 +150,6 @@ function NoTeamView({ signedIn }: { signedIn: boolean }) {
           </XStack>
         </YStack>
       </Card>
-
-      <FNote>{t('common.disclaimer')}</FNote>
     </PageShell>
   );
 }

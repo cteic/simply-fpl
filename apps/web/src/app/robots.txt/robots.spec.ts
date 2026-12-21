@@ -95,6 +95,26 @@ describe('per-crawler groups, now that the app owns robots.txt', () => {
     expect(body).toContain('Google-Extended');
   });
 
+  it('names every search and AI answer crawler in one group that keeps the private paths closed', () => {
+    const lines = body.split('\n');
+    const first = lines.indexOf(`User-agent: ${CITATION_CRAWLERS[0]}`);
+    const group = lines.slice(first, lines.indexOf('', first));
+    for (const userAgent of CITATION_CRAWLERS) {
+      expect(group).toContain(`User-agent: ${userAgent}`);
+    }
+    expect(group).toContain('Allow: /');
+    for (const path of DISALLOWED_PATHS) {
+      expect(group).toContain(`Disallow: ${path}`);
+    }
+    expect(CITATION_CRAWLERS).toEqual(
+      expect.arrayContaining(['ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'Bingbot'])
+    );
+  });
+
+  it('writes no em dash into the file', () => {
+    expect(body).not.toContain('\u2014');
+  });
+
   it('drops the Cloudflare-internal crawler now that the managed file is gone', () => {
     expect(body).not.toContain('CloudflareBrowserRenderingCrawler');
   });

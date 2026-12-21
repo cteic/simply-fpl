@@ -3,7 +3,6 @@
 import { useTranslation } from '@simplyfpl/i18n';
 import {
   Card,
-  FNote,
   LegalDocument,
   PageHeader,
   PageShell,
@@ -40,8 +39,6 @@ export function SupportView() {
 
       <SectionHeader title={t('support.section_faq')} />
       <LegalDocument sections={SUPPORT_FAQ_SECTIONS} />
-
-      <FNote>{t('common.disclaimer')}</FNote>
     </PageShell>
   );
 }

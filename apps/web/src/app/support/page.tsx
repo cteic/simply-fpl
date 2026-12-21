@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 
+import { JsonLd } from '@/components/json-ld';
 import { SupportView } from '@/components/views/support-view';
+import { SUPPORT_FAQ_SECTIONS } from '@/content/legal/support';
+import { buildFaqPageSchema } from '@/lib/structured-data';
 
 const TITLE = 'Support';
 const DESCRIPTION =
@@ -13,5 +16,10 @@ export const metadata: Metadata = {
 };
 
 export default function SupportPage() {
-  return <SupportView />;
+  return (
+    <>
+      <JsonLd nodes={[buildFaqPageSchema(SUPPORT_FAQ_SECTIONS)]} />
+      <SupportView />
+    </>
+  );
 }

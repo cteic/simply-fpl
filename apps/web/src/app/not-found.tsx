@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { t } from '@simplyfpl/i18n';
-import { Button, FNote, PageHeader, PageShell, Text, XStack, YStack } from '@simplyfpl/ui';
+import { Button, PageHeader, PageShell, Text, XStack, YStack } from '@simplyfpl/ui';
 
 export const dynamic = 'force-static';
 
@@ -21,7 +21,6 @@ export default function NotFound() {
           </Link>
         </XStack>
       </YStack>
-      <FNote>{t('common.disclaimer')}</FNote>
     </PageShell>
   );
 }

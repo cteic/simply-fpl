@@ -29,7 +29,7 @@ vi.mock('@simplyfpl/ui', () => ({
   PageShell: ({ children }: StubProps) => <main>{children}</main>,
   PageHeader: ({ title, meta }: HeaderStubProps) => (
     <header>
-      <h1>{title}</h1>
+      {typeof title === 'string' ? <h1>{title}</h1> : title}
       <span>{meta}</span>
     </header>
   ),
@@ -58,6 +58,11 @@ describe('head-to-head server render', () => {
     const pair = branch('pair');
     expect(pair).toContain('Head to Head');
     expect(pair).toContain('Loading');
+  });
+
+  it('serves one h1, because the hidden pair shell would otherwise add a second', () => {
+    expect(markup.split('<h1').length - 1).toBe(1);
+    expect(branch('invalid')).toContain('<h1');
   });
 
   it('leaves the matchup itself to the client', () => {
