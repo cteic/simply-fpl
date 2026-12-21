@@ -17,6 +17,7 @@ Feature: Touchline matchday
     Then the Touchline team is visible
     And the gameweek score and captain are in the first screen
     When I visit the leagues page
+    And I click Decline on the consent banner
     And I tap the Touchline captain shortcut
     Then the what-if panel is visible showing captain alternatives
     When I select Haaland from the what-if panel
