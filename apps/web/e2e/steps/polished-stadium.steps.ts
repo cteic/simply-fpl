@@ -22,7 +22,7 @@ Then('the home search hero is shown', async ({ page }) => {
 });
 
 Then('the nav shows the Leagues link', async ({ page }) => {
-  await expect(page.getByRole('link', { name: 'Leagues' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Leagues', exact: true })).toBeVisible();
 });
 
 When('I deselect my team from the dashboard', async ({ page }) => {
@@ -30,5 +30,5 @@ When('I deselect my team from the dashboard', async ({ page }) => {
 });
 
 Then('the nav no longer shows the Leagues link', async ({ page }) => {
-  await expect(page.getByRole('link', { name: 'Leagues' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Leagues', exact: true })).toHaveCount(0);
 });
