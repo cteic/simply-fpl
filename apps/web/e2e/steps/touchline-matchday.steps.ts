@@ -18,7 +18,8 @@ Then('the gameweek score and captain are in the first screen', async ({ page }) 
 
 Then('I see the Touchline league gap to Mike United', async ({ page }) => {
   const league = page.getByTestId('touchline-league');
-  await expect(league.getByText('+26', { exact: true })).toBeVisible();
+  const rival = league.getByRole('button').filter({ hasText: 'Mike United' });
+  await expect(rival.getByText('+26', { exact: true })).toBeVisible();
   await expect(league.getByText('AI gaffer', { exact: true })).toBeVisible();
   await expect(league.getByText("Karen's XI", { exact: true })).toBeVisible();
 });
