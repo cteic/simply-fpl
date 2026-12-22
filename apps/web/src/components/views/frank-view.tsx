@@ -1,5 +1,7 @@
 'use client';
 
+import { useThemeName } from 'tamagui';
+
 import { t } from '@simplyfpl/i18n';
 import type { FrankWeeklyPayload } from '@simplyfpl/types';
 import {
@@ -18,6 +20,7 @@ import { useFrankWeekly } from '@/queries/frank';
 
 import { AskFrankForm } from './frank-ask-form';
 import { AiChip } from './frank-parts';
+import { TouchlineFrankPage } from './touchline-frank-page';
 
 interface CandidateRowProps {
   name: string;
@@ -107,6 +110,7 @@ function FrankWeeklyAdvice({ data }: { data: FrankWeeklyPayload }) {
 
 export function FrankView() {
   const { data, isLoading, isError } = useFrankWeekly();
+  const isTouchline = useThemeName() === 'touchline';
 
   const title = (
     <XStack alignItems="center" gap={10}>
@@ -117,16 +121,8 @@ export function FrankView() {
     </XStack>
   );
 
-  return (
-    <PageShell>
-      <style>{`
-        @keyframes frank-cursor-blink {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0; }
-        }
-      `}</style>
-      <PageHeader tone="stadium" title={title} meta={t('frank.page_meta')} />
-
+  const content = (
+    <>
       {isLoading ? <FrankStatusCard message="Loading Frank's advice…" /> : null}
 
       {!isLoading && isError ? (
@@ -141,6 +137,25 @@ export function FrankView() {
         Frank is an AI coach powered by Claude. Advice is generated weekly and may not reflect
         late-breaking news. Always verify player availability before finalising your team.
       </FNote>
+    </>
+  );
+
+  return (
+    <PageShell>
+      <style>{`
+        @keyframes frank-cursor-blink {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0; }
+        }
+      `}</style>
+      {isTouchline ? (
+        <TouchlineFrankPage gameweek={data?.gameweek}>{content}</TouchlineFrankPage>
+      ) : (
+        <>
+          <PageHeader tone="stadium" title={title} meta={t('frank.page_meta')} />
+          {content}
+        </>
+      )}
     </PageShell>
   );
 }

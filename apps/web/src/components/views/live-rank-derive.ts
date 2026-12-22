@@ -16,6 +16,7 @@ export interface LiveRankPoints {
   livePoints: number;
   avgEntryScore: number;
   postSubsPoints: number;
+  projectedPicks: LiveRankReady['picks'] | null;
   preGwRank: number;
   isAutosubsApplied: boolean;
   shouldShowPostSubs: boolean;
@@ -41,19 +42,23 @@ function bonusMapFor(
 
 // The same projection as the post-subs rank, so the points and the rank
 // shown beside them always describe the same team.
-function postSubsPointsFor(
-  ready: LiveRankReady | null,
-  fixtures: FplFixture[] | undefined,
-  bonusMap: Map<number, BonusPrediction>
-): number {
-  if (!ready) return 0;
-  const postSubsPicks = projectPostSubsPicks({
+function projectedPicksFor(ready: LiveRankReady | null, fixtures: FplFixture[] | undefined) {
+  if (!ready) return null;
+  return projectPostSubsPicks({
     picks: ready.picks,
     liveGw: ready.liveGw,
     bootstrap: ready.bootstrap,
     fixtures: fixtures ?? [],
   });
-  return calculateLivePoints(postSubsPicks, ready.liveGw, bonusMap);
+}
+
+export function displayedSquadFor(ready: LiveRankReady | null, points: LiveRankPoints) {
+  const { projectedPicks, shouldShowPostSubs } = points;
+  if (!ready || !shouldShowPostSubs || !projectedPicks) return ready;
+  const picks = projectedPicks.picks
+    .map((pick) => ({ ...pick, is_captain: pick.multiplier > 1 }))
+    .sort((a, b) => a.position - b.position);
+  return { ...ready, picks: { ...projectedPicks, picks } };
 }
 
 function livePointsFor(
@@ -75,7 +80,9 @@ export function derivePoints(input: PointsInput): LiveRankPoints {
   const bonusMap = bonusMapFor(ready, fixtures);
   const livePoints = livePointsFor(ready, bonusMap);
   const avgEntryScore = avgEntryScoreFor(bootstrap, currentGw);
-  const postSubsPoints = postSubsPointsFor(ready, fixtures, bonusMap);
+  const projectedPicks = projectedPicksFor(ready, fixtures);
+  const postSubsPoints =
+    ready && projectedPicks ? calculateLivePoints(projectedPicks, ready.liveGw, bonusMap) : 0;
   const preGwRank = ready?.entry.summary_overall_rank ?? 0;
   const isAutosubsApplied = postSubsPoints !== livePoints;
   const shouldShowPostSubs = isAutosubsApplied && subsMode === 'post';
@@ -85,6 +92,7 @@ export function derivePoints(input: PointsInput): LiveRankPoints {
     livePoints,
     avgEntryScore,
     postSubsPoints,
+    projectedPicks,
     preGwRank,
     isAutosubsApplied,
     shouldShowPostSubs,

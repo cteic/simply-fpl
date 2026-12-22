@@ -4,7 +4,7 @@ import { expect } from 'vitest';
 import { theme as themeFeature } from '@simplyfpl/features';
 import { isSupportedLocale } from '@simplyfpl/i18n';
 
-const { DEFAULT_THEME, THEME_STORAGE_KEY, readStoredTheme, writeStoredTheme } = themeFeature;
+const { THEME_STORAGE_KEY, readStoredTheme, writeStoredTheme } = themeFeature;
 
 interface FakeStore {
   getItem(key: string): string | null;
@@ -53,8 +53,8 @@ describeFeature(feature, ({ Scenario }) => {
       resolved = readStoredTheme(store);
     });
 
-    Then('the resolved theme is "stadium"', () => {
-      expect(resolved).toBe(DEFAULT_THEME);
+    Then('the resolved theme is "touchline"', () => {
+      expect(resolved).toBe('touchline');
     });
   });
 
@@ -70,8 +70,8 @@ describeFeature(feature, ({ Scenario }) => {
       resolved = readStoredTheme(store);
     });
 
-    Then('the resolved theme is "stadium"', () => {
-      expect(resolved).toBe(DEFAULT_THEME);
+    Then('the resolved theme is "touchline"', () => {
+      expect(resolved).toBe('touchline');
     });
   });
 

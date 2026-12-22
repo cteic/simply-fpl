@@ -3,6 +3,8 @@
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 
+import { useThemeName } from 'tamagui';
+
 import { ads } from '@simplyfpl/features';
 import { t } from '@simplyfpl/i18n';
 import {
@@ -118,10 +120,17 @@ interface LiveRankLayoutProps {
 }
 
 function LiveRankLayout({ model, isAdFree }: LiveRankLayoutProps) {
+  const isPitchFirst = useThemeName() === 'touchline';
+  const pitch = (
+    <YStack flexGrow="1 md:0" flexShrink={1} flexBasis="0px md:auto" minWidth={0} width="md:100%">
+      <LivePitchColumn {...model.pitchProps} score={model.score} />
+    </YStack>
+  );
   return (
     <PageShell>
       <LiveRankEventToasts toasts={model.toasts} />
       <XStack gap={16} alignItems="flex-start" marginBottom={16} flexDirection="row md:column">
+        {isPitchFirst ? pitch : null}
         <YStack
           flexGrow="1.2 md:0"
           flexShrink={1}
@@ -141,15 +150,7 @@ function LiveRankLayout({ model, isAdFree }: LiveRankLayoutProps) {
           {IS_MATCH_DAY_LOG_ENABLED && <LiveRankGameweekLog log={model.toasts.squadLog} />}
         </YStack>
 
-        <YStack
-          flexGrow="1 md:0"
-          flexShrink={1}
-          flexBasis="0px md:auto"
-          minWidth={0}
-          width="md:100%"
-        >
-          <LivePitchColumn {...model.pitchProps} />
-        </YStack>
+        {isPitchFirst ? null : pitch}
       </XStack>
 
       <LiveRankBattle battle={model.battle} />

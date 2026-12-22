@@ -19,3 +19,9 @@ Feature: Mobile nav exposes live rank and leagues
     Then no page error should have occurred
     And the live rank pill shows the rank
     And the nav shows the Leagues link
+
+  Scenario: A manager can change their theme without signing in
+    When I visit the home page on a phone in portrait
+    Then the matchday dock links to team, leagues, captain and Frank
+    When I choose Quiet from the header theme picker
+    Then my choice replaces Touchline even after reloading

@@ -95,7 +95,7 @@ const BOOTSTRAP_WITH_HAALAND = {
       first_name: 'Player',
       second_name: `${i + 3}`,
       team: 1,
-      element_type: 2,
+      element_type: [1, 2, 2, 2, 2, 2, 3, 3, 4][i],
       now_cost: 50,
       total_points: 2,
       event_points: 2,
@@ -251,11 +251,16 @@ When('I click the What if? button on the captain tile', async ({ page }) => {
 
 Then('the what-if panel is visible showing captain alternatives', async ({ page }) => {
   await expect(page.getByText('Change captain to', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Haaland/ })).toBeVisible();
+  await expect(
+    page.getByTestId('what-if-panel').getByRole('button', { name: /Haaland/ })
+  ).toBeVisible();
 });
 
 When('I select Haaland from the what-if panel', async ({ page }) => {
-  await page.getByRole('button', { name: /Haaland/ }).click();
+  await page
+    .getByTestId('what-if-panel')
+    .getByRole('button', { name: /Haaland/ })
+    .click();
 });
 
 Then('the what-if panel shows eight extra points and a rank gain', async ({ page }) => {
@@ -277,5 +282,7 @@ Then('the what-if panel shows no simulation result', async ({ page }) => {
 
 Then('the what-if panel is scrolled into view', async ({ page }) => {
   await expect(page.getByText('Change captain to', { exact: true })).toBeInViewport();
-  await expect(page.getByRole('button', { name: /Haaland/ })).toBeInViewport();
+  await expect(
+    page.getByTestId('what-if-panel').getByRole('button', { name: /Haaland/ })
+  ).toBeInViewport();
 });

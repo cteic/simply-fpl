@@ -52,6 +52,23 @@ describe('saved entry id', () => {
     expect(readSavedEntryId()).toBeNull();
   });
 
+  it('keeps the selection usable in the current page when storage is blocked', () => {
+    installFakeWindow();
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Storage blocked', 'SecurityError');
+      },
+    });
+    const selections: (number | null)[] = [];
+    window.addEventListener(CHANGE_EVENT, () => selections.push(readSavedEntryId()));
+    expect(readSavedEntryId()).toBeNull();
+    setSavedEntryId(753);
+    expect(readSavedEntryId()).toBe(753);
+    setSavedEntryId(null);
+    expect(readSavedEntryId()).toBeNull();
+    expect(selections).toEqual([753, null]);
+  });
+
   it('writes the id and notifies subscribers when a team is selected', () => {
     installFakeWindow();
     const listener = vi.fn();

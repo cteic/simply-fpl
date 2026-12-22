@@ -1,11 +1,17 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
+import { theme as themeFeature } from '@simplyfpl/features';
 import { useTranslation } from '@simplyfpl/i18n';
 import { Text, XStack, YStack } from '@simplyfpl/ui';
 
+import { useSavedEntryId } from '@/lib/saved-entry-id';
+
 import { FOOTER_LINKS } from './footer-links';
+
+const { useThemeMode } = themeFeature;
 
 function FooterLinks() {
   const { t } = useTranslation();
@@ -30,17 +36,24 @@ function FooterLinks() {
 
 export function AppFooter() {
   const { t } = useTranslation();
+  const { theme } = useThemeMode();
+  const entryId = useSavedEntryId();
+  const pathname = usePathname();
+  const isMarketing = theme === 'touchline' && pathname === '/' && entryId === null;
+  const hasDock = theme === 'touchline' && entryId !== null;
   return (
     <YStack
       render="footer"
       borderTopWidth={1}
       borderTopColor="border"
       borderStyle="solid"
-      paddingVertical={24}
-      paddingHorizontal="28px sm:16px"
+      paddingTop={24}
+      paddingBottom={hasDock ? '24px sm:108px' : 24}
+      paddingHorizontal={isMarketing ? 0 : '28px sm:16px'}
     >
       <XStack
-        maxWidth={960}
+        maxWidth={isMarketing ? 1800 : 960}
+        paddingHorizontal={isMarketing ? '5vw md:20px' : 0}
         width="100%"
         marginHorizontal="auto"
         alignItems="center"

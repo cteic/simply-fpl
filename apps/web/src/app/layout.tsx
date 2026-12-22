@@ -1,4 +1,4 @@
-import { DM_Mono, DM_Sans } from 'next/font/google';
+import { Anton, DM_Mono, DM_Sans } from 'next/font/google';
 
 import { AppFooter } from '@/components/app-footer';
 import { JsonLd } from '@/components/json-ld';
@@ -16,6 +16,14 @@ import './globals.css';
 
 export const metadata = rootMetadata;
 export const viewport = rootViewport;
+
+const display = Anton({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-touchline',
+  display: 'swap',
+  preload: false,
+});
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -35,7 +43,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const cfBeaconToken = process.env.NEXT_PUBLIC_CF_BEACON_TOKEN;
 
   return (
-    <html lang="en" className={`${dmSans.variable} ${dmMono.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${dmSans.variable} ${dmMono.variable} ${display.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         <TamaguiClientProvider>
           <Providers>

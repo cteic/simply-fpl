@@ -4,8 +4,11 @@ import { useEffect, useState } from 'react';
 
 import { useRouter } from 'next/navigation';
 
+import { useThemeName } from 'tamagui';
+
 import { auth } from '@simplyfpl/features';
 import { t } from '@simplyfpl/i18n';
+import type { FplEntry } from '@simplyfpl/types';
 import {
   Button,
   Card,
@@ -15,31 +18,27 @@ import {
   SectionHeader,
   SkeletonLeagueTable,
   Text,
+  TouchlineButton,
   XStack,
   YStack,
 } from '@simplyfpl/ui';
 
 import { IS_AUTH_ENABLED } from '@/lib/feature-flags';
+import { useSavedEntryId } from '@/lib/saved-entry-id';
 import { useEntry } from '@/queries/fpl';
 
 import { TrackedLeagueCard } from './tracked-league-card';
 
 const { useAuth } = auth;
 
-const STORAGE_KEY = 'simplyfpl:lastEntryId';
 const MAX_CLASSIC_LEAGUES = 5;
 
 export function LeaguesShowcase() {
   const { session, isLoading: isAuthLoading } = useAuth();
-  const [entryId, setEntryId] = useState<number | null>(null);
+  const entryId = useSavedEntryId();
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    const id = saved ? Number(saved) : NaN;
-    if (Number.isInteger(id) && id > 0) {
-      setEntryId(id);
-    }
     setIsHydrated(true);
   }, []);
 
@@ -56,28 +55,34 @@ export function LeaguesShowcase() {
     return <NoTeamView signedIn={session !== null} />;
   }
 
-  return <EntryLeaguesView entryId={entryId} signedIn={session !== null} />;
+  return <EntryLeaguesView key={entryId} entryId={entryId} signedIn={session !== null} />;
+}
+
+function visibleLeagues(entry: FplEntry | undefined) {
+  return (entry?.leagues?.classic ?? [])
+    .filter((league) => league.league_type !== 's')
+    .slice(0, MAX_CLASSIC_LEAGUES);
 }
 
 function EntryLeaguesView({ entryId, signedIn }: { entryId: number; signedIn: boolean }) {
+  const isTouchline = useThemeName() === 'touchline';
   const { data: entry, isLoading, isError } = useEntry(entryId);
   const [activeLeagueId, setActiveLeagueId] = useState<number | null>(null);
 
-  const classicLeagues = (entry?.leagues?.classic ?? [])
-    .filter((l) => l.league_type !== 's')
-    .slice(0, MAX_CLASSIC_LEAGUES);
-
+  const classicLeagues = visibleLeagues(entry);
   const activeId = activeLeagueId ?? classicLeagues[0]?.id ?? null;
 
   return (
     <PageShell>
-      <PageHeader
-        tone="stadium"
-        title={t('leagues.title')}
-        meta={
-          entry ? `Team ${entryId} · ${entry.name}` : t('leagues.meta_loading_team', { entryId })
-        }
-      />
+      {isTouchline && activeId !== null ? null : (
+        <PageHeader
+          tone="stadium"
+          title={t('leagues.title')}
+          meta={
+            entry ? `Team ${entryId} · ${entry.name}` : t('leagues.meta_loading_team', { entryId })
+          }
+        />
+      )}
 
       <LeagueTabsBody
         isLoading={isLoading}
@@ -161,6 +166,22 @@ interface LeagueTabPickerProps {
 }
 
 function LeagueTabPicker({ leagues, activeId, onSelect }: LeagueTabPickerProps) {
+  const isTouchline = useThemeName() === 'touchline';
+  if (isTouchline) {
+    if (leagues.length < 2) return null;
+    return (
+      <XStack gap={4} flexWrap="wrap" role="group" aria-label={t('leagues.aria_mini_leagues')}>
+        {leagues.map((league) => (
+          <TouchlineButton
+            key={league.id}
+            label={league.name}
+            active={league.id === activeId}
+            onPress={() => onSelect(league.id)}
+          />
+        ))}
+      </XStack>
+    );
+  }
   return (
     <XStack
       gap={6}
@@ -197,15 +218,11 @@ interface LeagueTabsBodyProps {
   myEntryId: number;
 }
 
-function LeagueTabsBody({
-  isLoading,
-  isError,
-  leagues,
-  activeId,
-  onSelect,
-  myEntryId,
-}: LeagueTabsBodyProps) {
+function LeagueTabsBody(props: LeagueTabsBodyProps) {
+  const { isLoading, isError, leagues, activeId, onSelect, myEntryId } = props;
+
   const router = useRouter();
+  const isTouchline = useThemeName() === 'touchline';
 
   if (isLoading) {
     return <SkeletonLeagueTable />;
@@ -231,17 +248,22 @@ function LeagueTabsBody({
     );
   }
 
+  const activeCard =
+    activeId !== null ? (
+      <TrackedLeagueCard key={activeId} leagueId={activeId} myEntryId={myEntryId} />
+    ) : null;
   return (
-    <YStack gap={14}>
+    <YStack gap={14} marginTop={isTouchline && leagues.length === 1 ? 'sm:-20px' : 0}>
       <LeagueTabPicker leagues={leagues} activeId={activeId} onSelect={onSelect} />
       {activeId !== null ? (
         <YStack gap={12}>
+          {isTouchline ? activeCard : null}
           <XStack justifyContent="flex-end">
             <Button tone="primary" size="sm" onPress={() => router.push(`/rivals/${activeId}`)}>
               {t('leagues.cta_view_rivals')}
             </Button>
           </XStack>
-          <TrackedLeagueCard key={activeId} leagueId={activeId} myEntryId={myEntryId} />
+          {isTouchline ? null : activeCard}
         </YStack>
       ) : null}
     </YStack>

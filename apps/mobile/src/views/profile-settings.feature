@@ -8,12 +8,12 @@ Feature: Theme and locale settings — mobile profile
   Scenario: Unknown stored value falls back to the default theme
     Given a theme store containing "neon"
     When the stored theme is read
-    Then the resolved theme is "stadium"
+    Then the resolved theme is "touchline"
 
   Scenario: No stored theme falls back to the default
     Given a fresh theme store
     When the stored theme is read
-    Then the resolved theme is "stadium"
+    Then the resolved theme is "touchline"
 
   Scenario: Writing a theme persists it in the store
     Given a fresh theme store
