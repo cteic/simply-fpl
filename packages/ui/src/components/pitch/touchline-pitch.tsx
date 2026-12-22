@@ -4,7 +4,7 @@ import { Fragment, useState } from 'react';
 
 import { Text, XStack, YStack } from 'tamagui';
 
-import { t } from '@simplyfpl/i18n';
+import { useTranslation } from '@simplyfpl/i18n';
 
 import { touchline as ink } from '../../theme';
 import { PitchRow } from './pitch';
@@ -25,6 +25,7 @@ interface TouchlinePitchProps<P extends TouchlinePlayer> {
 }
 
 function BenchHeading({ benchNote }: { benchNote?: string | undefined }) {
+  const { t } = useTranslation();
   return (
     <XStack alignItems="center" justifyContent="space-between" gap={8}>
       <Text fontFamily="body" fontWeight="700" color={ink.pale} fontSize={13}>

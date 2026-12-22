@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import { styled, Text, XStack } from 'tamagui';
 
-import { t } from '@simplyfpl/i18n';
+import { t, useTranslation } from '@simplyfpl/i18n';
 
 import { touchline } from '../../theme/touchline';
 import { Button } from '../button';
@@ -182,11 +182,16 @@ function CompactBrand({
 
 function NavContext({ marketing, statusPill }: Pick<NavProps, 'marketing' | 'statusPill'>) {
   if (!marketing) return statusPill;
+  return <MarketingLinks />;
+}
+
+function MarketingLinks() {
+  const { t: translate } = useTranslation();
   const links = [
-    { href: '#matchday', label: t('touchline.matchday') },
-    { href: '#what-if', label: t('touchline.what_if') },
-    { href: '#frank', label: t('touchline.frank') },
-    { href: '/replay', label: t('touchline.replay') },
+    { href: '#matchday', label: translate('touchline.matchday') },
+    { href: '#what-if', label: translate('touchline.what_if') },
+    { href: '#frank', label: translate('touchline.frank') },
+    { href: '/replay', label: translate('touchline.replay') },
   ];
   return (
     <XStack display="flex md:none" alignItems="center" gap={24}>

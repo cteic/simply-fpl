@@ -1,7 +1,7 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { expect, vi } from 'vitest';
 
-import { formatOrdinal } from './format';
+import { formatNumber, formatOrdinal } from './format';
 
 const feature = await loadFeature('./format.feature');
 
@@ -57,6 +57,15 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
     });
     Then('the result is "-1er"', () => {
       expect(results[0]).toBe('-1er');
+    });
+  });
+
+  Scenario('A fixed number of decimals follows the locale', ({ When, Then }) => {
+    When('I format 33.25 to one decimal in "en" and "de"', () => {
+      results = [formatNumber(33.25, 'en', 1), formatNumber(33.25, 'de', 1)];
+    });
+    Then('the results are "33.3" and "33,3"', () => {
+      expect(results).toEqual(['33.3', '33,3']);
     });
   });
 });

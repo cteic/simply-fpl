@@ -16,3 +16,7 @@ Feature: Number formatting
   Scenario: A negative French ordinal keeps the first-place suffix
     When I format the ordinal -1 in "fr"
     Then the result is "-1er"
+
+  Scenario: A fixed number of decimals follows the locale
+    When I format 33.25 to one decimal in "en" and "de"
+    Then the results are "33.3" and "33,3"
