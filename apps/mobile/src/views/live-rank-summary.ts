@@ -43,6 +43,7 @@ export function computePoints(ready: ReadyInputs | null, fixtures: FplFixture[] 
       battle: null,
       livePoints: 0,
       postSubsPoints: 0,
+      projectedPicks: null,
     };
   }
   const { picks, liveGw, bootstrap } = ready;
@@ -55,14 +56,13 @@ export function computePoints(ready: ReadyInputs | null, fixtures: FplFixture[] 
   const livePoints = calculateLivePoints(picks, liveGw, bonusMap);
   // Same projection as the rank estimate, so the tile and the rank describe
   // the same picks. Without fixtures nobody can be ruled out yet.
-  const postSubsPoints = fixtures
-    ? calculateLivePoints(
-        projectPostSubsPicks({ picks, liveGw, bootstrap, fixtures }),
-        liveGw,
-        bonusMap
-      )
+  const projectedPicks = fixtures
+    ? projectPostSubsPicks({ picks, liveGw, bootstrap, fixtures })
+    : null;
+  const postSubsPoints = projectedPicks
+    ? calculateLivePoints(projectedPicks, liveGw, bonusMap)
     : livePoints;
-  return { bonusMap, battle, livePoints, postSubsPoints };
+  return { bonusMap, battle, livePoints, postSubsPoints, projectedPicks };
 }
 
 export function provisionalBonusTotal(

@@ -1,15 +1,20 @@
 import { useState } from 'react';
 
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
+import { useThemeName } from 'tamagui';
+
+import { useTranslation } from '@simplyfpl/i18n';
 import {
   Button,
   Card,
   FilterButton,
   FNote,
+  touchline as ink,
   PageHeader,
   SectionHeader,
   Text,
+  TouchlineButton,
   XStack,
   YStack,
 } from '@simplyfpl/ui';
@@ -55,26 +60,46 @@ interface EntryLeaguesProps {
   entryId: number;
 }
 
-function EntryLeagues({ entryId }: EntryLeaguesProps) {
-  const { data: entry, isLoading, isError } = useEntry(entryId);
+function useLeaguePicker(entry: ReturnType<typeof useEntry>['data']) {
   const [activeLeagueId, setActiveLeagueId] = useState<number | null>(null);
+  const isTouchline = useThemeName() === 'touchline';
+  const router = useRouter();
+  const { leagueId } = useLocalSearchParams<{ leagueId?: string }>();
 
   const classicLeagues = (entry?.leagues?.classic ?? [])
     .filter((l) => l.league_type !== 's')
     .slice(0, MAX_CLASSIC_LEAGUES);
 
-  const activeId = activeLeagueId ?? classicLeagues[0]?.id ?? null;
+  const requestedId = isTouchline ? Number(leagueId) : activeLeagueId;
+  const activeId =
+    classicLeagues.find((l) => l.id === requestedId)?.id ?? classicLeagues[0]?.id ?? null;
+  const shouldShowTable = isTouchline && classicLeagues.length > 0;
+  function selectLeague(id: number) {
+    if (isTouchline) router.setParams({ leagueId: String(id) });
+    else setActiveLeagueId(id);
+  }
+
+  return { classicLeagues, activeId, shouldShowTable, selectLeague };
+}
+
+function EntryLeagues({ entryId }: EntryLeaguesProps) {
+  const { data: entry, isLoading, isError } = useEntry(entryId);
+  const { classicLeagues, activeId, shouldShowTable, selectLeague } = useLeaguePicker(entry);
 
   return (
     <Screen testID="screen-leagues" topInset>
-      <PageHeader
-        compact
-        tone="stadium"
-        title="My Leagues"
-        meta={
-          entry ? `Team ${entryId} · ${entry.name}` : `Team ${entryId} · Live mini-league standings`
-        }
-      />
+      {shouldShowTable ? null : (
+        <PageHeader
+          compact
+          tone="stadium"
+          title="My Leagues"
+          meta={
+            entry
+              ? `Team ${entryId} · ${entry.name}`
+              : `Team ${entryId} · Live mini-league standings`
+          }
+        />
+      )}
 
       <EntryLeaguesStatus
         isLoading={isLoading}
@@ -87,7 +112,7 @@ function EntryLeagues({ entryId }: EntryLeaguesProps) {
           leagues={classicLeagues}
           activeId={activeId}
           entryId={entryId}
-          onSelect={setActiveLeagueId}
+          onSelect={selectLeague}
         />
       ) : null}
 
@@ -158,6 +183,17 @@ interface LeaguePickerProps {
 
 function LeaguePicker({ leagues, activeId, entryId, onSelect }: LeaguePickerProps) {
   const router = useRouter();
+  const isTouchline = useThemeName() === 'touchline';
+  if (isTouchline && activeId !== null) {
+    return (
+      <TouchlineLeaguePicker
+        leagues={leagues}
+        entryId={entryId}
+        activeId={activeId}
+        onSelect={onSelect}
+      />
+    );
+  }
   return (
     <YStack gap={14}>
       <XStack gap={8} flexWrap="wrap">
@@ -182,6 +218,36 @@ function LeaguePicker({ leagues, activeId, entryId, onSelect }: LeaguePickerProp
           <TrackedLeagueCard key={activeId} leagueId={activeId} myEntryId={entryId} />
         </YStack>
       ) : null}
+    </YStack>
+  );
+}
+
+function TouchlineLeaguePicker({
+  leagues,
+  activeId,
+  entryId,
+  onSelect,
+}: LeaguePickerProps & { activeId: number }) {
+  const router = useRouter();
+  const { t } = useTranslation();
+  return (
+    <YStack marginHorizontal={-12} marginTop={-6} backgroundColor={ink.night}>
+      <XStack padding={8} flexWrap="wrap" gap={4}>
+        {leagues.map((league) => (
+          <TouchlineButton
+            key={league.id}
+            active={league.id === activeId}
+            label={league.name}
+            onPress={() => onSelect(league.id)}
+          />
+        ))}
+        <TouchlineButton
+          active={false}
+          label={t('leagues.cta_view_rivals')}
+          onPress={() => router.push(`/rivals/${activeId}`)}
+        />
+      </XStack>
+      <TrackedLeagueCard key={activeId} leagueId={activeId} myEntryId={entryId} />
     </YStack>
   );
 }
