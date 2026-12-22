@@ -5,6 +5,7 @@ import { renderToString } from 'react-dom/server';
 import { TamaguiProvider } from 'tamagui';
 import { expect } from 'vitest';
 
+import { LocaleProvider } from '@simplyfpl/i18n';
 import {
   Nav,
   NavMoreMenuView,
@@ -237,7 +238,11 @@ describeFeature(feature, (f) => {
         expect(stripTags(markup)).toContain('More');
       });
       And('the dock highlights leagues while viewing rivals', () => {
-        const dock = renderThemed(<TouchlineDock pathname="/rivals/101" />);
+        const dock = renderThemed(
+          <LocaleProvider>
+            <TouchlineDock pathname="/rivals/101" />
+          </LocaleProvider>
+        );
         expect(linkByLabel(dock, 'Leagues')?.tag).toContain('aria-current="page"');
         expect(linkByLabel(dock, 'Frank')?.href).toBe('/frank');
         expect(linkByLabel(dock, 'What if?')?.href).toBe('/#captain-what-if');
