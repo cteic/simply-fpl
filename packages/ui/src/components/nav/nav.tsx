@@ -2,10 +2,11 @@
 
 import type { ReactNode } from 'react';
 
-import { styled, XStack } from 'tamagui';
+import { styled, Text, XStack } from 'tamagui';
 
-import { t } from '@simplyfpl/i18n';
+import { t, useTranslation } from '@simplyfpl/i18n';
 
+import { touchline } from '../../theme/touchline';
 import { Button } from '../button';
 import { Logo } from '../logo';
 import { NavLinkBase } from './nav-link-base';
@@ -67,6 +68,9 @@ interface NavProps {
   onSignOut?: () => void;
   showAuthButton?: boolean;
   rightAction?: ReactNode;
+  themePicker?: ReactNode;
+  marketing?: boolean;
+  retro?: boolean;
 }
 
 interface NavLeftProps {
@@ -100,14 +104,15 @@ function NavLeft({ links }: NavLeftProps) {
 }
 
 interface NavAuthButtonProps {
+  retro?: boolean;
   signInHref: string;
   onSignOut: (() => void) | undefined;
 }
 
-function NavAuthButton({ signInHref, onSignOut }: NavAuthButtonProps) {
+function NavAuthButton({ signInHref, onSignOut, retro = false }: NavAuthButtonProps) {
   const isSignedIn = typeof onSignOut === 'function';
   return (
-    <HideOnMobile>
+    <HideOnMobile backgroundColor={retro ? touchline.cream : 'transparent'} borderRadius="3">
       {isSignedIn ? (
         <Button tone="ghost" size="md" onPress={onSignOut}>
           {t('nav.sign_out')}
@@ -127,6 +132,92 @@ function NavAuthButton({ signInHref, onSignOut }: NavAuthButtonProps) {
   );
 }
 
+function CompactBrand({
+  links,
+  retro,
+  marketing,
+}: {
+  links: NavLinkItem[];
+  retro: boolean;
+  marketing: boolean;
+}) {
+  return (
+    <XStack alignItems="center" gap="18px sm:6px" flexShrink={1}>
+      {retro ? (
+        <Logo href="/" variant="lockup" tone="touchline" size={marketing ? 'md' : 'sm'} />
+      ) : (
+        <>
+          <HideOnMobile>
+            <Logo href="/" variant="lockup" />
+          </HideOnMobile>
+          <ShowOnMobile>
+            <Logo href="/" variant="mark" />
+          </ShowOnMobile>
+        </>
+      )}
+      {links
+        .filter((link) => link.href === '/leagues')
+        .map((link) => (
+          <XStack key={link.href} display={retro ? 'flex sm:none' : 'flex'}>
+            <NavLinkBase
+              render={
+                <a href={link.href} role="link" aria-current={link.active ? 'page' : undefined} />
+              }
+              active={link.active === true}
+              {...(retro
+                ? {
+                    color: touchline.cream,
+                    backgroundColor: touchline.ink,
+                    fontWeight: '700' as const,
+                  }
+                : {})}
+            >
+              {link.label}
+            </NavLinkBase>
+          </XStack>
+        ))}
+    </XStack>
+  );
+}
+
+function NavContext({ marketing, statusPill }: Pick<NavProps, 'marketing' | 'statusPill'>) {
+  if (!marketing) return statusPill;
+  return <MarketingLinks />;
+}
+
+function MarketingLinks() {
+  const { t: translate } = useTranslation();
+  const links = [
+    { href: '#matchday', label: translate('touchline.matchday') },
+    { href: '#what-if', label: translate('touchline.what_if') },
+    { href: '#frank', label: translate('touchline.frank') },
+    { href: '/replay', label: translate('touchline.replay') },
+  ];
+  return (
+    <XStack display="flex md:none" alignItems="center" gap={24}>
+      {links.map(({ href, label }) => (
+        <Text
+          key={href}
+          render={<a href={href} />}
+          fontFamily="body"
+          fontWeight="700"
+          fontSize={15}
+          color={touchline.cream}
+          paddingVertical={12}
+        >
+          {label}
+        </Text>
+      ))}
+    </XStack>
+  );
+}
+
+function gutter(isMarketing: boolean) {
+  return isMarketing ? MARKETING_GUTTER : APP_GUTTER;
+}
+const MARKETING_GUTTER = { maxWidth: 1800, paddingHorizontal: '5vw md:20px' };
+const APP_GUTTER = { paddingHorizontal: '24px sm:10px' };
+
 export function Nav({
   links,
   statusPill,
@@ -134,7 +225,36 @@ export function Nav({
   onSignOut,
   showAuthButton = true,
   rightAction,
+  themePicker,
+  retro = false,
+  marketing = false,
 }: NavProps) {
+  if (themePicker) {
+    return (
+      <Bar
+        render="nav"
+        style={STICKY_STYLE}
+        backgroundColor={retro ? touchline.ink : 'background'}
+        borderBottomColor={retro ? touchline.slate : 'border'}
+      >
+        <Inner {...gutter(marketing)}>
+          <CompactBrand links={links} retro={retro} marketing={marketing} />
+          <Right gap="8px sm:4px">
+            <NavContext marketing={marketing} statusPill={statusPill} />
+            <NavMoreMenu
+              links={links.filter((link) => link.href !== '/leagues')}
+              retro={retro}
+              extras={themePicker}
+            />
+            {showAuthButton ? (
+              <NavAuthButton retro={retro} signInHref={signInHref} onSignOut={onSignOut} />
+            ) : null}
+            {rightAction}
+          </Right>
+        </Inner>
+      </Bar>
+    );
+  }
   return (
     <Bar render="nav" style={STICKY_STYLE}>
       <Inner>

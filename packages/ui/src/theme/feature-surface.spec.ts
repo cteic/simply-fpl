@@ -26,6 +26,21 @@ function expectGradient(first: string, last: string) {
 }
 
 describeFeature(feature, ({ Scenario }) => {
+  Scenario('Touchline draws its night sky', ({ Given, When, Then, And }) => {
+    Given('the active theme is "touchline"', () => {
+      world.themeName = 'touchline';
+    });
+    When('the native feature surface is resolved', resolveSurface);
+    Then('the gradient starts at "#1B3845" and ends at "#03101B"', () => {
+      expectGradient('#1B3845', '#03101B');
+    });
+    And('the web surface uses the same colours', () => {
+      expect(world.style?.backgroundImage).toContain('#1B3845');
+      expect(world.style?.backgroundImage).toContain('#08192A');
+      expect(world.style?.backgroundImage).toContain('#03101B');
+    });
+  });
+
   Scenario('Stadium draws the teal gradient', ({ Given, When, Then }) => {
     Given('the active theme is "stadium"', () => {
       world.themeName = 'stadium';
@@ -59,13 +74,13 @@ describeFeature(feature, ({ Scenario }) => {
     });
   });
 
-  Scenario('An unknown theme name falls back to Stadium', ({ Given, When, Then }) => {
-    Given('the active theme is "light"', () => {
-      world.themeName = 'light';
+  Scenario('An unknown theme name falls back to Touchline', ({ Given, When, Then }) => {
+    Given('the active theme is "unrecognised"', () => {
+      world.themeName = 'unrecognised';
     });
     When('the native feature surface is resolved', resolveSurface);
-    Then('the gradient starts at "#1A8A6E" and ends at "#0B4F49"', () => {
-      expectGradient('#1A8A6E', '#0B4F49');
+    Then('the gradient starts at "#1B3845" and ends at "#03101B"', () => {
+      expectGradient('#1B3845', '#03101B');
     });
   });
 });

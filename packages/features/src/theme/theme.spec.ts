@@ -57,4 +57,16 @@ describeFeature(feature, ({ Scenario }) => {
       expect(scenarioState.resolved).toBe(DEFAULT_THEME);
     });
   });
+
+  Scenario('A saved Touchline choice is restored', ({ Given, When, Then }) => {
+    Given('a theme store containing the value "touchline"', () => {
+      scenarioState.store = createFakeStore({ [THEME_STORAGE_KEY]: 'touchline' });
+    });
+    When('the persisted theme is read', () => {
+      scenarioState.resolved = readStoredTheme(scenarioState.store);
+    });
+    Then('the resolved theme is "touchline"', () => {
+      expect(scenarioState.resolved).toBe('touchline');
+    });
+  });
 });

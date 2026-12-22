@@ -5,6 +5,7 @@ import { animations } from './src/theme/animations';
 import { colors } from './src/theme/colors';
 import { FONT_FAMILIES } from './src/theme/font-families';
 import { radius, size, space, zIndex } from './src/theme/spacing';
+import { touchline } from './src/theme/touchline';
 
 /**
  * SimplyFPL Tamagui Configuration
@@ -215,6 +216,26 @@ const stadium = {
   featureBorder: colors.transparent,
 };
 
+// The scoreboard and match panels have their own dark inks. Existing form
+// controls on the rest of the site keep their high-contrast light surfaces.
+const touchlineTheme = {
+  ...stadium,
+  background: touchline.cream,
+  color: touchline.ink,
+  buttonPrimary: touchline.ink,
+  buttonPrimaryHover: touchline.slate,
+  featureSurface: touchline.night,
+  stadium1: touchline.slate,
+  stadium2: touchline.night,
+  stadium3: touchline.deep,
+  stadium4: touchline.ink,
+  stadiumAccent: touchline.mint,
+  stadiumAccentStrong: touchline.gold,
+  inverse: touchline.snow,
+  inverseStrong: touchline.cream,
+  inverseMuted: touchline.pale,
+};
+
 const bold = {
   ...stadium,
   featureSurface: colors.ink,
@@ -294,6 +315,7 @@ export const config = createTamagui({
   },
   themes: {
     light: stadium,
+    touchline: touchlineTheme,
     stadium,
     bold,
     quiet,
