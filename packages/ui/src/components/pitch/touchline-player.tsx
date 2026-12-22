@@ -140,7 +140,8 @@ const LIST = { gap: 8, padding: 9, shirt: 27, name: 14, badge: 15, color: ink.go
 const BENCH = { gap: 3, padding: 3, shirt: 21, name: 12, badge: 13, color: ink.pale };
 
 function CompactMark({ player, list }: { player: TouchlinePlayer; list: boolean }) {
-  const mark = list && player.isCaptain ? '' : markers(player);
+  const isNamedCaptain = list && player.isCaptain && player.name.endsWith(' (C)');
+  const mark = isNamedCaptain ? '' : markers(player);
   if (!mark) return null;
   return (
     <Text fontFamily="body" fontWeight="700" fontSize={12} color={ink.mint}>
