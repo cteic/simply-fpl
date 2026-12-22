@@ -10,7 +10,7 @@ import { TouchlinePitch } from './touchline-pitch';
 
 const feature = await loadFeature('./src/components/pitch/touchline-pitch.feature');
 
-function squad(list: boolean) {
+function squad(list: boolean, captainName = 'Okafor (C)') {
   return renderToStaticMarkup(
     createElement(
       TamaguiProvider,
@@ -24,7 +24,7 @@ function squad(list: boolean) {
           [
             {
               key: 9,
-              name: 'Okafor (C)',
+              name: captainName,
               position: 'fwd',
               detail: 'OAK',
               badge: '12',
@@ -77,6 +77,7 @@ describeFeature(feature, (f) => {
       expect(html.match(/>S</g)).toHaveLength(1);
       expect(html).toContain('Okafor (C)');
       expect(html).not.toContain('>C<');
+      expect(squad(true, 'Okafor')).toContain('>C<');
     });
   });
 });
