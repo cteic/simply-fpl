@@ -12,3 +12,7 @@ Feature: Number formatting
     Given the runtime has no Intl.PluralRules
     When I format the ordinal 2 in "en"
     Then the result is "2nd"
+
+  Scenario: A negative French ordinal keeps the first-place suffix
+    When I format the ordinal -1 in "fr"
+    Then the result is "-1er"

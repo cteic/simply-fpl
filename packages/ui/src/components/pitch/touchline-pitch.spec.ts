@@ -46,7 +46,8 @@ describeFeature(feature, (f) => {
       html = squad(false);
     });
     Then('each player has a button with their supplied score', () => {
-      expect(html.match(/touchline-player-\d+/g)).toHaveLength(4);
+      expect(html.match(/<button[^>]*touchline-player-\d+/g)).toHaveLength(4);
+      for (const score of ['12', '-1', '0', '–']) expect(html).toContain(`>${score}<`);
       expect(html).toContain('Okafor, your captain, 12 Pts');
       expect(html).toContain('Venn, S, -1 Pts');
       expect(html).toContain('Pike, Bench, 0 Pts');
@@ -69,7 +70,7 @@ describeFeature(feature, (f) => {
     });
     Then('the alternate layout includes the whole squad and sampled ownership', () => {
       expect(html).toContain('touchline-list');
-      expect(html.match(/touchline-player-\d+/g)).toHaveLength(4);
+      expect(html.match(/<button[^>]*touchline-player-\d+/g)).toHaveLength(4);
       expect(html.match(/~33.3%/g)).toHaveLength(4);
       expect(html).toContain('Pike, Bench, 0 Pts');
     });
