@@ -82,6 +82,7 @@
   "league_card.position": "{{rank}} из {{count}}",
   "league_card.position_only": "{{rank}}-е место",
   "league_card.show_all": "Показать все {{count}}",
+  "league_card.show_fewer": "Показать меньше",
   "league_card.show_top_10": "Показать топ 10",
   "league_table.col_gw": "GW",
   "league_table.col_manager": "Менеджер",

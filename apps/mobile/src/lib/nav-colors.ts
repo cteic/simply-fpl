@@ -1,4 +1,4 @@
-import { colors } from '@simplyfpl/ui/theme';
+import { colors, touchline } from '@simplyfpl/ui/theme';
 
 // Native navigation chrome cannot read Tamagui tokens, so it takes the same
 // colour values directly. A separate copy of the page background drifted to
@@ -22,3 +22,21 @@ export const NAV_HEADER_OPTIONS = {
   headerShadowVisible: false,
   headerTitleAlign: 'center',
 } as const;
+
+export const TOUCHLINE_HEADER_OPTIONS = {
+  ...NAV_HEADER_OPTIONS,
+  headerStyle: { backgroundColor: touchline.ink },
+  headerTintColor: touchline.cream,
+};
+
+export const TOUCHLINE_TAB_OPTIONS = {
+  ...TOUCHLINE_HEADER_OPTIONS,
+  tabBarStyle: {
+    backgroundColor: touchline.ink,
+    borderTopColor: touchline.slate,
+  },
+  tabBarActiveTintColor: touchline.gold,
+  tabBarInactiveTintColor: touchline.cream,
+  tabBarActiveBackgroundColor: touchline.slate,
+  tabBarLabelStyle: { fontFamily: 'DMSans-Bold', fontSize: 9.5 },
+};

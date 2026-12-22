@@ -1,6 +1,16 @@
+import { useThemeName } from 'tamagui';
+
 import type { H2hPlayer, H2hPosition, H2hSide } from '@simplyfpl/features/h2h';
 import { getClubColor, getKitUrl } from '@simplyfpl/fpl-client';
-import { BenchDivider, Pitch, PitchRow, Player } from '@simplyfpl/ui';
+import {
+  BenchDivider,
+  Pitch,
+  PitchRow,
+  Player,
+  TouchlinePitch,
+  TouchlineTitle,
+  YStack,
+} from '@simplyfpl/ui';
 import type { ShirtKind } from '@simplyfpl/ui';
 
 const POSITION_TO_SHIRT: Record<H2hPosition, ShirtKind> = {
@@ -70,10 +80,35 @@ function BenchPlayer({ player: p }: { player: H2hPlayer }) {
   );
 }
 
+function toTouchlinePlayer(p: H2hPlayer, isBench: boolean) {
+  const xiPoints = p.minutes === 0 ? '–' : String(p.effectivePoints);
+  return {
+    key: p.id,
+    name: p.name,
+    isCaptain: p.isCaptain,
+    position: POSITION_TO_SHIRT[p.position],
+    badge: isBench ? String(p.rawPoints) : xiPoints,
+    detail: p.minutes === 0 ? `${p.teamShort} · TBP` : p.teamShort,
+  };
+}
+
 export function PitchSide({ side, label }: { side: H2hSide; label: string }) {
   const grouped = groupXiByPosition(side.xi);
   const rows: H2hPlayer[][] = [grouped.gk, grouped.def, grouped.mid, grouped.fwd];
 
+  const isTouchline = useThemeName() === 'touchline';
+  if (isTouchline) {
+    return (
+      <YStack marginHorizontal={-12}>
+        <TouchlineTitle title={side.teamName} meta={label} />
+        <TouchlinePitch
+          formation={side.formation}
+          pitchRows={rows.map((row) => row.map((p) => toTouchlinePlayer(p, false)))}
+          bench={side.bench.map((p) => toTouchlinePlayer(p, true))}
+        />
+      </YStack>
+    );
+  }
   return (
     <Pitch teamName={`${label} · ${side.teamName}`} formation={side.formation}>
       {rows.map((row, i) =>

@@ -3,6 +3,7 @@ import { expect } from 'vitest';
 
 import type { FplEntryPick, FplFixture, FplLiveElement, FplPlayer } from '@simplyfpl/types';
 
+import { rowsForFormation } from './live-rank-pitch-data';
 import { computePoints } from './live-rank-summary';
 import type { ReadyInputs } from './live-rank-summary';
 
@@ -12,6 +13,7 @@ const GW = 7;
 // Team 2 plays later than team 1. Element 6 is a team 2 midfielder.
 const LATE_TEAM = 2;
 const BLANK_STARTER = 6;
+const FIRST_OUTFIELD_SUB = 13;
 const BENCH_MID = 14;
 
 // 1 GK, 4 DEF, 4 MID, 2 FWD, then a bench of GK, DEF, MID, FWD.
@@ -165,6 +167,20 @@ describeFeature(feature, (f) => {
       });
       Then('the post-subs points are higher than the live points', () => {
         expect(points.postSubsPoints).toBeGreaterThan(points.livePoints);
+        const { projectedPicks, bonusMap } = points;
+        if (!projectedPicks) throw new Error('Expected projected picks');
+        const ready = readyInputs();
+        const starters = rowsForFormation(
+          { ...ready, picks: projectedPicks },
+          bonusMap,
+          ready.picks
+        ).flat();
+        expect(starters.some((player) => player.key === BLANK_STARTER)).toBe(false);
+        // The 4–4–2 can become a 5–3–2. The first defender comes on before the higher-scoring midfielder.
+        expect(starters.find((player) => player.key === FIRST_OUTFIELD_SUB)).toMatchObject({
+          isSub: true,
+          badge: '4',
+        });
       });
     }
   );

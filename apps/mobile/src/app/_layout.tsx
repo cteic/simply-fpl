@@ -10,14 +10,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Theme } from 'tamagui';
 
-import { auth } from '@simplyfpl/features';
+import { auth, theme as themeFeature } from '@simplyfpl/features';
 import { TamaguiProvider } from '@simplyfpl/ui';
 import { config } from '@simplyfpl/ui/tamagui.config';
 
 import { ROOT_ANCHOR, STACK_ROUTES } from '@/lib/app-routes';
 import { MobileLocaleProvider } from '@/lib/mobile-locale-provider';
 import { MobileThemeModeProvider, useMobileThemeMode } from '@/lib/mobile-theme-provider';
-import { NAV_HEADER_OPTIONS } from '@/lib/nav-colors';
+import { NAV_HEADER_OPTIONS, TOUCHLINE_HEADER_OPTIONS } from '@/lib/nav-colors';
 import { supabaseClient } from '@/lib/supabase';
 
 const { AuthProvider } = auth;
@@ -27,10 +27,11 @@ const ROOT_SETTINGS = { anchor: ROOT_ANCHOR };
 export { ROOT_SETTINGS as unstable_settings };
 
 function AppStack() {
+  const { theme } = useMobileThemeMode();
   return (
     <Stack
       screenOptions={{
-        ...NAV_HEADER_OPTIONS,
+        ...(theme === 'touchline' ? TOUCHLINE_HEADER_OPTIONS : NAV_HEADER_OPTIONS),
         headerBackButtonDisplayMode: 'minimal',
       }}
     >
@@ -55,7 +56,7 @@ function AppContent({ queryClient }: AppContentProps) {
         <QueryClientProvider client={queryClient}>
           <MobileLocaleProvider>
             <AuthProvider client={supabaseClient}>
-              <StatusBar style="dark" />
+              <StatusBar style={theme === 'touchline' ? 'light' : 'dark'} />
               <AppStack />
             </AuthProvider>
           </MobileLocaleProvider>
@@ -97,7 +98,7 @@ export default function RootLayout() {
   }
 
   return (
-    <TamaguiProvider config={config} defaultTheme="stadium">
+    <TamaguiProvider config={config} defaultTheme={themeFeature.DEFAULT_THEME}>
       <MobileThemeModeProvider>
         <AppContent queryClient={queryClient} />
       </MobileThemeModeProvider>

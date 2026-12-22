@@ -1,9 +1,9 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { expect } from 'vitest';
 
-import { colors } from '@simplyfpl/ui/theme';
+import { colors, touchline } from '@simplyfpl/ui/theme';
 
-import { NAV_HEADER_OPTIONS } from './nav-colors';
+import { NAV_HEADER_OPTIONS, TOUCHLINE_HEADER_OPTIONS, TOUCHLINE_TAB_OPTIONS } from './nav-colors';
 
 const feature = await loadFeature('./nav-colors.feature');
 
@@ -20,6 +20,15 @@ describeFeature(feature, ({ Scenario }) => {
     Given('the native header options', () => {});
     Then('the header title is centred', () => {
       expect(NAV_HEADER_OPTIONS.headerTitleAlign).toBe('center');
+    });
+  });
+
+  Scenario('Touchline uses the ink header and gold selected tab', ({ Given, Then }) => {
+    Given('the Touchline navigation options', () => {});
+    Then('the header matches the tab bar and active tabs use gold', () => {
+      expect(TOUCHLINE_HEADER_OPTIONS.headerStyle.backgroundColor).toBe(touchline.ink);
+      expect(TOUCHLINE_TAB_OPTIONS.tabBarStyle.backgroundColor).toBe(touchline.ink);
+      expect(TOUCHLINE_TAB_OPTIONS.tabBarActiveTintColor).toBe(touchline.gold);
     });
   });
 });

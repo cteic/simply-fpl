@@ -13,6 +13,8 @@ const POSITION: Record<number, ShirtKind> = { 1: 'gk', 2: 'def', 3: 'mid', 4: 'f
 
 export interface PitchPlayer {
   key: number;
+  isCaptain?: boolean;
+  isSub?: boolean;
   name: string;
   detail: string;
   position: ShirtKind;
@@ -112,6 +114,7 @@ function toStarter(pick: Pick, context: StarterContext): PitchPlayer {
   const isTbp = (live?.stats.minutes ?? 0) === 0;
   return {
     key: pick.element,
+    isCaptain,
     name: `${player?.web_name ?? '?'}${isCaptain ? ' (C)' : ''}`,
     detail: isTbp ? `${teamShort} · TBP` : `${teamShort}${provisionalBonusLabel(bonusInfo)}`,
     badge: isTbp ? '–' : String(points),
@@ -122,7 +125,8 @@ function toStarter(pick: Pick, context: StarterContext): PitchPlayer {
 
 export function rowsForFormation(
   inputs: PitchInputs,
-  bonusMap: Map<number, BonusPrediction>
+  bonusMap: Map<number, BonusPrediction>,
+  originalPicks?: FplEntryGameweekPicks
 ): PitchPlayer[][] {
   const { picks, bootstrap, liveGw } = inputs;
   const maps = buildMaps(bootstrap);
@@ -143,7 +147,18 @@ export function rowsForFormation(
 
   const context: StarterContext = { maps, liveById, bonusMap };
   function build(picksOfRow: typeof starters): PitchPlayer[] {
-    return picksOfRow.map((pick) => toStarter(pick, context));
+    return picksOfRow.map((pick) => {
+      if (!originalPicks) return toStarter(pick, context);
+      // A projected vice-captain may have inherited the multiplier without
+      // changing the original FPL captain flag.
+      const wasBenched = originalPicks.picks.some(
+        (p) => p.element === pick.element && p.position > 11
+      );
+      return {
+        ...toStarter({ ...pick, is_captain: pick.multiplier > 1 }, context),
+        isSub: wasBenched,
+      };
+    });
   }
 
   return [build(grouped.gk), build(grouped.def), build(grouped.mid), build(grouped.fwd)];
@@ -155,6 +170,7 @@ export function benchPlayers(inputs: PitchInputs): PitchPlayer[] {
   const liveById = new Map(liveGw.elements.map((e) => [e.id, e]));
   return picks.picks
     .filter((p) => p.position > 11)
+    .sort((a, b) => a.position - b.position)
     .map((pick) => {
       const player = maps.elementsById.get(pick.element);
       const live = liveById.get(pick.element);

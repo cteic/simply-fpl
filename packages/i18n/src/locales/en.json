@@ -82,6 +82,7 @@
   "league_card.position": "{{rank}} of {{count}}",
   "league_card.position_only": "#{{rank}}",
   "league_card.show_all": "Show all {{count}}",
+  "league_card.show_fewer": "Show fewer",
   "league_card.show_top_10": "Show top 10",
   "league_table.col_gw": "GW",
   "league_table.col_manager": "Manager",
