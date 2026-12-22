@@ -6,3 +6,4 @@ Feature: Touchline pitch
   Scenario: A list switch preserves bench and ownership
     When the same squad is shown in list mode
     Then the alternate layout includes the whole squad and sampled ownership
+    And the list keeps the autosub marker and names the captain once

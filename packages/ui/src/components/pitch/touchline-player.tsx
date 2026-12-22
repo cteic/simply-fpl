@@ -139,6 +139,16 @@ interface TileProps {
 const LIST = { gap: 8, padding: 9, shirt: 27, name: 14, badge: 15, color: ink.gold };
 const BENCH = { gap: 3, padding: 3, shirt: 21, name: 12, badge: 13, color: ink.pale };
 
+function CompactMark({ player, list }: { player: TouchlinePlayer; list: boolean }) {
+  const mark = list && player.isCaptain ? '' : markers(player);
+  if (!mark) return null;
+  return (
+    <Text fontFamily="body" fontWeight="700" fontSize={12} color={ink.mint}>
+      {mark}
+    </Text>
+  );
+}
+
 function Compact({ player: p, list, selected, ownershipFor }: TileProps) {
   const style = list ? LIST : BENCH;
   const own = list ? ownership(p, ownershipFor) : null;
@@ -166,6 +176,7 @@ function Compact({ player: p, list, selected, ownershipFor }: TileProps) {
       >
         {name}
       </Text>
+      <CompactMark player={p} list={list} />
       {list ? (
         <Text color={ink.pale} fontFamily="body" fontSize={12} numberOfLines={1} flex={1}>
           {p.detail}

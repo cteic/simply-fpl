@@ -62,7 +62,7 @@ describeFeature(feature, (f) => {
       }
     );
   });
-  f.Scenario('A list switch preserves bench and ownership', ({ When, Then }) => {
+  f.Scenario('A list switch preserves bench and ownership', ({ When, Then, And }) => {
     let html = '';
     When('the same squad is shown in list mode', () => {
       html = squad(true);
@@ -72,6 +72,11 @@ describeFeature(feature, (f) => {
       expect(html.match(/touchline-player-\d+/g)).toHaveLength(4);
       expect(html.match(/~33.3%/g)).toHaveLength(4);
       expect(html).toContain('Pike, Bench, 0 Pts');
+    });
+    And('the list keeps the autosub marker and names the captain once', () => {
+      expect(html.match(/>S</g)).toHaveLength(1);
+      expect(html).toContain('Okafor (C)');
+      expect(html).not.toContain('>C<');
     });
   });
 });
