@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.22.0](https://github.com/cteic/simply-fpl/compare/v0.21.0...v0.22.0) (2026-12-22)
+
+
+### Features
+
+* **mobile:** add the Touchline 98 screens ([cce8633](https://github.com/cteic/simply-fpl/commit/cce86337b4d8a5d33072549f521a744279570994))
+* **mobile:** add the Touchline 98 screens ([d0bd443](https://github.com/cteic/simply-fpl/commit/d0bd443764a2ffa6ad32e7f8e22af956eebbd1f7))
+* **ui:** add the Touchline 98 theme and components ([20520c9](https://github.com/cteic/simply-fpl/commit/20520c920def27b842d62c80d1cb2eedb63e8d16))
+* **ui:** add the Touchline 98 theme and components ([de488be](https://github.com/cteic/simply-fpl/commit/de488beab35b055ddba465e622b3b0fb4dc52a41))
+* **web:** switch the web app and the default theme to Touchline 98 ([fae7dbb](https://github.com/cteic/simply-fpl/commit/fae7dbbe348868f21eb857a09c210fd29ad0addc))
+* **web:** switch the web app and the default theme to Touchline 98 ([ab95fb9](https://github.com/cteic/simply-fpl/commit/ab95fb9b370a89995c0fda4ce4d15561c6f16aa5))
+
+
+### Bug Fixes
+
+* **deps:** override plist to 5.x to clear GHSA-rwwr-mcmf-whxp ([74742d7](https://github.com/cteic/simply-fpl/commit/74742d769e6ca73484e6b723e767b221e8038463))
+* **deps:** override plist to 5.x to clear GHSA-rwwr-mcmf-whxp ([352bfa9](https://github.com/cteic/simply-fpl/commit/352bfa9d3399a5367391ca5dda65e0ebb02e172f))
+* **deps:** require Node 22.12 for the ESM-only plist ([f90ed20](https://github.com/cteic/simply-fpl/commit/f90ed208387329a7b9e5efd9e7bc4bba233a157d))
+* **i18n:** keep the French first-place suffix for negative ordinals ([81a700c](https://github.com/cteic/simply-fpl/commit/81a700c1c9bf645be1ade1e4c2d28eac4b60a65f))
+* **i18n:** replace em dashes in six locales and translate the footer non-affiliation line ([c5d361b](https://github.com/cteic/simply-fpl/commit/c5d361bd5f76645c2cbc80aed22230588e84ff53))
+* **mobile:** translate the league expansion labels and align the goal note ([cd96907](https://github.com/cteic/simply-fpl/commit/cd96907c83a8bd2f0d2763f5328d91bb7155cdec))
+* **ui:** bind the Touchline labels and ownership to the selected locale ([054696d](https://github.com/cteic/simply-fpl/commit/054696d794652d1581801ad47ff997ac57143a53))
+* **ui:** mark a list-view captain whose name has no suffix ([e2802af](https://github.com/cteic/simply-fpl/commit/e2802af4bb95e27550453fde71bcfae9a334f0ae))
+* **ui:** show the autosub marker in the Touchline list view ([4183201](https://github.com/cteic/simply-fpl/commit/4183201440fcf63f6b9c9ae02baecadfafa325cc))
+* **ui:** show the autosub marker in the Touchline list view ([cae055f](https://github.com/cteic/simply-fpl/commit/cae055f6b62d001799949803c1b8da61a62a88c8))
+* **web:** drop em dashes from the manifest and the status title ([9f50e67](https://github.com/cteic/simply-fpl/commit/9f50e672ec5bc7260bace484349696cab2035132))
+* **web:** keep the social image on every public page and drop em dashes from titles ([b3ea461](https://github.com/cteic/simply-fpl/commit/b3ea4615b08bd2f6b28852894bf34d057af334fe))
+* **web:** leave price predictions out of llms.txt until the prices flag is on ([9639598](https://github.com/cteic/simply-fpl/commit/9639598c980c6e44588955e580dffca9ec3d30c9))
+* **web:** leave Pro pricing out of llms.txt until sign-in is live ([5b2a0aa](https://github.com/cteic/simply-fpl/commit/5b2a0aa4915cdd566cee95c35bf1fd929dea21db))
+* **web:** let the league link and motion button name themselves ([7bf0c83](https://github.com/cteic/simply-fpl/commit/7bf0c8326f4d984e7800625f1107b9b8c054d65d))
+* **web:** list only live pages for crawlers and name search and AI crawlers in robots.txt ([6bf3162](https://github.com/cteic/simply-fpl/commit/6bf3162befedb0cd72058e94bd1c64a0dcd750a4))
+* **web:** make structured data follow the feature flags and add FAQ data to support ([6da7734](https://github.com/cteic/simply-fpl/commit/6da7734d09423977d9bf10b96affd6821cfa4620))
+* **web:** show the non-affiliation line once and link public pages from the footer ([ea35a6b](https://github.com/cteic/simply-fpl/commit/ea35a6bdeb23d6a8969f734074f374287a993cd4))
+* **web:** site audit fixes for public pages, metadata, crawler files and copy ([9d2a333](https://github.com/cteic/simply-fpl/commit/9d2a33348a408c53322671a5dbbecc04e9cc0488))
+* **web:** translate the footer navigation label ([31e52cb](https://github.com/cteic/simply-fpl/commit/31e52cb1f9ac51688b758d9f5ac790ab4448b5ea))
+
 ## [0.21.0](https://github.com/cteic/simply-fpl/compare/v0.20.3...v0.21.0) (2026-12-20)
 
 
