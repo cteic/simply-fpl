@@ -1,4 +1,4 @@
-# Opens Profile and chooses the theme ${THEME} (stadium, bold or quiet), then
+# Opens Profile and chooses the theme ${THEME} (touchline, stadium, bold or quiet), then
 # checks the picker marks it as chosen. A chosen option's testID ends in
 # "-selected", because iOS does not report a radio button's checked state to
 # Maestro.

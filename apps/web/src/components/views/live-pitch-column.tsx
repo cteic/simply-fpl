@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 
+import { useThemeName } from 'tamagui';
+
 import type { CohortSnapshotPayload } from '@simplyfpl/features/cohorts';
 import { t } from '@simplyfpl/i18n';
 import {
@@ -18,6 +20,8 @@ import type { WhatIfCandidateOption } from '@simplyfpl/ui';
 import type { LivePitchPlayer } from './live-pitch';
 import { OwnershipToggle, usePitchOwnership } from './live-pitch-ownership';
 import type { OwnershipLookup } from './live-pitch-ownership';
+import type { TouchlineScoreProps } from './touchline-score';
+import { TouchlineTeam } from './touchline-team';
 
 export interface LivePitchColumnProps {
   teamName: string;
@@ -180,6 +184,7 @@ function LivePitchWhatIf({
   // buttons that open it. Bring it into view so the press has a visible result.
   useEffect(() => {
     if (!whatIfOpen) return;
+    panelRef.current?.focus({ preventScroll: true });
     panelRef.current?.scrollIntoView({
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
       block: 'nearest',
@@ -190,7 +195,12 @@ function LivePitchWhatIf({
     return null;
   }
   return (
-    <div ref={panelRef}>
+    <div
+      ref={panelRef}
+      tabIndex={-1}
+      data-testid="what-if-panel"
+      style={{ scrollMarginBlock: '60px calc(72px + env(safe-area-inset-bottom))' }}
+    >
       <WhatIfPanel
         type={whatIfType}
         candidates={whatIfCandidates}
@@ -208,34 +218,40 @@ function LivePitchWhatIf({
   );
 }
 
-export function LivePitchColumn({
-  teamName,
-  formation,
-  label,
-  pitchRows,
-  bench,
-  top10kPayload,
-  provisionalBonusTotal,
-  onWhatIf,
-  ...whatIfProps
-}: LivePitchColumnProps) {
+export function LivePitchColumn(props: LivePitchColumnProps & { score: TouchlineScoreProps }) {
+  const theme = useThemeName();
+  const { teamName, formation, label, pitchRows, bench, onWhatIf } = props;
   const { ownershipMode, setOwnershipMode, ownershipFor, ownershipNote } = usePitchOwnership(
-    top10kPayload,
+    props.top10kPayload,
     [...pitchRows.flat(), ...bench]
   );
-
   const isDataReady = pitchRows.length > 0;
-
+  const ownership = isDataReady ? (
+    <OwnershipToggle
+      ownershipMode={ownershipMode}
+      onChange={setOwnershipMode}
+      ownershipNote={ownershipNote}
+    />
+  ) : null;
+  const bonus =
+    isDataReady && props.provisionalBonusTotal > 0 ? (
+      <ProvisionalBonusNote provisionalBonusTotal={props.provisionalBonusTotal} />
+    ) : null;
+  if (theme === 'touchline' && isDataReady) {
+    return (
+      <>
+        <TouchlineTeam {...props} ownershipFor={ownershipFor}>
+          <LivePitchWhatIf {...props} />
+        </TouchlineTeam>
+        {ownership}
+        {bonus}
+      </>
+    );
+  }
   return (
     <>
       <Pitch teamName={teamName} formation={formation} label={label}>
-        {isDataReady ? (
-          <OwnershipToggle
-            ownershipMode={ownershipMode}
-            onChange={setOwnershipMode}
-            ownershipNote={ownershipNote}
-          />
-        ) : null}
+        {ownership}
         {isDataReady ? (
           <PitchPlayers
             pitchRows={pitchRows}
@@ -244,11 +260,9 @@ export function LivePitchColumn({
             onWhatIf={onWhatIf}
           />
         ) : null}
-        {isDataReady && provisionalBonusTotal > 0 ? (
-          <ProvisionalBonusNote provisionalBonusTotal={provisionalBonusTotal} />
-        ) : null}
+        {bonus}
       </Pitch>
-      <LivePitchWhatIf {...whatIfProps} />
+      <LivePitchWhatIf {...props} />
     </>
   );
 }

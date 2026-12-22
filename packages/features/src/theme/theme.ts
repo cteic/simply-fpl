@@ -2,8 +2,8 @@ import type { ThemeName } from '@simplyfpl/types';
 
 export type { ThemeName };
 
-export const THEME_NAMES: readonly ThemeName[] = ['stadium', 'bold', 'quiet', 'touchline'];
-export const DEFAULT_THEME: ThemeName = 'stadium';
+export const THEME_NAMES: readonly ThemeName[] = ['touchline', 'stadium', 'bold', 'quiet'];
+export const DEFAULT_THEME: ThemeName = 'touchline';
 export const THEME_STORAGE_KEY = 'simplyfpl:theme';
 
 export interface ThemeStore {

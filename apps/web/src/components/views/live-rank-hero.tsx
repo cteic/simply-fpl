@@ -236,7 +236,12 @@ function HeroFreshness({ hero }: LiveRankHeroProps) {
 export function LiveRankHero({ hero }: LiveRankHeroProps) {
   const themeName = resolveThemeName(useThemeName());
   const heroSurface = featureSurfaceStyle(themeName, 'panel');
-  const logoTone = themeName === 'quiet' ? 'default' : 'stadium';
+  const logoTone = {
+    quiet: 'default',
+    stadium: 'stadium',
+    bold: 'stadium',
+    touchline: 'touchline',
+  } as const;
   return (
     <YStack
       borderRadius={14}
@@ -249,7 +254,7 @@ export function LiveRankHero({ hero }: LiveRankHeroProps) {
       style={{ backgroundImage: heroSurface.backgroundImage }}
     >
       <YStack marginBottom={12}>
-        <Logo variant="lockup" tone={logoTone} size="md" />
+        <Logo variant="lockup" tone={logoTone[themeName]} size="md" />
       </YStack>
 
       <HeroHeaderRow hero={hero} />

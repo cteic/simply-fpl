@@ -8,11 +8,18 @@ export { SAVED_ENTRY_ID_KEY };
 
 const CHANGE_EVENT = 'simplyfpl:entry-id-changed';
 
+const temporarySelection = new WeakMap<Window, number | null>();
+
 export function readSavedEntryId(): number | null {
   if (typeof window === 'undefined') return null;
-  const saved = window.localStorage.getItem(SAVED_ENTRY_ID_KEY);
-  const id = saved ? Number(saved) : NaN;
-  return Number.isInteger(id) && id > 0 ? id : null;
+  const selection = temporarySelection.get(window);
+  if (selection !== undefined) return selection;
+  try {
+    const id = Number(window.localStorage.getItem(SAVED_ENTRY_ID_KEY));
+    return Number.isInteger(id) && id > 0 ? id : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -23,10 +30,15 @@ export function readSavedEntryId(): number | null {
  */
 export function setSavedEntryId(entryId: number | null): void {
   if (typeof window === 'undefined') return;
-  if (entryId === null) {
-    window.localStorage.removeItem(SAVED_ENTRY_ID_KEY);
-  } else {
-    window.localStorage.setItem(SAVED_ENTRY_ID_KEY, String(entryId));
+  try {
+    if (entryId === null) {
+      window.localStorage.removeItem(SAVED_ENTRY_ID_KEY);
+    } else {
+      window.localStorage.setItem(SAVED_ENTRY_ID_KEY, String(entryId));
+    }
+    temporarySelection.delete(window);
+  } catch {
+    temporarySelection.set(window, entryId);
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }

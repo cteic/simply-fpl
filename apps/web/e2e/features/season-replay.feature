@@ -11,6 +11,21 @@ Feature: Season replay demo route
     And no replay page error should have occurred
     And the live-rank dashboard renders the replay manager's team
 
+  Scenario: A new manager gets the Touchline pitch and player details
+    When I open the season-replay route
+    Then the replay controls are visible
+    And the Touchline team is visible
+    When I open a player on the Touchline pitch
+    Then I see that player's Touchline details
+    When I switch the Touchline team to the list
+    Then I see the same squad in the Touchline list
+
+  Scenario: A saved Stadium choice keeps the original pitch
+    Given the "stadium" theme is stored
+    When I open the season-replay route
+    Then the live-rank dashboard renders the replay manager's team
+    And the Touchline team is absent
+
   Scenario: Pressing play at 60x advances the gameweek pointer
     When I open the season-replay route
     And I press play at 60x on the replay controls
@@ -23,7 +38,8 @@ Feature: Season replay demo route
     Then every replay control label meets AA contrast on its fill
 
     Examples:
-      | theme   |
-      | stadium |
-      | bold    |
-      | quiet   |
+      | theme     |
+      | touchline |
+      | stadium   |
+      | bold      |
+      | quiet     |
