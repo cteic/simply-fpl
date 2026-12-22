@@ -14,3 +14,8 @@ Feature: Theme preference
     Given a fresh theme store
     When the persisted theme is read
     Then the resolved theme is "stadium"
+
+  Scenario: A saved Touchline choice is restored
+    Given a theme store containing the value "touchline"
+    When the persisted theme is read
+    Then the resolved theme is "touchline"

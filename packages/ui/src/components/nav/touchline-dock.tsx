@@ -4,7 +4,7 @@ import type { MouseEvent } from 'react';
 
 import { Text, XStack, YStack } from 'tamagui';
 
-import { t } from '@simplyfpl/i18n';
+import { useTranslation } from '@simplyfpl/i18n';
 
 import { touchline } from '../../theme/touchline';
 
@@ -77,6 +77,7 @@ function activateCaptain(event: MouseEvent<HTMLAnchorElement>, href: string, pat
   button.click();
 }
 function DockLink({ href, label, path, pathname }: (typeof ITEMS)[number] & { pathname: string }) {
+  const { t } = useTranslation();
   const isActive = isCurrent(href, pathname);
   const color = isActive ? touchline.gold : touchline.cream;
   return (
