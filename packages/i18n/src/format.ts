@@ -10,8 +10,16 @@ const INTL_LOCALE: Record<SupportedLocale, string> = {
   ja: 'ja-JP',
 };
 
-export function formatNumber(value: number, locale: SupportedLocale): string {
-  return new Intl.NumberFormat(INTL_LOCALE[locale]).format(value);
+export function formatNumber(
+  value: number,
+  locale: SupportedLocale,
+  fractionDigits?: number
+): string {
+  const options =
+    fractionDigits === undefined
+      ? undefined
+      : { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits };
+  return new Intl.NumberFormat(INTL_LOCALE[locale], options).format(value);
 }
 
 function englishOrdinalSuffix(value: number): string {

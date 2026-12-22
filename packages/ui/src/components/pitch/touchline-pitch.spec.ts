@@ -5,35 +5,41 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { TamaguiProvider } from 'tamagui';
 import { expect } from 'vitest';
 
+import { loadLocale, LocaleProvider, t } from '@simplyfpl/i18n';
+import type { SupportedLocale } from '@simplyfpl/i18n';
+
 import config from '../../../tamagui.config';
 import { TouchlinePitch } from './touchline-pitch';
 
 const feature = await loadFeature('./src/components/pitch/touchline-pitch.feature');
 
-function squad(list: boolean, captainName = 'Okafor (C)') {
+function squad(list: boolean, captainName = 'Okafor (C)', locale: SupportedLocale = 'en') {
   return renderToStaticMarkup(
     createElement(
       TamaguiProvider,
       { config, defaultTheme: 'touchline' },
-      createElement(TouchlinePitch, {
-        list,
-        formation: '3–4–3',
-        pitchRows: [
-          [{ key: 8, name: 'Vale', position: 'gk', detail: 'TBP', badge: '–' }],
-          [{ key: 3, name: 'Venn', position: 'def', detail: 'VEN', badge: '-1', isSub: true }],
-          [
-            {
-              key: 9,
-              name: captainName,
-              position: 'fwd',
-              detail: 'OAK',
-              badge: '12',
-              isCaptain: true,
-            },
+      createElement(LocaleProvider, {
+        initialLocale: locale,
+        children: createElement(TouchlinePitch, {
+          list,
+          formation: '3–4–3',
+          pitchRows: [
+            [{ key: 8, name: 'Vale', position: 'gk', detail: 'TBP', badge: '–' }],
+            [{ key: 3, name: 'Venn', position: 'def', detail: 'VEN', badge: '-1', isSub: true }],
+            [
+              {
+                key: 9,
+                name: captainName,
+                position: 'fwd',
+                detail: 'OAK',
+                badge: '12',
+                isCaptain: true,
+              },
+            ],
           ],
-        ],
-        bench: [{ key: 1, name: 'Pike', position: 'mid', detail: 'VEN', badge: '0' }],
-        ownershipFor: () => ({ ownershipPercent: 33.25, ownershipPartial: true }),
+          bench: [{ key: 1, name: 'Pike', position: 'mid', detail: 'VEN', badge: '0' }],
+          ownershipFor: () => ({ ownershipPercent: 33.25, ownershipPartial: true }),
+        }),
       })
     )
   );
@@ -79,6 +85,21 @@ describeFeature(feature, (f) => {
       expect(html).toContain('Okafor (C)');
       expect(html).not.toContain('>C<');
       expect(squad(true, 'Okafor')).toContain('>C<');
+    });
+  });
+  f.Scenario('The pitch follows the selected locale', ({ Given, When, Then }) => {
+    let html = '';
+    Given('the German dictionary is loaded', async () => {
+      await loadLocale('de');
+    });
+    When('the squad is shown in list mode in German', () => {
+      html = squad(true, 'Okafor (C)', 'de');
+    });
+    Then('the bench label and ownership use German', () => {
+      const bench = t('pitch.bench_divider', undefined, 'de');
+      expect(bench).not.toBe(t('pitch.bench_divider'));
+      expect(html).toContain(`Pike, ${bench}, 0 ${t('shared.pts', undefined, 'de')}`);
+      expect(html.match(/~33,3%/g)).toHaveLength(4);
     });
   });
 });

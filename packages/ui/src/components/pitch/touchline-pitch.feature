@@ -7,3 +7,7 @@ Feature: Touchline pitch
     When the same squad is shown in list mode
     Then the alternate layout includes the whole squad and sampled ownership
     And the list keeps the autosub marker and names the captain once
+  Scenario: The pitch follows the selected locale
+    Given the German dictionary is loaded
+    When the squad is shown in list mode in German
+    Then the bench label and ownership use German

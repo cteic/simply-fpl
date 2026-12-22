@@ -1,6 +1,7 @@
 import { Text, XStack, YStack } from 'tamagui';
 
-import { t } from '@simplyfpl/i18n';
+import { formatNumber, useTranslation } from '@simplyfpl/i18n';
+import type { SupportedLocale, TranslationKey } from '@simplyfpl/i18n';
 
 import { touchline as ink } from '../../theme';
 import { DefConBar } from '../defcon-bar';
@@ -28,11 +29,11 @@ export type OwnershipFor = (
   ownershipPartial: boolean;
 };
 
-function ownership(player: TouchlinePlayer, lookup?: OwnershipFor) {
+function ownership(player: TouchlinePlayer, locale: SupportedLocale, lookup?: OwnershipFor) {
   const resolved = lookup?.(player.key, player.ownershipPercent);
   const pct = resolved ? resolved.ownershipPercent : player.ownershipPercent;
   if (pct === undefined || !Number.isFinite(pct)) return null;
-  return `${resolved?.ownershipPartial ? '~' : ''}${pct.toFixed(1)}%`;
+  return `${resolved?.ownershipPartial ? '~' : ''}${formatNumber(pct, locale, 1)}%`;
 }
 
 function shortName(p: TouchlinePlayer) {
@@ -150,9 +151,24 @@ function CompactMark({ player, list }: { player: TouchlinePlayer; list: boolean 
   );
 }
 
+interface OwnershipTextProps extends Pick<TileProps, 'player' | 'ownershipFor'> {
+  detail?: boolean;
+}
+
+function OwnershipText({ player, ownershipFor, detail = false }: OwnershipTextProps) {
+  const { locale } = useTranslation();
+  const own = ownership(player, locale, ownershipFor);
+  if (!own) return null;
+  const extra = detail ? { testID: 'touchline-ownership', fontSize: 13 } : { fontSize: 12 };
+  return (
+    <Text {...extra} fontFamily="mono" color={ink.pale}>
+      {own}
+    </Text>
+  );
+}
+
 function Compact({ player: p, list, selected, ownershipFor }: TileProps) {
   const style = list ? LIST : BENCH;
-  const own = list ? ownership(p, ownershipFor) : null;
   const name = list ? p.name : shortName(p);
   return (
     <XStack
@@ -183,11 +199,7 @@ function Compact({ player: p, list, selected, ownershipFor }: TileProps) {
           {p.detail}
         </Text>
       ) : null}
-      {own ? (
-        <Text fontFamily="mono" fontSize={12} color={ink.pale}>
-          {own}
-        </Text>
-      ) : null}
+      {list ? <OwnershipText player={p} ownershipFor={ownershipFor} /> : null}
       <Text fontFamily="mono" fontSize={style.badge} color={style.color}>
         {p.badge}
       </Text>
@@ -200,7 +212,9 @@ function Compact({ player: p, list, selected, ownershipFor }: TileProps) {
   );
 }
 
-function playerLabel(p: TouchlinePlayer, bench: boolean) {
+type Translate = (key: TranslationKey) => string;
+
+function playerLabel(p: TouchlinePlayer, bench: boolean, t: Translate) {
   return [
     shortName(p),
     p.isCaptain ? t('live_event.captain') : '',
@@ -215,12 +229,13 @@ function playerLabel(p: TouchlinePlayer, bench: boolean) {
 
 export function TouchlineTile(props: TileProps) {
   const { player, bench, list, selected, onPress } = props;
+  const { t } = useTranslation();
   return (
     <YStack
       render="button"
       role="button"
       testID={`touchline-player-${player.key}`}
-      aria-label={playerLabel(player, bench)}
+      aria-label={playerLabel(player, bench, t)}
       aria-expanded={selected}
       onPress={onPress}
       cursor="pointer"
@@ -246,7 +261,7 @@ interface DetailProps {
 }
 
 export function TouchlineDetail({ player, ownershipFor, onWhatIf }: DetailProps) {
-  const own = ownership(player, ownershipFor);
+  const { t } = useTranslation();
   return (
     <XStack
       padding={9}
@@ -265,11 +280,7 @@ export function TouchlineDetail({ player, ownershipFor, onWhatIf }: DetailProps)
         <Text fontFamily="body" fontSize={13} color={ink.pale}>
           {player.detail}
         </Text>
-        {own ? (
-          <Text testID="touchline-ownership" fontFamily="mono" fontSize={13} color={ink.pale}>
-            {own}
-          </Text>
-        ) : null}
+        <OwnershipText player={player} ownershipFor={ownershipFor} detail />
         {player.defcon ? <DefConBar {...player.defcon} /> : null}
       </YStack>
       <Text fontFamily="mono" fontSize={15} color={ink.gold}>
