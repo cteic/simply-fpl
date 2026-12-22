@@ -1,5 +1,7 @@
 import type { ThemeName } from '@simplyfpl/types';
 
+import { touchline } from './touchline';
+
 export interface ThemeOption {
   name: ThemeName;
   label: string;
@@ -9,9 +11,15 @@ export interface ThemeOption {
 
 export const THEME_OPTIONS: ThemeOption[] = [
   {
+    name: 'touchline',
+    label: 'Touchline ’98',
+    description: 'Pixel shirts and a floodlit scoreboard.',
+    swatch: [touchline.night, touchline.gold, touchline.paper],
+  },
+  {
     name: 'stadium',
     label: 'Stadium',
-    description: 'Floodlit teal — the matchday default.',
+    description: 'Floodlit teal with mint highlights.',
     swatch: ['#1A8A6E', '#0F766E', '#5EEAD4'],
   },
   {

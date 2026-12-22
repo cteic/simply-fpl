@@ -74,3 +74,4 @@ export { useReducedMotion } from './hooks/use-reduced-motion';
 export { usePulse } from './hooks/use-pulse';
 export { useEnter } from './hooks/use-enter';
 export type { PulseFrame } from './hooks/use-pulse';
+export * from './components/touchline';

@@ -1,0 +1,77 @@
+import { createElement } from 'react';
+
+import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { TamaguiProvider } from 'tamagui';
+import { expect } from 'vitest';
+
+import config from '../../../tamagui.config';
+import { TouchlinePitch } from './touchline-pitch';
+
+const feature = await loadFeature('./src/components/pitch/touchline-pitch.feature');
+
+function squad(list: boolean) {
+  return renderToStaticMarkup(
+    createElement(
+      TamaguiProvider,
+      { config, defaultTheme: 'touchline' },
+      createElement(TouchlinePitch, {
+        list,
+        formation: '3–4–3',
+        pitchRows: [
+          [{ key: 8, name: 'Vale', position: 'gk', detail: 'TBP', badge: '–' }],
+          [{ key: 3, name: 'Venn', position: 'def', detail: 'VEN', badge: '-1', isSub: true }],
+          [
+            {
+              key: 9,
+              name: 'Okafor (C)',
+              position: 'fwd',
+              detail: 'OAK',
+              badge: '12',
+              isCaptain: true,
+            },
+          ],
+        ],
+        bench: [{ key: 1, name: 'Pike', position: 'mid', detail: 'VEN', badge: '0' }],
+        ownershipFor: () => ({ ownershipPercent: 33.25, ownershipPartial: true }),
+      })
+    )
+  );
+}
+
+describeFeature(feature, (f) => {
+  f.Scenario('Real player data drives the shirts', ({ When, Then, And }) => {
+    let html = '';
+    When('the pitch shows a captain, an autosub and a substitute', () => {
+      html = squad(false);
+    });
+    Then('each player has a button with their supplied score', () => {
+      expect(html.match(/touchline-player-\d+/g)).toHaveLength(4);
+      expect(html).toContain('Okafor, your captain, 12 Pts');
+      expect(html).toContain('Venn, S, -1 Pts');
+      expect(html).toContain('Pike, Bench, 0 Pts');
+      expect(html).toContain('Vale, – Pts');
+    });
+    And(
+      'the presentation uses the captain and autosub markers with no external kit requests',
+      () => {
+        expect(html).toContain('>C<');
+        expect(html).toContain('>S<');
+        expect(html).not.toContain('<img');
+        expect(html).toContain('3–4–3');
+      }
+    );
+  });
+  f.Scenario('A list switch preserves bench and ownership', ({ When, Then }) => {
+    let html = '';
+    When('the same squad is shown in list mode', () => {
+      html = squad(true);
+    });
+    Then('the alternate layout includes the whole squad and sampled ownership', () => {
+      expect(html).toContain('touchline-list');
+      expect(html.match(/touchline-player-\d+/g)).toHaveLength(4);
+      expect(html.match(/~33.3%/g)).toHaveLength(4);
+      expect(html).toContain('Pike, Bench, 0 Pts');
+    });
+  });
+});

@@ -1,9 +1,12 @@
 import Svg, { Circle, ClipPath, Defs, G, Line, Path, Polygon, Rect } from 'react-native-svg';
 import { styled, Text, XStack } from 'tamagui';
 
+import { touchline } from '../../theme/touchline';
+import { BALL_PANELS, STREAMERS, TOUCHLINE_SIZES, TouchlineWordmark } from './touchline-wordmark';
+
 type LogoVariant = 'wordmark' | 'mark' | 'lockup';
 type LogoSize = 'sm' | 'md' | 'lg';
-type LogoTone = 'default' | 'inverse' | 'stadium';
+type LogoTone = 'default' | 'inverse' | 'stadium' | 'touchline';
 
 interface LogoProps {
   variant?: LogoVariant;
@@ -118,11 +121,29 @@ function LockupMark({ size, inverse }: LockupMarkProps) {
   );
 }
 
+function RetroMark({ px, variant }: { px: number; variant: LogoVariant }) {
+  return (
+    <Wrap gap={4}>
+      {variant !== 'wordmark' ? (
+        <Svg width={px * 1.55} height={px + 2} viewBox="0 0 35 24">
+          {STREAMERS.map(({ path, fill }) => (
+            <Path key={fill} d={path} fill={fill} />
+          ))}
+          <Circle cx={23} cy={12} r={11} fill={touchline.cream} stroke={touchline.ink} />
+          <Path d={BALL_PANELS} fill={touchline.ink} />
+        </Svg>
+      ) : null}
+      {variant !== 'mark' ? <TouchlineWordmark size={px} /> : null}
+    </Wrap>
+  );
+}
+
 export function Logo({ variant = 'wordmark', size = 'md', tone = 'default' }: LogoProps) {
   const { word: wordColor, tld: tldColor } = wordmarkColors(tone);
   const isInverse = tone === 'inverse' || tone === 'stadium';
   const monoColor = isInverse ? '#FFFFFF' : 'color';
 
+  if (tone === 'touchline') return <RetroMark px={TOUCHLINE_SIZES[size]} variant={variant} />;
   if (variant === 'lockup') {
     const px = WORDMARK_SIZE[size];
     const markPx = LOCKUP_MARK_SIZE[size];

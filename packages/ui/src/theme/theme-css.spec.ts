@@ -21,6 +21,9 @@ describeFeature(feature, (f) => {
     And('it has a rule for the "quiet" theme', () => {
       expect(css).toContain(':root .t_quiet');
     });
+    And('it has a rule for the "touchline" theme', () => {
+      expect(css).toContain(':root .t_touchline');
+    });
   });
 
   f.Scenario('Theme classes are written to the page', ({ Given, Then }) => {
