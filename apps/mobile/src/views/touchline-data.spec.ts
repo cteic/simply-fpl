@@ -1,9 +1,12 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { expect } from 'vitest';
 
+import { loadLocale, t } from '@simplyfpl/i18n';
+import type { TranslationKey } from '@simplyfpl/i18n';
 import type { FplLeagueStanding, LiveSquadEvent } from '@simplyfpl/types';
 
-import { matchNote, tableRows } from './touchline-data';
+import type { PitchPlayer } from './live-rank-pitch-data';
+import { expansionLabel, matchNote, tableRows } from './touchline-data';
 
 const feature = await loadFeature('./touchline-data.feature');
 
@@ -89,5 +92,42 @@ describeFeature(feature, ({ Scenario }) => {
       expect(result?.note).toContain('3');
       expect(result?.note).toContain('provisional');
     });
+  });
+  Scenario('A promoted vice-captain scores in the projected squad', ({ Given, Then }) => {
+    let event: LiveSquadEvent;
+    Given('a goal priced at four points for a player the pitch shows as captain', () => {
+      event = { ...goal(false), isCaptain: false, pointsDelta: 4 };
+    });
+    Then('Frank names him captain and quotes no points figure', () => {
+      const shown: PitchPlayer = {
+        key: 4,
+        isCaptain: true,
+        name: 'Okafor (C)',
+        detail: 'OAK',
+        position: 'fwd',
+        badge: '16',
+        badgeTone: 'hot',
+        kitUrl: undefined,
+        kitUrl2x: undefined,
+        accentColor: undefined,
+        ownershipPercent: undefined,
+      };
+      const result = matchNote(event, [[shown]], 0);
+      expect(result?.note).toBe('Okafor scores! Your captain.');
+    });
+  });
+  Scenario('The league expansion control follows the locale', ({ Given, Then }) => {
+    Given('the French dictionary is loaded', async () => {
+      await loadLocale('fr');
+    });
+    Then(
+      'the control reads "Afficher les 12" when collapsed and "Afficher moins" when expanded',
+      () => {
+        const french = (key: TranslationKey, vars?: Record<string, string | number>) =>
+          t(key, vars, 'fr');
+        expect(expansionLabel(false, 12, french)).toBe('Afficher les 12');
+        expect(expansionLabel(true, 12, french)).toBe('Afficher moins');
+      }
+    );
   });
 });
