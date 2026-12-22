@@ -71,6 +71,7 @@
   "league_card.position": "{{count}} 人中第 {{rank}}",
   "league_card.position_only": "第 {{rank}}",
   "league_card.show_all": "显示全部 {{count}}",
+  "league_card.show_fewer": "收起",
   "league_card.show_top_10": "显示前 10",
   "league_table.col_gw": "GW",
   "league_table.col_manager": "管理者",

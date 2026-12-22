@@ -25,7 +25,7 @@ import {
 import type { LeagueTableRow } from '@simplyfpl/ui';
 
 import { useBootstrap, useClassicLeague } from '@/queries/fpl';
-import { tableRows } from '@/views/touchline-data';
+import { expansionLabel, tableRows } from '@/views/touchline-data';
 
 function ordinal(n: number): string {
   const tens = n % 100;
@@ -98,6 +98,7 @@ function TrackedLeagueTable(props: TrackedLeagueTableProps) {
   const { data, bootstrap, myEntryId, isExpanded, onToggleExpanded } = props;
   const router = useRouter();
   const isTouchline = useThemeName() === 'touchline';
+  const { t } = useTranslation();
   const totalRows = data.standings.results.length;
   const position = describeLeaguePosition(data.standings.results, myEntryId, {
     complete: !data.standings.has_next,
@@ -134,7 +135,7 @@ function TrackedLeagueTable(props: TrackedLeagueTableProps) {
       {totalRows > collapsedCount ? (
         <XStack>
           <Button tone="ghost" size="sm" onPress={onToggleExpanded}>
-            {isExpanded ? 'Show fewer' : `Show all ${totalRows}`}
+            {expansionLabel(isExpanded, totalRows, t)}
           </Button>
         </XStack>
       ) : null}
@@ -245,7 +246,7 @@ function TouchlineLeague(props: TouchlineLeagueProps) {
           <TouchlineButton
             active={false}
             onPress={onToggleExpanded}
-            label={isExpanded ? 'Show fewer' : `Show all ${totalRows}`}
+            label={expansionLabel(isExpanded, totalRows, t)}
           />
         </XStack>
       ) : null}
