@@ -5,6 +5,7 @@ import { styled, Text, XStack, YStack } from 'tamagui';
 import { t } from '@simplyfpl/i18n';
 
 import { colors } from '../../theme/colors';
+import { TouchlinePill } from './touchline-status';
 
 /**
  * LiveStatusPill
@@ -150,7 +151,8 @@ const DeselectButton = styled(XStack, {
 type MoveDirection = 'up' | 'down' | 'flat';
 type FreshnessTone = 'fresh' | 'stale' | 'cold';
 
-interface LiveStatusPillProps {
+export interface LiveStatusPillProps {
+  retro?: boolean;
   liveLabel: string;
   agoMs?: number | null;
   rank?: number | null;
@@ -302,7 +304,17 @@ function DeselectControl({ onDeselect }: DeselectControlProps) {
   );
 }
 
-export function LiveStatusPill({ href, onDeselect, ...contentProps }: LiveStatusPillProps) {
+export function LiveStatusPill({ href, onDeselect, retro, ...contentProps }: LiveStatusPillProps) {
+  if (retro)
+    return (
+      <TouchlinePill
+        age={toneForAge(contentProps.agoMs)}
+        moveLabel={compactMovement(contentProps.movement ?? 0)}
+        {...contentProps}
+        {...(href ? { href } : {})}
+        {...(onDeselect ? { onDeselect } : {})}
+      />
+    );
   const hasTeam = contentProps.teamId !== null && contentProps.teamId !== undefined;
   const content = <PillContent {...contentProps} />;
 

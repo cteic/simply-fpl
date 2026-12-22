@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from '@simplyfpl/i18n';
-import { FNote, LegalDocument, PageHeader, PageShell } from '@simplyfpl/ui';
+import { LegalDocument, PageHeader, PageShell } from '@simplyfpl/ui';
 import type { LegalSection } from '@simplyfpl/ui';
 
 import { LEGAL_LAST_UPDATED } from '@/content/legal/constants';
@@ -20,7 +20,6 @@ export function LegalDocumentView({ titleKey, sections }: LegalDocumentViewProps
         meta={t('legal.last_updated', { date: LEGAL_LAST_UPDATED })}
       />
       <LegalDocument sections={sections} />
-      <FNote>{t('common.disclaimer')}</FNote>
     </PageShell>
   );
 }

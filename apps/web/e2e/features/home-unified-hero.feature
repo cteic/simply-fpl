@@ -2,7 +2,7 @@ Feature: Home unified dashboard — marketing hero (pre-team-id)
 
   Phase 3 of the single-page architecture. When the unified flag is on and
   no team id is saved, `/` shows a marketing hero — headline, value props,
-  a frozen dashboard screenshot and an entry-id input — instead of the bare
+  a fictional interactive match and an entry-id input — instead of the bare
   search form. Saving a team id transitions to the dashboard.
 
   Background:
@@ -19,3 +19,8 @@ Feature: Home unified dashboard — marketing hero (pre-team-id)
     When I visit the home page with the unified flag override
     And I enter team id "1" in the hero and submit
     Then the unified dashboard contains all three sections
+
+  Scenario: Testing a captain on the landing page stays in the demo
+    When I visit the home page with the unified flag override
+    Then the matchday demo updates the score and table without saving a team
+    And no page error should have occurred

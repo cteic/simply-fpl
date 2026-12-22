@@ -2,37 +2,45 @@
 
 import { useState } from 'react';
 
+import { useThemeName } from 'tamagui';
+
 import { ads } from '@simplyfpl/features';
 import { describeLeaguePosition, getGameweekPhase } from '@simplyfpl/fpl-client';
-import { t } from '@simplyfpl/i18n';
+import { t, useTranslation } from '@simplyfpl/i18n';
 import type { LeaguePosition } from '@simplyfpl/types';
-import { AdSlot, Button, Card, LeagueCard, LeagueTable, Text, XStack, YStack } from '@simplyfpl/ui';
+import {
+  AdSlot,
+  Button,
+  Card,
+  LeagueCard,
+  leagueGaps,
+  LeagueTable,
+  Text,
+  XStack,
+  YStack,
+} from '@simplyfpl/ui';
 import type { LeagueTableRow } from '@simplyfpl/ui';
 
 import { IS_SCOUT_ENABLED } from '@/lib/feature-flags';
 import { useBootstrap, useClassicLeague } from '@/queries/fpl';
 
+import { TouchlineLeague } from './touchline-league';
+
 const AD_FREQUENCY = 8;
 
 /** Where the manager stands, in the terms they would use about a rival. */
-function summariseLeaguePosition(position: LeaguePosition): string {
+function summariseLeaguePosition(
+  position: LeaguePosition,
+  translate: ReturnType<typeof useTranslation>['t'] = t
+): string {
   const parts = [
     position.managers === null
-      ? t('league_card.position_only', { rank: position.rank })
-      : t('league_card.position', { rank: position.rank, count: position.managers }),
+      ? translate('league_card.position_only', { rank: position.rank })
+      : translate('league_card.position', { rank: position.rank, count: position.managers }),
   ];
-  if (position.above) {
-    parts.push(
-      position.above.gap === 0
-        ? t('league_card.level_with', { name: position.above.name })
-        : t('league_card.behind', { gap: position.above.gap, name: position.above.name })
-    );
-  }
-  if (position.below) {
-    parts.push(t('league_card.clear_of', { gap: position.below.gap, name: position.below.name }));
-  }
+  parts.push(...leagueGaps(position, translate));
   if (position.gameweekPlace !== null) {
-    parts.push(t('league_card.gw_place', { place: position.gameweekPlace }));
+    parts.push(translate('league_card.gw_place', { place: position.gameweekPlace }));
   }
   return parts.join(' \u00b7 ');
 }
@@ -132,7 +140,7 @@ function buildStandings({ data, myEntryId, isExpanded }: StandingsInput) {
     chunks.push(rows.slice(i, i + AD_FREQUENCY));
   }
 
-  return { totalRows, position, collapsedCount, chunks };
+  return { totalRows, position, collapsedCount, chunks, visible };
 }
 
 interface LeagueChunksProps {
@@ -228,7 +236,14 @@ function LeagueActions({
   );
 }
 
+function matchupLink(myEntryId: number | undefined) {
+  if (myEntryId === undefined) return undefined;
+  return (theirEntryId: number) => window.location.assign(`/h2h/${myEntryId}/${theirEntryId}`);
+}
+
 export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProps) {
+  const isTouchline = useThemeName() === 'touchline';
+  const { t: translate } = useTranslation();
   const isAdFree = ads.useAdFree();
   const { data, isLoading, error } = useClassicLeague(leagueId);
   const { data: bootstrap } = useBootstrap();
@@ -238,31 +253,37 @@ export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProp
     return <LeagueStatusCard leagueId={leagueId} isLoading={isLoading} error={error} data={data} />;
   }
 
-  const { totalRows, position, collapsedCount, chunks } = buildStandings({
+  const { totalRows, position, collapsedCount, chunks, visible } = buildStandings({
     data,
     myEntryId,
     isExpanded,
   });
-  const phase = bootstrap ? getGameweekPhase(bootstrap) : null;
+  const isLive = bootstrap ? getGameweekPhase(bootstrap) === 'live' : false;
 
-  const onRowClick =
-    myEntryId !== undefined
-      ? (theirEntryId: number) => {
-          window.location.href = `/h2h/${myEntryId}/${theirEntryId}`;
-        }
-      : undefined;
+  const onRowClick = matchupLink(myEntryId);
+  const shared = { position, isLive, isAdFree };
 
   return (
     <YStack gap={6}>
-      <LeagueChunks
-        leagueName={data.league.name}
-        chunks={chunks}
-        totalRows={totalRows}
-        isLive={phase === 'live'}
-        position={position}
-        onRowClick={onRowClick}
-        isAdFree={isAdFree}
-      />
+      {isTouchline ? (
+        <TouchlineLeague
+          name={data.league.name}
+          standings={visible}
+          {...shared}
+          summary={position ? summariseLeaguePosition(position, translate) : undefined}
+          chunkSize={AD_FREQUENCY}
+          myEntryId={myEntryId}
+          onSelect={onRowClick}
+        />
+      ) : (
+        <LeagueChunks
+          leagueName={data.league.name}
+          chunks={chunks}
+          totalRows={totalRows}
+          {...shared}
+          onRowClick={onRowClick}
+        />
+      )}
       <LeagueActions
         leagueId={leagueId}
         totalRows={totalRows}

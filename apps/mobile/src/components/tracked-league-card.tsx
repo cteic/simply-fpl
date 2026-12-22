@@ -3,12 +3,29 @@ import type { ReactNode } from 'react';
 
 import { useRouter } from 'expo-router';
 
+import { useThemeName } from 'tamagui';
+
 import { describeLeaguePosition, getGameweekPhase } from '@simplyfpl/fpl-client';
+import { formatOrdinal, t as translateDefault, useTranslation } from '@simplyfpl/i18n';
 import type { FplBootstrapStatic, FplLeague, LeaguePosition } from '@simplyfpl/types';
-import { Button, Card, LeagueCard, Text, XStack, YStack } from '@simplyfpl/ui';
+import {
+  Button,
+  Card,
+  touchline as ink,
+  LeagueCard,
+  leagueGaps,
+  Text,
+  TouchlineButton,
+  TouchlineFrank,
+  TouchlineTable,
+  TouchlineTitle,
+  XStack,
+  YStack,
+} from '@simplyfpl/ui';
 import type { LeagueTableRow } from '@simplyfpl/ui';
 
 import { useBootstrap, useClassicLeague } from '@/queries/fpl';
+import { expansionLabel, tableRows } from '@/views/touchline-data';
 
 function ordinal(n: number): string {
   const tens = n % 100;
@@ -21,22 +38,15 @@ function ordinal(n: number): string {
 }
 
 /** Where the manager stands, in the terms they would use about a rival. */
-function summariseLeaguePosition(position: LeaguePosition): string {
-  const parts = [
-    position.managers === null
-      ? ordinal(position.rank)
-      : `${ordinal(position.rank)} of ${position.managers}`,
-  ];
-  if (position.above) {
-    parts.push(
-      position.above.gap === 0
-        ? `level with ${position.above.name}`
-        : `${position.above.gap} behind ${position.above.name}`
-    );
-  }
-  if (position.below) parts.push(`${position.below.gap} clear of ${position.below.name}`);
+function summariseLeaguePosition(
+  position: LeaguePosition,
+  translate: ReturnType<typeof useTranslation>['t'] = translateDefault
+): string {
+  const rank = ordinal(position.rank);
+  const parts = [position.managers === null ? rank : rank + ' of ' + String(position.managers)];
+  parts.push(...leagueGaps(position, translate));
   if (position.gameweekPlace !== null) {
-    parts.push(`${ordinal(position.gameweekPlace)} best this GW`);
+    parts.push(ordinal(position.gameweekPlace) + ' best this GW');
   }
   return parts.join(' \u00b7 ');
 }
@@ -84,14 +94,11 @@ interface TrackedLeagueTableProps {
   onToggleExpanded: () => void;
 }
 
-function TrackedLeagueTable({
-  data,
-  bootstrap,
-  myEntryId,
-  isExpanded,
-  onToggleExpanded,
-}: TrackedLeagueTableProps) {
+function TrackedLeagueTable(props: TrackedLeagueTableProps) {
+  const { data, bootstrap, myEntryId, isExpanded, onToggleExpanded } = props;
   const router = useRouter();
+  const isTouchline = useThemeName() === 'touchline';
+  const { t } = useTranslation();
   const totalRows = data.standings.results.length;
   const position = describeLeaguePosition(data.standings.results, myEntryId, {
     complete: !data.standings.has_next,
@@ -106,18 +113,21 @@ function TrackedLeagueTable({
       : data.standings.results.slice(0, collapsedCount);
   const phase = bootstrap ? getGameweekPhase(bootstrap) : null;
 
-  const rows = toLeagueTableRows(visible, myEntryId);
-
   function onRowClick(theirEntryId: number) {
     router.push({ pathname: '/h2h', params: { you: myEntryId, them: theirEntryId } });
   }
+
+  if (isTouchline)
+    return (
+      <TouchlineLeague {...props} {...{ visible, position, myIndex, collapsedCount, onRowClick }} />
+    );
 
   return (
     <YStack gap={6}>
       <LeagueCard
         name={data.league.name}
         meta={`Classic · ${totalRows} managers`}
-        rows={rows}
+        rows={toLeagueTableRows(visible, myEntryId)}
         badge={phase === 'live' ? 'Live' : undefined}
         summary={position ? summariseLeaguePosition(position) : undefined}
         onRowClick={onRowClick}
@@ -125,7 +135,7 @@ function TrackedLeagueTable({
       {totalRows > collapsedCount ? (
         <XStack>
           <Button tone="ghost" size="sm" onPress={onToggleExpanded}>
-            {isExpanded ? 'Show fewer' : `Show all ${totalRows}`}
+            {expansionLabel(isExpanded, totalRows, t)}
           </Button>
         </XStack>
       ) : null}
@@ -136,6 +146,7 @@ function TrackedLeagueTable({
 export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProps) {
   const { data, isLoading, error } = useClassicLeague(leagueId);
   const { data: bootstrap } = useBootstrap();
+  const { t } = useTranslation();
   const [isExpanded, setExpanded] = useState(false);
 
   if (isLoading) {
@@ -154,6 +165,14 @@ export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProp
     );
   }
 
+  if (data.standings.results.length === 0) {
+    return (
+      <LeagueMessageCard fontSize={13} color="colorMuted">
+        {t('league_card.empty')}
+      </LeagueMessageCard>
+    );
+  }
+
   return (
     <TrackedLeagueTable
       data={data}
@@ -162,5 +181,82 @@ export function TrackedLeagueCard({ leagueId, myEntryId }: TrackedLeagueCardProp
       isExpanded={isExpanded}
       onToggleExpanded={() => setExpanded((v) => !v)}
     />
+  );
+}
+
+function TableControls({ onCompare }: { onCompare: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <XStack padding={8} gap={6} alignItems="center">
+      <Text
+        fontFamily="body"
+        fontWeight="700"
+        fontSize={14}
+        color={ink.gold}
+        backgroundColor={ink.slate}
+        flex={1}
+        textAlign="center"
+        paddingVertical={10}
+      >
+        {t('touchline.table')}
+      </Text>
+      <TouchlineButton active={false} label={t('h2h.title')} onPress={onCompare} />
+    </XStack>
+  );
+}
+
+interface TouchlineLeagueProps extends TrackedLeagueTableProps {
+  visible: FplLeague['standings']['results'];
+  position: LeaguePosition | null;
+  myIndex: number;
+  collapsedCount: number;
+  onRowClick: (id: number) => void;
+}
+
+function TouchlineLeague(props: TouchlineLeagueProps) {
+  const {
+    data,
+    myEntryId,
+    isExpanded,
+    onToggleExpanded,
+    visible,
+    position,
+    myIndex,
+    collapsedCount,
+    onRowClick,
+  } = props;
+  const router = useRouter();
+  const { t, locale } = useTranslation();
+  const results = data.standings.results;
+  const totalRows = results.length;
+  const neighbour = results[myIndex - 1] ?? results[myIndex + 1];
+  const meta = position ? formatOrdinal(position.rank, locale) : t('touchline.league');
+  return (
+    <YStack testID="touchline-league">
+      <TouchlineTitle title={data.league.name} meta={meta} />
+      <TableControls
+        onCompare={() => {
+          if (position && neighbour) onRowClick(neighbour.entry);
+          else router.navigate('/h2h');
+        }}
+      />
+      <TouchlineTable rows={tableRows(visible, myEntryId)} onSelect={onRowClick} />
+      {totalRows > collapsedCount ? (
+        <XStack padding={8}>
+          <TouchlineButton
+            active={false}
+            onPress={onToggleExpanded}
+            label={expansionLabel(isExpanded, totalRows, t)}
+          />
+        </XStack>
+      ) : null}
+      {position ? (
+        <TouchlineFrank
+          note={summariseLeaguePosition(position, t)}
+          celebrate={position.movement > 0}
+          onPress={() => router.navigate('/frank')}
+        />
+      ) : null}
+    </YStack>
   );
 }

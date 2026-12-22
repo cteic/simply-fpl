@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { useThemeName } from 'tamagui';
+
 import { liveBattle, liveRank } from '@simplyfpl/features';
 import type { BonusPrediction, LiveRankEstimate, RankDetails } from '@simplyfpl/fpl-client';
 import type { FplEntrySnapshot, FplFixture } from '@simplyfpl/types';
@@ -12,18 +14,12 @@ import {
   captainSummaryFor,
   cohortRowsFor,
   derivePoints,
+  displayedSquadFor,
   movementLabelFor,
   rankDetailsFor,
 } from './live-rank-derive';
 import type { CaptainSummary, LiveRankPoints } from './live-rank-derive';
-import {
-  benchPlayers,
-  defconGwPointsFor,
-  deriveFormation,
-  playersPlayedFor,
-  provisionalBonusTotalFor,
-  rowsForFormation,
-} from './live-rank-squad';
+import { pitchFor } from './live-rank-squad';
 import { buildTiles } from './live-rank-tiles';
 import type { LiveRankTile } from './live-rank-tiles';
 import { toLiveRankReady } from './live-rank-types';
@@ -67,27 +63,6 @@ export interface LiveRankCohortModel {
   shouldShowCohortLoading: boolean;
   cohortRows: CohortTableRow[];
   cohortFallbackText: string;
-}
-
-function pitchFor(ready: LiveRankReady | null, bonusMap: Map<number, BonusPrediction>) {
-  if (!ready) {
-    return {
-      formation: '4–4–2',
-      pitchRows: [],
-      bench: [],
-      provisionalBonusTotal: 0,
-      defconGwPoints: 0,
-      playersPlayed: null,
-    };
-  }
-  return {
-    formation: deriveFormation(ready.picks, ready.bootstrap),
-    pitchRows: rowsForFormation(ready, bonusMap),
-    bench: benchPlayers(ready),
-    provisionalBonusTotal: provisionalBonusTotalFor(ready.picks, bonusMap),
-    defconGwPoints: defconGwPointsFor(ready),
-    playersPlayed: playersPlayedFor(ready),
-  };
 }
 
 function battleFor(
@@ -183,9 +158,12 @@ function useLiveRankData(
     currentGw,
     subsMode,
   });
+  const isTouchline = useThemeName() === 'touchline';
+  const squad = isTouchline ? displayedSquadFor(ready, points) : ready;
+  const squadPoints = isTouchline ? points.displayedPoints : points.livePoints;
   const whatIfProps = useLiveRankWhatIf({
-    ready,
-    livePoints: points.livePoints,
+    ready: squad,
+    livePoints: squadPoints,
     avgEntryScore: points.avgEntryScore,
     bonusMap: points.bonusMap,
     rankForPoints: estimates.rankForPoints,
@@ -197,7 +175,12 @@ function useLiveRankData(
     liveGw,
     fixtures,
     subsMode,
-    setSubsMode,
+    setSubsMode(mode: SubsMode) {
+      if (mode !== subsMode && isTouchline) whatIfProps.onWhatIfClose();
+      setSubsMode(mode);
+    },
+    squad,
+    squadPoints,
     ready,
     points,
     whatIfProps,
@@ -213,13 +196,13 @@ function cohortModelFor(
   pitch: LiveRankPitch,
   captain: CaptainSummary
 ): LiveRankCohortModel {
-  const { cohort, ready, points } = data;
+  const { cohort, ready } = data;
   return {
     shouldShowCohortLoading: cohort.shouldShowCohortLoading,
     cohortRows: cohortRowsFor({
       aggregates: cohort.aggregates,
       isReady: ready !== null,
-      livePoints: points.livePoints,
+      livePoints: data.squadPoints,
       playersPlayed: pitch.playersPlayed,
       captainPointsValue: captain.captainPointsValue,
     }),
@@ -298,8 +281,12 @@ export function useLiveRankModel(entryId: number, dataOverride: LiveRankDataOver
   const { snapshot, ready, points } = data;
   const hero = useHeroModel({ entryId, dataOverride, data, estimates });
   const toasts = useSquadAlerts(dataOverride, snapshot, data.liveGw);
-  const pitch = pitchFor(ready, points.bonusMap);
-  const captain = captainSummaryFor(ready);
+  const pitch = pitchFor(
+    data.squad,
+    points.bonusMap,
+    data.squad !== ready ? ready?.picks : undefined
+  );
+  const captain = captainSummaryFor(data.squad);
   const pitchProps = pitchPropsFor(data, pitch, hero.currentGw);
   return {
     isSnapshotError: data.isSnapshotError,
@@ -312,6 +299,12 @@ export function useLiveRankModel(entryId: number, dataOverride: LiveRankDataOver
     tiles: tilesFor(data, pitch, captain),
     cohort: cohortModelFor(data, pitch, captain),
     pitchProps,
+    score: {
+      hero,
+      points: ready ? points.displayedPoints : null,
+      leagues: dataOverride ? undefined : snapshot?.entry.leagues?.classic,
+      latest: toasts.squadEvents[0],
+    },
     battle: battleFor(ready, data.fixtures, points.bonusMap),
   };
 }

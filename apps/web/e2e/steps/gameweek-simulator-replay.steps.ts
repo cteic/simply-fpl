@@ -125,9 +125,10 @@ When('I open the live-rank view for the replay scenario', async ({ page }) => {
 });
 
 Then('the GW points tile should change across at least two replayed frames', async ({ page }) => {
-  const gwPointsTile = page.getByText('GW Points').first().locator('..');
+  const gwPointsTile = page.getByText('GW Points').filter({ visible: true }).first().locator('..');
 
   await expect(gwPointsTile).not.toContainText('—', { timeout: 10_000 });
+  await expect(gwPointsTile).toContainText(/\d/, { timeout: 10_000 });
   const afterFirstFrame = await gwPointsTile.innerText();
   const firstPoints = parseInt(afterFirstFrame.replace(/\D/g, ''), 10);
   expect(firstPoints).toBeGreaterThan(0);

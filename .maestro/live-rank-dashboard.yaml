@@ -10,7 +10,11 @@ tags:
   - pr
 ---
 - runFlow: subflows/fresh-launch.yaml
+- assertVisible:
+    id: 'touchline-intro'
 - runFlow: subflows/save-team.yaml
+- assertNotVisible:
+    id: 'touchline-intro'
 - assertVisible:
     id: 'screen-home'
 - assertVisible: 'est. live rank'

@@ -35,3 +35,10 @@ Feature: Header More menu
     And every menu entry is a link with an href, so Tab reaches it
     And pressing Escape closes the menu and returns focus to the More button
     And pressing Tab keeps the browser default
+
+  Scenario: A team ID alone unlocks the Touchline shortcuts and theme switcher
+    Given a saved team without a signed-in session
+    When the Touchline header renders with a theme picker
+    Then the header links home and offers More
+    And the dock highlights leagues while viewing rivals
+    And opening More exposes the current theme and three alternatives

@@ -168,6 +168,10 @@ Then('the header rank pill and the main scoreboard show the same live rank', asy
 });
 
 Then('the resolved state matches the snapshot {string}', async ({ page }, name: string) => {
+  // The pitch and the rivals card fill in after the rank does, and each
+  // changes the page height. Wait for both to settle.
+  await expect(page.getByText('Saka').first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Loading rival picks…')).toHaveCount(0, { timeout: 20_000 });
   await page.evaluate(() => document.fonts.ready).catch(() => undefined);
   await expect(page).toHaveScreenshot(`${name}.png`, {
     fullPage: true,

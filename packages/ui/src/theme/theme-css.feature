@@ -9,6 +9,7 @@ Feature: Theme tokens reach the web page
     Then it has a rule for the "stadium" theme
     And it has a rule for the "bold" theme
     And it has a rule for the "quiet" theme
+    And it has a rule for the "touchline" theme
 
   Scenario: Theme classes are written to the page
     Given the Tamagui settings

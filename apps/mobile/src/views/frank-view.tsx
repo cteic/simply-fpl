@@ -1,5 +1,17 @@
+import { useThemeName } from 'tamagui';
+
 import { auth } from '@simplyfpl/features';
-import { Card, FNote, SectionHeader, Skeleton, Text, XStack, YStack } from '@simplyfpl/ui';
+import { useTranslation } from '@simplyfpl/i18n';
+import {
+  Card,
+  FNote,
+  SectionHeader,
+  Skeleton,
+  Text,
+  TouchlineFrank,
+  XStack,
+  YStack,
+} from '@simplyfpl/ui';
 
 import { Screen } from '@/components/screen';
 import { useFrankWeekly } from '@/queries/frank';
@@ -176,15 +188,23 @@ function WeeklyContent() {
 
 export function FrankView() {
   const { isPro } = useAuth();
+  const isTouchline = useThemeName() === 'touchline';
+  const { t } = useTranslation();
 
   return (
     <Screen testID="screen-frank" topInset>
-      <XStack alignItems="center" gap={10} marginBottom={4}>
-        <Text fontFamily="body" fontSize={21} fontWeight="600" color="color">
-          Frank
-        </Text>
-        <AiChip />
-      </XStack>
+      {isTouchline ? (
+        <YStack marginHorizontal={-12} marginTop={-6}>
+          <TouchlineFrank note={t('touchline.week_copy')} />
+        </YStack>
+      ) : (
+        <XStack alignItems="center" gap={10} marginBottom={4}>
+          <Text fontFamily="body" fontSize={21} fontWeight="600" color="color">
+            Frank
+          </Text>
+          <AiChip />
+        </XStack>
+      )}
 
       {isPro ? <WeeklyContent /> : <ProGate />}
 

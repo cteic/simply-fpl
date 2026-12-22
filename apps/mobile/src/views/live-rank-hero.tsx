@@ -262,7 +262,7 @@ export interface HeroCardProps extends HeroStatusRowProps, HeroLabelRowProps {
 }
 
 export function HeroCard(props: HeroCardProps) {
-  const { entryId, onChangeTeam, heroRank, targets, sparkPoints, seasonLine, isLoading } = props;
+  const { entryId, onChangeTeam, heroRank } = props;
   // Quiet puts the hero on a light surface, where the white stadium lockup
   // would vanish.
   const themeName = resolveThemeName(useThemeName());
@@ -293,6 +293,15 @@ export function HeroCard(props: HeroCardProps) {
         marginTop={0}
       />
 
+      <RankExtras {...props} />
+    </FeatureSurface>
+  );
+}
+
+export function RankExtras(props: HeroCardProps) {
+  const { targets, sparkPoints, seasonLine, isLoading } = props;
+  return (
+    <>
       <HeroStatusRow {...props} />
 
       {targets ? <RankTargetsRow targets={targets} /> : null}
@@ -303,6 +312,6 @@ export function HeroCard(props: HeroCardProps) {
       <XStack marginTop={6}>
         <RefreshBar paused={isLoading} />
       </XStack>
-    </FeatureSurface>
+    </>
   );
 }

@@ -2,8 +2,8 @@ import type { ThemeName } from '@simplyfpl/types';
 
 export type { ThemeName };
 
-export const THEME_NAMES: readonly ThemeName[] = ['stadium', 'bold', 'quiet'];
-export const DEFAULT_THEME: ThemeName = 'stadium';
+export const THEME_NAMES: readonly ThemeName[] = ['touchline', 'stadium', 'bold', 'quiet'];
+export const DEFAULT_THEME: ThemeName = 'touchline';
 export const THEME_STORAGE_KEY = 'simplyfpl:theme';
 
 export interface ThemeStore {
@@ -12,7 +12,7 @@ export interface ThemeStore {
 }
 
 export function isThemeName(value: unknown): value is ThemeName {
-  return value === 'stadium' || value === 'bold' || value === 'quiet';
+  return THEME_NAMES.some((name) => value === name);
 }
 
 export function readStoredTheme(store: ThemeStore | null | undefined): ThemeName {

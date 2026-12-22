@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useThemeName } from 'tamagui';
 
 import { liveRank } from '@simplyfpl/features';
 import { seasonSparklinePoints } from '@simplyfpl/fpl-client';
-import { FNote, Text, XStack, YStack } from '@simplyfpl/ui';
+import { FNote, TeamPill, Text, XStack, YStack } from '@simplyfpl/ui';
 
 import { SPARKLINE_HEIGHT, SPARKLINE_WIDTH } from '@/components/rank-sparkline';
 import { Screen } from '@/components/screen';
@@ -31,6 +32,7 @@ import {
 } from '@/views/live-rank-summary';
 import type { ReadyInputs } from '@/views/live-rank-summary';
 import { buildCohortRows, buildTiles, gwSubLabel } from '@/views/live-rank-tiles';
+import { TouchlineHome } from '@/views/touchline-home';
 
 const {
   selectActiveEstimate,
@@ -87,12 +89,16 @@ function useLiveRankSources(entryId: number) {
 
 type LiveRankSources = ReturnType<typeof useLiveRankSources>;
 
-function pitchData(sources: LiveRankSources, bonusMap: Parameters<typeof rowsForFormation>[1]) {
+function pitchData(
+  sources: LiveRankSources,
+  bonusMap: Parameters<typeof rowsForFormation>[1],
+  originalPicks?: LiveRankSources['picks']
+) {
   const { picks, bootstrap, liveGw } = sources;
   const inputs = picks && bootstrap && liveGw ? { picks, bootstrap, liveGw } : null;
   return {
     formation: picks && bootstrap ? deriveFormation(picks, bootstrap) : '4–4–2',
-    pitchRows: inputs ? rowsForFormation(inputs, bonusMap) : [],
+    pitchRows: inputs ? rowsForFormation(inputs, bonusMap, originalPicks ?? undefined) : [],
     bench: inputs ? benchPlayers(inputs) : [],
   };
 }
@@ -156,18 +162,34 @@ function deriveTiles(sources: LiveRankSources, points: PointsView, ready: ReadyI
   return { tiles, cohortRows };
 }
 
-function deriveLiveRankView(sources: LiveRankSources, subsMode: SubsMode) {
+function teamDetails(entry: LiveRankSources['entry']) {
+  return {
+    preGwRank: entry?.summary_overall_rank ?? 0,
+    teamName: entry?.name ?? '—',
+    league: entry?.leagues?.classic.find((league) => league.league_type !== 's'),
+  };
+}
+
+function deriveLiveRankView(sources: LiveRankSources, subsMode: SubsMode, isTouchline: boolean) {
   const { entry, fixtures } = sources;
   const ready = toReadyInputs(sources);
-  const { bonusMap, battle, livePoints, postSubsPoints } = computePoints(ready, fixtures);
+  const { bonusMap, battle, livePoints, postSubsPoints, projectedPicks } = computePoints(
+    ready,
+    fixtures
+  );
   const hasAutosubs = postSubsPoints !== livePoints;
-  const pitch = pitchData(sources, bonusMap);
+  const isShowingPostSubs = hasAutosubs && subsMode === 'post';
+  const shouldProject = isTouchline && isShowingPostSubs && projectedPicks !== null;
+  const pitch = shouldProject
+    ? pitchData({ ...sources, picks: projectedPicks }, bonusMap, sources.picks)
+    : pitchData(sources, bonusMap);
+  const displayedSquad = shouldProject && ready ? { ...ready, picks: projectedPicks } : ready;
   const points: PointsView = {
     isReady: ready !== null,
     livePoints,
     postSubsPoints,
     hasAutosubs,
-    isShowingPostSubs: hasAutosubs && subsMode === 'post',
+    isShowingPostSubs,
     // No estimate means the gameweek has finished and FPL has published the real
     // overall rank, so show that rather than an empty hero.
     isGwFinished: isGameweekFinished(sources),
@@ -181,9 +203,9 @@ function deriveLiveRankView(sources: LiveRankSources, subsMode: SubsMode) {
     isReady: points.isReady,
     battle,
     hasAutosubs,
-    preGwRank: entry?.summary_overall_rank ?? 0,
-    teamName: entry?.name ?? '—',
-    provisionalBonusTotal: provisionalBonusTotal(ready, bonusMap),
+    ...teamDetails(entry),
+    provisionalBonusTotal: provisionalBonusTotal(displayedSquad, bonusMap),
+    displayedPoints: points.isShowingPostSubs ? postSubsPoints : livePoints,
   };
 }
 
@@ -220,10 +242,8 @@ function DashboardFooter({ onChangeTeam }: { onChangeTeam: () => void }) {
   );
 }
 
-export function LiveRankDashboard({ entryId, onChangeTeam }: LiveRankDashboardProps) {
-  const sources = useLiveRankSources(entryId);
+function seasonDetails(sources: LiveRankSources) {
   const { story } = sources;
-  const insets = useSafeAreaInsets();
   const sparkPoints = story
     ? seasonSparklinePoints(story.trajectory, {
         width: SPARKLINE_WIDTH,
@@ -231,32 +251,47 @@ export function LiveRankDashboard({ entryId, onChangeTeam }: LiveRankDashboardPr
       })
     : null;
   const seasonLine = story ? describeSeason(story) : null;
+  return { sparkPoints, seasonLine };
+}
+
+export function LiveRankDashboard({ entryId, onChangeTeam }: LiveRankDashboardProps) {
+  const isTouchline = useThemeName() === 'touchline';
+  const sources = useLiveRankSources(entryId);
+  const insets = useSafeAreaInsets();
   const [subsMode, setSubsMode] = useState<SubsMode>('pre');
 
   if (sources.isError) {
     return <LoadError onChangeTeam={onChangeTeam} />;
   }
 
-  const view = deriveLiveRankView(sources, subsMode);
+  const view = deriveLiveRankView(sources, subsMode, isTouchline);
+  const hero = {
+    ...view,
+    entryId,
+    onChangeTeam,
+    subsMode,
+    onChangeSubsMode: setSubsMode,
+    currentGw: sources.currentGw,
+    isLoading: sources.isLoading,
+    agoMs: sources.agoMs,
+    targets: sources.targets,
+    ...seasonDetails(sources),
+  };
 
   return (
     <YStack flex={1}>
-      <Screen testID="screen-home" topInset>
-        <HeroCard
-          {...view}
-          entryId={entryId}
-          onChangeTeam={onChangeTeam}
-          subsMode={subsMode}
-          onChangeSubsMode={setSubsMode}
-          currentGw={sources.currentGw}
-          isLoading={sources.isLoading}
-          agoMs={sources.agoMs}
-          targets={sources.targets}
-          sparkPoints={sparkPoints}
-          seasonLine={seasonLine}
-        />
+      <Screen
+        testID="screen-home"
+        topInset
+        headerAction={<TeamPill teamId={entryId} onPress={onChangeTeam} />}
+      >
+        {isTouchline ? (
+          <TouchlineHome {...hero} event={sources.squadEvents[0]} />
+        ) : (
+          <HeroCard {...hero} />
+        )}
         <StatTiles tiles={view.tiles} />
-        <LivePitch {...view} currentGw={sources.currentGw} />
+        {isTouchline ? null : <LivePitch {...view} currentGw={sources.currentGw} />}
         <CohortSection rows={view.cohortRows} />
         <BattleSection battle={view.battle} />
         <DashboardFooter onChangeTeam={onChangeTeam} />

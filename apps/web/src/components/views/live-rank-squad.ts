@@ -157,7 +157,8 @@ function buildStarter(
 
 export function rowsForFormation(
   { picks, bootstrap, liveGw }: SquadInput,
-  bonusMap: Map<number, BonusPrediction>
+  bonusMap: Map<number, BonusPrediction>,
+  originalPicks?: FplEntryGameweekPicks
 ): LivePitchPlayer[][] {
   const lookups = buildLookups(bootstrap, liveGw);
 
@@ -177,7 +178,12 @@ export function rowsForFormation(
   }
 
   function build(picksOfRow: typeof starters) {
-    return picksOfRow.map((pick) => buildStarter(pick, lookups, bonusMap));
+    return picksOfRow.map((pick) => {
+      const player = buildStarter(pick, lookups, bonusMap);
+      if (!originalPicks) return player;
+      const isSub = originalPicks.picks.some((p) => p.element === pick.element && p.position > 11);
+      return { ...player, isSub };
+    });
   }
 
   const rows = [build(grouped.gk), build(grouped.def), build(grouped.mid), build(grouped.fwd)];
@@ -255,4 +261,29 @@ export function playersPlayedFor({ picks, liveGw }: SquadInput): number {
   return picks.picks.filter(
     (p) => p.position <= 11 && (liveById.get(p.element)?.stats.minutes ?? 0) > 0
   ).length;
+}
+
+export function pitchFor(
+  ready: SquadInput | null,
+  bonusMap: Map<number, BonusPrediction>,
+  originalPicks?: FplEntryGameweekPicks
+) {
+  if (!ready) {
+    return {
+      formation: '4–4–2',
+      pitchRows: [],
+      bench: [],
+      provisionalBonusTotal: 0,
+      defconGwPoints: 0,
+      playersPlayed: null,
+    };
+  }
+  return {
+    formation: deriveFormation(ready.picks, ready.bootstrap),
+    pitchRows: rowsForFormation(ready, bonusMap, originalPicks),
+    bench: benchPlayers(ready),
+    provisionalBonusTotal: provisionalBonusTotalFor(ready.picks, bonusMap),
+    defconGwPoints: defconGwPointsFor(ready),
+    playersPlayed: playersPlayedFor(ready),
+  };
 }

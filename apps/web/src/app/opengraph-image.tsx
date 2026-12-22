@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-export const alt = 'SimplyFPL — Fastest live-rank companion for Fantasy Premier League';
+export const alt = 'SimplyFPL: Fastest live-rank companion for Fantasy Premier League';
 
 const PAGE_STYLE: CSSProperties = {
   width: '100%',

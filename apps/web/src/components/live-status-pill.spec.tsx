@@ -1,8 +1,11 @@
 import { isValidElement } from 'react';
 
+import { renderToString } from 'react-dom/server';
+import { TamaguiProvider } from 'tamagui';
 import { describe, expect, it } from 'vitest';
 
 import { LiveStatusPill } from '@simplyfpl/ui';
+import config from '@simplyfpl/ui/tamagui.config';
 
 function isFunctionComponent(type: unknown): type is (props: unknown) => unknown {
   return typeof type === 'function';
@@ -65,5 +68,29 @@ describe('LiveStatusPill', () => {
   it('omits the team segment when no team id is provided', () => {
     const text = collectText(LiveStatusPill({ liveLabel: 'Live', rank: null }));
     expect(text).not.toContain('Team');
+  });
+
+  it('keeps the rank, team switch and countdown in the Touchline header', () => {
+    const markup = renderToString(
+      <TamaguiProvider config={config} defaultTheme="touchline">
+        <LiveStatusPill
+          retro
+          liveLabel="GW13 Live"
+          rank={124356}
+          movement={13000}
+          direction="up"
+          teamId={1234567}
+          onDeselect={() => undefined}
+          deadlineLabel="GW14"
+          deadlineCountdown="12m"
+          href="/"
+        />
+      </TamaguiProvider>
+    );
+    expect(markup).toContain('live-status-pill-rank');
+    expect(markup).toContain('124,356');
+    expect(markup).toContain('13k');
+    expect(markup).toContain('GW14');
+    expect(markup).toContain('aria-label="Deselect team"');
   });
 });

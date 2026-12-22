@@ -25,15 +25,20 @@ export const TRAINING_ONLY_CRAWLERS = [
  * allowed on purpose — blocking them removes SimplyFPL from AI answers.
  */
 export const CITATION_CRAWLERS = [
-  'ClaudeBot',
-  'Google-Extended',
+  'Googlebot',
+  'Bingbot',
   'GPTBot',
   'OAI-SearchBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
   'PerplexityBot',
+  'Google-Extended',
 ] as const;
 
 const CONTENT_SIGNALS_PREAMBLE = [
-  '# Content Signals Policy — https://developers.cloudflare.com/ai-crawl-control/',
+  '# Content Signals Policy: https://developers.cloudflare.com/ai-crawl-control/',
   '#',
   '# As a condition of accessing this website, you agree to abide by the',
   '# following content signals:',
@@ -63,10 +68,16 @@ const CONTENT_SIGNALS_PREAMBLE = [
 ];
 
 const CITATION_CRAWLER_NOTE = [
-  '# Search, citation and grounding crawlers are allowed on purpose:',
-  `# ${CITATION_CRAWLERS.join(', ')}.`,
-  '# Do not add Disallow groups for them — being cited in AI answers is the',
-  '# point. ai-train=no above is what reserves training rights.',
+  '# Search, citation and grounding crawlers are allowed on purpose and named',
+  '# in their own group, so no wildcard rule can be read as excluding them.',
+  '# Do not add Disallow: / groups for them. Being cited in AI answers is the',
+  '# point. ai-train=no is what reserves training rights.',
+];
+
+const PUBLIC_ACCESS_RULES = [
+  'Content-Signal: search=yes, ai-input=yes, ai-train=no',
+  'Allow: /',
+  ...DISALLOWED_PATHS.map((path) => `Disallow: ${path}`),
 ];
 
 export interface RobotsTxtOptions {
@@ -77,7 +88,7 @@ export interface RobotsTxtOptions {
 export function buildRobotsTxt({ siteUrl, isProduction }: RobotsTxtOptions): string {
   if (!isProduction) {
     return [
-      '# Non-production deployment — keep it out of every index.',
+      '# Non-production deployment: keep it out of every index.',
       'User-agent: *',
       'Disallow: /',
       '',
@@ -94,14 +105,14 @@ export function buildRobotsTxt({ siteUrl, isProduction }: RobotsTxtOptions): str
     ...CONTENT_SIGNALS_PREAMBLE,
     '',
     'User-agent: *',
-    'Content-Signal: search=yes, ai-input=yes, ai-train=no',
-    'Allow: /',
-    ...DISALLOWED_PATHS.map((path) => `Disallow: ${path}`),
+    ...PUBLIC_ACCESS_RULES,
     '',
-    '# Training-only crawlers — no search or citation benefit, so no access.',
-    ...trainingCrawlerGroups,
     ...CITATION_CRAWLER_NOTE,
+    ...CITATION_CRAWLERS.map((userAgent) => `User-agent: ${userAgent}`),
+    ...PUBLIC_ACCESS_RULES,
     '',
+    '# Training-only crawlers: no search or citation benefit, so no access.',
+    ...trainingCrawlerGroups,
     `Host: ${siteUrl}`,
     `Sitemap: ${siteUrl}/sitemap.xml`,
     '',

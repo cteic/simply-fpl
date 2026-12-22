@@ -10,21 +10,38 @@ const INTL_LOCALE: Record<SupportedLocale, string> = {
   ja: 'ja-JP',
 };
 
-export function formatNumber(value: number, locale: SupportedLocale): string {
-  return new Intl.NumberFormat(INTL_LOCALE[locale]).format(value);
+export function formatNumber(
+  value: number,
+  locale: SupportedLocale,
+  fractionDigits?: number
+): string {
+  const options =
+    fractionDigits === undefined
+      ? undefined
+      : { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits };
+  return new Intl.NumberFormat(INTL_LOCALE[locale], options).format(value);
+}
+
+function englishOrdinalSuffix(value: number): string {
+  const lastTwo = Math.abs(value) % 100;
+  if (lastTwo >= 11 && lastTwo <= 13) return 'th';
+  const last = lastTwo % 10;
+  if (last === 1) return 'st';
+  if (last === 2) return 'nd';
+  if (last === 3) return 'rd';
+  return 'th';
+}
+
+function ordinalSuffix(value: number, locale: SupportedLocale): string {
+  if (locale === 'en') return englishOrdinalSuffix(value);
+  if (locale === 'fr') return Math.abs(value) === 1 ? 'er' : 'e';
+  if (locale === 'de') return '.';
+  if (locale === 'es') return '.º';
+  return '';
 }
 
 export function formatOrdinal(value: number, locale: SupportedLocale): string {
-  const fmt = new Intl.PluralRules(INTL_LOCALE[locale], { type: 'ordinal' });
-  const rule = fmt.select(value);
-  const suffixes: Record<string, Record<string, string>> = {
-    'en-GB': { one: 'st', two: 'nd', few: 'rd', other: 'th' },
-    'fr-FR': { one: 'er', other: 'e' },
-    'de-DE': { other: '.' },
-    'es-ES': { other: '.º' },
-  };
-  const suffix = suffixes[INTL_LOCALE[locale]]?.[rule] ?? '';
-  return `${value}${suffix}`;
+  return `${value}${ordinalSuffix(value, locale)}`;
 }
 
 export function formatDate(

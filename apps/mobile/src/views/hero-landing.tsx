@@ -7,10 +7,22 @@ import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { fplClient, parseEntryId } from '@simplyfpl/fpl-client';
-import { Input, Logo, PitchBackground, TeamIdHelp, Text, XStack, YStack } from '@simplyfpl/ui';
+import { useTranslation } from '@simplyfpl/i18n';
+import {
+  Input,
+  Logo,
+  PitchBackground,
+  TeamIdHelp,
+  Text,
+  touchline,
+  XStack,
+  YStack,
+} from '@simplyfpl/ui';
 
 import { StadiumGradient } from '@/components/stadium-gradient';
+import { useMobileThemeMode } from '@/lib/mobile-theme-provider';
 import { HERO_FEATURE_CARD } from '@/views/hero-feature-layout';
+import { TouchlineIntro } from '@/views/touchline-intro';
 
 const HERO_COPY = {
   eyebrow: 'Live FPL companion',
@@ -81,7 +93,7 @@ function useTeamIdSubmit(onSave: (entryId: number) => void) {
     onSave(id);
   }
 
-  return { input, setInput, error, isChecking, handleSubmit };
+  return { input, onChangeInput: setInput, error, isChecking, onSubmit: handleSubmit };
 }
 
 function HeroHeadline() {
@@ -126,13 +138,18 @@ function HeroHeadline() {
 
 interface TeamIdFormProps {
   input: string;
+  retro?: boolean;
   onChangeInput: (value: string) => void;
   error: string | null;
   isChecking: boolean;
   onSubmit: () => Promise<void>;
 }
 
-function TeamIdForm({ input, onChangeInput, error, isChecking, onSubmit }: TeamIdFormProps) {
+function TeamIdForm(props: TeamIdFormProps) {
+  const { input, onChangeInput, error, isChecking, onSubmit, retro = false } = props;
+  const { t } = useTranslation();
+  const label = retro ? t('hero.cta') : HERO_COPY.ctaLabel;
+  const checking = retro ? t('hero.cta_checking') : HERO_COPY.ctaLabelChecking;
   return (
     <YStack width="100%" gap={10} marginTop={6}>
       <Input
@@ -142,7 +159,9 @@ function TeamIdForm({ input, onChangeInput, error, isChecking, onSubmit }: TeamI
         onSubmitEditing={() => {
           void onSubmit();
         }}
-        placeholder={HERO_COPY.inputPlaceholder}
+        aria-label={t('touchline.id')}
+        placeholder={retro ? t('hero.input_placeholder') : HERO_COPY.inputPlaceholder}
+        placeholderTextColor={touchline.pale}
         fontFamily="mono"
         fontSize={15}
         minHeight={48}
@@ -158,13 +177,15 @@ function TeamIdForm({ input, onChangeInput, error, isChecking, onSubmit }: TeamI
         fontSize={15}
         fontWeight="700"
         color="#0B4F49"
-        backgroundColor="#34D399"
+        backgroundColor={retro ? touchline.gold : '#34D399'}
+        role="button"
+        aria-disabled={isChecking}
         paddingHorizontal={24}
         paddingVertical={14}
         borderRadius={8}
         opacity={`${isChecking ? 0.7 : 1} press:0.85`}
       >
-        {isChecking ? HERO_COPY.ctaLabelChecking : `${HERO_COPY.ctaLabel} →`}
+        {isChecking ? checking : `${label} →`}
       </Text>
       {error ? (
         <Text fontFamily="body" fontSize={12} color="#FCA5A5" textAlign="center">
@@ -235,8 +256,10 @@ function HeroFooter() {
 
 export function HeroLanding({ onSave }: HeroLandingProps) {
   const insets = useSafeAreaInsets();
-  const { input, setInput, error, isChecking, handleSubmit } = useTeamIdSubmit(onSave);
-
+  const { theme } = useMobileThemeMode();
+  const formState = useTeamIdSubmit(onSave);
+  const form = <TeamIdForm {...formState} retro={theme === 'touchline'} />;
+  if (theme === 'touchline') return <TouchlineIntro>{form}</TouchlineIntro>;
   return (
     <>
       <StatusBar style="light" />
@@ -267,14 +290,7 @@ export function HeroLanding({ onSave }: HeroLandingProps) {
 
             <HeroHeadline />
 
-            <TeamIdForm
-              input={input}
-              onChangeInput={setInput}
-              error={error}
-              isChecking={isChecking}
-              onSubmit={handleSubmit}
-            />
-
+            {form}
             <HeroFooter />
           </YStack>
         </StadiumGradient>

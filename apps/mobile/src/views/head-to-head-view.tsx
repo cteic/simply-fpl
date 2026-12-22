@@ -1,10 +1,13 @@
 import { useState } from 'react';
 
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+
+import { useThemeName } from 'tamagui';
 
 import { h2h } from '@simplyfpl/features';
 import type { H2hPlayer, H2hResult } from '@simplyfpl/features/h2h';
 import { getCurrentGameweek, parseEntryId } from '@simplyfpl/fpl-client';
+import { useTranslation } from '@simplyfpl/i18n';
 import {
   Button,
   Card,
@@ -14,6 +17,8 @@ import {
   SectionHeader,
   styled,
   Text,
+  TouchlineFrank,
+  TouchlineTitle,
   XStack,
   YStack,
 } from '@simplyfpl/ui';
@@ -147,18 +152,11 @@ function HeadToHeadInner({
     );
   }
 
-  const { you, them, scoreDelta, differentialYou, differentialThem, commonPicks } = result;
+  const { you, them, differentialYou, differentialThem, commonPicks } = result;
 
   return (
     <Screen testID="screen-h2h" topInset>
-      <PageHeader
-        compact
-        tone="stadium"
-        title="Head to Head"
-        meta={`${you.managerName || you.teamName} vs ${them.managerName || them.teamName} · GW${currentGw ?? '—'}`}
-      />
-
-      <Scoreboard you={you} them={them} scoreDelta={scoreDelta} />
+      <MatchSummary result={result} currentGw={currentGw} />
       <PitchSide side={you} label="You" />
       <PitchSide side={them} label="Them" />
 
@@ -176,6 +174,40 @@ function HeadToHeadInner({
 
       <FNote>Live GW points refresh every 60s. Bonus shown is provisional until confirmed.</FNote>
     </Screen>
+  );
+}
+
+function MatchSummary({ result, currentGw }: { result: H2hResult; currentGw: number | null }) {
+  const isTouchline = useThemeName() === 'touchline';
+  const router = useRouter();
+  const { t } = useTranslation();
+  const { you, them, scoreDelta } = result;
+  const meta = `${you.managerName || you.teamName} vs ${them.managerName || them.teamName} · GW${currentGw ?? '—'}`;
+  const scoreboard = <Scoreboard you={you} them={them} scoreDelta={scoreDelta} />;
+  if (!isTouchline) {
+    return (
+      <>
+        <PageHeader compact tone="stadium" title="Head to Head" meta={meta} />
+        {scoreboard}
+      </>
+    );
+  }
+  const gap = Math.abs(scoreDelta);
+  const direction = scoreDelta > 0 ? 'clear of' : 'behind';
+  const note =
+    gap === 0
+      ? `Level with ${them.teamName} this gameweek.`
+      : `${gap} ${direction} ${them.teamName} this gameweek. That's after transfer hits.`;
+  return (
+    <YStack marginHorizontal={-12} marginTop={-6} gap={6}>
+      <TouchlineTitle title={t('h2h.title')} meta={meta} />
+      {scoreboard}
+      <TouchlineFrank
+        note={note}
+        celebrate={scoreDelta > 0}
+        onPress={() => router.navigate('/frank')}
+      />
+    </YStack>
   );
 }
 

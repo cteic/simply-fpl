@@ -2,7 +2,7 @@
   "name": "simplyfpl-mono",
   "author": "SimplyFPL",
   "description": "SimplyFPL monorepo — FPL companion app",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -58,7 +58,7 @@
     "typescript": "5.9.3"
   },
   "engines": {
-    "node": ">=22.0.0",
+    "node": ">=22.12.0",
     "pnpm": ">=12.23.0",
     "npm": "please-use-pnpm",
     "yarn": "please-use-pnpm"

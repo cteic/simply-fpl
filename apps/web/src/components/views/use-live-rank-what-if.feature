@@ -9,3 +9,9 @@ Feature: What if? on the live-rank page
     When What if? moves the armband to that starter
     Then the simulated score counts the provisional bonus
     And the rank change comes from the live-rank estimator, not 700 places a point
+
+  Scenario: Post-subs uses the projected eleven for the pitch and simulator
+    Given my captain did not play and my first outfield substitute scored eight
+    When I view the Touchline post-subs score
+    Then the substitute starts, the vice takes the armband and the captain joins the bench
+    And trying that substitute as captain adds four and leaves the saved squad intact

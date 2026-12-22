@@ -18,7 +18,13 @@
       "explain": [
         {
           "fixture": 101,
-          "stats": []
+          "stats": [
+            {
+              "identifier": "minutes",
+              "points": 2,
+              "value": 90
+            }
+          ]
         }
       ]
     },
@@ -40,7 +46,13 @@
       "explain": [
         {
           "fixture": 101,
-          "stats": []
+          "stats": [
+            {
+              "identifier": "minutes",
+              "points": 2,
+              "value": 90
+            }
+          ]
         }
       ]
     },
@@ -62,7 +74,13 @@
       "explain": [
         {
           "fixture": 101,
-          "stats": []
+          "stats": [
+            {
+              "identifier": "minutes",
+              "points": 2,
+              "value": 90
+            }
+          ]
         }
       ]
     },
@@ -84,7 +102,13 @@
       "explain": [
         {
           "fixture": 101,
-          "stats": []
+          "stats": [
+            {
+              "identifier": "minutes",
+              "points": 2,
+              "value": 90
+            }
+          ]
         }
       ]
     },
@@ -106,7 +130,13 @@
       "explain": [
         {
           "fixture": 101,
-          "stats": []
+          "stats": [
+            {
+              "identifier": "minutes",
+              "points": 2,
+              "value": 70
+            }
+          ]
         }
       ]
     },
@@ -128,7 +158,13 @@
       "explain": [
         {
           "fixture": 101,
-          "stats": []
+          "stats": [
+            {
+              "identifier": "minutes",
+              "points": 2,
+              "value": 90
+            }
+          ]
         }
       ]
     },
@@ -150,7 +186,13 @@
       "explain": [
         {
           "fixture": 101,
-          "stats": []
+          "stats": [
+            {
+              "identifier": "minutes",
+              "points": 2,
+              "value": 90
+            }
+          ]
         }
       ]
     },
@@ -172,7 +214,13 @@
       "explain": [
         {
           "fixture": 101,
-          "stats": []
+          "stats": [
+            {
+              "identifier": "minutes",
+              "points": 2,
+              "value": 90
+            }
+          ]
         }
       ]
     },
@@ -216,7 +264,13 @@
       "explain": [
         {
           "fixture": 102,
-          "stats": []
+          "stats": [
+            {
+              "identifier": "minutes",
+              "points": 2,
+              "value": 90
+            }
+          ]
         }
       ]
     },
@@ -238,7 +292,13 @@
       "explain": [
         {
           "fixture": 102,
-          "stats": []
+          "stats": [
+            {
+              "identifier": "minutes",
+              "points": 2,
+              "value": 80
+            }
+          ]
         }
       ]
     },
@@ -260,7 +320,13 @@
       "explain": [
         {
           "fixture": 102,
-          "stats": []
+          "stats": [
+            {
+              "identifier": "minutes",
+              "points": 2,
+              "value": 90
+            }
+          ]
         }
       ]
     },
@@ -282,7 +348,13 @@
       "explain": [
         {
           "fixture": 103,
-          "stats": []
+          "stats": [
+            {
+              "identifier": "minutes",
+              "points": 2,
+              "value": 90
+            }
+          ]
         }
       ]
     },
@@ -304,7 +376,13 @@
       "explain": [
         {
           "fixture": 103,
-          "stats": []
+          "stats": [
+            {
+              "identifier": "minutes",
+              "points": 2,
+              "value": 90
+            }
+          ]
         }
       ]
     },
@@ -326,7 +404,13 @@
       "explain": [
         {
           "fixture": 103,
-          "stats": []
+          "stats": [
+            {
+              "identifier": "minutes",
+              "points": 2,
+              "value": 90
+            }
+          ]
         }
       ]
     }

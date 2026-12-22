@@ -1,34 +1,32 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
+import { theme as themeFeature } from '@simplyfpl/features';
 import { useTranslation } from '@simplyfpl/i18n';
 import { Text, XStack, YStack } from '@simplyfpl/ui';
 
-interface LegalLink {
-  href: '/privacy' | '/terms' | '/support';
-  labelKey: 'footer.privacy' | 'footer.terms' | 'footer.support';
-}
+import { useSavedEntryId } from '@/lib/saved-entry-id';
 
-const LEGAL_LINKS: LegalLink[] = [
-  { href: '/privacy', labelKey: 'footer.privacy' },
-  { href: '/terms', labelKey: 'footer.terms' },
-  { href: '/support', labelKey: 'footer.support' },
-];
+import { FOOTER_LINKS } from './footer-links';
+
+const { useThemeMode } = themeFeature;
 
 function FooterLinks() {
   const { t } = useTranslation();
   return (
-    <XStack gap={16} alignItems="center" flexWrap="wrap">
-      <Link href="/vs-livefpl">
-        <Text fontFamily="body" fontSize={11} color="colorMuted hover:color" cursor="pointer">
-          SimplyFPL vs livefpl.net
-        </Text>
-      </Link>
-      {LEGAL_LINKS.map((link) => (
+    <XStack
+      render="nav"
+      aria-label={t('footer.nav_label')}
+      gap={16}
+      alignItems="center"
+      flexWrap="wrap"
+    >
+      {FOOTER_LINKS.map((link) => (
         <Link key={link.href} href={link.href}>
           <Text fontFamily="body" fontSize={11} color="colorMuted hover:color" cursor="pointer">
-            {t(link.labelKey)}
+            {link.labelKey ? t(link.labelKey) : link.label}
           </Text>
         </Link>
       ))}
@@ -37,17 +35,25 @@ function FooterLinks() {
 }
 
 export function AppFooter() {
+  const { t } = useTranslation();
+  const { theme } = useThemeMode();
+  const entryId = useSavedEntryId();
+  const pathname = usePathname();
+  const isMarketing = theme === 'touchline' && pathname === '/' && entryId === null;
+  const hasDock = theme === 'touchline' && entryId !== null;
   return (
     <YStack
       render="footer"
       borderTopWidth={1}
       borderTopColor="border"
       borderStyle="solid"
-      paddingVertical={24}
-      paddingHorizontal="28px sm:16px"
+      paddingTop={24}
+      paddingBottom={hasDock ? '24px sm:108px' : 24}
+      paddingHorizontal={isMarketing ? 0 : '28px sm:16px'}
     >
       <XStack
-        maxWidth={960}
+        maxWidth={isMarketing ? 1800 : 960}
+        paddingHorizontal={isMarketing ? '5vw md:20px' : 0}
         width="100%"
         marginHorizontal="auto"
         alignItems="center"
@@ -56,7 +62,7 @@ export function AppFooter() {
         gap={12}
       >
         <Text fontFamily="body" fontSize={11} color="colorSubtle">
-          SimplyFPL is not affiliated with the Premier League or Fantasy Premier League.
+          {t('hero.disclaimer')}
         </Text>
         <FooterLinks />
       </XStack>

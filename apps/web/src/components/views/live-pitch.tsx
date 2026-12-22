@@ -13,4 +13,5 @@ export interface LivePitchPlayer {
   accentColor: string | undefined;
   defcon: DefConBarProps | undefined;
   isCaptain: boolean;
+  isSub?: boolean;
 }
