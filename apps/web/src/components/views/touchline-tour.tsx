@@ -83,7 +83,6 @@ function GoalFilm({ hasScored }: { hasScored: boolean }) {
       <Text
         render="button"
         role="button"
-        aria-pressed={isPaused}
         cursor="pointer"
         onPress={() => setPaused((v) => !v)}
         position="absolute"

@@ -70,6 +70,7 @@ describe('Touchline programme', () => {
     expect(markup).toContain('71′ Before the goal');
     expect(markup).toContain('72′ After the goal');
     expect(markup).toContain('Pause motion');
+    expect(markup).not.toMatch(/aria-pressed="[a-z]+"[^>]*>Pause motion/);
     expect(markup).toContain('442,800');
     expect(markup).toContain('412,300');
     expect(markup).toContain('Marlow');

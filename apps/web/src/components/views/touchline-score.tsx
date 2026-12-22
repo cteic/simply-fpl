@@ -78,7 +78,6 @@ export function TouchlineScore({ hero, points, leagues }: TouchlineScoreProps) {
       {league ? (
         <YStack
           render={<a href="/leagues" />}
-          aria-label={[league.name, rank ?? '—'].join(' · ')}
           maxWidth="29%"
           flexShrink={1}
           paddingLeft={10}

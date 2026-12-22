@@ -127,12 +127,19 @@ function FrankSummary({ summary, position }: TouchlineLeagueProps) {
   );
 }
 
+/** A size below one would never advance, so it is treated as one. */
+export function chunkRows<T>(rows: readonly T[], chunkSize: number): T[][] {
+  const size = Math.max(1, Math.floor(chunkSize) || 1);
+  const chunks: T[][] = [];
+  for (let i = 0; i < rows.length; i += size) chunks.push(rows.slice(i, i + size));
+  return chunks;
+}
+
 export function TouchlineLeague(props: TouchlineLeagueProps) {
   const { standings, myEntryId, chunkSize, onSelect, isAdFree } = props;
   const [isDuel, setDuel] = useState(false);
   const { me, rival, rows } = touchlineLeagueRows(standings, myEntryId);
-  const chunks = [];
-  for (let i = 0; i < rows.length; i += chunkSize) chunks.push(rows.slice(i, i + chunkSize));
+  const chunks = chunkRows(rows, chunkSize);
 
   const matchup =
     me && rival && onSelect ? <TouchlineMatchup me={me} rival={rival} onSelect={onSelect} /> : null;

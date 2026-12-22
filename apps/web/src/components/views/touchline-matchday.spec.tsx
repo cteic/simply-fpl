@@ -8,7 +8,7 @@ import type { FplLeagueStanding } from '@simplyfpl/types';
 import config from '@simplyfpl/ui/tamagui.config';
 
 import { TouchlineFrankPage } from './touchline-frank-page';
-import { touchlineLeagueRows } from './touchline-league';
+import { chunkRows, touchlineLeagueRows } from './touchline-league';
 import { TouchlineMatchNote, TouchlineScore } from './touchline-score';
 
 const feature = await loadFeature('./src/components/views/touchline-matchday.feature');
@@ -70,6 +70,12 @@ it('keeps a level rival in the comparison and leaves a sole manager without an o
   expect(tied.rival).toBe(rival);
   expect(tied.rows[1]).toMatchObject({ team: 'Ali', gap: 0, isMe: false });
   expect(touchlineLeagueRows([me], 1).rival).toBeUndefined();
+});
+
+it('splits league rows into chunks and never loops on a size below one', () => {
+  expect(chunkRows([1, 2, 3], 2)).toEqual([[1, 2], [3]]);
+  expect(chunkRows([1, 2], 0)).toEqual([[1], [2]]);
+  expect(chunkRows([1, 2], Number.NaN)).toEqual([[1], [2]]);
 });
 
 describe('Touchline score and match notes', () => {
@@ -157,6 +163,7 @@ it('links the real first mini-league and celebrates a scoring captain using the 
   expect(markup).toContain('href="/leagues"');
   expect(markup).toContain('Saturday table');
   expect(markup).toContain('2nd');
+  expect(markup).not.toContain('aria-label="Saturday table');
   expect(markup).toContain('frank-celebrates-small.webp');
   expect(markup).toContain('Goal · Okafor · your captain · +8');
 });
