@@ -61,7 +61,14 @@ const TOTAL_NAME = 'All client JS';
 // above still pass, and `/` first load came down by 1016 B, so nothing a
 // single page downloads got heavier. Now 849.5 kB, which local and CI measure
 // identically, plus the same 2%, rounded.
-const TOTAL_BUDGET = 866 * 1024;
+//
+// Raised from 866 on 2026-12-22 for the Touchline 98 theme: +20.0 kB across
+// all client JS, measured in CI against dev's 846.0 kB. That is the landing
+// page, pitch, league table, dock and Frank column, plus about 60 new strings
+// in each of seven locale files, six of which are lazily loaded. Both route
+// budgets above still pass unchanged. CI measured 866.0 kB, 5 B over the old
+// budget. Now 865.9 kB, plus the same 2%, rounded.
+const TOTAL_BUDGET = 884 * 1024;
 
 const KB = 1024;
 
