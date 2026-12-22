@@ -50,4 +50,13 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
       expect(results[0]).toBe('2nd');
     });
   });
+
+  Scenario('A negative French ordinal keeps the first-place suffix', ({ When, Then }) => {
+    When('I format the ordinal -1 in "fr"', () => {
+      results = [formatOrdinal(-1, 'fr')];
+    });
+    Then('the result is "-1er"', () => {
+      expect(results[0]).toBe('-1er');
+    });
+  });
 });

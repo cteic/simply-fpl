@@ -26,7 +26,7 @@ function englishOrdinalSuffix(value: number): string {
 
 function ordinalSuffix(value: number, locale: SupportedLocale): string {
   if (locale === 'en') return englishOrdinalSuffix(value);
-  if (locale === 'fr') return value === 1 ? 'er' : 'e';
+  if (locale === 'fr') return Math.abs(value) === 1 ? 'er' : 'e';
   if (locale === 'de') return '.';
   if (locale === 'es') return '.º';
   return '';
