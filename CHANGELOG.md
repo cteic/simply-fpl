@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.22.2](https://github.com/cteic/simply-fpl/compare/v0.22.1...v0.22.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **web:** report errors once analytics has loaded and retry a failed download ([ddedae5](https://github.com/cteic/simply-fpl/commit/ddedae58ba56db6b1080c11f6d1e4ce825d51eb0))
+
+
+### Performance Improvements
+
+* **web:** load a returning visitor's dashboard sooner and defer analytics ([f653a96](https://github.com/cteic/simply-fpl/commit/f653a96e0bbe6dcc662cdd9073bcaa020fa89d9e))
+
 ## [0.22.1](https://github.com/cteic/simply-fpl/compare/v0.22.0...v0.22.1) (2026-12-23)
 
 
