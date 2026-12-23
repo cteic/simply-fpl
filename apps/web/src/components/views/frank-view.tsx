@@ -19,8 +19,16 @@ import { IS_FRANK_ONDEMAND_ENABLED } from '@/lib/feature-flags';
 import { useFrankWeekly } from '@/queries/frank';
 
 import { AskFrankForm } from './frank-ask-form';
+import { FrankPaper } from './frank-paper';
 import { AiChip } from './frank-parts';
 import { TouchlineFrankPage } from './touchline-frank-page';
+
+const DISCLAIMER =
+  'Frank is an AI coach powered by Claude. Advice is generated weekly and may not reflect late-breaking news. Always verify player availability before finalising your team.';
+
+function captainTitle(gameweek: number) {
+  return `Captain picks · GW${gameweek}`;
+}
 
 interface CandidateRowProps {
   name: string;
@@ -79,7 +87,7 @@ function FrankWeeklyAdvice({ data }: { data: FrankWeeklyPayload }) {
         </>
       ) : null}
 
-      <SectionHeader title={`Captain picks · GW${data.gameweek}`} />
+      <SectionHeader title={captainTitle(data.gameweek)} />
       <Card marginBottom={20}>
         {data.captainCandidates.map((c, i) => (
           <CandidateRow
@@ -108,8 +116,20 @@ function FrankWeeklyAdvice({ data }: { data: FrankWeeklyPayload }) {
   );
 }
 
+function FrankAdvice({ query }: { query: ReturnType<typeof useFrankWeekly> }) {
+  if (query.isLoading) return <FrankStatusCard message="Loading Frank's advice…" />;
+  return (
+    <>
+      {query.isError ? (
+        <FrankStatusCard message="Frank's advice isn't ready yet. Check back after the next deadline." />
+      ) : null}
+      {query.data ? <FrankWeeklyAdvice data={query.data} /> : null}
+    </>
+  );
+}
+
 export function FrankView() {
-  const { data, isLoading, isError } = useFrankWeekly();
+  const query = useFrankWeekly();
   const isTouchline = useThemeName() === 'touchline';
 
   const title = (
@@ -121,22 +141,20 @@ export function FrankView() {
     </XStack>
   );
 
+  const askFrank = IS_FRANK_ONDEMAND_ENABLED ? <AskFrankForm /> : null;
+  const paper =
+    isTouchline && query.isSuccess ? (
+      <FrankPaper
+        data={query.data}
+        captainTitle={captainTitle(query.data.gameweek)}
+        disclaimer={DISCLAIMER}
+      />
+    ) : null;
   const content = (
     <>
-      {isLoading ? <FrankStatusCard message="Loading Frank's advice…" /> : null}
-
-      {!isLoading && isError ? (
-        <FrankStatusCard message="Frank's advice isn't ready yet. Check back after the next deadline." />
-      ) : null}
-
-      {!isLoading && data ? <FrankWeeklyAdvice data={data} /> : null}
-
-      {IS_FRANK_ONDEMAND_ENABLED ? <AskFrankForm /> : null}
-
-      <FNote>
-        Frank is an AI coach powered by Claude. Advice is generated weekly and may not reflect
-        late-breaking news. Always verify player availability before finalising your team.
-      </FNote>
+      <FrankAdvice query={query} />
+      {askFrank}
+      <FNote>{DISCLAIMER}</FNote>
     </>
   );
 
@@ -149,7 +167,9 @@ export function FrankView() {
         }
       `}</style>
       {isTouchline ? (
-        <TouchlineFrankPage gameweek={data?.gameweek}>{content}</TouchlineFrankPage>
+        <TouchlineFrankPage gameweek={query.data?.gameweek} paper={paper}>
+          {paper ? askFrank : content}
+        </TouchlineFrankPage>
       ) : (
         <>
           <PageHeader tone="stadium" title={title} meta={t('frank.page_meta')} />

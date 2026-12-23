@@ -58,9 +58,11 @@ function TuesdayCover() {
 
 export function TouchlineFrankPage({
   gameweek,
+  paper,
   children,
 }: {
   gameweek: number | undefined;
+  paper?: ReactNode;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -72,27 +74,32 @@ export function TouchlineFrankPage({
       data-testid="touchline-frank-page"
     >
       <TuesdayCover />
-      <YStack paddingHorizontal="26px sm:14px" paddingVertical={18}>
-        <XStack
-          justifyContent="space-between"
-          gap={8}
-          borderBottomWidth={1}
-          borderColor={touchline.ink}
-          paddingBottom={9}
-          marginBottom={18}
-        >
-          <Text fontSize={14} color={touchline.ink} fontWeight="700">
-            {t('touchline.gaffer')}
-          </Text>
-          {gameweek !== undefined ? (
-            <Text fontSize={14} color={touchline.ink} fontFamily="mono">
-              {t('league_table.col_gw')}
-              {gameweek}
-            </Text>
+      {paper}
+      {!paper || children ? (
+        <YStack paddingHorizontal="26px sm:14px" paddingVertical={18}>
+          {!paper ? (
+            <XStack
+              justifyContent="space-between"
+              gap={8}
+              borderBottomWidth={1}
+              borderColor={touchline.ink}
+              paddingBottom={9}
+              marginBottom={18}
+            >
+              <Text fontSize={14} color={touchline.ink} fontWeight="700">
+                {t('touchline.gaffer')}
+              </Text>
+              {gameweek !== undefined ? (
+                <Text fontSize={14} color={touchline.ink} fontFamily="mono">
+                  {t('league_table.col_gw')}
+                  {gameweek}
+                </Text>
+              ) : null}
+            </XStack>
           ) : null}
-        </XStack>
-        {children}
-      </YStack>
+          {children}
+        </YStack>
+      ) : null}
     </YStack>
   );
 }
