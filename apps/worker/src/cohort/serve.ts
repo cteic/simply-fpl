@@ -8,7 +8,13 @@ const CORS_HEADERS = {
 
 const CACHE_CONTROL = 'public, max-age=60, stale-while-revalidate=300';
 
-const TIERS: CohortTier[] = ['top_10k', 'top_100k', 'overall', 'legendary'];
+/**
+ * The tiers this public, unauthenticated route serves. The database gates the
+ * other tiers (top_100k, overall, legendary) to Pro and Ultimate, see
+ * supabase/migrations/0007_fix_cohort_rls.sql, and this route cannot tell who
+ * is asking, so it serves the free tier only.
+ */
+const PUBLIC_TIERS: CohortTier[] = ['top_10k'];
 
 export interface CohortServeEnv {
   FPL_CACHE: KVNamespace;
@@ -20,7 +26,7 @@ function snapshotKey(gw: number, tier: CohortTier): string {
 
 async function readTiers(env: CohortServeEnv, gw: number): Promise<Record<string, unknown>> {
   const tiers: Record<string, unknown> = {};
-  for (const tier of TIERS) {
+  for (const tier of PUBLIC_TIERS) {
     const raw = await env.FPL_CACHE.get(snapshotKey(gw, tier), 'text');
     if (raw === null) continue;
     try {

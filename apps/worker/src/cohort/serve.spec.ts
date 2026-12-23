@@ -31,35 +31,54 @@ function samplePayload(playerId: number) {
 }
 
 describeFeature(feature, ({ Scenario }) => {
-  Scenario(
-    'GET returns the combined per-tier payload when snapshots exist',
-    ({ Given, When, Then, And }) => {
-      let env: CohortServeEnv;
-      let response: Response;
+  Scenario('GET returns the free tier when snapshots exist', ({ Given, When, Then, And }) => {
+    let env: CohortServeEnv;
+    let response: Response;
 
-      Given('KV holds cohort snapshots for gw 37 tiers "top_10k" and "overall"', () => {
-        env = {
-          FPL_CACHE: makeKv({
-            'cohort:snapshot:37:top_10k': samplePayload(351),
-            'cohort:snapshot:37:overall': samplePayload(328),
-          }),
-        };
-      });
-      When('I GET "/cohorts/gw37/aggregates.json"', async () => {
-        response = await handleCohortAggregates(env, 37, 'GET');
-      });
-      Then('the response status is 200', () => {
-        expect(response.status).toBe(200);
-      });
-      And('the JSON body has tiers "top_10k" and "overall"', async () => {
-        const body: unknown = await response.json();
-        expect(body).toMatchObject({
-          gw: 37,
-          tiers: { top_10k: expect.anything(), overall: expect.anything() },
-        });
-      });
-    }
-  );
+    Given('KV holds cohort snapshots for gw 37 tiers "top_10k" and "overall"', () => {
+      env = {
+        FPL_CACHE: makeKv({
+          'cohort:snapshot:37:top_10k': samplePayload(351),
+          'cohort:snapshot:37:overall': samplePayload(328),
+        }),
+      };
+    });
+    When('I GET "/cohorts/gw37/aggregates.json"', async () => {
+      response = await handleCohortAggregates(env, 37, 'GET');
+    });
+    Then('the response status is 200', () => {
+      expect(response.status).toBe(200);
+    });
+    And('the JSON body has only the tier "top_10k"', async () => {
+      const body: unknown = await response.json();
+      expect(body).toEqual({ gw: 37, tiers: { top_10k: JSON.parse(samplePayload(351)) } });
+    });
+  });
+
+  Scenario('GET never returns a paid tier', ({ Given, When, Then, And }) => {
+    let env: CohortServeEnv;
+    let response: Response;
+
+    Given('KV holds cohort snapshots for gw 37 tiers "top_100k", "overall" and "legendary"', () => {
+      env = {
+        FPL_CACHE: makeKv({
+          'cohort:snapshot:37:top_100k': samplePayload(1),
+          'cohort:snapshot:37:overall': samplePayload(2),
+          'cohort:snapshot:37:legendary': samplePayload(3),
+        }),
+      };
+    });
+    When('I GET "/cohorts/gw37/aggregates.json"', async () => {
+      response = await handleCohortAggregates(env, 37, 'GET');
+    });
+    Then('the response status is 404', () => {
+      expect(response.status).toBe(404);
+    });
+    And('the body names no paid tier', async () => {
+      const text = await response.text();
+      expect(text).not.toMatch(/top_100k|overall|legendary/);
+    });
+  });
 
   Scenario('GET returns 404 when no snapshots exist for the gameweek', ({ Given, When, Then }) => {
     let env: CohortServeEnv;
