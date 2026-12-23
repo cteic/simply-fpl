@@ -22,6 +22,7 @@ function FooterLinks() {
       gap={16}
       alignItems="center"
       flexWrap="wrap"
+      maxWidth="100%"
     >
       {FOOTER_LINKS.map((link) => (
         <Link key={link.href} href={link.href}>
