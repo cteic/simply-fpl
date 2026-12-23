@@ -20,6 +20,11 @@ Feature: Mobile nav exposes live rank and leagues
     And the live rank pill shows the rank
     And the nav shows the Leagues link
 
+  Scenario: A phone page never scrolls sideways
+    When I visit the home page on a phone in portrait
+    Then the footer links wrap inside the screen
+    And the page is no wider than the screen
+
   Scenario: A manager can change their theme without signing in
     When I visit the home page on a phone in portrait
     Then the matchday dock links to team, leagues, captain and Frank
