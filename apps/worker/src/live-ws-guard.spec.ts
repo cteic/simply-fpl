@@ -73,7 +73,10 @@ interface RouterHarness {
   calls: DoCall[];
 }
 
-function makeRouterHarness(limiters = makeFakeRateLimitBindings()): RouterHarness {
+function makeRouterHarness(
+  limiters = makeFakeRateLimitBindings(),
+  cache: Record<string, string> = {}
+): RouterHarness {
   const calls: DoCall[] = [];
   const liveGw = {
     idFromName: (name: string) => ({ name }),
@@ -86,7 +89,7 @@ function makeRouterHarness(limiters = makeFakeRateLimitBindings()): RouterHarnes
     }),
   };
   const env = {
-    FPL_CACHE: makeKvNamespace(),
+    FPL_CACHE: makeKvNamespace(cache),
     ...limiters,
     FPL_BASE_URL: 'https://fpl.example/api',
     LIVE_GW: liveGw,
@@ -113,6 +116,18 @@ function liveRequest(query: string, headers: Record<string, string> = {}): Reque
 }
 
 const UPGRADE = { Upgrade: 'websocket' };
+
+function bootstrapWithCurrentGameweek(current: number): Record<string, string> {
+  return {
+    'fpl:/bootstrap-static/': JSON.stringify({
+      events: [current - 1, current, current + 1].map((id) => ({
+        id,
+        is_current: id === current,
+        finished: id <= current,
+      })),
+    }),
+  };
+}
 
 interface DoHarness {
   storage: FakeStorage;
@@ -439,6 +454,54 @@ describeFeature(feature, ({ Scenario, AfterEachScenario }) => {
     });
     Then('the response status is 429', () => {
       expect(response.status).toBe(429);
+    });
+    And('no live DO is addressed', expectNoDoAddressed);
+  });
+
+  Scenario(
+    'A gameweek that has not started is refused while another is current',
+    ({ Given, When, Then, And }) => {
+      Given('the cached bootstrap says gameweek 12 is current', () => {
+        router = makeRouterHarness(makeFakeRateLimitBindings(), bootstrapWithCurrentGameweek(12));
+      });
+      When('a client opens a live socket with each gw of "13", "14" and "38"', async () => {
+        for (const gw of ['13', '14', '38']) {
+          responses.push(
+            await worker.fetch(liveRequest(`gw=${gw}`, UPGRADE), router.env, makeCtx())
+          );
+        }
+      });
+      Then('every response status is 400', () => {
+        expect(responses.map((r) => r.status)).toEqual([400, 400, 400]);
+      });
+      And('no live DO is addressed', expectNoDoAddressed);
+    }
+  );
+
+  Scenario('The current gameweek and the one before it are served', ({ Given, When, Then }) => {
+    Given('the cached bootstrap says gameweek 12 is current', () => {
+      router = makeRouterHarness(makeFakeRateLimitBindings(), bootstrapWithCurrentGameweek(12));
+    });
+    When('a client opens a live socket with each gw of "12" and "11"', async () => {
+      for (const gw of ['12', '11']) {
+        responses.push(await worker.fetch(liveRequest(`gw=${gw}`, UPGRADE), router.env, makeCtx()));
+      }
+    });
+    Then('the requests are forwarded to the DOs named "gw:12" and "gw:11"', () => {
+      expect(responses.map((r) => r.status)).toEqual([200, 200]);
+      expect(router.calls.map((c) => c.name)).toEqual(['gw:12', 'gw:11']);
+    });
+  });
+
+  Scenario('A gameweek well before the current one is refused', ({ Given, When, Then, And }) => {
+    Given('the cached bootstrap says gameweek 12 is current', () => {
+      router = makeRouterHarness(makeFakeRateLimitBindings(), bootstrapWithCurrentGameweek(12));
+    });
+    When('a client opens a live socket with gw "5"', async () => {
+      response = await worker.fetch(liveRequest('gw=5', UPGRADE), router.env, makeCtx());
+    });
+    Then('the response status is 400', () => {
+      expect(response.status).toBe(400);
     });
     And('no live DO is addressed', expectNoDoAddressed);
   });

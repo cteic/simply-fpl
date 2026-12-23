@@ -82,3 +82,20 @@ Feature: Live socket parameter and caller checks
     When a client opens a live socket with gw "12"
     Then the response status is 429
     And no live DO is addressed
+
+  Scenario: A gameweek that has not started is refused while another is current
+    Given the cached bootstrap says gameweek 12 is current
+    When a client opens a live socket with each gw of "13", "14" and "38"
+    Then every response status is 400
+    And no live DO is addressed
+
+  Scenario: The current gameweek and the one before it are served
+    Given the cached bootstrap says gameweek 12 is current
+    When a client opens a live socket with each gw of "12" and "11"
+    Then the requests are forwarded to the DOs named "gw:12" and "gw:11"
+
+  Scenario: A gameweek well before the current one is refused
+    Given the cached bootstrap says gameweek 12 is current
+    When a client opens a live socket with gw "5"
+    Then the response status is 400
+    And no live DO is addressed
