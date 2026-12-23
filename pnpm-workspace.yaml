@@ -44,6 +44,7 @@ overrides:
   'js-yaml': '^5.2.2'
   'dompurify': '^3.5.1'
   'plist': '^5.0.1'
+  'domutils@3': '^4.1.2'
   'protobufjs': '>=7.6.3'
   'piscina': '^5.3.2'
   'body-parser': '^2.4.0'
