@@ -4,13 +4,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { usePathname } from 'next/navigation';
 
-import posthog from 'posthog-js';
-import { PostHogProvider as PHProvider } from 'posthog-js/react';
+import type { PostHog } from 'posthog-js';
 
 import { auth } from '@simplyfpl/features';
 import { AnalyticsConsentBanner } from '@simplyfpl/ui';
 
 import { ANALYTICS_EVENT, sanitizeCaptureResult, sanitizePath } from '@/lib/analytics';
+import { loadPostHogWithRetry } from '@/lib/posthog-client';
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com';
@@ -46,7 +46,7 @@ interface PostHogProviderProps {
   children: ReactNode;
 }
 
-function initPostHog(key: string) {
+function initPostHog(posthog: PostHog, key: string) {
   posthog.init(key, {
     api_host: POSTHOG_HOST,
     capture_pageview: false,
@@ -69,7 +69,7 @@ function initPostHog(key: string) {
   });
 }
 
-function usePostHogIdentity(isInitialized: boolean) {
+function usePostHogIdentity(posthog: PostHog | null) {
   const identifyRef = useRef(false);
   const proRecordingRef = useRef(false);
   const { user, isPro } = auth.useAuth();
@@ -77,7 +77,7 @@ function usePostHogIdentity(isInitialized: boolean) {
   // Identify authenticated users with a server-issued, salted SHA-256 hash.
   // No email, name, or raw Supabase user ID is ever sent to PostHog.
   useEffect(() => {
-    if (!isInitialized) return;
+    if (!posthog) return;
     if (user && !identifyRef.current) {
       identifyRef.current = true;
       void resolveAnalyticsId().then((id) => {
@@ -88,19 +88,19 @@ function usePostHogIdentity(isInitialized: boolean) {
       identifyRef.current = false;
       posthog.reset();
     }
-  }, [isInitialized, user]);
+  }, [posthog, user]);
 
   // Force 100% session recording for Pro users touching a Pro feature.
   useEffect(() => {
-    if (!isInitialized || !isPro || proRecordingRef.current) return;
+    if (!posthog || !isPro || proRecordingRef.current) return;
     proRecordingRef.current = true;
     posthog.startSessionRecording();
-  }, [isInitialized, isPro]);
+  }, [posthog, isPro]);
 }
 
 export function PostHogProvider({ children }: PostHogProviderProps) {
   const [consent, setConsent] = useState<ConsentState>(null);
-  const [isInitialized, setIsInitialized] = useState(false);
+  const [posthog, setPosthog] = useState<PostHog | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -108,23 +108,29 @@ export function PostHogProvider({ children }: PostHogProviderProps) {
     if (saved !== null) setConsent(saved);
   }, []);
 
-  // PostHog is dormant (no cookies, no network) until consent is accepted.
-  // posthog-js is bundled but the SDK does nothing before .init() is called.
+  // PostHog is absent (no download, no cookies, no network) until consent is
+  // accepted. Only then is posthog-js fetched and initialised.
   useEffect(() => {
-    if (consent !== 'accepted' || !POSTHOG_KEY || isInitialized) return;
+    const key = POSTHOG_KEY;
+    if (consent !== 'accepted' || !key) return;
+    let isCurrent = true;
+    loadPostHogWithRetry((client) => initPostHog(client, key))
+      .then((client) => {
+        if (isCurrent) setPosthog(client);
+      })
+      .catch(() => undefined);
+    return () => {
+      isCurrent = false;
+    };
+  }, [consent]);
 
-    initPostHog(POSTHOG_KEY);
-
-    setIsInitialized(true);
-  }, [consent, isInitialized]);
-
-  usePostHogIdentity(isInitialized);
+  usePostHogIdentity(posthog);
 
   // Capture page views with numeric segments stripped from the path.
   useEffect(() => {
-    if (!isInitialized) return;
+    if (!posthog) return;
     posthog.capture(ANALYTICS_EVENT.PAGE_VIEWED, { path: sanitizePath(pathname) });
-  }, [isInitialized, pathname]);
+  }, [posthog, pathname]);
 
   function handleAccept() {
     writeConsentCookie('accepted');
@@ -136,7 +142,7 @@ export function PostHogProvider({ children }: PostHogProviderProps) {
     setConsent('declined');
   }
 
-  const content = (
+  return (
     <>
       {consent === null && (
         <AnalyticsConsentBanner onAccept={handleAccept} onDecline={handleDecline} />
@@ -144,8 +150,4 @@ export function PostHogProvider({ children }: PostHogProviderProps) {
       {children}
     </>
   );
-
-  if (!isInitialized) return content;
-
-  return <PHProvider client={posthog}>{content}</PHProvider>;
 }
