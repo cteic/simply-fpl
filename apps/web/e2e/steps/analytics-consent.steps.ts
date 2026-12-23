@@ -1,7 +1,28 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 
 const { Given, When, Then } = createBdd();
+
+// A global that only posthog-js defines, so it marks the library in a bundle.
+const ANALYTICS_LIBRARY_MARKER = '__PosthogExtensions__';
+
+const scriptBodies = new WeakMap<Page, Promise<string>[]>();
+
+Given("the page's script downloads are inspected", async ({ page }) => {
+  const bodies: Promise<string>[] = [];
+  scriptBodies.set(page, bodies);
+  page.on('response', (response) => {
+    if (response.request().resourceType() !== 'script') return;
+    bodies.push(response.text().catch(() => ''));
+  });
+});
+
+Then('no downloaded script contains the analytics library', async ({ page }) => {
+  await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
+  const bodies = await Promise.all(scriptBodies.get(page) ?? []);
+  expect(bodies.length).toBeGreaterThan(5);
+  expect(bodies.filter((body) => body.includes(ANALYTICS_LIBRARY_MARKER))).toHaveLength(0);
+});
 
 Given('I have no analytics consent cookie', async ({ page }) => {
   await page.context().clearCookies();

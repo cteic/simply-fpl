@@ -2,12 +2,13 @@
 
 import { useEffect } from 'react';
 
-import posthog from 'posthog-js';
+import type { PostHog } from 'posthog-js';
 
 import { t } from '@simplyfpl/i18n';
 import { Button, FNote, PageHeader, PageShell, Text, YStack } from '@simplyfpl/ui';
 
 import { sanitizePath } from '@/lib/analytics';
+import { getPendingPostHog, getPostHog } from '@/lib/posthog-client';
 
 interface ErrorBoundaryProps {
   error: Error & { digest?: string };
@@ -24,7 +25,11 @@ export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
   useEffect(() => {
     console.error('App error boundary:', error);
 
-    if (posthog.__loaded) {
+    // Analytics may still be downloading when a route fails just after consent.
+    // Wait for that load; never start one for a visitor who has not consented.
+    let isCurrent = true;
+    function report(posthog: PostHog) {
+      if (!isCurrent || !posthog.__loaded) return;
       posthog.captureException(error, {
         properties: {
           component: 'AppErrorBoundary',
@@ -34,6 +39,17 @@ export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
         },
       });
     }
+    const posthog = getPostHog();
+    if (posthog) {
+      report(posthog);
+    } else {
+      getPendingPostHog()
+        ?.then(report)
+        .catch(() => undefined);
+    }
+    return () => {
+      isCurrent = false;
+    };
   }, [error]);
 
   return (

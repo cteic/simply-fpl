@@ -9,6 +9,7 @@ import { touchline as color, Text, XStack, YStack } from '@simplyfpl/ui';
 
 import { IS_FRANK_ONDEMAND_ENABLED } from '@/lib/feature-flags';
 
+import { HERO_IMAGE } from './hero-image';
 import { TeamForm } from './touchline-entry';
 import { Kicker, Paragraph, SectionLink } from './touchline-type';
 
@@ -39,10 +40,11 @@ function CoverIllustration() {
     >
       <img
         alt=""
+        loading="lazy"
         fetchPriority="high"
-        src="/touchline/frank-touchline-640.webp"
-        srcSet="/touchline/frank-touchline-640.webp 640w, /touchline/frank-touchline.webp 1000w"
-        sizes="(max-width: 960px) 100vw, 48vw"
+        src={HERO_IMAGE.src}
+        srcSet={HERO_IMAGE.srcSet}
+        sizes={HERO_IMAGE.sizes}
         width="1000"
         height="1000"
         style={{
