@@ -23,11 +23,16 @@ Fired once per Next entry point (`app/*/page`, `app-pages-internals`, `pages/_ap
 
 ```sh
 cd repro
+cp package.repro.json package.json  # see "Why the manifest is renamed" below
 npm install     # runs postinstall.mjs (see "Pre-existing tamagui-loader bug" below)
 npx next build  # fails with the trace above
 ```
 
 Use `pnpm install` if you prefer — there are no monorepo workspaces here.
+
+## Why the manifest is renamed
+
+The manifest is stored as `package.repro.json`. It pins old versions on purpose, because the bug only reproduces on them. Under its real name, dependency scanners read it as a live manifest and raise alerts for versions this repository never installs or ships. Copy it to `package.json` before you install.
 
 ## Pre-existing `tamagui-loader` bug (not the subject of this report)
 
@@ -40,6 +45,7 @@ repro/
 ├── next.config.js          # withTamagui wrapping a trivial NextConfig
 ├── tamagui.config.ts       # createTamagui(defaultConfig) from @tamagui/config/v4
 ├── tsconfig.json
+├── package.repro.json     # copy to package.json before installing
 ├── postinstall.mjs         # one-line fallback patch for tamagui-loader (see above)
 └── src/
     ├── app/

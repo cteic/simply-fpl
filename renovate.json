@@ -3,7 +3,7 @@
   "extends": ["github>cteic/foundry"],
   "packageRules": [
     {
-      "description": "Each folder under docs/upstream-bugs pins the versions that reproduce a bug in another project. Updating them would stop the repro reproducing.",
+      "description": "Each folder under docs/upstream-bugs pins the versions that reproduce a bug in another project. Updating them would stop the repro reproducing. Each manifest is stored as package.repro.json so dependency scanners skip it too.",
       "matchFileNames": ["docs/upstream-bugs/**"],
       "enabled": false
     }
