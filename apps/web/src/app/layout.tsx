@@ -14,6 +14,8 @@ import { buildOrganizationSchema, buildWebSiteSchema } from '@/lib/structured-da
 import '../../public/tamagui.css';
 import './globals.css';
 
+const API_ORIGIN = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:8787';
+
 export const metadata = rootMetadata;
 export const viewport = rootViewport;
 
@@ -48,6 +50,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${dmSans.variable} ${dmMono.variable} ${display.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <link rel="preconnect" href={API_ORIGIN} crossOrigin="anonymous" />
+      </head>
       <body>
         <TamaguiClientProvider>
           <Providers>

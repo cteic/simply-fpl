@@ -11,13 +11,14 @@ import { HeroPreSaveView } from './hero-presave-view';
 import { resolveHomeChoice, type HomeChoice } from './home-choice';
 import { HomeSearchParamsWatcher, type HomeSearchParams } from './home-search-params';
 import { clearSavedEntryHint } from './saved-entry-hint';
+import { SavedEntryShell } from './saved-entry-shell';
 
 export function HomeChooser() {
   const router = useRouter();
   const [params, setParams] = useState<HomeSearchParams | null>(null);
-  // The server has no saved team, so it renders the hero. A returning visitor
-  // keeps it hidden through the saved-entry hint until the effect below swaps
-  // in the dashboard.
+  // The server has no saved team, so it renders the hero and the loading
+  // shell. The saved-entry hint shows a returning visitor the shell alone
+  // until the effect below swaps in the dashboard.
   const [choice, setChoice] = useState<HomeChoice>('search');
 
   useEffect(() => {
@@ -48,7 +49,10 @@ export function HomeChooser() {
         <HomeSearchParamsWatcher onChange={setParams} />
       </Suspense>
       {choice === 'search' ? (
-        <HeroPreSaveView onSave={handleSearchSubmit} />
+        <>
+          <SavedEntryShell />
+          <HeroPreSaveView onSave={handleSearchSubmit} />
+        </>
       ) : (
         <DashboardView entryId={choice.entryId} />
       )}

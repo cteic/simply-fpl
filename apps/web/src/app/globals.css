@@ -83,10 +83,20 @@ a {
   }
 }
 
-/* Returning visitors: keep the server-rendered hero hidden until the client
-   swaps in their dashboard. See saved-entry-hint.ts. */
+/* Returning visitors: drop the server-rendered hero and show the loading shell
+   until the client swaps in their dashboard. `display: none` also stops the
+   hero's images loading. See saved-entry-hint.ts. */
 html[data-saved-entry] [data-testid='home-unified-hero'] {
-  visibility: hidden;
+  display: none;
+}
+
+[data-saved-entry-shell] {
+  display: none;
+}
+
+html[data-saved-entry] [data-saved-entry-shell] {
+  display: block;
+  min-height: 100svh;
 }
 
 /* Head to head: one static page serves the invalid-URL state and the
