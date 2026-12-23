@@ -112,6 +112,28 @@ export function definerFunctionsOpenToClients(sqlFiles) {
   return [...open].sort();
 }
 
+// A "for all" policy, or one with no "for" clause, lets the owner insert, update
+// and delete through the API as well as read. Each policy must name its command,
+// so a table written only by the service role cannot be opened by accident.
+export function policiesForAllCommands(sqlFiles) {
+  const open = new Set();
+  for (const sql of sqlFiles) {
+    for (const m of sql.matchAll(
+      /(create|drop)\s+policy\s+(?:if\s+exists\s+)?"([^"]+)"\s+on\s+(?:public\.)?([a-z_0-9]+)([^;]*);/gi
+    )) {
+      const key = `${m[3].toLowerCase()}: ${m[2]}`;
+      if (m[1].toLowerCase() === 'drop') {
+        open.delete(key);
+        continue;
+      }
+      const command = /^\s+(?:as\s+\w+\s+)?for\s+(\w+)/i.exec(m[4]);
+      if (!command || command[1].toLowerCase() === 'all') open.add(key);
+      else open.delete(key);
+    }
+  }
+  return [...open].sort();
+}
+
 async function main() {
   const files = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith('.sql')).sort();
   const sql = await Promise.all(files.map((f) => readFile(join(MIGRATIONS_DIR, f), 'utf8')));
@@ -130,6 +152,11 @@ async function main() {
     console.error(
       `[rls-check] Security definer functions anon or authenticated can execute: ${open.join(', ')}`
     );
+    process.exit(1);
+  }
+  const forAll = policiesForAllCommands(sql);
+  if (forAll.length > 0) {
+    console.error(`[rls-check] Policies that allow every command: ${forAll.join('; ')}`);
     process.exit(1);
   }
   console.log(`[rls-check] All ${files.length} migrations leave public tables with RLS on. ✓`);

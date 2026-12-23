@@ -35,9 +35,16 @@ interface RouteContext {
 
 type Route = (rc: RouteContext) => Promise<Response | null> | Response | null;
 
-function routeCohortAggregates({ request, env, url }: RouteContext): Promise<Response> | null {
+async function routeCohortAggregates({
+  request,
+  env,
+  url,
+  clientIp,
+}: RouteContext): Promise<Response | null> {
   const cohortMatch = /^\/cohorts\/gw(\d+)\/aggregates\.json$/.exec(url.pathname);
   if (cohortMatch?.[1] && (request.method === 'GET' || request.method === 'HEAD')) {
+    const rlCohorts = await enforceRateLimit(env, clientIp, RATE_LIMITS.cohorts);
+    if (rlCohorts) return rlCohorts;
     return handleCohortAggregates(env, Number(cohortMatch[1]), request.method);
   }
   return null;
@@ -149,8 +156,10 @@ async function routeRivalProfile({
 }
 
 // Route: /news/teams → collated player injury/suspension news per club
-async function routeNewsTeams({ env, ctx, url }: RouteContext): Promise<Response | null> {
+async function routeNewsTeams({ env, ctx, url, clientIp }: RouteContext): Promise<Response | null> {
   if (!isPath(url, '/news/teams')) return null;
+  const rlNewsTeams = await enforceRateLimit(env, clientIp, RATE_LIMITS.newsTeams);
+  if (rlNewsTeams) return rlNewsTeams;
   return cachedResultResponse(await handleNewsTeams(env, ctx));
 }
 
@@ -177,8 +186,10 @@ async function routePrices({ env, ctx, url, clientIp }: RouteContext): Promise<R
 // settled gameweek, sampled from the global league and cached per GW. This
 // is what the live-rank estimate reads instead of modelling a
 // distribution.
-async function routeRankCurve({ env, ctx, url }: RouteContext): Promise<Response | null> {
+async function routeRankCurve({ env, ctx, url, clientIp }: RouteContext): Promise<Response | null> {
   if (!isPath(url, '/fpl/rank-curve')) return null;
+  const rlRankCurve = await enforceRateLimit(env, clientIp, RATE_LIMITS.rankCurve);
+  if (rlRankCurve) return rlRankCurve;
   return cachedResultResponse(await handleRankCurve(env, ctx));
 }
 
@@ -236,6 +247,8 @@ async function routeLeagueSummary({
 async function routeFrank({ env, url, clientIp }: RouteContext): Promise<Response | null> {
   // Route: /frank/ask-cache → on-demand question KV cache
   if (isPath(url, '/frank/ask-cache')) {
+    const rlAskCache = await enforceRateLimit(env, clientIp, RATE_LIMITS.frankAskCache);
+    if (rlAskCache) return rlAskCache;
     const key = url.searchParams.get('key') ?? '';
     return handleFrankAskCacheGet(env, key);
   }

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const sessionsCreate = vi.fn();
 let storedCustomerId: string | null = null;
+let storedSubscriptionId: string | null = null;
 
 vi.mock('@/lib/stripe', () => ({
   getStripe: () => ({ checkout: { sessions: { create: sessionsCreate } } }),
@@ -30,7 +31,13 @@ vi.mock('@/lib/supabase-server', () => ({
         select: () => ({
           eq: () => ({
             maybeSingle: () =>
-              Promise.resolve({ data: { stripe_customer_id: storedCustomerId }, error: null }),
+              Promise.resolve({
+                data: {
+                  stripe_customer_id: storedCustomerId,
+                  stripe_subscription_id: storedSubscriptionId,
+                },
+                error: null,
+              }),
           }),
         }),
       }),
@@ -57,6 +64,7 @@ describe('POST /api/stripe/checkout', () => {
     sessionsCreate.mockReset();
     sessionsCreate.mockResolvedValue({ url: 'https://checkout.stripe.test/s' });
     storedCustomerId = null;
+    storedSubscriptionId = null;
   });
 
   it('reuses the profile Stripe customer when one exists', async () => {
@@ -76,5 +84,25 @@ describe('POST /api/stripe/checkout', () => {
   it('leaves customer creation to Stripe for subscriptions', async () => {
     const params = await checkoutParams('pro-monthly');
     expect(params['customer_creation']).toBeUndefined();
+  });
+
+  it.each(['pro-lifetime', 'ultimate-monthly'])(
+    'refuses a %s checkout while the profile holds a subscription',
+    async (plan) => {
+      storedCustomerId = 'cus_existing';
+      storedSubscriptionId = 'sub_active';
+      const { POST } = await import('./route');
+      const res = await POST(makeRequest(plan));
+      expect(res.status).toBe(409);
+      expect(sessionsCreate).not.toHaveBeenCalled();
+    }
+  );
+
+  it('allows a checkout for a past customer whose subscription has ended', async () => {
+    storedCustomerId = 'cus_existing';
+    const { POST } = await import('./route');
+    const res = await POST(makeRequest('pro-lifetime'));
+    expect(res.status).toBe(200);
+    expect(sessionsCreate).toHaveBeenCalledTimes(1);
   });
 });

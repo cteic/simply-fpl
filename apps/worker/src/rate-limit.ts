@@ -22,6 +22,10 @@ export interface RateLimitRule {
  */
 export const RATE_LIMITS = {
   public: { binding: 'RL_PUBLIC', bucket: 'public' },
+  cohorts: { binding: 'RL_PUBLIC', bucket: 'cohorts' },
+  newsTeams: { binding: 'RL_PUBLIC', bucket: 'news-teams' },
+  rankCurve: { binding: 'RL_PUBLIC', bucket: 'rank-curve' },
+  frankAskCache: { binding: 'RL_PUBLIC', bucket: 'frank-ask-cache' },
   status: { binding: 'RL_STATUS', bucket: 'status' },
   snapshot: { binding: 'RL_SNAPSHOT', bucket: 'snapshot' },
   prices: { binding: 'RL_SLIM', bucket: 'prices' },

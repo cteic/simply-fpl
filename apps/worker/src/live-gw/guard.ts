@@ -35,7 +35,7 @@ export function parseReplaySpeed(raw: string | null): string | null {
   return REPLAY_SPEEDS.includes(raw) ? raw : null;
 }
 
-function constantTimeEqual(a: string, b: string): boolean {
+export function constantTimeEqual(a: string, b: string): boolean {
   const encoder = new TextEncoder();
   const left = encoder.encode(a);
   const right = encoder.encode(b);

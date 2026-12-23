@@ -1,6 +1,11 @@
 import type { FplEvent, FplFixture, FplLiveGameweek } from '@simplyfpl/types';
 
-import { isGameweekFinishedAndBonusLocked, pickCadenceMs } from './cadence';
+import {
+  CADENCE_IDLE_MS,
+  findCurrentEvent,
+  isGameweekFinishedAndBonusLocked,
+  pickCadenceMs,
+} from './cadence';
 import { captureSnapshotToR2 } from './gw38-capture';
 import { isInternalLiveRequest, parseGameweek } from './live-gw/guard';
 import { connectReplay, runReplayAlarm } from './live-gw/replay';
@@ -8,12 +13,14 @@ import {
   BACKOFF_INITIAL_MS,
   BACKOFF_MAX_MS,
   broadcastDelta,
+  clientIpTag,
   FIRST_ALARM_DELAY_MS,
   isAllowedOrigin,
   isBootstrap,
   isFixturesArray,
   isFplLiveGameweek,
   KV_MIRROR_TTL_S,
+  MAX_CONNECTIONS_PER_IP,
   parseRetryAfterMs,
   readJsonFromKv,
   sendSnapshot,
@@ -65,16 +72,15 @@ export class LiveGwDO {
       return new Response('Origin not allowed', { status: 403 });
     }
 
-    const MAX_CONNECTIONS = 5000;
-    if (this.state.getWebSockets().length >= MAX_CONNECTIONS) {
-      return new Response('At capacity', { status: 503 });
-    }
+    const ipTag = clientIpTag(request);
+    const atCapacity = this.capacityRefusal(ipTag);
+    if (atCapacity) return atCapacity;
 
     const pair = new WebSocketPair();
     const client = pair[0];
     const server = pair[1];
 
-    this.state.acceptWebSocket(server);
+    this.state.acceptWebSocket(server, ipTag === null ? [] : [ipTag]);
     const connected = this.state.getWebSockets().length;
     console.warn(`LiveGwDO[gw:${gw}]: ws accepted (connected=${connected})`);
 
@@ -91,6 +97,17 @@ export class LiveGwDO {
     await this.handleLiveConnect(server, gw);
 
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  private capacityRefusal(ipTag: string | null): Response | null {
+    const MAX_CONNECTIONS = 5000;
+    if (this.state.getWebSockets().length >= MAX_CONNECTIONS) {
+      return new Response('At capacity', { status: 503 });
+    }
+    if (ipTag !== null && this.state.getWebSockets(ipTag).length >= MAX_CONNECTIONS_PER_IP) {
+      return new Response('Too many connections from this address', { status: 429 });
+    }
+    return null;
   }
 
   private async handleLiveConnect(server: WebSocket, gw: string): Promise<void> {
@@ -140,7 +157,9 @@ export class LiveGwDO {
 
     const isAlreadyFinished = await this.state.storage.get<boolean>(STORAGE_KEY_FINISHED);
     if (isAlreadyFinished === true) {
-      return;
+      if (!(await this.isFinishedFlagStale(gw))) return;
+      await this.state.storage.delete(STORAGE_KEY_FINISHED);
+      console.warn(`LiveGwDO[gw:${gw}]: cleared a finished flag set before the gameweek started`);
     }
 
     const payload = await this.fetchLivePayload(gw);
@@ -237,6 +256,11 @@ export class LiveGwDO {
   private async scheduleAfterTick(gw: number): Promise<number | 'sleep'> {
     const { events, fixtures } = await this.readBootstrapAndFixtures();
 
+    const currentEvent = findCurrentEvent(events);
+    if (currentEvent && currentEvent.id !== gw) {
+      return this.scheduleOffGameweek();
+    }
+
     let nextAlarmMs: number | 'sleep' = 'sleep';
 
     if (isGameweekFinishedAndBonusLocked(events, fixtures)) {
@@ -252,6 +276,28 @@ export class LiveGwDO {
       }
     }
     return nextAlarmMs;
+  }
+
+  /**
+   * The schedule for a DO whose gameweek is not the current event. The current
+   * event's state says nothing about this gameweek, so it is never marked
+   * finished here. It polls slowly while a client is connected and stops when
+   * nobody is; the next connection sets the alarm again.
+   */
+  private async scheduleOffGameweek(): Promise<number | 'sleep'> {
+    if (this.state.getWebSockets().length === 0) return 'sleep';
+    await this.state.storage.setAlarm(Date.now() + CADENCE_IDLE_MS);
+    return CADENCE_IDLE_MS;
+  }
+
+  /**
+   * True when this DO is marked finished while its gameweek is the current
+   * event and still running. That flag was stored before the gameweek started.
+   */
+  private async isFinishedFlagStale(gw: number): Promise<boolean> {
+    const { events } = await this.readBootstrapAndFixtures();
+    const currentEvent = findCurrentEvent(events);
+    return currentEvent?.id === gw && !currentEvent.finished;
   }
 
   private async handleCaptureTick(gw: string): Promise<Response> {

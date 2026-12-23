@@ -44,4 +44,20 @@ describe('PUT /api/notifications/prefs', () => {
       expect.objectContaining({ price_drop: true, player_availability_changed: false })
     );
   });
+
+  it('saves a whole positive rank swing threshold', async () => {
+    const { PUT } = await import('./route');
+    await PUT(putRequest({ rank_swing_threshold: 2500 }));
+    expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ rank_swing_threshold: 2500 }));
+  });
+
+  it.each([-5000, 0, 12.5])('ignores a rank swing threshold of %s', async (threshold) => {
+    const { PUT } = await import('./route');
+    await PUT(putRequest({ rank_swing_threshold: threshold, price_drop: true }));
+    expect(upsert).toHaveBeenCalledTimes(1);
+    expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ price_drop: true }));
+    expect(upsert).not.toHaveBeenCalledWith(
+      expect.objectContaining({ rank_swing_threshold: expect.anything() })
+    );
+  });
 });

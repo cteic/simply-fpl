@@ -46,7 +46,37 @@ async function readKvJson<T>(
   }
 }
 
-async function fetchAlertSubs(env: Env): Promise<AlertSubRow[]> {
+/** PostgREST returns at most 1,000 rows a request, so every list is read in pages. */
+const PAGE_SIZE = 1000;
+/** Stops one run at 20,000 rows a list, inside the worker's subrequest budget. */
+const MAX_PAGES = 20;
+/** User ids sent in one "in" filter, which keeps the request URL short. */
+const USER_ID_CHUNK = 100;
+
+interface ProProfileRow {
+  id: string;
+  fpl_entry_id: number;
+}
+
+function isAlertSubRow(v: unknown): v is AlertSubRow {
+  if (!v || typeof v !== 'object') return false;
+  return (
+    typeof Reflect.get(v, 'user_id') === 'string' && typeof Reflect.get(v, 'league_id') === 'number'
+  );
+}
+
+function isProProfileRow(v: unknown): v is ProProfileRow {
+  if (!v || typeof v !== 'object') return false;
+  return (
+    typeof Reflect.get(v, 'id') === 'string' && typeof Reflect.get(v, 'fpl_entry_id') === 'number'
+  );
+}
+
+async function fetchPagedRows<T>(
+  env: Env,
+  query: string,
+  guard: (v: unknown) => v is T
+): Promise<T[]> {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE) return [];
 
   const headers = {
@@ -54,36 +84,48 @@ async function fetchAlertSubs(env: Env): Promise<AlertSubRow[]> {
     Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE}`,
   };
 
-  const res = await fetch(
-    `${env.SUPABASE_URL}/rest/v1/league_rank_alert_subs?select=user_id,league_id,top_n,swing_n`,
-    { headers }
-  );
-  if (!res.ok) return [];
-
-  return res.json();
+  const rows: T[] = [];
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const res = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/${query}&limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`,
+      { headers }
+    );
+    if (!res.ok) break;
+    const body: unknown = await res.json();
+    if (!Array.isArray(body)) break;
+    rows.push(...body.filter(guard));
+    if (body.length < PAGE_SIZE) break;
+  }
+  return rows;
 }
 
-async function fetchProEntryIds(env: Env, userIds: string[]): Promise<Map<string, number>> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE || userIds.length === 0) return new Map();
-
-  const headers = {
-    apikey: env.SUPABASE_SERVICE_ROLE,
-    Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE}`,
-  };
-
-  const ids = userIds.join(',');
-  const res = await fetch(
-    `${env.SUPABASE_URL}/rest/v1/profiles?select=id,fpl_entry_id,tier&id=in.(${ids})&tier=in.(pro,ultimate)`,
-    { headers }
+/** The FPL entry of every Pro and Ultimate user who has linked one, by user id. */
+async function fetchProEntryIds(env: Env): Promise<Map<string, number>> {
+  const profiles = await fetchPagedRows(
+    env,
+    'profiles?select=id,fpl_entry_id&tier=in.(pro,ultimate)&fpl_entry_id=not.is.null&order=id',
+    isProProfileRow
   );
-  if (!res.ok) return new Map();
-
-  const profiles: { id: string; fpl_entry_id: number | null }[] = await res.json();
   const result = new Map<string, number>();
   for (const p of profiles) {
-    if (p.fpl_entry_id !== null) result.set(p.id, p.fpl_entry_id);
+    if (UUID_RE.test(p.id)) result.set(p.id, p.fpl_entry_id);
   }
   return result;
+}
+
+/** Alert subscriptions for the given users only, so a row owned by anyone else is never read. */
+async function fetchAlertSubs(env: Env, userIds: string[]): Promise<AlertSubRow[]> {
+  const subs: AlertSubRow[] = [];
+  for (let start = 0; start < userIds.length; start += USER_ID_CHUNK) {
+    const ids = userIds.slice(start, start + USER_ID_CHUNK).join(',');
+    const rows = await fetchPagedRows(
+      env,
+      `league_rank_alert_subs?select=user_id,league_id,top_n,swing_n&user_id=in.(${ids})&order=id`,
+      isAlertSubRow
+    );
+    subs.push(...rows);
+  }
+  return subs;
 }
 
 async function fetchUserQuietHours(
@@ -283,12 +325,11 @@ export async function runLeagueRankAlertCheck(env: Env): Promise<void> {
   const currentEvent = bootstrap.events.find((e) => e.is_current);
   if (!currentEvent) return;
 
-  const subs = await fetchAlertSubs(env);
-  if (subs.length === 0) return;
-
-  const uniqueUserIds = [...new Set(subs.map((s) => s.user_id))].filter((id) => UUID_RE.test(id));
-  const entryIdByUser = await fetchProEntryIds(env, uniqueUserIds);
+  const entryIdByUser = await fetchProEntryIds(env);
   if (entryIdByUser.size === 0) return;
+
+  const subs = await fetchAlertSubs(env, [...entryIdByUser.keys()]);
+  if (subs.length === 0) return;
 
   const leagueStandingsCache = await loadLeagueStandings(env, subs);
 

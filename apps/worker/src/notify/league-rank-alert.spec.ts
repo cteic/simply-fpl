@@ -118,8 +118,9 @@ function setupFetchMock(
   fetchMock = vi.fn<typeof fetch>((input) => {
     const url = input instanceof Request ? input.url : input.toString();
     if (url.includes('/league_rank_alert_subs')) {
+      const offset = Number(new URL(url).searchParams.get('offset') ?? '0');
       return Promise.resolve(
-        new Response(JSON.stringify(alertSubs), {
+        new Response(JSON.stringify(alertSubs.slice(offset, offset + 1000)), {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
         })
@@ -344,6 +345,112 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
       });
     }
   );
+
+  function requestedUrls(table: string): URL[] {
+    return fetchMock.mock.calls
+      .map(([input]) => new URL(input instanceof Request ? input.url : input.toString()))
+      .filter((url) => url.pathname.endsWith(`/${table}`));
+  }
+
+  function topThreeEnv(): ReturnType<typeof makeEnv> {
+    return makeEnv({
+      'fpl:/bootstrap-static/': makeBootstrap(),
+      [`fpl:/leagues-classic/${LEAGUE_ID}/standings/`]: makeLeagueStandings(2),
+    });
+  }
+
+  Scenario(
+    'Subscriptions are read only for Pro and Ultimate users',
+    ({ Given, When, Then, And }) => {
+      let env: ReturnType<typeof makeEnv>;
+
+      Given('a user has a league alert sub with top_n of 3 for league 1234', () => {
+        env = topThreeEnv();
+        setupFetchMock([{ user_id: USER_ID, league_id: LEAGUE_ID, top_n: 3, swing_n: null }]);
+      });
+
+      And('their current rank in league 1234 is 2 (inside top 3)', () => undefined);
+
+      When('runLeagueRankAlertCheck is called', async () => {
+        await runLeagueRankAlertCheck(env);
+      });
+
+      Then("the subscriptions request is filtered to that user's id", () => {
+        const filters = requestedUrls('league_rank_alert_subs').map((url) =>
+          url.searchParams.get('user_id')
+        );
+        expect(filters).toEqual([`in.(${USER_ID})`]);
+      });
+
+      And('the profiles request is filtered to the pro and ultimate tiers', () => {
+        const filters = requestedUrls('profiles').map((url) => url.searchParams.get('tier'));
+        expect(filters).toEqual(['in.(pro,ultimate)']);
+      });
+    }
+  );
+
+  Scenario(
+    'No subscription is read when there is no Pro or Ultimate user',
+    ({ Given, When, Then, And }) => {
+      let env: ReturnType<typeof makeEnv>;
+
+      Given('a free user has a league alert sub for league 1234', () => {
+        env = topThreeEnv();
+        setupFetchMock(
+          [{ user_id: USER_ID, league_id: LEAGUE_ID, top_n: 3, swing_n: null }],
+          false
+        );
+      });
+
+      When('runLeagueRankAlertCheck is called', async () => {
+        await runLeagueRankAlertCheck(env);
+      });
+
+      Then('the subscriptions table is not requested', () => {
+        expect(requestedUrls('league_rank_alert_subs')).toHaveLength(0);
+      });
+
+      And('no push is sent', () => {
+        expect(mockSendNotification).not.toHaveBeenCalled();
+      });
+    }
+  );
+
+  Scenario('A subscription on the second page is still checked', ({ Given, When, Then, And }) => {
+    let env: ReturnType<typeof makeEnv>;
+
+    Given('1000 other subscriptions fill the first page', () => {
+      env = topThreeEnv();
+    });
+
+    And("the user's top_n of 3 sub for league 1234 is on the second page", () => {
+      const firstPage = Array.from({ length: 1000 }, (_, i) => ({
+        user_id: USER_ID,
+        league_id: 900_000 + i,
+        top_n: 3,
+        swing_n: null,
+      }));
+      setupFetchMock([
+        ...firstPage,
+        { user_id: USER_ID, league_id: LEAGUE_ID, top_n: 3, swing_n: null },
+      ]);
+    });
+
+    When('runLeagueRankAlertCheck is called', async () => {
+      await runLeagueRankAlertCheck(env);
+    });
+
+    Then('the subscriptions table is requested at offsets 0 and 1000', () => {
+      const offsets = requestedUrls('league_rank_alert_subs').map((url) =>
+        url.searchParams.get('offset')
+      );
+      expect(offsets).toEqual(['0', '1000']);
+    });
+
+    And('a push is sent notifying the user they entered top 3', () => {
+      expect(mockSendNotification).toHaveBeenCalledTimes(1);
+    });
+  });
 });
 
 describe('evaluateLeagueRankAlert unit tests', () => {

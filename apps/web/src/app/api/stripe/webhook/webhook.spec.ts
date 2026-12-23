@@ -17,6 +17,7 @@ function makeCheckoutSession(overrides: Record<string, unknown> = {}) {
   return {
     id: 'cs_test',
     mode: 'subscription',
+    payment_status: 'paid',
     customer: FAKE_CUSTOMER_ID,
     subscription: FAKE_SUBSCRIPTION_ID,
     metadata: { user_id: FAKE_USER_ID, target_tier: 'pro' },
