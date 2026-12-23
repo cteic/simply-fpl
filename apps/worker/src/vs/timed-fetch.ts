@@ -36,6 +36,13 @@ const RATE_LIMIT = 30;
 const RATE_WINDOW_SECS = 60;
 const RATE_KEY_PREFIX = 'vs:rl:';
 
+/**
+ * A measurement is reused for this long, so the worker fetches each target at
+ * most once in the window however many clients ask.
+ */
+const RESULT_TTL_SECS = 60;
+const RESULT_KEY_PREFIX = 'vs:timed:';
+
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
@@ -49,6 +56,27 @@ function isTargetKey(value: string): value is TargetKey {
 interface RateLimitRecord {
   count: number;
   windowStart: number;
+}
+
+const RESULT_STRING_FIELDS = ['target', 'url', 'timedAt'];
+const RESULT_NUMBER_FIELDS = ['durationMs', 'statusCode', 'bytesReceived'];
+
+function isTimedFetchResult(value: unknown): value is TimedFetchResult {
+  if (typeof value !== 'object' || value === null) return false;
+  return (
+    RESULT_STRING_FIELDS.every((field) => typeof Reflect.get(value, field) === 'string') &&
+    RESULT_NUMBER_FIELDS.every((field) => typeof Reflect.get(value, field) === 'number')
+  );
+}
+
+function timedFetchResponse(result: TimedFetchResult): Response {
+  return new Response(JSON.stringify(result), {
+    headers: {
+      ...CORS_HEADERS,
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+    },
+  });
 }
 
 function isRateLimitRecord(value: unknown): value is RateLimitRecord {
@@ -170,6 +198,10 @@ export async function handleVsTimedFetch(
     return rateLimitedResponse(rateCheck.retryAfterSeconds);
   }
 
+  const resultKey = `${RESULT_KEY_PREFIX}${target}`;
+  const recent = await env.FPL_CACHE.get(resultKey, 'json');
+  if (isTimedFetchResult(recent)) return timedFetchResponse(recent);
+
   const targetUrl = VALID_TARGETS[target];
   const timed = await timeTargetFetch(fetcher, targetUrl);
   if (timed instanceof Response) return timed;
@@ -181,11 +213,7 @@ export async function handleVsTimedFetch(
     timedAt: new Date(now).toISOString(),
   };
 
-  return new Response(JSON.stringify(result), {
-    headers: {
-      ...CORS_HEADERS,
-      'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
-    },
-  });
+  await env.FPL_CACHE.put(resultKey, JSON.stringify(result), { expirationTtl: RESULT_TTL_SECS });
+
+  return timedFetchResponse(result);
 }

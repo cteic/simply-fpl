@@ -163,4 +163,38 @@ describeFeature(feature, ({ Scenario }) => {
       expect(result.allowed).toBe(true);
     });
   });
+
+  Scenario(
+    'A second request inside a minute reuses the measurement',
+    ({ Given, When, Then, And }) => {
+      let kv: KvStore;
+      let fetcher: TargetFetcher;
+      let responses: Response[] = [];
+
+      Given('the IP "1.2.3.4" has no prior requests this minute', () => {
+        kv = makeKv();
+        fetcher = makeSuccessFetcher(5);
+        responses = [];
+      });
+
+      When('GET /vs/timed-fetch?target=livefpl is requested from two different IPs', async () => {
+        for (const ip of ['1.2.3.4', '5.6.7.8']) {
+          responses.push(
+            await handleVsTimedFetch(envWith(kv), makeRequest('livefpl', ip), fetcher)
+          );
+        }
+      });
+
+      Then('both responses are 200 with the same timedAt', async () => {
+        expect(responses.map((r) => r.status)).toEqual([200, 200]);
+        const bodies: unknown[] = await Promise.all(responses.map((r) => r.json()));
+        expect(bodies[0]).toHaveProperty('timedAt', expect.any(String));
+        expect(bodies[1]).toEqual(bodies[0]);
+      });
+
+      And('the target was fetched once', () => {
+        expect(fetcher.fetch).toHaveBeenCalledTimes(1);
+      });
+    }
+  );
 });

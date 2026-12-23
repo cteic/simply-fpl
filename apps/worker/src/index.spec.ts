@@ -334,3 +334,57 @@ describe('slim, league-summary and Frank weekly routes are rate limited at 60/mi
     expect(res.status).toBe(502);
   });
 });
+
+describe('news, rank curve, cohort and Frank ask-cache routes are rate limited at 120/min per IP', () => {
+  const ROUTES_AT_120 = [
+    '/news/teams',
+    '/fpl/rank-curve',
+    '/cohorts/gw12/aggregates.json',
+    '/frank/ask-cache?key=frank:ask:0a1b2c3d:4e5f6a7b',
+  ];
+
+  function routeRequestFor(path: string): Request {
+    return new Request(`https://worker.example${path}`, {
+      headers: { 'CF-Connecting-IP': CLIENT_IP },
+    });
+  }
+
+  function makeRouteEnv(): Env {
+    return { ...makeEnv(makeKvNamespace()), FRANK_WEEKLY_CACHE: makeKvNamespace() };
+  }
+
+  beforeEach(() => {
+    globalThis.fetch = vi.fn(async () => new Response('upstream down', { status: 503 }));
+  });
+
+  afterEach(() => {
+    globalThis.fetch = ORIGINAL_FETCH;
+    vi.restoreAllMocks();
+  });
+
+  it.each(ROUTES_AT_120)('%s allows 120 requests, then returns 429', async (path) => {
+    const env = makeRouteEnv();
+
+    for (let i = 0; i < 120; i += 1) {
+      const allowed = await worker.fetch(routeRequestFor(path), env, makeCtx());
+      expect(allowed.status).not.toBe(429);
+    }
+    const res = await worker.fetch(routeRequestFor(path), env, makeCtx());
+
+    expect(res.status).toBe(429);
+    expect(await res.json()).toMatchObject({ error: 'rate_limited' });
+  });
+
+  it('keeps each of these routes on its own counter, apart from the /fpl/* passthrough', async () => {
+    const env = makeRouteEnv();
+
+    for (let i = 0; i < 121; i += 1) {
+      await worker.fetch(routeRequestFor('/fpl/rank-curve'), env, makeCtx());
+    }
+    const other = await worker.fetch(routeRequestFor('/news/teams'), env, makeCtx());
+    const passthrough = await worker.fetch(routeRequestFor('/fpl/fixtures/'), env, makeCtx());
+
+    expect(other.status).not.toBe(429);
+    expect(passthrough.status).not.toBe(429);
+  });
+});

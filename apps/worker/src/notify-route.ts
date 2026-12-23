@@ -1,5 +1,6 @@
 import type { Env } from './env';
 import { jsonResponse } from './http';
+import { constantTimeEqual } from './live-gw/guard';
 import { dispatchNotification } from './notify/dispatch';
 
 type DispatchOptions = Parameters<typeof dispatchNotification>[1];
@@ -24,7 +25,11 @@ function parseDispatchBody(body: unknown): DispatchOptions | Response {
 
 export async function handleNotifyDispatch(env: Env, request: Request): Promise<Response> {
   const secret = request.headers.get('X-Dispatch-Secret');
-  if (!env.NOTIFY_DISPATCH_SECRET || secret !== env.NOTIFY_DISPATCH_SECRET) {
+  if (
+    !env.NOTIFY_DISPATCH_SECRET ||
+    secret === null ||
+    !constantTimeEqual(secret, env.NOTIFY_DISPATCH_SECRET)
+  ) {
     return jsonResponse({ error: 'Forbidden' }, 403);
   }
   let body: unknown;
