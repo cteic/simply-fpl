@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.22.1](https://github.com/cteic/simply-fpl/compare/v0.22.0...v0.22.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** pin domutils 3 to the patched 4.1 line ([b81a458](https://github.com/cteic/simply-fpl/commit/b81a458c993edd505b8ad907bce47a1985dfbb1a))
+* **deps:** pin domutils 3 to the patched 4.1 line ([9ccd989](https://github.com/cteic/simply-fpl/commit/9ccd989aba7d7071d22b62ae69a489e5d3523df0))
+* **web:** keep the footer links inside a phone screen ([9cfce1d](https://github.com/cteic/simply-fpl/commit/9cfce1d8b77527c8402881b872b353007111dfe2))
+* **web:** keep the footer links inside a phone screen ([2855f76](https://github.com/cteic/simply-fpl/commit/2855f76dc5edda08fb96da75ddb2408295dd11ab))
+
 ## [0.22.0](https://github.com/cteic/simply-fpl/compare/v0.21.0...v0.22.0) (2026-12-22)
 
 
