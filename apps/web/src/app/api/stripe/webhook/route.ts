@@ -103,6 +103,12 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
 
   if (!userId || !targetTier) return;
 
+  // A delayed payment method completes checkout before the money arrives. The tier is granted
+  // when Stripe reports the session paid: here, or on checkout.session.async_payment_succeeded.
+  if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') {
+    return;
+  }
+
   const admin = getSupabaseAdminClient();
   const customerId = typeof session.customer === 'string' ? session.customer : undefined;
   const subscriptionId =
@@ -190,6 +196,7 @@ async function handleDisputeCreated(dispute: Stripe.Dispute) {
 async function dispatchEvent(event: Stripe.Event, env: ReturnType<typeof getStripeEnv>) {
   switch (event.type) {
     case 'checkout.session.completed':
+    case 'checkout.session.async_payment_succeeded':
       await handleCheckoutCompleted(event.data.object);
       break;
 
