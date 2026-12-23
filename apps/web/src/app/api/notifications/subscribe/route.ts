@@ -13,7 +13,7 @@ function endpointError(endpoint: string): Response | null {
     return NextResponse.json({ error: 'Invalid endpoint URL' }, { status: 400 });
   }
   const ALLOWED_PUSH_HOSTS =
-    /^(.+\.googleapis\.com|.+\.push\.services\.mozilla\.com|.+\.push\.apple\.com)$/;
+    /^(fcm\.googleapis\.com|.+\.push\.services\.mozilla\.com|.+\.push\.apple\.com|.+\.notify\.windows\.com)$/;
   if (parsedEndpoint.protocol !== 'https:' || !ALLOWED_PUSH_HOSTS.test(parsedEndpoint.hostname)) {
     return NextResponse.json({ error: 'Endpoint host not allowed' }, { status: 400 });
   }
