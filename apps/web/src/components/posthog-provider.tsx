@@ -10,7 +10,7 @@ import { auth } from '@simplyfpl/features';
 import { AnalyticsConsentBanner } from '@simplyfpl/ui';
 
 import { ANALYTICS_EVENT, sanitizeCaptureResult, sanitizePath } from '@/lib/analytics';
-import { loadPostHog } from '@/lib/posthog-client';
+import { loadPostHogWithRetry } from '@/lib/posthog-client';
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com';
@@ -114,7 +114,7 @@ export function PostHogProvider({ children }: PostHogProviderProps) {
     const key = POSTHOG_KEY;
     if (consent !== 'accepted' || !key) return;
     let isCurrent = true;
-    loadPostHog((client) => initPostHog(client, key))
+    loadPostHogWithRetry((client) => initPostHog(client, key))
       .then((client) => {
         if (isCurrent) setPosthog(client);
       })
