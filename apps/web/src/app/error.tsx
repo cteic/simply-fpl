@@ -2,12 +2,11 @@
 
 import { useEffect } from 'react';
 
-import posthog from 'posthog-js';
-
 import { t } from '@simplyfpl/i18n';
 import { Button, FNote, PageHeader, PageShell, Text, YStack } from '@simplyfpl/ui';
 
 import { sanitizePath } from '@/lib/analytics';
+import { getPostHog } from '@/lib/posthog-client';
 
 interface ErrorBoundaryProps {
   error: Error & { digest?: string };
@@ -24,7 +23,8 @@ export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
   useEffect(() => {
     console.error('App error boundary:', error);
 
-    if (posthog.__loaded) {
+    const posthog = getPostHog();
+    if (posthog?.__loaded) {
       posthog.captureException(error, {
         properties: {
           component: 'AppErrorBoundary',

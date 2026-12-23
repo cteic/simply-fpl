@@ -10,6 +10,13 @@ Feature: Analytics consent
     Then the analytics consent banner is visible
     And the ph_consent cookie is not set
 
+  Scenario: The analytics library is not downloaded before consent
+    Given I have no analytics consent cookie
+    And the page's script downloads are inspected
+    When I visit the home page
+    Then the analytics consent banner is visible
+    And no downloaded script contains the analytics library
+
   Scenario: The consent banner links to the privacy policy
     Given I have no analytics consent cookie
     When I visit the home page
