@@ -256,6 +256,17 @@ export interface FplLeague {
 // Fixtures
 export type FplDifficulty = 1 | 2 | 3 | 4 | 5;
 
+interface FplFixtureStatValue {
+  value: number;
+  element: number;
+}
+
+interface FplFixtureStat {
+  identifier: string;
+  a: FplFixtureStatValue[];
+  h: FplFixtureStatValue[];
+}
+
 export interface FplFixture {
   id: number;
   event: number | null;
@@ -269,6 +280,8 @@ export interface FplFixture {
   team_a_score: number | null;
   team_h_difficulty: FplDifficulty;
   team_a_difficulty: FplDifficulty;
+  /** Per-fixture player stats from the raw fixtures feed. The slim endpoint drops it. */
+  stats?: FplFixtureStat[];
 }
 
 export interface FplEntrySnapshot {

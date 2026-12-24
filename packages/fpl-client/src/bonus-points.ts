@@ -85,15 +85,32 @@ function addProvisionalOfficialBonus(
   }
 }
 
-function bonusByBps(withBps: FplLiveElement[]): Map<number, number> {
+interface FixtureBps {
+  el: FplLiveElement;
+  bps: number;
+}
+
+/**
+ * BPS each player has earned in this fixture alone, read from the fixture's own stats.
+ * Null when the fixture carries no BPS list, which is the case for slim fixtures.
+ */
+function bpsWithinFixture(fixture: FplFixture): Map<number, number> | null {
+  const stat = fixture.stats?.find((s) => s.identifier === 'bps');
+  if (!stat) return null;
+  const entries = [...stat.h, ...stat.a];
+  if (entries.length === 0) return null;
+  return new Map(entries.map((entry) => [entry.element, entry.value]));
+}
+
+function bonusByBps(withBps: FixtureBps[]): Map<number, number> {
   // FPL ranks by position, not by distinct BPS value: a tie for first gives 3, 3, 1 and a tie
   // for second gives 3, 2, 2. A player's place is one more than the number ahead of them.
   const BONUS_BY_PLACE = [3, 2, 1];
   const tierBonus = new Map<number, number>();
-  for (const el of withBps) {
-    if (tierBonus.has(el.stats.bps)) continue;
-    const ahead = withBps.filter((other) => other.stats.bps > el.stats.bps).length;
-    tierBonus.set(el.stats.bps, BONUS_BY_PLACE[ahead] ?? 0);
+  for (const { bps } of withBps) {
+    if (tierBonus.has(bps)) continue;
+    const ahead = withBps.filter((other) => other.bps > bps).length;
+    tierBonus.set(bps, BONUS_BY_PLACE[ahead] ?? 0);
   }
   return tierBonus;
 }
@@ -115,14 +132,20 @@ function hasReachedBonusMinute(els: FplLiveElement[], fixtureId: number): boolea
   );
 }
 
-function addPredictedBonus(result: BonusMap, els: FplLiveElement[]): void {
-  const withBps = els.filter((e) => e.stats.bps > 0).sort((a, b) => b.stats.bps - a.stats.bps);
+function addPredictedBonus(result: BonusMap, els: FplLiveElement[], fixture: FplFixture): void {
+  // `stats.bps` is the gameweek total. In a double gameweek it still holds the BPS from a
+  // player's other match, so rank on the fixture's own BPS whenever the fixture carries it.
+  const withinFixture = bpsWithinFixture(fixture);
+  const withBps = els
+    .map((el) => ({ el, bps: withinFixture ? (withinFixture.get(el.id) ?? 0) : el.stats.bps }))
+    .filter((e) => e.bps > 0)
+    .sort((a, b) => b.bps - a.bps);
   if (withBps.length === 0) return;
 
   const tierBonus = bonusByBps(withBps);
 
-  for (const el of withBps) {
-    const bonus = tierBonus.get(el.stats.bps) ?? 0;
+  for (const { el, bps } of withBps) {
+    const bonus = tierBonus.get(bps) ?? 0;
     if (bonus === 0) continue;
     addBonus(result, el.id, { bonus, provisional: true });
   }
@@ -133,7 +156,8 @@ function addPredictedBonus(result: BonusMap, els: FplLiveElement[]): void {
  *
  * For in-play fixtures, wait for fixture-specific evidence of 20 minutes
  * before projecting bonus. The top BPS places get 3 / 2 / 1 predicted points,
- * with tied players sharing the same tier.
+ * with tied players sharing the same tier. The ranking uses the BPS earned in
+ * that fixture when `fixture.stats` carries it, and the gameweek total otherwise.
  *
  * For finished fixtures the official `stats.bonus` is returned with
  * `provisional: false` so callers can avoid double-counting (the official
@@ -156,7 +180,7 @@ export function predictBonusPoints(
     } else if (fixture.finished_provisional === true) {
       addProvisionalOfficialBonus(result, els, fixtureId);
     } else if (fixture.started !== false && hasReachedBonusMinute(els, fixtureId)) {
-      addPredictedBonus(result, els);
+      addPredictedBonus(result, els, fixture);
     }
   }
 
