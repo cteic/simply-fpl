@@ -30,6 +30,12 @@ Feature: Live points calculation
     When I build the live league table
     Then the managers should be ranked first, third, and second
 
+  Scenario: Managers level on live points share a rank
+    Given two managers level on 5 live points and a third on 1
+    When I build the live league table
+    Then the live ranks are 1, 1 and 3
+    And movement is measured against the shared rank
+
   Scenario: Get current gameweek from bootstrap data
     Given bootstrap data with gameweek 1 marked as current
     When I get the current gameweek
