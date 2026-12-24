@@ -150,6 +150,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
   let isolate: ProxyModule;
   let fplCalls: string[];
   let isFplFailing: () => boolean;
+  let isFplSendingHtml: boolean;
   let releaseFpl: (() => void) | null;
   let fplGate: Promise<void> | null;
   let responses: Response[];
@@ -167,6 +168,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     isolate = await loadIsolate();
     fplCalls = [];
     isFplFailing = () => false;
+    isFplSendingHtml = false;
     releaseFpl = null;
     fplGate = null;
     responses = [];
@@ -178,6 +180,7 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
         const fetchedAt = Date.now();
         if (fplGate) await fplGate;
         if (isFplFailing()) return new Response('unavailable', { status: 503 });
+        if (isFplSendingHtml) return new Response('<html>maintenance</html>');
         return new Response(JSON.stringify({ version, fetchedAt }));
       })
     );
@@ -387,6 +390,37 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
         expect(await next.text()).toBe(
           JSON.stringify({ version: 2, fetchedAt: T0_MS + (BOOTSTRAP_TTL_S - 20) * 1000 })
         );
+      });
+    }
+  );
+
+  Scenario(
+    'a refresh that FPL answers with a body that is not JSON keeps the cached value',
+    ({ Given, And, When, Then }) => {
+      let response: Response | null = null;
+
+      Given('bootstrap-static was cached by a first request', fillBootstrap);
+
+      And('FPL answers the next request with a page that is not JSON', () => {
+        isFplSendingHtml = true;
+      });
+
+      When('a request arrives 20 seconds before it expires', async () => {
+        setClock(BOOTSTRAP_TTL_S - 20);
+        response = await request(isolate, BOOTSTRAP_URL);
+        await background.flush();
+      });
+
+      Then('it is a cache hit and the refresh called FPL once', () => {
+        expect(response?.headers.get('X-Cache')).toBe('HIT');
+        expect(fplCalls).toHaveLength(2);
+      });
+
+      And('the key still holds the first body with its original expiry', async () => {
+        expect(await kv.get(BOOTSTRAP_KEY, 'text')).toBe(
+          JSON.stringify({ version: 1, fetchedAt: T0_MS })
+        );
+        expect(kv.putsFor(BOOTSTRAP_KEY)).toHaveLength(1);
       });
     }
   );

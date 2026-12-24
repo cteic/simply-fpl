@@ -57,6 +57,15 @@ function isExpiryMetadata(value: unknown): value is ExpiryMetadata {
   );
 }
 
+function isJsonText(text: string): boolean {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Put options for an FPL cache key: the TTL, plus the expiry a later read needs. */
 export function cachePutOptions(ttl: number): CachePutOptions {
   if (ttl < EARLY_REFRESH_MIN_TTL_S) return { expirationTtl: ttl };
@@ -95,6 +104,7 @@ async function refreshEarly(
   const upstream = await fetch(upstreamUrl, { headers: UPSTREAM_HEADERS }).catch(() => null);
   if (!upstream?.ok) return;
   const body = await upstream.text();
+  if (!isJsonText(body)) return;
   await kv.put(cacheKey, body, cachePutOptions(ttl)).catch(() => undefined);
 }
 

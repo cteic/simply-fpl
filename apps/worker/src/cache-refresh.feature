@@ -41,6 +41,13 @@ Feature: Early refresh keeps a busy FPL cache key from expiring
     And the refresh was handed to waitUntil and is still running
     And once FPL answers the key holds the new body
 
+  Scenario: a refresh that FPL answers with a body that is not JSON keeps the cached value
+    Given bootstrap-static was cached by a first request
+    And FPL answers the next request with a page that is not JSON
+    When a request arrives 20 seconds before it expires
+    Then it is a cache hit and the refresh called FPL once
+    And the key still holds the first body with its original expiry
+
   Scenario: live gameweek data keeps its 60 second cache and gets no early refresh
     Given the live gameweek data was cached by a first request
     When a request arrives 45 seconds later

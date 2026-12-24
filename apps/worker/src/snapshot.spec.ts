@@ -263,7 +263,14 @@ describe('handleEntrySnapshot', () => {
       { 'fpl:/bootstrap-static/': { expiresAt: Math.floor(Date.now() / 1000) + 10 } }
     );
     const refreshed = JSON.stringify(makeBootstrap(31));
-    fetchMock.mockImplementation(async () => new Response(refreshed));
+    let releaseFpl: () => void = () => undefined;
+    const fplGate = new Promise<void>((resolve) => {
+      releaseFpl = resolve;
+    });
+    fetchMock.mockImplementation(async () => {
+      await fplGate;
+      return new Response(refreshed);
+    });
     const env: SnapshotEnv = { FPL_CACHE: kv, FPL_BASE_URL: 'https://fpl.test/api' };
     const background: Promise<unknown>[] = [];
     const ctx = makeCtx();
@@ -275,6 +282,9 @@ describe('handleEntrySnapshot', () => {
 
     expect(result.status).toBe(200);
     expect(unwrapSnapshot(result.body).gw).toBe(30);
+    expect(background.length).toBeGreaterThan(0);
+    expect(kv.put).not.toHaveBeenCalledWith('fpl:/bootstrap-static/', refreshed, expect.anything());
+    releaseFpl();
     await Promise.all(background);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0]?.[0]).toBe('https://fpl.test/api/bootstrap-static/');
