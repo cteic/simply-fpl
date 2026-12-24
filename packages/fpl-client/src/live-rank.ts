@@ -83,11 +83,11 @@ export function buildLiveLeagueTable(
   // Sort by live points descending
   withPoints.sort((a, b) => b.livePoints - a.livePoints);
 
-  return withPoints.map((entry, index) => ({
-    ...entry,
-    liveRank: index + 1,
-    rankMovement: entry.previousRank - (index + 1),
-  }));
+  // Managers level on points share the better place, so the ranks read 1, 1, 3.
+  return withPoints.map((entry) => {
+    const liveRank = 1 + withPoints.filter((other) => other.livePoints > entry.livePoints).length;
+    return { ...entry, liveRank, rankMovement: entry.previousRank - liveRank };
+  });
 }
 
 /**

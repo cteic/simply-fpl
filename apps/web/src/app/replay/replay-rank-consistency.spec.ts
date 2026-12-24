@@ -144,6 +144,47 @@ it('replay gives a double gameweek match 20 minutes once a quarter of it has pla
   expect(longestMinutesInFixture(0.9)).toBeLessThanOrEqual(90);
 });
 
+it('replay ranks projected bonus on the bps of each match, on the replay clock', () => {
+  const bundle = loadBundle();
+  const base = replay.createReplayClock({ startGw: 1, endGw: 38 });
+  const progress = 0.5;
+  const frameFor = (gw: number) => {
+    const clock = { ...base, gw, positionInGwMs: base.gwDurationMs * progress };
+    const { liveGw, fixtures } = replay.buildReplayLiveRankData({ bundle, clock });
+    if (!liveGw || !fixtures) throw new Error('replay frame not ready');
+    return { liveGw, fixtures };
+  };
+  const bonusFor = (gw: number, withoutLists: boolean) => {
+    const { liveGw, fixtures } = frameFor(gw);
+    const used = withoutLists
+      ? fixtures.map((fixture) => {
+          const bare = { ...fixture };
+          delete bare.stats;
+          return bare;
+        })
+      : fixtures;
+    return [...predictBonusPoints(liveGw, used, bundle.bootstrap)].sort(([a], [b]) => a - b);
+  };
+
+  // One match each: a match's bps is the gameweek's, so the projection is unchanged.
+  expect(bonusFor(1, false)).toEqual(bonusFor(1, true));
+
+  // Gameweek 33 has clubs playing twice. Each match keeps its own bps, scaled to the clock.
+  const gw = 33;
+  const final = bundle.byGw.get(gw)?.fixtures ?? [];
+  const bpsOf = (fixtures: typeof final) =>
+    fixtures.map((fixture) =>
+      (fixture.stats ?? [])
+        .filter((stat) => stat.identifier === 'bps')
+        .flatMap((stat) => [...stat.h, ...stat.a].map((entry) => entry.value))
+    );
+  expect(bpsOf(final).flat().length).toBeGreaterThan(0);
+  expect(bpsOf(frameFor(gw).fixtures)).toEqual(
+    bpsOf(final).map((values) => values.map((value) => Math.round(value * progress)))
+  );
+  expect(bonusFor(gw, false)).not.toEqual(bonusFor(gw, true));
+});
+
 describeFeature(feature, (f) => {
   f.Scenario(
     'Each gameweek finishes on the rank the bundle settled',
