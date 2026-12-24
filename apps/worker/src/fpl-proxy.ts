@@ -1,3 +1,4 @@
+import { cachePutOptions, readWithEarlyRefresh, type RefreshKv } from './cache-refresh';
 import type { RateLimitBindings } from './env';
 import { CORS_HEADERS, jsonResponse } from './http';
 import { buildFplPassthroughTarget, matchFplRoute } from './passthrough';
@@ -5,9 +6,14 @@ import { enforceRateLimit, RATE_LIMITS } from './rate-limit';
 import { fixedPicksKey, fixedPicksRetiredKey } from './rivals-warm';
 import type { KvStore } from './vs/timed-fetch';
 
-export interface FplCache extends KvStore {
+export interface FplCache extends KvStore, RefreshKv {
   get(key: string, type: 'text'): Promise<string | null>;
   get(key: string, type: 'json'): Promise<unknown>;
+  put(
+    key: string,
+    value: string,
+    options?: { expirationTtl?: number; metadata?: unknown }
+  ): Promise<void>;
 }
 
 export interface FplProxyEnv extends Pick<RateLimitBindings, 'RL_PUBLIC'> {
@@ -90,7 +96,7 @@ async function fetchWithCache(
   { cacheKey, upstreamUrl, ttl }: CacheTarget
 ): Promise<Response> {
   // Try KV cache first
-  const cached = await env.FPL_CACHE.get(cacheKey, 'text');
+  const cached = await readWithEarlyRefresh(env.FPL_CACHE, ctx, { cacheKey, upstreamUrl, ttl });
   if (cached) {
     return new Response(cached, {
       headers: {
@@ -120,7 +126,7 @@ async function fetchWithCache(
 
   // Store in KV (fire and forget)
   ctx.waitUntil(
-    env.FPL_CACHE.put(cacheKey, body, { expirationTtl: ttl }).catch(() => {
+    env.FPL_CACHE.put(cacheKey, body, cachePutOptions(ttl)).catch(() => {
       // KV write failure is non-fatal
     })
   );

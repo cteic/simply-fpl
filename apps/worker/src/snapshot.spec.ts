@@ -117,9 +117,16 @@ function makePicks(): FplEntryGameweekPicks {
   };
 }
 
-function makeKv(initial: Record<string, string> = {}): KVNamespace {
+function makeKv(
+  initial: Record<string, string> = {},
+  metadata: Record<string, unknown> = {}
+): KVNamespace {
   const store = new Map(Object.entries(initial));
   return {
+    getWithMetadata: vi.fn(async (key: string) => ({
+      value: store.get(key) ?? null,
+      metadata: metadata[key] ?? null,
+    })),
     get: vi.fn(async (key: string, type?: string) => {
       const value = store.get(key) ?? null;
       if (type === 'text' || type === undefined) return value;
@@ -243,6 +250,38 @@ describe('handleEntrySnapshot', () => {
     const result = await handleEntrySnapshot(env, makeCtx(), 1);
 
     expect(result.status).toBe(502);
+  });
+
+  it('serves a cached bootstrap that is about to expire and refetches it in the background', async () => {
+    const bootstrap = makeBootstrap(30);
+    const kv = makeKv(
+      {
+        'fpl:/bootstrap-static/': JSON.stringify(bootstrap),
+        'fpl:/entry/1/': JSON.stringify(makeEntry(1)),
+        'fpl:/entry/1/event/30/picks/': JSON.stringify(makePicks()),
+      },
+      { 'fpl:/bootstrap-static/': { expiresAt: Math.floor(Date.now() / 1000) + 10 } }
+    );
+    const refreshed = JSON.stringify(makeBootstrap(31));
+    fetchMock.mockImplementation(async () => new Response(refreshed));
+    const env: SnapshotEnv = { FPL_CACHE: kv, FPL_BASE_URL: 'https://fpl.test/api' };
+    const background: Promise<unknown>[] = [];
+    const ctx = makeCtx();
+    ctx.waitUntil = (promise: Promise<unknown>) => {
+      background.push(promise);
+    };
+
+    const result = await handleEntrySnapshot(env, ctx, 1);
+
+    expect(result.status).toBe(200);
+    expect(unwrapSnapshot(result.body).gw).toBe(30);
+    await Promise.all(background);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://fpl.test/api/bootstrap-static/');
+    expect(kv.put).toHaveBeenCalledWith('fpl:/bootstrap-static/', refreshed, {
+      expirationTtl: 3600,
+      metadata: { expiresAt: expect.any(Number) },
+    });
   });
 
   it('serves a lite bootstrap payload under 10KB even with a realistic 830-player league', async () => {

@@ -1,6 +1,8 @@
 import { buildSlimFixtures } from '@simplyfpl/fpl-client';
 import type { FplFixture } from '@simplyfpl/types';
 
+import { cachePutOptions } from './cache-refresh';
+
 export interface FixturesEnv {
   FPL_CACHE: KVNamespace;
   FPL_BASE_URL: string;
@@ -42,9 +44,9 @@ async function fetchFullFixtures(
   if (!upstream.ok) return null;
   const text = await upstream.text();
   ctx.waitUntil(
-    env.FPL_CACHE.put(FIXTURES_CACHE_KEY, text, {
-      expirationTtl: FIXTURES_TTL_SECONDS,
-    }).catch(() => undefined)
+    env.FPL_CACHE.put(FIXTURES_CACHE_KEY, text, cachePutOptions(FIXTURES_TTL_SECONDS)).catch(
+      () => undefined
+    )
   );
   return parseFixtures(text);
 }
