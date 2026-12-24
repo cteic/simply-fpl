@@ -1,7 +1,13 @@
+import { cachePutOptions } from './cache-refresh';
+
 /** The two KV calls this handler makes. `KVNamespace` satisfies it. */
 export interface RivalProfileStore {
   get(key: string): Promise<string | null>;
-  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+  put(
+    key: string,
+    value: string,
+    options?: { expirationTtl?: number; metadata?: unknown }
+  ): Promise<void>;
 }
 
 export interface RivalProfileEnv {
@@ -72,9 +78,9 @@ export async function readCachedResult<T>(deps: Deps, source: Source<T>): Promis
   const parsed = parseJson(upstream.value);
   if (!source.guard(parsed)) return { kind: 'failed' };
   deps.ctx.waitUntil(
-    deps.env.FPL_CACHE.put(source.cacheKey, upstream.value, {
-      expirationTtl: source.ttl,
-    }).catch(() => undefined)
+    deps.env.FPL_CACHE.put(source.cacheKey, upstream.value, cachePutOptions(source.ttl)).catch(
+      () => undefined
+    )
   );
   return { kind: 'ok', value: parsed };
 }

@@ -7,6 +7,7 @@ import type {
 } from '@simplyfpl/types';
 
 import { warmBootstrapSlim } from './bootstrap';
+import { cachePutOptions } from './cache-refresh';
 import { warmFixturesSlim } from './fixtures';
 import { warmRankCurve } from './rank-curve';
 
@@ -69,9 +70,9 @@ async function fetchBootstrapUpstream(
   if (!upstream.ok) return null;
   const text = await upstream.text();
   ctx.waitUntil(
-    env.FPL_CACHE.put(BOOTSTRAP_CACHE_KEY, text, {
-      expirationTtl: BOOTSTRAP_TTL_SECONDS,
-    }).catch(() => undefined)
+    env.FPL_CACHE.put(BOOTSTRAP_CACHE_KEY, text, cachePutOptions(BOOTSTRAP_TTL_SECONDS)).catch(
+      () => undefined
+    )
   );
   try {
     const parsed = JSON.parse(text) as unknown;
@@ -154,9 +155,11 @@ async function warmBootstrap(env: PricesEnv): Promise<FplBootstrapStatic | null>
   let bootstrap: FplBootstrapStatic | null = null;
   if (bootstrapRes?.ok) {
     const text = await bootstrapRes.text();
-    await env.FPL_CACHE.put(BOOTSTRAP_CACHE_KEY, text, {
-      expirationTtl: BOOTSTRAP_TTL_SECONDS,
-    }).catch(() => undefined);
+    await env.FPL_CACHE.put(
+      BOOTSTRAP_CACHE_KEY,
+      text,
+      cachePutOptions(BOOTSTRAP_TTL_SECONDS)
+    ).catch(() => undefined);
     bootstrap = parseWarmBootstrap(text);
   }
   return bootstrap;
@@ -186,9 +189,11 @@ async function warmFixtures(env: PricesEnv, ctx: ExecutionContext): Promise<void
   if (fixturesRes?.ok) {
     const fixturesText = await fixturesRes.text();
     ctx.waitUntil(
-      env.FPL_CACHE.put(FIXTURES_CACHE_KEY, fixturesText, {
-        expirationTtl: FIXTURES_TTL_SECONDS,
-      }).catch(() => undefined)
+      env.FPL_CACHE.put(
+        FIXTURES_CACHE_KEY,
+        fixturesText,
+        cachePutOptions(FIXTURES_TTL_SECONDS)
+      ).catch(() => undefined)
     );
     try {
       const parsedFixtures = JSON.parse(fixturesText) as unknown;

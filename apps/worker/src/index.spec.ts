@@ -14,6 +14,10 @@ function makeKvNamespace(initial: Record<string, string> = {}): KVNamespace {
       if (raw === undefined) return null;
       return type === 'json' ? JSON.parse(raw) : raw;
     }),
+    getWithMetadata: vi.fn(async (key: string) => ({
+      value: store.get(key) ?? null,
+      metadata: null,
+    })),
     put: vi.fn(async (key: string, value: string) => {
       store.set(key, value);
     }),

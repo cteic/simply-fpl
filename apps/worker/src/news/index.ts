@@ -6,6 +6,7 @@ import type {
   TeamNewsResponse,
 } from '@simplyfpl/types';
 
+import { cachePutOptions } from '../cache-refresh';
 import { generateTeamSummaries } from './team-summary';
 
 export interface NewsEnv {
@@ -58,9 +59,7 @@ async function fetchBootstrapUpstream(
   if (!res.ok) return null;
   const text = await res.text();
   ctx.waitUntil(
-    env.FPL_CACHE.put('fpl:/bootstrap-static/', text, { expirationTtl: 3600 }).catch(
-      () => undefined
-    )
+    env.FPL_CACHE.put('fpl:/bootstrap-static/', text, cachePutOptions(3600)).catch(() => undefined)
   );
   try {
     const parsed = JSON.parse(text) as unknown;

@@ -31,6 +31,7 @@ interface FakeStore {
   store: RivalProfileStore;
   values: Map<string, string>;
   ttls: Map<string, number | undefined>;
+  metadata: Map<string, unknown>;
   /** While on, reads of settled picks return nothing, as a stale replica would. */
   stale: { isOn: boolean };
 }
@@ -38,6 +39,7 @@ interface FakeStore {
 function makeStore(): FakeStore {
   const values = new Map<string, string>();
   const ttls = new Map<string, number | undefined>();
+  const metadata = new Map<string, unknown>();
   const stale = { isOn: false };
   const store: RivalProfileStore = {
     get: (key) =>
@@ -47,10 +49,11 @@ function makeStore(): FakeStore {
     put: (key, value, options) => {
       values.set(key, value);
       ttls.set(key, options?.expirationTtl);
+      metadata.set(key, options?.metadata);
       return Promise.resolve();
     },
   };
-  return { store, values, ttls, stale };
+  return { store, values, ttls, metadata, stale };
 }
 
 interface PlayerSeed {
@@ -321,6 +324,20 @@ describeFeature(feature, ({ Background, Scenario, AfterEachScenario }) => {
     thenSettledStored(Then);
     And('the picks for GW4 are stored for 60 seconds', () => {
       expect(world.kv.ttls.get(`fpl:${picksPath(4)}`)).toBe(60);
+    });
+  });
+
+  Scenario('Shared FPL keys are stored with their expiry recorded', ({ When, Then, And }) => {
+    whenRequested(When);
+    Then('bootstrap-static is stored for 1 hour with its expiry recorded', () => {
+      expect(world.kv.ttls.get('fpl:/bootstrap-static/')).toBe(3600);
+      expect(world.kv.metadata.get('fpl:/bootstrap-static/')).toEqual({
+        expiresAt: expect.any(Number),
+      });
+    });
+    And('the picks for GW4 are stored with no expiry record', () => {
+      expect(world.kv.metadata.has(`fpl:${picksPath(4)}`)).toBe(true);
+      expect(world.kv.metadata.get(`fpl:${picksPath(4)}`)).toBeUndefined();
     });
   });
 

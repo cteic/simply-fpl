@@ -19,6 +19,11 @@ Feature: Rival profile endpoint
     Then the picks for GW1 to GW3 are stored with no expiry
     And the picks for GW4 are stored for 60 seconds
 
+  Scenario: Shared FPL keys are stored with their expiry recorded
+    When I request the rival profile for entry 77
+    Then bootstrap-static is stored for 1 hour with its expiry recorded
+    And the picks for GW4 are stored with no expiry record
+
   Scenario: A second request does not fetch settled picks again
     Given the rival profile for entry 77 has been requested once
     When I request the rival profile for entry 77

@@ -18,6 +18,10 @@ class MemoryKv implements FplCache {
     return Promise.resolve(parsed);
   }
 
+  getWithMetadata(key: string): Promise<{ value: string | null; metadata: unknown }> {
+    return Promise.resolve({ value: this.store.get(key) ?? null, metadata: null });
+  }
+
   put(key: string, value: string): Promise<void> {
     this.store.set(key, value);
     return Promise.resolve();

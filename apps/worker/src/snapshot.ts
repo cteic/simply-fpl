@@ -9,6 +9,8 @@ import type {
   FplTeam,
 } from '@simplyfpl/types';
 
+import { cachePutOptions, readWithEarlyRefresh } from './cache-refresh';
+
 export interface SnapshotEnv {
   FPL_CACHE: KVNamespace;
   FPL_BASE_URL: string;
@@ -39,7 +41,7 @@ async function getCachedJson<T>(
   ctx: ExecutionContext,
   { cacheKey, upstreamUrl, ttl }: CachedJsonTarget
 ): Promise<T> {
-  const cached = await env.FPL_CACHE.get(cacheKey, 'text');
+  const cached = await readWithEarlyRefresh(env.FPL_CACHE, ctx, { cacheKey, upstreamUrl, ttl });
   if (cached !== null) {
     return JSON.parse(cached) as T;
   }
@@ -50,7 +52,7 @@ async function getCachedJson<T>(
     throw new UpstreamError(upstream.status, upstreamUrl);
   }
   const text = await upstream.text();
-  ctx.waitUntil(env.FPL_CACHE.put(cacheKey, text, { expirationTtl: ttl }).catch(() => undefined));
+  ctx.waitUntil(env.FPL_CACHE.put(cacheKey, text, cachePutOptions(ttl)).catch(() => undefined));
   return JSON.parse(text) as T;
 }
 

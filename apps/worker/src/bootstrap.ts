@@ -1,6 +1,8 @@
 import { buildSlimBootstrap } from '@simplyfpl/fpl-client';
 import type { FplBootstrapStatic } from '@simplyfpl/types';
 
+import { cachePutOptions } from './cache-refresh';
+
 export interface BootstrapEnv {
   FPL_CACHE: KVNamespace;
   FPL_BASE_URL: string;
@@ -47,9 +49,9 @@ async function fetchFullBootstrap(
   if (!upstream.ok) return null;
   const text = await upstream.text();
   ctx.waitUntil(
-    env.FPL_CACHE.put(BOOTSTRAP_CACHE_KEY, text, {
-      expirationTtl: BOOTSTRAP_TTL_SECONDS,
-    }).catch(() => undefined)
+    env.FPL_CACHE.put(BOOTSTRAP_CACHE_KEY, text, cachePutOptions(BOOTSTRAP_TTL_SECONDS)).catch(
+      () => undefined
+    )
   );
   try {
     const parsed = JSON.parse(text) as unknown;
