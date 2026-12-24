@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.22.3](https://github.com/cteic/simply-fpl/compare/v0.22.2...v0.22.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* **worker:** keep the cached FPL body when a refresh is not JSON ([13f79e4](https://github.com/cteic/simply-fpl/commit/13f79e4a65b3990282835ba51eaf97bea9cb43a8))
+* **worker:** refresh busy FPL cache keys before they expire ([5f4f992](https://github.com/cteic/simply-fpl/commit/5f4f9927c1b88eae1cb78dd8b644071c7f5f52ba))
+* **worker:** refresh busy FPL cache keys before they expire ([2f9c398](https://github.com/cteic/simply-fpl/commit/2f9c39800ea6742b4d27d4c0854840f597ea3cca))
+
 ## [0.22.2](https://github.com/cteic/simply-fpl/compare/v0.22.1...v0.22.2) (2026-12-23)
 
 
