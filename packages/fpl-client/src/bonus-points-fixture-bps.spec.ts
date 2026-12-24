@@ -92,6 +92,21 @@ function makeFixtures(liveBps: { h: [number, number][]; a: [number, number][] })
   ];
 }
 
+const FULL_LIST: { h: [number, number][]; a: [number, number][] } = {
+  h: [
+    [1, 2],
+    [2, 15],
+  ],
+  a: [[3, 9]],
+};
+
+function makeLivePair(): FplLiveElement[] {
+  return [
+    makeElement(2, { bps: 15, explain: [minutesIn(LIVE_FIXTURE, 30)] }),
+    makeElement(3, { bps: 9, explain: [minutesIn(LIVE_FIXTURE, 30)] }),
+  ];
+}
+
 describeFeature(feature, ({ Scenario }) => {
   Scenario(
     'A double gameweek projection ranks only the bps earned in the live fixture',
@@ -146,14 +161,14 @@ describeFeature(feature, ({ Scenario }) => {
   );
 
   Scenario(
-    'A player the live fixture does not list earns no projected bonus in it',
+    'A list that leaves out a double gameweek player with minutes falls back to gameweek bps',
     ({ Given, When, Then, And }) => {
       let elements: FplLiveElement[];
       let fixtures: FplFixture[];
       let result: ReturnType<typeof predictBonusPoints>;
 
       Given(
-        'a player with 40 bps from a finished fixture and none yet in his live second fixture',
+        'a player with 40 bps from a finished fixture who has minutes in his live second fixture',
         () => {
           elements = [makeDoubleGameweekPlayer(0)];
         }
@@ -171,13 +186,92 @@ describeFeature(feature, ({ Scenario }) => {
         result = predictBonusPoints({ elements }, fixtures, EMPTY_BOOTSTRAP);
       });
 
-      Then('the listed player gets 3 predicted bonus', () => {
+      Then('the projection ranks on gameweek bps as before', () => {
+        expect(result.get(1)).toEqual({ bonus: 3, provisional: true });
+        expect(result.get(2)).toEqual({ bonus: 2, provisional: true });
+      });
+    }
+  );
+
+  Scenario(
+    "A player with one fixture is ranked on the live feed even when the fixture's list is behind",
+    ({ Given, When, Then, And }) => {
+      let elements: FplLiveElement[];
+      let fixtures: FplFixture[];
+      let result: ReturnType<typeof predictBonusPoints>;
+
+      Given(
+        'a player with 40 bps and 3 confirmed bonus from a finished fixture who has 2 bps in his live second fixture',
+        () => {
+          elements = [makeDoubleGameweekPlayer(2)];
+        }
+      );
+
+      And('two other players in the live fixture with 15 and 9 bps', () => {
+        elements.push(...makeLivePair());
+      });
+
+      And("the live fixture's list still shows the first of them on 5 bps", () => {
+        fixtures = makeFixtures({
+          h: [
+            [1, 2],
+            [2, 5],
+          ],
+          a: [[3, 9]],
+        });
+      });
+
+      When('I predict bonus points for the gameweek', () => {
+        result = predictBonusPoints({ elements }, fixtures, EMPTY_BOOTSTRAP);
+      });
+
+      Then("the live fixture's bps leader gets 3 predicted bonus", () => {
         expect(result.get(2)).toEqual({ bonus: 3, provisional: true });
       });
 
-      And('the unlisted player keeps only his confirmed bonus', () => {
-        expect(result.get(1)).toEqual({ bonus: 3, provisional: false });
+      And('the second player in the live fixture gets 2 predicted bonus', () => {
+        expect(result.get(3)).toEqual({ bonus: 2, provisional: true });
       });
+    }
+  );
+
+  Scenario(
+    'A one-fixture player on 0 bps who is left out does not discard the list',
+    ({ Given, When, Then, And }) => {
+      let elements: FplLiveElement[];
+      let fixtures: FplFixture[];
+      let result: ReturnType<typeof predictBonusPoints>;
+
+      Given(
+        'a player with 40 bps and 3 confirmed bonus from a finished fixture who has 2 bps in his live second fixture',
+        () => {
+          elements = [makeDoubleGameweekPlayer(2)];
+        }
+      );
+
+      And('two other players in the live fixture with 15 and 9 bps', () => {
+        elements.push(...makeLivePair());
+      });
+
+      And('a fourth player with minutes and 0 bps whom the list leaves out', () => {
+        elements.push(makeElement(4, { bps: 0, explain: [minutesIn(LIVE_FIXTURE, 30)] }));
+        fixtures = makeFixtures(FULL_LIST);
+      });
+
+      When('I predict bonus points for the gameweek', () => {
+        result = predictBonusPoints({ elements }, fixtures, EMPTY_BOOTSTRAP);
+      });
+
+      Then("the live fixture's bps leader gets 3 predicted bonus", () => {
+        expect(result.get(2)).toEqual({ bonus: 3, provisional: true });
+      });
+
+      And(
+        'the player from the finished fixture gets only 1 predicted bonus for the live fixture',
+        () => {
+          expect(result.get(1)).toEqual({ bonus: 1, provisional: true });
+        }
+      );
     }
   );
 

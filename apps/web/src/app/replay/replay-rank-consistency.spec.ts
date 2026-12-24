@@ -4,7 +4,7 @@ import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber';
 import { expect, it } from 'vitest';
 
 import { replay } from '@simplyfpl/features';
-import { buildSlimFixtures, predictBonusPoints } from '@simplyfpl/fpl-client';
+import { predictBonusPoints } from '@simplyfpl/fpl-client';
 import type { LiveRankEstimate } from '@simplyfpl/fpl-client';
 import type { FplBootstrapStatic } from '@simplyfpl/types';
 
@@ -154,9 +154,15 @@ it('replay ranks projected bonus on the bps of each match, on the replay clock',
     if (!liveGw || !fixtures) throw new Error('replay frame not ready');
     return { liveGw, fixtures };
   };
-  const bonusFor = (gw: number, slim: boolean) => {
+  const bonusFor = (gw: number, withoutLists: boolean) => {
     const { liveGw, fixtures } = frameFor(gw);
-    const used = slim ? buildSlimFixtures(fixtures) : fixtures;
+    const used = withoutLists
+      ? fixtures.map((fixture) => {
+          const bare = { ...fixture };
+          delete bare.stats;
+          return bare;
+        })
+      : fixtures;
     return [...predictBonusPoints(liveGw, used, bundle.bootstrap)].sort(([a], [b]) => a - b);
   };
 

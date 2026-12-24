@@ -90,16 +90,47 @@ interface FixtureBps {
   bps: number;
 }
 
+function hasMinutesInFixture(el: FplLiveElement, fixtureId: number): boolean {
+  return el.explain.some(
+    (explanation) =>
+      explanation.fixture === fixtureId &&
+      explanation.stats.some(({ identifier, value }) => identifier === 'minutes' && value > 0)
+  );
+}
+
+function playsOneFixture(el: FplLiveElement): boolean {
+  return new Set(el.explain.map((explanation) => explanation.fixture)).size <= 1;
+}
+
 /**
  * BPS each player has earned in this fixture alone, read from the fixture's own stats.
- * Null when the fixture carries no BPS list, which is the case for slim fixtures.
+ *
+ * Null when the list cannot be trusted, and the caller then ranks on gameweek BPS as before:
+ * the fixture carries no list, the list is empty, or it leaves out a player who has minutes
+ * in this fixture. The feed leaves a player out at exactly 0 BPS, so a player whose only
+ * fixture this is, and whose gameweek BPS is 0, is not counted as missing.
  */
-function bpsWithinFixture(fixture: FplFixture): Map<number, number> | null {
+function bpsWithinFixture(fixture: FplFixture, els: FplLiveElement[]): Map<number, number> | null {
   const stat = fixture.stats?.find((s) => s.identifier === 'bps');
   if (!stat) return null;
   const entries = [...stat.h, ...stat.a];
   if (entries.length === 0) return null;
-  return new Map(entries.map((entry) => [entry.element, entry.value]));
+  const listed = new Map(entries.map((entry) => [entry.element, entry.value]));
+  const isLeftOut = (el: FplLiveElement): boolean =>
+    !listed.has(el.id) &&
+    hasMinutesInFixture(el, fixture.id) &&
+    !(playsOneFixture(el) && el.stats.bps === 0);
+  return els.some(isLeftOut) ? null : listed;
+}
+
+/**
+ * A player's BPS in one fixture. `stats.bps` is the gameweek total and comes from the live
+ * feed, so it is exact and current for a player with one fixture. A player with more than
+ * one still carries the BPS of his other match in it, so his figure is the fixture's own.
+ */
+function bpsInFixture(el: FplLiveElement, withinFixture: Map<number, number> | null): number {
+  if (!withinFixture || playsOneFixture(el)) return el.stats.bps;
+  return withinFixture.get(el.id) ?? 0;
 }
 
 function bonusByBps(withBps: FixtureBps[]): Map<number, number> {
@@ -133,11 +164,9 @@ function hasReachedBonusMinute(els: FplLiveElement[], fixtureId: number): boolea
 }
 
 function addPredictedBonus(result: BonusMap, els: FplLiveElement[], fixture: FplFixture): void {
-  // `stats.bps` is the gameweek total. In a double gameweek it still holds the BPS from a
-  // player's other match, so rank on the fixture's own BPS whenever the fixture carries it.
-  const withinFixture = bpsWithinFixture(fixture);
+  const withinFixture = bpsWithinFixture(fixture, els);
   const withBps = els
-    .map((el) => ({ el, bps: withinFixture ? (withinFixture.get(el.id) ?? 0) : el.stats.bps }))
+    .map((el) => ({ el, bps: bpsInFixture(el, withinFixture) }))
     .filter((e) => e.bps > 0)
     .sort((a, b) => b.bps - a.bps);
   if (withBps.length === 0) return;
@@ -156,8 +185,9 @@ function addPredictedBonus(result: BonusMap, els: FplLiveElement[], fixture: Fpl
  *
  * For in-play fixtures, wait for fixture-specific evidence of 20 minutes
  * before projecting bonus. The top BPS places get 3 / 2 / 1 predicted points,
- * with tied players sharing the same tier. The ranking uses the BPS earned in
- * that fixture when `fixture.stats` carries it, and the gameweek total otherwise.
+ * with tied players sharing the same tier. A player with more than one fixture
+ * in the gameweek is ranked on the BPS earned in that fixture when
+ * `fixture.stats` carries a usable list, and on the gameweek total otherwise.
  *
  * For finished fixtures the official `stats.bonus` is returned with
  * `provisional: false` so callers can avoid double-counting (the official

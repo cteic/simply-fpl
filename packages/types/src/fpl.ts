@@ -261,7 +261,7 @@ interface FplFixtureStatValue {
   element: number;
 }
 
-interface FplFixtureStat {
+export interface FplFixtureStat {
   identifier: string;
   a: FplFixtureStatValue[];
   h: FplFixtureStatValue[];
@@ -280,7 +280,10 @@ export interface FplFixture {
   team_a_score: number | null;
   team_h_difficulty: FplDifficulty;
   team_a_difficulty: FplDifficulty;
-  /** Per-fixture player stats from the raw fixtures feed. The slim endpoint drops it. */
+  /**
+   * Per-fixture player stats from the raw fixtures feed. The slim endpoint keeps
+   * only the `bps` entry, and only while the fixture is in play.
+   */
   stats?: FplFixtureStat[];
 }
 
