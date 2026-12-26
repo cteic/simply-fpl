@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SimplyFPL • Frank’s back page</title>
+  <style>
+    @font-face {
+      font-family: LocalHeadline;
+      src: local('Impact'), local('Helvetica Neue Condensed Black'), local('Roboto Condensed Bold'),
+        local('Arial Narrow Bold'), local('Arial Black'), local('Roboto Black'), local('Arial Bold'), local('Liberation Sans Bold');
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; background: #e6e5e0; color: #141717; font: 16px/1.35 Arial, sans-serif }
+    h1,h2,h3,p { margin: 0 }
+    .tools, details { width: min(940px,100%); margin: auto; padding: 14px 18px }
+    .tools, .switch { display: flex; align-items: center; flex-wrap: wrap; gap: 5px }
+    .tools { justify-content: space-between; gap: 10px }
+    .tools strong { font: bold italic 21px Georgia, serif; letter-spacing: -1px }
+    button { font: bold 14px/1.2 Arial,sans-serif; padding: 10px 12px; background: none; color: #173231;
+      border: 1px solid #a7afab; cursor: pointer; border-radius: 4px }
+    button[aria-pressed=true] { color: white; background: #0a3030; border-color: #0a3030 }
+    button:hover { border-color: #122 }
+    :focus-visible { outline: 3px solid #1464cc; outline-offset: 3px }
+    main { max-width: 904px; margin: auto }
+    .mount { container: edition / inline-size; min-width: 0; box-shadow: 0 3px 12px #29171220 }
+    .mount > strong { display: none }
+    .compare { max-width: 1620px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px;
+      padding: 0 12px; align-items: start }
+    .compare .mount > strong { display: block; font-size: 15px; background: #0a3030; color: white;
+      text-align: center; padding: 8px }
+    .phone { max-width: 390px }
+    .phone.compare { max-width: 1218px }
+    details { font-size: 15px; padding-block: 18px 30px }
+    summary { cursor: pointer; font-weight: bold; color: #173231 }
+    details p { margin: 12px 0; max-width: 76ch }
+    .paper {
+      --red: #ab201b; --ink: #171611; --pink: #ffdacb; --gold: #ffdb39;
+      --display: var(--font-touchline, LocalHeadline), Impact, Haettenschweiler, 'Arial Narrow', 'Arial Black', sans-serif;
+      --g: clamp(10px,1.65cqi,18px);
+      position: relative; isolation: isolate; overflow-wrap: anywhere;
+      background: var(--pink); color: var(--ink); padding: var(--g);
+      font: clamp(1rem, 2cqi, 1.2rem)/1.24 Georgia, 'Times New Roman', serif;
+    }
+    .paper::after {
+      content: ''; pointer-events: none; position: absolute; inset: 0; mix-blend-mode: multiply; opacity: .13;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='164' height='164'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.74' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath d='M0 0h164v164H0z' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .mast { display: flex; align-items: center; justify-content: space-between; gap: .5em;
+      border-top: 3px solid; border-bottom: 5px double; padding: .6cqi 0 1.25cqi; margin-bottom: var(--g) }
+    .mast h1 { font: italic 900 10.1cqi/.95 Georgia,serif; letter-spacing: -.08em;
+      -webkit-text-stroke: .025em; padding-right: .1em }
+    .mast b { font: 400 4.2cqi/1 var(--display); white-space: nowrap }
+    .mast b::before { content: ''; display: inline-block; height: .83em; width: 7cqi; margin-right: 1.2cqi;
+      background: repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 3px,currentColor 3px 4px,transparent 4px 7px,currentColor 7px 10px,transparent 10px 11px) }
+    .ball { width: 17cqi; height: 7.5cqi }
+    .layout { display: grid; grid-template-columns: minmax(0,1.9fr) minmax(0,1fr); column-gap: var(--g) }
+    .layout > :only-child { grid-column: 1/-1 }
+    .caps + .moves { border-inline-start: 1px solid; padding-left: var(--g) }
+    .paper h2 { font: italic 400 clamp(1.1rem,2.7cqi,1.75rem)/1.16 var(--display); letter-spacing: .025em;
+      text-transform: uppercase; padding: .18em .42em; background: var(--ink); color: #fff8eb }
+    .caps h2 { background: var(--red) }
+    .paper h3 { font: 400 clamp(1.9rem,4.5cqi,3rem)/1.1 var(--display); letter-spacing: -.02em;
+      margin-bottom: .14em; text-wrap: balance }
+    .paper h3 small { font: italic 400 clamp(.95rem,2.1cqi,1.35rem)/1.2 var(--display);
+      color: var(--red); display: inline-block; letter-spacing: .015em }
+    .paper p { text-wrap: pretty; hyphens: auto }
+    .lead { padding: var(--g) 0; display: flow-root }
+    .lead img { float: right; width: 43%; height: auto; margin: 1% 0 .4em .5em; mix-blend-mode: multiply;
+      shape-outside: polygon(15% 0,100% 0,100% 100%,30% 100%,0 65%,0 28%); shape-margin: .35em }
+    .lead h3 { font-size: clamp(2.2rem, min(10cqi,calc(75cqi / var(--letters))),6rem);
+      line-height: 1.02; text-transform: uppercase }
+    .lead h3 small { vertical-align: baseline; font-size: clamp(1.15rem, 2.8cqi, 1.7rem) }
+    .lead p { font-weight: bold; font-size: clamp(1.12rem,2.4cqi,1.38rem); line-height: 1.23 }
+    .support { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--g);
+      border-top: 3px solid; padding-top: var(--g) }
+    .support article:only-child { grid-column: 1/-1 }
+    .support article:nth-child(even) { border-left: 1px solid; padding-left: var(--g) }
+    .moves article { padding-top: .65em }
+    .moves article + article { border-top: 1px solid; margin-top: .7em }
+    .paper footer, .chip { font-size: max(.88rem,1.55cqi); line-height: 1.35; font-style: italic;
+      margin-top: var(--g); border-top: 5px double; padding: .6em 0; border-bottom: 2px solid }
+    .rosa { --pink: #f5dcdc; --blue: #224a78 }
+    .rosa .mast h1 { font: 400 10.5cqi/1.05 var(--display); letter-spacing: -.025em }
+    .rosa .mast { border-width: 1px 0; border-style: solid; justify-content: center; position: relative }
+    .rosa .ball { position: absolute; left: 0; width: 14cqi }
+    .rosa .mast b { position: absolute; right: 0; font-size: 3.3cqi; color: var(--red) }
+    .rosa .mast b::before { display: none }
+    .rosa .caps h2 { background: var(--blue); text-align: center; font: 700 clamp(1rem,2.3cqi,1.55rem)/1.2 Georgia,serif }
+    .rosa .lead { padding-top: 0 }
+    .rosa .lead h3 { background: var(--blue); color: #ffe245; padding: 0 .08em .08em; text-align: center;
+      font-size: clamp(2.5rem,min(11.5cqi,calc(94cqi / var(--letters))),7rem); margin-bottom: .13em;
+      text-shadow: 1px 2px #001c3d }
+    .rosa .lead small { color: white }
+    .rosa .lead p { padding-top: .2em; font-weight: 400; font-style: italic }
+    .rosa .lead p::first-line { background: #ffe995; color: #162f53 }
+    .rosa .moves h2 { background: var(--red) }
+    .rosa .moves h3 { text-transform: uppercase; color: var(--red) }
+    .rosa .moves h3 small, .rosa .support h3 { color: var(--blue) }
+    .rosa .support { border-color: var(--blue) }
+    .press { --pink: #fdfcf8; --ink: #121212 }
+    .press .mast { background: var(--ink); color: var(--gold); border: none; padding: .75cqi 1.5cqi }
+    .press .mast h1 { font: 400 6.7cqi/1 var(--display); letter-spacing: -.01em; text-transform: uppercase }
+    .press .mast b { color: white }
+    .press .ball { order: 2; color: #fff; width: 12cqi; height: 5.4cqi }
+    .press .mast b { order: 3 }
+    .press .mast b::before { display: none }
+    .press .lead { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center;
+      border: 4px solid; padding: var(--g); gap: var(--g) }
+    .press .lead h3 { font-size: clamp(2rem,min(8.7cqi,calc(54cqi / var(--letters))),5.4rem); margin: 0 }
+    .press .lead.text-only { grid-template-columns: 1fr }
+    .press .lead p { grid-column: 1/-1; padding-top: .4em; border-top: 1px solid;
+      font: bold clamp(1rem,2cqi,1.2rem)/1.28 Arial,sans-serif }
+    .press .lead img { float: none; grid-area: 1/2; width: 100%; margin: 0 }
+    .press .caps h2 { display: table; background: var(--ink); color: var(--gold); font-style: normal }
+    .press .support { border: 0 }
+    .press .support h3 { font: bold clamp(1.9rem,4.45cqi,3.2rem)/1 'Times New Roman',serif; text-transform: uppercase;
+      letter-spacing: -.05em }
+    .press .moves { background: #f5f0e2; border-left: 0; padding: 0 1cqi 1cqi }
+    .press .moves h2 { margin: 0 -1cqi; color: var(--gold); font-style: normal }
+    .press .moves article + article { border-width: 2px }
+    @container edition (max-width: 680px) {
+      .layout { display: block }
+      .caps + .moves { margin-top: 1em; border-left: 0; padding-left: 0 }
+      .press .caps + .moves { padding: 0 10px 10px }
+      .press .moves h2 { margin: 0 -10px }
+      .paper h2 { font-size: clamp(1.15rem, 4.8cqi, 1.5rem) }
+      .paper h3 { font-size: clamp(1.9rem,6.6cqi,2.5rem) }
+      .lead h3 { font-size: clamp(2rem,min(15cqi,calc(103cqi / var(--letters))),5.5rem) }
+      .rosa .lead h3 { font-size: clamp(2rem,min(15cqi,calc(144cqi / var(--letters))),5.2rem) }
+      .press .lead h3 { font-size: clamp(1.8rem,min(13cqi,calc(78cqi / var(--letters))),5rem) }
+      .lead img { width: 40% }
+      .mast b { font-size: 5cqi }
+      .moves h3 { float: left; margin: 0 12px 2px 0 }
+      .moves article { display: flow-root }
+    }
+    @container edition (max-width: 445px) {
+      .support { grid-template-columns: 1fr }
+      .support article:nth-child(even) { border: 0; border-top: 1px solid; padding: var(--g) 0 0 }
+      .moves h3 { float: none; margin-bottom: .12em }
+      .paper .lead img { max-width: 100% }
+      .lead h3 { margin-bottom: .2em }
+      .rosa .mast b { font-size: 4.7cqi }
+    }
+    @media screen and (min-width: 1081px) {
+      .compare:not(.phone) .mount { zoom: .5 }
+      .compare:not(.phone) .mount > strong { font-size: 25px; padding: 14px }
+    }
+    @media screen and (min-width: 1310px) {
+      .compare:not(.phone) .mount { zoom: .6 }
+    }
+    @media (max-width: 1080px) {
+      .compare { grid-template-columns: 1fr; max-width: 904px; padding: 0 }
+      .phone.compare { max-width: 390px }
+    }
+    @media (max-width: 590px) {
+      .tools { padding: 10px; gap: 7px }
+      .tools strong { display: none }
+      .switch { flex: 1 1 100% }
+      button { flex: 1; padding: 10px 4px }
+    }
+    @media print {
+      .tools, details, .mount > strong { display: none !important }
+      body { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact }
+      .mount { box-shadow: none; break-after: page }
+      main.compare { display: block }
+    }
+  </style>
+</head>
+<body>
+  <header class="tools">
+    <strong>Frank’s back page</strong>
+    <div class="switch" aria-label="Design" role="group">
+      <button data-layout="frank" aria-pressed="true">Frank’s paper</button>
+      <button data-layout="rosa" aria-pressed="false">Gazzetta</button>
+      <button data-layout="press" aria-pressed="false">Express</button>
+    </div>
+    <div class="switch" aria-label="Preview" role="group">
+      <button id="phone" aria-pressed="false">Phone width</button>
+      <button id="compare" aria-pressed="false">Compare all</button>
+    </div>
+  </header>
+  <main></main>
+  <details>
+    <summary>Design notes</summary>
+    <p><b>Frank’s paper.</b> Keep the pink paper from the illustration. Give the first captain pick the biggest type. A single cut-out of the ball and armband carries the picture across gameweeks. Reduce its size or remove it if the name needs more room.</p>
+    <p><b>Gazzetta.</b> Put the lead on a blue field with yellow lettering. The cut-out sits with the story and a red transfer column breaks up the page. The headline can wrap onto two lines without covering the text.</p>
+    <p><b>Express.</b> Frame the lead in black, sit the picture beside the name and run the transfer briefs down the outside edge. The yellow and black masthead has the strongest contrast with Frank’s illustration.</p>
+    <p>All three use the same GW16 example. The design controls sit outside the paper. They’re for this comparison only.</p>
+  </details>
+  <template id="sheet">
+    <div class="mount">
+      <strong></strong>
+      <article class="paper">
+        <header class="mast">
+          <svg class="ball" viewBox="0 0 141 61" fill="currentColor" aria-hidden="true">
+            <path d="M20 14l57-6-4 6zm-12 9 64-5-2 5zM0 31l70-4v5zm10 6h61l1 5zm12 8h52l4 6z"/>
+            <g stroke="currentColor" stroke-width="2.4" transform="rotate(-13 105 30)">
+              <circle cx="105" cy="30" r="28" fill="none"/>
+              <path d="M105 19l11 8-4 12H98l-4-12zm0 0V10l-8-6 8-1 8 1-8 6M94 27l-9-3-7 6 4-13 3 7m13 15-6 8 2 8-10-8h8m20-8 6 8-2 8 10-8h-8m-2-20 9-3 7 6-4-13-3 7"/>
+            </g>
+          </svg>
+          <h1>AI gaffer</h1><b></b>
+        </header>
+        <div class="layout"></div>
+        <footer>Frank is an AI coach powered by Claude. Advice is generated weekly and may not reflect late-breaking news. Always verify player availability before finalising your team.</footer>
+      </article>
+    </div>
+  </template>
+  <script>
+    const week = {
+      gameweek: 16,
+      chipNote: null,
+      captainCandidates: [
+        { name: 'De Cuyper', team: 'BHA', reason: 'At £5.8m with 105 points and a 2-3-2 fixture run, he is a strong low-cost captain option owned by 54.5% of managers.' },
+        { name: 'Groß', team: 'BHA', reason: 'With 100 points this season and the same favourable 2-3-2 run as his teammates, he offers reliable captaincy returns at £6.4m.' },
+        { name: 'Haaland', team: 'MCI', reason: 'He has 114 points, the highest total in this data, but his next three fixtures are rated 3, so he is a safe rather than standout pick, owned by 78.7% of managers.' }
+      ],
+      transferTargets: [
+        { name: 'Gomez', team: 'BHA', reason: 'At £5.0m with 89 points and only 5.2% ownership, he is a differential defender with a 2-3-2 fixture run.' },
+        { name: 'Justin', team: 'LEE', reason: 'At £4.6m with 74 points, he is a budget defender in a Leeds side whose next three fixtures are all rated 3, and he is owned by just 3.1%.' },
+        { name: 'Hume', team: 'SUN', reason: 'At £4.1m with 62 points and a 3-3-3 fixture run, he is a cheap defensive option who is rising in price.' }
+      ]
+    };
+
+    function element(tag, value = '', className = '') {
+      const node = document.createElement(tag);
+      node.textContent = value;
+      node.className = className;
+      return node;
+    }
+
+    function story(player, lead = false, layout = '') {
+      const article = element('article', '', lead ? 'lead' : '');
+      const title = element('h3', player.name);
+      title.append(' ', element('small', player.team));
+      const usePicture = lead && Array.from(player.name).length <= 14;
+      if (lead) {
+        article.style.setProperty('--letters', Math.max(1,Array.from(player.name).length));
+        if (!usePicture) article.classList.add('text-only');
+      }
+      if (usePicture) {
+        const picture = element('img');
+        picture.alt = '';
+        picture.src = 'captain.webp';
+        picture.width = 660;
+        picture.height = 529;
+        if (layout === 'rosa') article.append(title, picture);
+        else article.append(picture, title);
+      } else {
+        article.append(title);
+      }
+      article.append(element('p', player.reason));
+      return article;
+    }
+
+    function edition(data, layout, label) {
+      const copy = document.querySelector('#sheet').content.cloneNode(true);
+      const grid = copy.querySelector('.layout');
+      const issue = 'GW' + data.gameweek;
+      copy.querySelector('strong').textContent = label;
+      copy.querySelector('.mast b').textContent = issue;
+      copy.querySelector('.paper').classList.add(layout);
+      const [lead, ...others] = data.captainCandidates;
+      if (lead) {
+        const picks = element('section', '', 'caps');
+        picks.append(element('h2', 'Captain picks · ' + issue), story(lead, true, layout));
+        if (others.length) {
+          const columns = element('div', '', 'support');
+          for (const candidate of others) columns.append(story(candidate));
+          picks.append(columns);
+        }
+        grid.append(picks);
+      }
+      if (data.transferTargets.length) {
+        const moves = element('section', '', 'moves');
+        moves.append(element('h2', 'Transfer targets'));
+        for (const target of data.transferTargets) moves.append(story(target));
+        grid.append(moves);
+      }
+      if (data.chipNote) grid.before(element('p', data.chipNote, 'chip'));
+      return copy;
+    }
+
+    const main = document.querySelector('main');
+    const designs = document.querySelectorAll('[data-layout]');
+    const compare = document.querySelector('#compare');
+    const phone = document.querySelector('#phone');
+    function show(design) {
+      main.replaceChildren();
+      for (const button of designs) {
+        const active = design === button.dataset.layout;
+        button.setAttribute('aria-pressed', String(active));
+        if (active || design === 'all') main.append(edition(week, button.dataset.layout, button.textContent));
+      }
+      main.classList.toggle('compare', design === 'all');
+      compare.setAttribute('aria-pressed', String(design === 'all'));
+    }
+    for (const button of designs) button.onclick = () => show(button.dataset.layout);
+    compare.onclick = () => show(main.classList.contains('compare') ? 'frank' : 'all');
+    phone.onclick = () => phone.setAttribute('aria-pressed', String(main.classList.toggle('phone')));
+    show('frank');
+  </script>
+</body>
+</html>
