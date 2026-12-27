@@ -51,8 +51,8 @@ importers:
         specifier: 19.8.1
         version: 19.8.1
       '@cteic/eslint-config':
-        specifier: 3.0.2
-        version: 3.0.2(eslint@10.16.0(jiti@2.6.1)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3)
+        specifier: 3.1.0
+        version: 3.1.0(eslint@10.16.0(jiti@2.6.1)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3)
       '@cteic/prettier-config':
         specifier: 1.1.2
         version: 1.1.2(prettier@3.8.3)(supports-color@10.2.2)
@@ -1283,8 +1283,8 @@ packages:
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
 
-  '@cteic/eslint-config@3.0.2':
-    resolution: {integrity: sha512-gJK5yybsoQt4YRBe8xK53Y+UqqYYBS/NbzfHz5s24Jw+jJhSE0e0/95qLv0W+IqJCsO0nWFrl8xoUYc5QM8oIA==}
+  '@cteic/eslint-config@3.1.0':
+    resolution: {integrity: sha512-rxgck2A4MI7A7a3XBv9y58P4MLjzyvwxxKL101ZBfed2s/Xq18qZ6o+XZ6rrR7gs4ToEQKe9e72YwIXzL8QzUQ==}
     peerDependencies:
       eslint: ^10.0.0
       eslint-plugin-react-hooks: ^7.1.1
@@ -9317,7 +9317,7 @@ snapshots:
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
 
-  '@cteic/eslint-config@3.0.2(eslint@10.16.0(jiti@2.6.1)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3)':
+  '@cteic/eslint-config@3.1.0(eslint@10.16.0(jiti@2.6.1)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3)':
     dependencies:
       '@eslint/js': 10.0.1(eslint@10.16.0(jiti@2.6.1)(supports-color@10.2.2))
       eslint: 10.16.0(jiti@2.6.1)(supports-color@10.2.2)
