@@ -11,7 +11,7 @@ const PRE_MATCH_WINDOW_MS = 30 * 60 * 1000;
 const POST_MATCH_BONUS_WINDOW_MS = 2 * 60 * 60 * 1000;
 const DEADLINE_NEAR_WINDOW_MS = 60 * 60 * 1000;
 
-function findCurrentEvent(events: FplEvent[]): FplEvent | undefined {
+export function findCurrentEvent(events: FplEvent[]): FplEvent | undefined {
   return events.find((e) => e.is_current);
 }
 

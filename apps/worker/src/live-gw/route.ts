@@ -1,8 +1,11 @@
+import { BOOTSTRAP_CACHE_KEY } from '../bootstrap';
+import { findCurrentEvent } from '../cadence';
 import type { Env } from '../env';
 import { CORS_HEADERS, jsonResponse } from '../http';
 import { enforceRateLimit, RATE_LIMITS } from '../rate-limit';
 import { isValidRecordingId } from '../replay';
 import { isInternalLiveRequest, parseGameweek, parseReplaySpeed } from './guard';
+import { isBootstrap, readJsonFromKv } from './shared';
 
 export interface LiveWsRequest {
   request: Request;
@@ -18,6 +21,31 @@ function replayDoName(url: URL, replay: string, gw: number): string | Response {
     return jsonResponse({ error: 'Invalid ?replay= or ?speed=' }, 400);
   }
   return `replay:${replay}:${gw}:${speed}`;
+}
+
+/**
+ * True when a public client may open a live socket for this gameweek: the
+ * current event, or the one before it for a client that has not yet seen the
+ * new gameweek start. With no bootstrap cached the current event is unknown
+ * and the request goes through; the DO never marks another gameweek finished.
+ */
+async function isLiveGameweek(env: Env, gw: number): Promise<boolean> {
+  const bootstrap = await readJsonFromKv(env.FPL_CACHE, BOOTSTRAP_CACHE_KEY, isBootstrap);
+  const currentEvent = bootstrap ? findCurrentEvent(bootstrap.events) : undefined;
+  if (!currentEvent) return true;
+  return gw === currentEvent.id || gw === currentEvent.id - 1;
+}
+
+/** Picks the DO name for a gameweek, or returns the 400 when a public client may not open it. */
+async function gameweekDoName(
+  env: Env,
+  gw: number,
+  isCaptureTick: boolean
+): Promise<string | Response> {
+  if (!isCaptureTick && !(await isLiveGameweek(env, gw))) {
+    return jsonResponse({ error: 'Gameweek is not live' }, 400);
+  }
+  return `gw:${gw}`;
 }
 
 /**
@@ -48,7 +76,7 @@ async function resolveLiveDoName({
     return new Response('Expected Upgrade: websocket', { status: 426, headers: CORS_HEADERS });
   }
 
-  return replay === null ? `gw:${gw}` : replayDoName(url, replay, gw);
+  return replay === null ? gameweekDoName(env, gw, isCaptureTick) : replayDoName(url, replay, gw);
 }
 
 export async function handleLiveWs(live: LiveWsRequest): Promise<Response> {

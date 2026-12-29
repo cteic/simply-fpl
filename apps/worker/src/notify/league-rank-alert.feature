@@ -41,3 +41,23 @@ Feature: League rank-change alerts
     And their fpl_entry_id does not appear in the first page of standings
     When runLeagueRankAlertCheck is called
     Then no push is sent for that user
+
+  Scenario: Subscriptions are read only for Pro and Ultimate users
+    Given a user has a league alert sub with top_n of 3 for league 1234
+    And their current rank in league 1234 is 2 (inside top 3)
+    When runLeagueRankAlertCheck is called
+    Then the subscriptions request is filtered to that user's id
+    And the profiles request is filtered to the pro and ultimate tiers
+
+  Scenario: No subscription is read when there is no Pro or Ultimate user
+    Given a free user has a league alert sub for league 1234
+    When runLeagueRankAlertCheck is called
+    Then the subscriptions table is not requested
+    And no push is sent
+
+  Scenario: A subscription on the second page is still checked
+    Given 1000 other subscriptions fill the first page
+    And the user's top_n of 3 sub for league 1234 is on the second page
+    When runLeagueRankAlertCheck is called
+    Then the subscriptions table is requested at offsets 0 and 1000
+    And a push is sent notifying the user they entered top 3

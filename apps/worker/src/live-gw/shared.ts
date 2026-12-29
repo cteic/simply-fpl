@@ -48,6 +48,18 @@ export const BACKOFF_INITIAL_MS = 1_000;
 export const BACKOFF_MAX_MS = 8_000;
 export const KV_MIRROR_TTL_S = 60;
 export const FIRST_ALARM_DELAY_MS = 100;
+/**
+ * Sockets one client address may hold open on a gameweek's DO. Without a cap a
+ * single address could fill every slot. A client refused here falls back to
+ * polling, so a large shared network still gets live data.
+ */
+export const MAX_CONNECTIONS_PER_IP = 50;
+
+/** The hibernation tag that groups one client address's sockets, so they can be counted. */
+export function clientIpTag(request: Request): string | null {
+  const ip = request.headers.get('CF-Connecting-IP');
+  return ip ? `ip:${ip}` : null;
+}
 
 export function isFplLiveGameweek(value: unknown): value is FplLiveGameweek {
   if (!value || typeof value !== 'object') return false;

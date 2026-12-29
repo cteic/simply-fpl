@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import {
   definerFunctionsOpenToClients,
   functionsWithMutableSearchPath,
+  policiesForAllCommands,
 } from './check-migrations-rls.mjs';
 
 const MIGRATIONS_DIR = resolve(
@@ -121,4 +122,48 @@ test('without 0012 the repo migrations raise both findings', async () => {
   const sql = await Promise.all(files.map((f) => readFile(join(MIGRATIONS_DIR, f), 'utf8')));
   assert.deepEqual(functionsWithMutableSearchPath(sql), ['set_updated_at']);
   assert.deepEqual(definerFunctionsOpenToClients(sql), ['handle_new_user']);
+});
+
+const FOR_ALL_POLICY = `create policy "prefs owner rw"
+  on public.notification_prefs for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);`;
+
+test('flags a policy that allows every command', () => {
+  assert.deepEqual(policiesForAllCommands([FOR_ALL_POLICY]), [
+    'notification_prefs: prefs owner rw',
+  ]);
+});
+
+test('flags a policy with no for clause, which also allows every command', () => {
+  const implicit = 'create policy "open" on public.notes using (auth.uid() = user_id);';
+  assert.deepEqual(policiesForAllCommands([implicit]), ['notes: open']);
+});
+
+test('a policy that names its command raises no finding', () => {
+  const select =
+    'create policy "prefs read" on public.notification_prefs for select using (auth.uid() = user_id);';
+  assert.deepEqual(policiesForAllCommands([select]), []);
+});
+
+test('dropping a for all policy in a later migration clears the finding', () => {
+  const drop = 'drop policy if exists "prefs owner rw" on public.notification_prefs;';
+  assert.deepEqual(policiesForAllCommands([FOR_ALL_POLICY, drop]), []);
+});
+
+test('the repo migrations leave no policy that allows every command', async () => {
+  const files = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith('.sql')).sort();
+  const sql = await Promise.all(files.map((f) => readFile(join(MIGRATIONS_DIR, f), 'utf8')));
+  assert.deepEqual(policiesForAllCommands(sql), []);
+});
+
+test('without 0013 the notification tables are writable by their owner', async () => {
+  const files = (await readdir(MIGRATIONS_DIR))
+    .filter((f) => f.endsWith('.sql') && !f.startsWith('0013_'))
+    .sort();
+  const sql = await Promise.all(files.map((f) => readFile(join(MIGRATIONS_DIR, f), 'utf8')));
+  assert.deepEqual(policiesForAllCommands(sql), [
+    'league_rank_alert_subs: league_rank_alert_subs owner rw',
+    'notification_prefs: notification_prefs readable and writable by owner',
+  ]);
 });

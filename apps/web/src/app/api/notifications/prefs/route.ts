@@ -83,6 +83,10 @@ function isQuietHour(value: unknown): value is number | null {
   return value === null || (typeof value === 'number' && value >= 0 && value <= 23);
 }
 
+function isRankSwingThreshold(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0;
+}
+
 function buildPrefsUpdate(userId: string, updates: Record<string, unknown>): PrefsUpdate {
   const safeUpdate: PrefsUpdate = {
     user_id: userId,
@@ -94,7 +98,7 @@ function buildPrefsUpdate(userId: string, updates: Record<string, unknown>): Pre
     if (typeof value === 'boolean') safeUpdate[key] = value;
   }
   const threshold = updates['rank_swing_threshold'];
-  if (typeof threshold === 'number') safeUpdate.rank_swing_threshold = threshold;
+  if (isRankSwingThreshold(threshold)) safeUpdate.rank_swing_threshold = threshold;
   const quietStart = updates['quiet_hours_start'];
   if (isQuietHour(quietStart)) safeUpdate.quiet_hours_start = quietStart;
   const quietEnd = updates['quiet_hours_end'];

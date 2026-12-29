@@ -1,3 +1,4 @@
+import { constantTimeEqual } from '../live-gw/guard';
 import { isValidIsoWeekKey } from './iso-week';
 import { measure, type MeasureEnv } from './measure';
 import { type VsEnv } from './scheduled';
@@ -69,7 +70,8 @@ const MEASURE_ALLOWED_HOSTNAMES = new Set(['simplyfpl.com', 'livefpl.net']);
 function debugAllowed(env: DebugMeasureEnv, request: Request): boolean {
   const expected = env.VS_DEBUG_TOKEN;
   if (!expected) return false;
-  return request.headers.get('x-vs-debug') === expected;
+  const supplied = request.headers.get('x-vs-debug');
+  return supplied !== null && constantTimeEqual(supplied, expected);
 }
 
 export async function handleVsDebugMeasure(

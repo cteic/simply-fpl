@@ -72,6 +72,30 @@ function customerParams(
   return params;
 }
 
+const ACTIVE_SUBSCRIPTION_ERROR =
+  'You already have an active subscription. Change or cancel it from Settings before buying another plan.';
+
+interface BillingProfile {
+  customerId: string | null;
+  subscriptionId: string | null;
+}
+
+async function loadBillingProfile(
+  supabase: Awaited<ReturnType<typeof getSupabaseServerClient>>,
+  userId: string
+): Promise<BillingProfile> {
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('stripe_customer_id, stripe_subscription_id')
+    .eq('id', userId)
+    .maybeSingle();
+  return {
+    customerId: typeof profile?.stripe_customer_id === 'string' ? profile.stripe_customer_id : null,
+    subscriptionId:
+      typeof profile?.stripe_subscription_id === 'string' ? profile.stripe_subscription_id : null,
+  };
+}
+
 export async function POST(request: NextRequest) {
   const supabase = await getSupabaseServerClient();
   const {
@@ -101,13 +125,14 @@ export async function POST(request: NextRequest) {
   const baseUrl = process.env['NEXT_PUBLIC_SITE_URL'] ?? 'http://localhost:3000';
   const stripe = getStripe();
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('stripe_customer_id')
-    .eq('id', user.id)
-    .maybeSingle();
-  const existingCustomerId =
-    typeof profile?.stripe_customer_id === 'string' ? profile.stripe_customer_id : null;
+  const billing = await loadBillingProfile(supabase, user.id);
+
+  // A second checkout would leave the first subscription billing alongside the new purchase.
+  // The subscriber changes or cancels the plan in the billing portal first.
+  if (billing.subscriptionId) {
+    return NextResponse.json({ error: ACTIVE_SUBSCRIPTION_ERROR }, { status: 409 });
+  }
+  const existingCustomerId = billing.customerId;
   const isLifetimePlan = isLifetime(plan);
 
   const session = await stripe.checkout.sessions.create({

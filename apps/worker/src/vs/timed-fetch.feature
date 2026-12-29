@@ -32,3 +32,9 @@ Feature: /vs/timed-fetch — live byte-timing endpoint
     Given the IP "2.3.4.5" used all 3 requests in a window that opened 61 seconds ago
     When checkRateLimit is called with limit 3 for IP "2.3.4.5"
     Then the check result is allowed
+
+  Scenario: A second request inside a minute reuses the measurement
+    Given the IP "1.2.3.4" has no prior requests this minute
+    When GET /vs/timed-fetch?target=livefpl is requested from two different IPs
+    Then both responses are 200 with the same timedAt
+    And the target was fetched once
