@@ -7,9 +7,14 @@ on:
   # Manual run, for the one case a PR cannot cover. `wrangler versions upload`
   # refuses to run against a Worker that does not exist, and only a deploy
   # creates one — but a PR always takes the upload path, so a brand-new Worker
-  # can never be created from a PR. Dispatching on the branch takes the deploy
-  # path and creates it. The API-worker job stays skipped; it requires a push.
+  # can never be created from a PR. Dispatching on main takes the deploy path
+  # and creates it. A dispatch on any other branch skips the web job, so only
+  # code that passed the main ruleset reaches production this way. The
+  # API-worker job stays skipped; it requires a push.
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 # PR runs cancel each other. Production runs never cancel: a rollout stopped
 # between traffic splits would leave production on two versions. They share a
@@ -28,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - if: github.event_name == 'push'
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
         with:
           version: 3.7.0
       - name: Apply database migrations
@@ -61,6 +66,7 @@ jobs:
       - run: pnpm --filter @simplyfpl/worker run deploy
 
   web:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     needs: migrate
     runs-on: ubuntu-latest
     # A production push adds a staged rollout (dark soak, optional canary

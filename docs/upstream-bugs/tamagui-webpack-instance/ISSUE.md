@@ -116,6 +116,7 @@ A fully self-contained repro lives in [`repro/`](./repro/) of this report. To ru
 ```sh
 # clone / download just the repro/ folder, then
 cd repro
+cp package.repro.json package.json   # stored under another name, see repro/README.md
 npm install      # postinstall.mjs patches a separate tamagui-loader bug, see repro/README.md
 npx next build   # fails with the stack trace above
 ```
