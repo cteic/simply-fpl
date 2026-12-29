@@ -22,7 +22,9 @@ const FIXTURE_FIELDS = [
   'team_a_difficulty',
 ];
 
-function makeRawFixtures(): FplFixture[] {
+const IN_PLAY_FIXTURE_FIELDS = [...FIXTURE_FIELDS, 'stats'];
+
+function makeRawFixtures(over: Partial<FplFixture> = {}): FplFixture[] {
   const raw: FplFixture & Record<string, unknown> = {
     id: 7,
     event: 21,
@@ -44,6 +46,7 @@ function makeRawFixtures(): FplFixture[] {
       { identifier: 'bps', a: [], h: [{ value: 30, element: 1 }] },
       { identifier: 'goals_scored', a: [], h: [{ value: 1, element: 1 }] },
     ],
+    ...over,
   };
   return [raw];
 }
@@ -62,7 +65,7 @@ describeFeature(feature, ({ Scenario }) => {
     });
 
     Then('each fixture exposes exactly the declared FplFixture fields', () => {
-      expect(Object.keys(slim[0] ?? {}).sort()).toEqual([...FIXTURE_FIELDS].sort());
+      expect(Object.keys(slim[0] ?? {}).sort()).toEqual([...IN_PLAY_FIXTURE_FIELDS].sort());
     });
 
     And('the FDR, kickoff and result fields keep their real values', () => {
@@ -78,10 +81,76 @@ describeFeature(feature, ({ Scenario }) => {
 
     And('the heavy upstream-only fields are dropped', () => {
       const keys = Object.keys(slim[0] ?? {});
-      expect(keys).not.toContain('stats');
       expect(keys).not.toContain('code');
       expect(keys).not.toContain('pulse_id');
       expect(keys).not.toContain('minutes');
+    });
+
+    And('a fixture in play keeps only the bps list of its stats', () => {
+      expect(slim[0]?.stats).toEqual([
+        { identifier: 'bps', a: [], h: [{ value: 30, element: 1 }] },
+      ]);
+    });
+  });
+
+  Scenario('A fixture that is not in play carries no stats at all', ({ Given, When, Then }) => {
+    let raw: FplFixture[];
+    let slim: FplFixture[];
+
+    Given(
+      'raw fixtures that are unstarted, provisionally finished and finished, each with a stats array',
+      () => {
+        raw = [
+          ...makeRawFixtures({ started: false }),
+          ...makeRawFixtures({ finished_provisional: true }),
+          ...makeRawFixtures({ finished: true, finished_provisional: true }),
+        ];
+      }
+    );
+
+    When('the worker slims the fixtures', () => {
+      slim = buildSlimFixtures(raw);
+    });
+
+    Then('each of them exposes exactly the declared fields without stats', () => {
+      expect(slim).toHaveLength(3);
+      for (const fixture of slim) {
+        expect(Object.keys(fixture).sort()).toEqual([...FIXTURE_FIELDS].sort());
+      }
+    });
+  });
+
+  Scenario('Malformed bps entries are dropped', ({ Given, When, Then }) => {
+    let raw: FplFixture[];
+    let slim: FplFixture[];
+
+    Given('a raw fixture in play whose bps list holds malformed entries', () => {
+      const untrusted: unknown = JSON.parse(
+        JSON.stringify([
+          {
+            ...makeRawFixtures()[0],
+            stats: [
+              {
+                identifier: 'bps',
+                a: 'not a list',
+                h: [{ value: 30, element: 1, extra: true }, { value: '12', element: 2 }, null],
+              },
+            ],
+          },
+        ])
+      );
+      if (!Array.isArray(untrusted)) throw new Error('expected a fixtures array');
+      raw = untrusted;
+    });
+
+    When('the worker slims the fixtures', () => {
+      slim = buildSlimFixtures(raw);
+    });
+
+    Then('only the well-formed entries are kept', () => {
+      expect(slim[0]?.stats).toEqual([
+        { identifier: 'bps', a: [], h: [{ value: 30, element: 1 }] },
+      ]);
     });
   });
 });

@@ -305,6 +305,39 @@ describeFeature(feature, ({ Scenario }) => {
     });
   });
 
+  Scenario('Managers level on live points share a rank', ({ Given, When, Then, And }) => {
+    let tableResult: ReturnType<typeof buildLiveLeagueTable>;
+
+    Given('two managers level on 5 live points and a third on 1', () => {});
+
+    When('I build the live league table', () => {
+      const entry = (entryId: number, previousRank: number) => ({
+        entryId,
+        entryName: `Alias ${entryId} XI`,
+        playerName: `Manager ${entryId}`,
+        previousRank,
+        picks: makePicks(null, 0, [makePick(entryId, 1, 1)]),
+      });
+      tableResult = buildLiveLeagueTable(
+        [entry(3, 3), entry(2, 1), entry(1, 2)],
+        makeLive({ 1: 5, 2: 5, 3: 1 }),
+        EMPTY_BOOTSTRAP
+      );
+    });
+
+    Then('the live ranks are 1, 1 and 3', () => {
+      expect(tableResult.map((row) => row.livePoints)).toEqual([5, 5, 1]);
+      expect(tableResult.map((row) => row.liveRank)).toEqual([1, 1, 3]);
+    });
+
+    And('movement is measured against the shared rank', () => {
+      const movement = new Map(tableResult.map((row) => [row.entryId, row.rankMovement]));
+      expect(movement.get(1)).toBe(1);
+      expect(movement.get(2)).toBe(0);
+      expect(movement.get(3)).toBe(0);
+    });
+  });
+
   Scenario('Get current gameweek from bootstrap data', ({ Given, When, Then }) => {
     let gwResult: number | null;
     const bootstrap: FplBootstrapStatic = {

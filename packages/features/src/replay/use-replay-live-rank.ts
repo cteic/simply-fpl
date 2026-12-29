@@ -106,11 +106,31 @@ function interpolateLiveGw(final: FplLiveGameweek, progress: number): FplLiveGam
   };
 }
 
+/**
+ * The bundle's fixtures carry each player's full-time BPS for that match. Run
+ * it on the replay clock with the same rounding as a live element's BPS, so the
+ * projected bonus ranks what a match has produced so far, never its final figures.
+ */
+function interpolateFixtureStats(f: FplFixture, progress: number): Pick<FplFixture, 'stats'> {
+  if (!f.stats) return {};
+  return {
+    stats: f.stats.map((stat) => {
+      if (stat.identifier !== 'bps') return stat;
+      return {
+        ...stat,
+        h: stat.h.map((entry) => ({ ...entry, value: Math.round(entry.value * progress) })),
+        a: stat.a.map((entry) => ({ ...entry, value: Math.round(entry.value * progress) })),
+      };
+    }),
+  };
+}
+
 function interpolateFixtures(fixtures: FplFixture[], progress: number): FplFixture[] {
   const isFinished = progress >= 0.95;
   const hasStarted = progress > 0.02;
   return fixtures.map((f) => ({
     ...f,
+    ...interpolateFixtureStats(f, progress),
     started: hasStarted && (f.started ?? false),
     finished: isFinished && f.finished,
     finished_provisional: isFinished && (f.finished_provisional ?? f.finished),

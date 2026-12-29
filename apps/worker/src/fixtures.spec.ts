@@ -166,6 +166,58 @@ describeFeature(feature, ({ Scenario, BeforeEachScenario, AfterEachScenario }) =
     }
   );
 
+  Scenario(
+    'A fixture in play keeps its bps list and no other stats',
+    ({ Given, When, Then, And }) => {
+      let kv: FakeKv;
+      let result: Awaited<ReturnType<typeof handleFixturesSlim>>;
+      const bps = {
+        identifier: 'bps',
+        a: [{ value: 9, element: 3 }],
+        h: [{ value: 15, element: 2 }],
+      };
+
+      Given('the raw fixtures blob holds a fixture in play with bps and goals in its stats', () => {
+        const inPlay = {
+          id: 3,
+          event: 2,
+          started: true,
+          finished: false,
+          finished_provisional: false,
+          kickoff_time: '2025-08-22T19:00:00Z',
+          team_h: 3,
+          team_a: 4,
+          team_h_score: 1,
+          team_a_score: 0,
+          team_h_difficulty: 2,
+          team_a_difficulty: 3,
+          code: 2444472,
+          pulse_id: 115829,
+          minutes: 30,
+          stats: [bps, { identifier: 'goals_scored', a: [], h: [{ value: 1, element: 2 }] }],
+        };
+        kv = makeKv({ [FIXTURES_CACHE_KEY]: JSON.stringify([inPlay]) });
+      });
+
+      When('a client requests /fpl/fixtures-slim', async () => {
+        const env: FixturesEnv = { FPL_CACHE: kv.namespace, FPL_BASE_URL: 'https://fpl.test/api' };
+        result = await handleFixturesSlim(env, makeCtx().ctx);
+      });
+
+      Then('the fixture in play exposes exactly the declared fields plus stats', () => {
+        expect(result.status).toBe(200);
+        if (!Array.isArray(result.body)) throw new Error('expected slim fixtures array');
+        const keys = Object.keys(result.body[0] ?? {});
+        expect(keys.sort()).toEqual([...EXPECTED_FIXTURE_KEYS, 'stats'].sort());
+      });
+
+      And('its stats hold the bps list alone', () => {
+        if (!Array.isArray(result.body)) throw new Error('expected slim fixtures array');
+        expect(result.body[0]?.stats).toEqual([bps]);
+      });
+    }
+  );
+
   Scenario('Event filter returns only that gameweek', ({ Given, When, Then }) => {
     let kv: FakeKv;
     let result: Awaited<ReturnType<typeof handleFixturesSlim>>;
