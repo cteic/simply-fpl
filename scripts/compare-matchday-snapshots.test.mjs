@@ -127,6 +127,28 @@ test('rejects duplicate aliases, malformed time, invalid metrics and invalid rev
   for (const change of cases) assert.throws(() => compareSnapshots(example(), example(change)));
 });
 
+test('a correction that moves a rank back is flagged until both captures show it', () => {
+  const corrected = (overrides = {}) => {
+    const snapshot = example({ phase: 'live', scoringRevision: 'rev-b', ...overrides });
+    snapshot.entries = [
+      { id: 'entry-a', eventPoints: 46, totalPoints: 996, rank: 2 },
+      { id: 'entry-b', eventPoints: 52, totalPoints: 1002, rank: 1 },
+    ];
+    return snapshot;
+  };
+  const lagging = example({ phase: 'live', scoringRevision: 'rev-b' });
+  assert.deepEqual(compareSnapshots(corrected(), lagging).differences, [
+    { id: 'entry-a', metric: 'eventPoints', reference: 46, candidate: 52 },
+    { id: 'entry-a', metric: 'totalPoints', reference: 996, candidate: 1002 },
+    { id: 'entry-a', metric: 'rank', reference: 2, candidate: 1 },
+  ]);
+  assert.equal(compareSnapshots(corrected(), corrected()).status, 'matched');
+  assert.deepEqual(compareSnapshots(corrected(), corrected({ phase: 'stale' })).reasons, [
+    'Different scoring phases.',
+    'A source is stale.',
+  ]);
+});
+
 test('CLI reports pass, mismatch and unusable input with distinct exit codes', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'matchday-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

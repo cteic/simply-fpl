@@ -6,10 +6,10 @@ Run the deterministic checks on an isolated checkout. No credentials or live tra
 
 ```sh
 node --test scripts/compare-matchday-snapshots.test.mjs
-pnpm --filter @simplyfpl/fpl-client test:unit live-rank.spec.ts head-to-head.spec.ts autosubs.spec.ts bonus-points.spec.ts
+pnpm --filter @simplyfpl/fpl-client test:unit live-rank.spec.ts head-to-head.spec.ts autosubs.spec.ts bonus-points.spec.ts matchday-synthetic
 ```
 
-These cover score arithmetic, captain and vice-captain, transfer hits, Triple Captain, Bench Boost, projected autosubs and revised/settled bonus. They do not prove that the deployed site is current, that live ranks are correct, or that a transfer deadline's picks were loaded correctly. The existing `scripts/measure-rank-accuracy.mjs` benchmarks the separate overall-rank model on archived snapshots.
+These cover score arithmetic, captain and vice-captain, transfer hits, Triple Captain, Bench Boost, projected autosubs and revised/settled bonus. The `matchday-synthetic-*` specs add fictional cases for bench order, double gameweeks, a reassigned goal that moves a rank back, and a feed that pauses, repeats or arrives out of order. They do not prove that the deployed site is current, that live ranks are correct, or that a transfer deadline's picks were loaded correctly. The existing `scripts/measure-rank-accuracy.mjs` benchmarks the separate overall-rank model on archived snapshots.
 
 ## Compare a live or final capture
 
