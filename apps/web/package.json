@@ -46,11 +46,11 @@
     "@tamagui/core": "3.3.3",
     "@tamagui/next-plugin": "3.3.3",
     "@tamagui/web": "3.3.3",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "babel-plugin-react-compiler": "1.0.0",
     "typescript": "5.9.3",
     "vitest": "4.1.12",
-    "wrangler": "4.161.0"
+    "wrangler": "4.177.0"
   }
 }
